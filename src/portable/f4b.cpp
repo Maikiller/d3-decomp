@@ -447,7 +447,7 @@ int f4b_round_scale(void* a, void* b, float scale) {
         std::int32_t t = _mm_cvtt_ss2si(g);
         eax = (_mm_cvtss_f32(g) >= 0.0f) ? t : (t - 1);
     } else {  // large path, f<0: -0.5, double, banker's correction
-        __m128 gd = _mm_cvtss_sd(_mm_setzero_pd(), _mm_sub_ss(vf, _mm_set_ss(0.5f)));
+        __m128d gd = _mm_cvtss_sd(_mm_setzero_pd(), _mm_sub_ss(vf, _mm_set_ss(0.5f)));
         double d = _mm_cvtsd_f64(gd);
         std::int64_t k = _mm_cvttsd_si64(gd);
         double finald;
