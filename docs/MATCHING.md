@@ -22,6 +22,7 @@ every byte with the original.
 | `exact` | `none` | Same bytes, and the function refers to nothing outside itself |
 | `exact` | `proven` | Same bytes, and every target is known from our side: the symbol name carries its address, or it is a constant whose contents were compared |
 | `exact` | `derived` | Same code, but the address of at least one symbol was read from the original, because its name does not carry one |
+| `scaffold` | | Same bytes, but the source needs invented code: a made-up parent function for an exception funclet, or a wrong body for another function of the game. Not counted as done |
 | `struct` | | Same code, but a reference is wrong: another address, another constant, or one symbol used for two addresses. Not counted as done |
 
 To turn `derived` into `proven`, name the symbols after their addresses: `sub_140176250` for
@@ -64,7 +65,8 @@ Hints:
 
 - Local arrays need `/GS-`: the game was built without stack cookies.
 - Exception funclets and generated destructors come out of the parent that makes the compiler
-  emit them. The tool tries every function in the object file.
+  emit them. The tool tries every function in the object file. The parent has to be the real
+  one, matching in the same source file; otherwise the result is `scaffold`.
 - A function that relies on a callee preserving volatile registers cannot match alone: both have
   to be in the same source file.
 - `data/functions.csv` comes from `.pdata` and static analysis. Origins marked `hypothesis` can be

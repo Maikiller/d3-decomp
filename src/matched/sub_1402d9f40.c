@@ -1,0 +1,14 @@
+struct Tag {};
+struct Elem { char d[0x30]; };
+extern "C" void sub_1402d8a60(Elem *, Elem *, Tag);
+extern "C" void sub_140175be0(void *);
+extern "C" void sub_140175be0(void *);
+struct Vec {
+    Elem *ptr;
+    __int64 count;
+    __int64 capacity;
+    ~Vec() { Tag t; sub_1402d8a60(ptr, ptr + count, t); if (capacity >= 0) { sub_140175be0(ptr); ptr = 0; } }
+};
+extern "C" void sub_1402d9f40(Vec *v) {
+    v->~Vec();
+}

@@ -100,9 +100,11 @@ class Object:
 class Result:
     """Outcome of a comparison.
 
-    proof: "exact"   every byte is equal once relocations are applied
-           "struct"  code bytes are equal, but some reference is proven wrong
-           "nomatch" code bytes differ
+    proof: "exact"    every byte is equal once relocations are applied
+           "scaffold" the same, but only thanks to invented code: a made-up parent for an
+                      exception funclet, or a wrong body for another function of the game
+           "struct"   code bytes are equal, but some reference is proven wrong
+           "nomatch"  code bytes differ
     refs:  "none"     the function has no relocations
            "proven"   every target is known from its name or from its contents
            "derived"  at least one target was read back from the original (weaker)
@@ -113,7 +115,8 @@ class Result:
     linked: bytes = b""
 
 
-_RANK = {"nomatch": 0, "struct": 1, "exact": 2}
+_RANK = {"nomatch": 0, "struct": 1, "scaffold": 2, "exact": 3}
+FUNCLET = re.compile(r"(?:dtor|catch|filt|fin)\$\d")
 _REFS = {"": 0, "derived": 1, "proven": 2, "none": 3}
 
 
@@ -187,6 +190,25 @@ def _compare_at(obj, sym, va, size, original, image):
     return Result("exact", "none" if not count else "derived" if derived else "proven", linked=bytes(ours))
 
 
+def _invented(obj, functions, sym, va, image):
+    """Why an exact match at `va` rests on invented code, or "" if it does not."""
+    real = {}  # functions of the object named after another address of the game: do they match?
+    for other in functions:
+        known = VA_NAME.match(other.name)
+        if known and int(known.group(1), 16) != va and not FUNCLET.search(other.name):
+            address, sec = int(known.group(1), 16), obj.sections[other.section - 1]
+            ends = [s.value for s in functions if s.section == other.section and s.value > other.value]
+            size = min(ends, default=len(sec.data)) - other.value
+            body = image.read(address, size)
+            real[known.group(1)] = bool(body) and _compare_at(obj, other, address, size, body, image).proof == "exact"
+    wrong = [f"sub_{k}" for k, ok in real.items() if not ok]
+    if wrong:
+        return f"wrong body for {', '.join(wrong)}"
+    if FUNCLET.search(sym.name) and not any(k in sym.name for k in real):
+        return "funclet of an invented parent"
+    return ""
+
+
 def compare(obj_data, va, size, image):
     """Compare the function at `va` with the best candidate in an .obj.
 
@@ -204,6 +226,8 @@ def compare(obj_data, va, size, image):
     symbols.sort(key=lambda s: named not in s.name)  # the requested name gives the best diagnostics
     for sym in symbols:
         result = _compare_at(obj, sym, va, size, original, image)
+        if result.proof == "exact" and (reason := _invented(obj, symbols, sym, va, image)):
+            result = Result("scaffold", detail=reason)
         if (_RANK[result.proof], _REFS[result.refs]) > (_RANK[best.proof], _REFS[best.refs]) or best.detail == "no function in the object":
             best = result
     return best

@@ -1,0 +1,23 @@
+typedef unsigned __int64 u64;
+typedef int (*Fn)(u64, u64);
+extern void *(*g_14185e458)(unsigned);
+extern int (*g_14185e460)(unsigned, u64 *);
+extern int (*g_14185e468)(unsigned, u64, int);
+extern void *g_141424760;
+extern unsigned char g_141424768;
+int sub_140022f20(u64 a, u64 b)
+{
+    struct { Fn fn; u64 cookie; int r; } s;
+    if (g_14185e458 && !g_141424760 && !(int)g_141424768) {
+        g_141424760 = g_14185e458(0xbb9ef1c3);
+        g_141424768 = 1;
+    }
+    if (!g_141424760)
+        return -3;
+    s.fn = (Fn)g_141424760;
+    s.cookie = 0;
+    g_14185e460 && g_14185e460(0xbb9ef1c3, &s.cookie);
+    s.r = s.fn(a, b);
+    g_14185e468 && g_14185e468(0xbb9ef1c3, s.cookie, s.r);
+    return s.r;
+}

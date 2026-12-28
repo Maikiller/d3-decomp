@@ -55,6 +55,7 @@ def progress(rows):
     total, total_bytes = len(known), sum(int(f["size"]) for f in known)
     exact = [r for r in rows if r["proof"] == "exact"]
     size = sum(int(r["size"]) for r in exact)
+    other = {k: sum(r["proof"] == k for r in rows) for k in ("scaffold", "struct")}
     by_refs = {k: sum(r["refs"] == k for r in exact) for k in REFS}
     return "\n".join([
         "| Metric | Value |", "|---|---:|",
@@ -64,7 +65,8 @@ def progress(rows):
         f"| … with no external reference | {by_refs['none']:,} |",
         f"| … with every reference proven | {by_refs['proven']:,} |",
         f"| … with some address read from the original (`derived`) | {by_refs['derived']:,} |",
-        f"| Same code, wrong reference (`struct`, not counted) | {len(rows) - len(exact):,} |"])
+        f"| Same bytes, but with invented code around them (`scaffold`, not counted) | {other['scaffold']:,} |",
+        f"| Same code, wrong reference (`struct`, not counted) | {other['struct']:,} |"])
 
 
 def check(rows):
@@ -88,7 +90,7 @@ def check(rows):
             errors.append(f"{where}: name must be sub_{va:x}")
         if not re.fullmatch(r"[1-9]\d*", r["size"]):
             errors.append(f"{where}: bad size {r['size']!r}")
-        if r["proof"] not in ("exact", "struct") or (r["refs"] in REFS) != (r["proof"] == "exact"):
+        if r["proof"] not in ("exact", "scaffold", "struct") or (r["refs"] in REFS) != (r["proof"] == "exact"):
             errors.append(f"{where}: bad proof/refs {r['proof']!r}/{r['refs']!r}")
         if not valid_flags(r["flags"]):
             errors.append(f"{where}: bad flags {r['flags']!r}")
