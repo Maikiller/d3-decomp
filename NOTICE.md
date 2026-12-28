@@ -1,16 +1,17 @@
-# Avisos e escopo da licença
+# Notices and license scope
 
-- A licença MIT (`LICENSE`) cobre **somente o trabalho original dos autores deste repositório**:
-  ferramentas, harness, testes, scripts e documentação.
-- O código em `src/matched/` e `src/portable/` reconstrói funções de um programa de terceiros.
-  A licença MIT vale apenas para o que os autores têm direito de licenciar e **não concede
-  nenhum direito sobre a obra original**, que pertence à Blizzard Entertainment, Inc.
-- Diablo® e Blizzard Entertainment® são marcas da Blizzard Entertainment, Inc. Este projeto
-  não é afiliado, patrocinado nem aprovado pela Blizzard.
-- Nenhum executável, asset ou dump do jogo é distribuído aqui.
+- The MIT license (`LICENSE`) covers **only the original work of this repository's
+  authors**: tools, harness, tests, scripts and documentation.
+- The code in `src/matched/` and `src/portable/` reconstructs functions of a
+  third-party program. The MIT license applies only to what the authors have the
+  right to license and **grants no rights over the original work**, which belongs
+  to Blizzard Entertainment, Inc.
+- Diablo® and Blizzard Entertainment® are trademarks of Blizzard Entertainment, Inc.
+  This project is not affiliated with, sponsored by or approved by Blizzard.
+- No executable, asset or dump of the game is distributed here.
 
-## Terceiros
+## Third party
 
-- **MinHook** (`src/win/vendor/minhook/`): BSD de 2 cláusulas, © 2009-2017 Tsuda Kageyu,
-  com o Hacker Disassembler Engine, © 2008-2009 Vyacheslav Patkov.
-  Texto completo em `src/win/vendor/minhook/LICENSE.txt`.
+- **MinHook** (`src/win/vendor/minhook/`): 2-clause BSD, © 2009-2017 Tsuda Kageyu,
+  with the Hacker Disassembler Engine, © 2008-2009 Vyacheslav Patkov.
+  Full text in `src/win/vendor/minhook/LICENSE.txt`.
