@@ -1,9 +1,17 @@
+<div align="center">
+
 # d3-decomp
+
+**Matching decompilation of the Diablo III 2.8.0 (Windows x64) client**
 
 [![CI](https://github.com/Maikiller/d3-decomp/actions/workflows/ci.yml/badge.svg)](https://github.com/Maikiller/d3-decomp/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![compiler](https://img.shields.io/badge/MSVC-19.42.34435-257de0)](docs/MATCHING.md)
+[![contributions](https://img.shields.io/badge/contributions-welcome-257de0)](CONTRIBUTING.md)
 
-Matching decompilation of the **Diablo III 2.8.0 (Windows x64)** client.
+[Progress](#progress) · [Quick start](#quick-start) · [How matching works](docs/MATCHING.md) · [Contribute](CONTRIBUTING.md)
+
+</div>
 
 The goal is C/C++ that, built with the game's own compiler, produces **the same bytes** as the
 original executable, function by function. It is a work in progress, non-commercial, for study
@@ -12,6 +20,14 @@ and preservation.
 > No game binaries or assets are included. You need your own copy of the game.
 
 ## Progress
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/progress-dark.svg">
+  <img src="docs/img/progress-light.svg" width="100%" alt="Progress by function count, code bytes, function size and origin, with a map of the code section">
+</picture>
+
+<details>
+<summary><b>Exact numbers and levels of proof</b></summary>
 
 <!-- progress:begin -->
 | Metric | Value |
@@ -24,6 +40,8 @@ and preservation.
 | … with some address read from the original (`derived`) | 4,747 |
 | Same code, wrong reference (`struct`, not counted) | 39 |
 <!-- progress:end -->
+
+</details>
 
 Small functions were done first, so the share by bytes is much lower than the share by count.
 [`docs/MATCHING.md`](docs/MATCHING.md) explains what each level of proof means.

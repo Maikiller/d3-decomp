@@ -2,7 +2,7 @@
 """The ledger (data/matched.csv): validate it, report progress, list what is left.
 
   ledger.py check               validate the ledger, the source tree and the README numbers
-  ledger.py progress [--write]  print the progress table, or write it into README.md
+  ledger.py progress [--write]  print the progress table, or update README.md and its charts
   ledger.py todo [--min N] [--max N] [--group G] [--limit N]
 """
 import argparse
@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import chart  # noqa: E402
 from compiler import valid_flags  # noqa: E402
 
 LEDGER = ROOT / "data" / "matched.csv"
@@ -21,6 +22,7 @@ FUNCTIONS = ROOT / "data" / "functions.csv"
 MATCHED = ROOT / "src" / "matched"
 NONMATCHING = ROOT / "src" / "nonmatching"
 README = ROOT / "README.md"
+IMAGES = {t: ROOT / "docs" / "img" / f"progress-{t}.svg" for t in chart.THEMES}
 COLUMNS = ["va", "name", "size", "proof", "refs", "flags"]
 REFS = {"none", "proven", "derived"}
 BEGIN, END = "<!-- progress:begin -->", "<!-- progress:end -->"
@@ -99,6 +101,10 @@ def check(rows):
     errors += [f"{p}: binary files must not be committed" for p in tracked if Path(p).suffix.lower() in FORBIDDEN]
     if f"{BEGIN}\n{progress(rows)}\n{END}" not in README.read_text(encoding="utf-8"):
         errors.append("README.md: progress is out of date, run tools/ledger.py progress --write")
+    elif not errors:
+        for theme, path in IMAGES.items():
+            if not path.exists() or path.read_text(encoding="utf-8") != chart.render(functions(), rows, theme):
+                errors.append(f"{path.name}: out of date, run tools/ledger.py progress --write")
     return errors
 
 
@@ -124,6 +130,9 @@ def main():
             text = README.read_text(encoding="utf-8")
             head, rest = text.split(BEGIN)
             README.write_text(f"{head}{BEGIN}\n{table}\n{END}{rest.split(END)[1]}", encoding="utf-8")
+            for theme, path in IMAGES.items():
+                path.parent.mkdir(exist_ok=True)
+                path.write_text(chart.render(functions(), rows, theme), encoding="utf-8")
         else:
             print(table)
         return 0

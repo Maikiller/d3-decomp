@@ -3,9 +3,11 @@ import struct
 import sys
 import unittest
 from pathlib import Path
+from xml.etree import ElementTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 from binfmt import ADDR64, IMAGE_BASE, REL32, Image, compare  # noqa: E402
+import chart  # noqa: E402
 from build_exe import rebuild  # noqa: E402
 from compiler import valid_flags  # noqa: E402
 
@@ -120,6 +122,19 @@ class Rebuild(unittest.TestCase):
             rebuild(self.original, [self.row], lambda n: self.CODE[:-1])
         with self.assertRaises(ValueError):
             rebuild(self.original, [self.row, dict(self.row, va=f"{VA + 2:#x}", name="other")], lambda n: self.CODE)
+
+
+class Chart(unittest.TestCase):
+    KNOWN = [dict(va=f"{VA:#x}", size="6", group="game"), dict(va=f"{VA + 6:#x}", size="18", group="library")]
+
+    def test_charts_are_valid_xml(self):
+        for rows in ([], [dict(va=f"{VA:#x}", size="6", proof="exact")]):
+            for theme in chart.THEMES:
+                ElementTree.fromstring(chart.render(self.KNOWN, rows, theme))
+
+    def test_map_only_counts_matched_code(self):
+        cells, width = chart.text_map(self.KNOWN, {f"{VA:#x}"})
+        self.assertEqual((width, sum(cells)), (1, 6))
 
 
 class Flags(unittest.TestCase):
