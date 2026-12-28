@@ -1,27 +1,27 @@
-# Fase 1 / M3 — Registro de ações de UI (0x140035190)
+# Phase 1 / M3 — UI action registry (0x140035190)
 
-23/12/2026. Partiu do doc do blizzless-extended (que citava "411 callbacks de UI"
-em 0x140035190). Medido no nosso exe `D3_280_x64.exe` (SHA 753d5f79…).
+23/12/2026. Started from the blizzless-extended doc (which cited "411 UI callbacks"
+at 0x140035190). Measured on our exe `D3_280_x64.exe` (SHA 753d5f79…).
 
-## O que é
-`FUN_140035190` (0x140035190–0x140043f69, 60.890 bytes) é a rotina que REGISTRA as ações de UI.
-Faz **1.324** chamadas (não 411) a `register` = `0x14017da10`, cada uma com **um só argumento** (RCX = ponteiro
-para a string do nome da ação). O id devolvido (EAX) é gravado numa global consecutiva.
+## What it is
+`FUN_140035190` (0x140035190–0x140043f69, 60.890 bytes) is the routine that REGISTERS the UI actions.
+It makes **1.324** calls (not 411) to `register` = `0x14017da10`, each with **a single argument** (RCX = pointer
+to the action name string). The returned id (EAX) is stored in a consecutive global.
 
-Padrão: `LEA RCX,[nome]; CALL 0x14017da10; MOV dword[global_id],EAX`.
+Pattern: `LEA RCX,[nome]; CALL 0x14017da10; MOV dword[global_id],EAX`.
 
-**Não passa ponteiro de função** (conferido: 0 LEA RDX/R8/R9 p/ .text nas 1.324). Logo esta tabela dá o
-VOCABULÁRIO de ações de UI e nomeia 1.324 GLOBAIS de id — não nomeia funções direto. O callback por id fica noutro lugar.
+**It does not pass a function pointer** (checked: 0 LEA RDX/R8/R9 to .text in the 1.324). So this table gives the
+VOCABULARY of UI actions and names 1.324 id GLOBALS — it does not name functions directly. The callback per id is elsewhere.
 
-## Resultado (work/m3-ui-actions.csv)
-1.324 linhas: `indice,nome,descritor_str,global_id`. Todas com nome ASCII limpo e global de id.
-Prefixos: UIBattlenet 495, UI 413, UIGameOptions 105, UISkillsPane 26, UITransmute 18, UIRift 11, …
-Ex.: UI_ToggleGameMenu→0x1413e2d?, UI_ChatHelp, UIRift_*, UITransmute_*.
+## Result (work/m3-ui-actions.csv)
+1.324 rows: `indice,nome,descritor_str,global_id`. All with a clean ASCII name and an id global.
+Prefixes: UIBattlenet 495, UI 413, UIGameOptions 105, UISkillsPane 26, UITransmute 18, UIRift 11, …
+E.g.: UI_ToggleGameMenu→0x1413e2d?, UI_ChatHelp, UIRift_*, UITransmute_*.
 
-## Ganho para o mapa
-- Nomeia 1.324 globais de dado (0x1413e2c68 + passo) como `UIACT_<nome>` → saem do "não sei" (dado, não função).
+## Gain for the map
+- Names 1.324 data globals (0x1413e2c68 + step) as `UIACT_<nome>` → they leave "unknown" (data, not function).
 - `0x14017da10` = `UI_RegistrarAcao(nome)->id`. `FUN_140035190` = `UI_RegistrarTodasAsAcoes`.
-- Próximo: id→handler (consumo das globais) e as tabelas opcode→classe (0x1408a6e00) e salto do dispatcher,
-  que SIM nomeiam funções de tratamento de mensagem.
+- Next: id→handler (consumption of the globals) and the opcode→class (0x1408a6e00) and dispatcher jump tables,
+  which DO name message handling functions.
 
-Método = hipótese confirmada por REA (nomes lidos do .rdata do próprio exe).
+Method = hypothesis confirmed by REA (names read from the exe's own .rdata).

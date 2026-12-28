@@ -1,47 +1,47 @@
-# Fase 3 RND-2 — resultado (2026-12-24)
+# Phase 3 RND-2 — result (2026-12-24)
 
-Binário `D3_280_x64.exe` (sha256 `753d5f79…dd23cc4`). Endereços sem o prefixo `0x140`.
+Binary `D3_280_x64.exe` (sha256 `753d5f79…dd23cc4`). Addresses without the `0x140` prefix.
 
-## Placar
-- **36 de 37** portadas em `include/d3priv/rnd_b.hpp` + `src/portable/rnd_b.cpp`.
-- **[PROVA]** `rndb_runner` (400000 → 600000 casos por função), seeds 1, 2 e 3: **0 diferenças** nas 36.
-- `ctest`: 10/10, com 3 pulados (crc32/hash/math: sem `D3_EXE`/Unicorn).
-- `18cac0` (mat4*mat4) e `18d160`/`18d1f0` foram reusadas (`mov_b`, `rnd_a`).
+## Scoreboard
+- **36 of 37** ported in `include/d3priv/rnd_b.hpp` + `src/portable/rnd_b.cpp`.
+- **[PROOF]** `rndb_runner` (400000 → 600000 cases per function), seeds 1, 2 and 3: **0 differences** in the 36.
+- `ctest`: 10/10, with 3 skipped (crc32/hash/math: without `D3_EXE`/Unicorn).
+- `18cac0` (mat4*mat4) and `18d160`/`18d1f0` were reused (`mov_b`, `rnd_a`).
 
-## Portadas
-| Família | Funções |
+## Ported
+| Family | Functions |
 |---|---|
 | 2D | `8f4340` `8f4260` `8e5b80` `8f4530` `8f5100` `8f43b0` |
-| Distância/escalar | `834d20` `834d60` `834e90` `3cad80` `59cc20` `586b40` `586bf0` `376b40` `3b64b0` `7ddf70` `d0d8e0` `d1f830` `f43ec0` |
-| Grade/retângulo/UI | `362a30` `362ac0` `1e2c70` `1f06b0` `37d050` |
-| Vértice/matriz/câmera | `584560` `18ca00` `4f93f0` `4f9570` |
-| Serialização/RNG/hash/texto | `188d20` `189c10` `188b00` `175420` `ac0140` `af8980` `bfd5f0` `c1b830` |
+| Distance/scalar | `834d20` `834d60` `834e90` `3cad80` `59cc20` `586b40` `586bf0` `376b40` `3b64b0` `7ddf70` `d0d8e0` `d1f830` `f43ec0` |
+| Grid/rectangle/UI | `362a30` `362ac0` `1e2c70` `1f06b0` `37d050` |
+| Vertex/matrix/camera | `584560` `18ca00` `4f93f0` `4f9570` |
+| Serialization/RNG/hash/text | `188d20` `189c10` `188b00` `175420` `ac0140` `af8980` `bfd5f0` `c1b830` |
 
-## Pulada
-- `4f8d40` camera_monta_view. **[PROVA]** lê dois vetores em `.data` (`1413f5a48`, `1413f5a68`), passados a
-  `18c7b0`: lê global, fora pelo briefing. **[SUPOSIÇÃO]** são vetores-base constantes; portável depois se
-  forem injetados por ponteiro. Depende ainda de `ead970` e `18ab00` (não portadas).
+## Skipped
+- `4f8d40` camera_monta_view. **[PROOF]** reads two vectors in `.data` (`1413f5a48`, `1413f5a68`), passed to
+  `18c7b0`: reads a global, out by the briefing. **[ASSUMPTION]** they are constant basis vectors; portable later if
+  injected by pointer. It also depends on `ead970` and `18ab00` (not ported).
 
-## Correções ao escopo (`rnd-puras.csv`) — [PROVA] pelo assembly
-- `584560`: origem e destino têm passo **12** bytes (não 16); índice com passo `0x18`.
-- `8f43b0`: os 4 primeiros argumentos são vec2 **por valor** (registrador de 8 bytes); 6 args.
+## Corrections to the scope (`rnd-puras.csv`) — [PROOF] by the assembly
+- `584560`: source and destination have a stride of **12** bytes (not 16); index with stride `0x18`.
+- `8f43b0`: the first 4 arguments are vec2 **by value** (8-byte register); 6 args.
 - `8f5100`: 8 args (`o,d,mn,mx,tmin*,tmax*,face*,base`).
-- `188b00`: estado do RNG vem por ponteiro (r8): pura. Com o bit `0x10`, a saída é
-  `r*2^-32*lo*(hi-lo)` (sem somar `lo`); sem o bit, `r*2^-16`.
-- `189c10`: idem, estado por ponteiro.
-- `37d050`: 11 args (o 5º não é usado); escolhe a ordem dos cantos por `inverte_x == inverte_y` (i32 cru).
-- `af8980`: devolve o ponteiro do fim.
+- `188b00`: RNG state comes by pointer (r8): pure. With bit `0x10`, the output is
+  `r*2^-32*lo*(hi-lo)` (without adding `lo`); without the bit, `r*2^-16`.
+- `189c10`: same, state by pointer.
+- `37d050`: 11 args (the 5th is not used); chooses the corner order by `inverte_x == inverte_y` (raw i32).
+- `af8980`: returns the end pointer.
 
 ## NaN
-- Saídas float: NaN dos dois lados com bits diferentes conta em `nan_only` (o compilador pode trocar a
-  ordem de operandos). Saídas inteiras/bytes/ponteiro: bit a bit.
-- Exceção em `37d050`: com a saída **sobreposta** às entradas, um float NaN já escrito é relido como UV
-  inteira, e o runner tolera NaN×NaN no buffer todo. **[PROVA]** (diagnóstico, seed 1, antes da máscara):
-  1280 casos divergentes, 1280 sobrepostos, 0 disjuntos, 0 fora de NaN×NaN.
+- Float outputs: NaN on both sides with different bits counts in `nan_only` (the compiler may swap the
+  operand order). Integer/byte/pointer outputs: bit by bit.
+- Exception in `37d050`: with the output **overlapping** the inputs, an already written NaN float is reread as an integer
+  UV, and the runner tolerates NaN×NaN in the whole buffer. **[PROOF]** (diagnosis, seed 1, before the mask):
+  1280 divergent cases, 1280 overlapping, 0 disjoint, 0 outside NaN×NaN.
 
-## Limites
-- **[SUPOSIÇÃO]** nomes e semântica das funções e dos campos de struct (acesso por deslocamento).
-- `584560`: aliasing testado só entre origem e destino (não destino sobre índices/paleta).
-- `f43ec0`: o porte usa `__m128` em xmm0 no host SysV; no MSVC precisaria de `__vectorcall` num detour.
-- `4f93f0`/`4f9570` recebem a câmera como `float*`; o `tanf` é injetado (valida a montagem, não a UCRT).
-- Build MSVC não testado.
+## Limits
+- **[ASSUMPTION]** names and semantics of the functions and struct fields (access by offset).
+- `584560`: aliasing tested only between source and destination (not destination over indices/palette).
+- `f43ec0`: the port uses `__m128` in xmm0 on the SysV host; on MSVC it would need `__vectorcall` in a detour.
+- `4f93f0`/`4f9570` receive the camera as `float*`; `tanf` is injected (validates the assembly, not the UCRT).
+- MSVC build not tested.

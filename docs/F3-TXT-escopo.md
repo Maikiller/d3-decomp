@@ -1,102 +1,102 @@
-# Fase 3 — escopo das folhas puras de texto / string / util de dados (só análise)
+# Phase 3 — scope of the pure text / string / data util leaves (analysis only)
 
-Data: 2026-12-24. Binário `D3_280_x64.exe`, sha256 `753d5f79…dd23cc4`. Lista completa: `txt-puras.csv`.
-Endereços abaixo sem o prefixo `0x140`.
+Date: 2026-12-24. Binary `D3_280_x64.exe`, sha256 `753d5f79…dd23cc4`. Full list: `txt-puras.csv`.
+Addresses below without the `0x140` prefix.
 
-## Método
+## Method
 
-- **[PROVA]** Análise direta no exe (só leitura) com `.pdata` + capstone. A análise estática respondia `pronto`, mas
-  `procedure_pseudo_code` de `10f910` não voltou em 60 s. Não há pseudo-código neste escopo.
-- Varredura de pureza pelo fecho de chamadas diretas: 59.281 funções, 8.127 sem marca (sem chamada indireta,
-  TLS, lock, `.data` fora o cookie, nem import fora de mem*/str*/math).
-- Excluídos os endereços `0x140…` citados em `src/`, `include/`, `tools/`, `tests/`, `config/`.
-- **[PROVA]** As contas vêm do assembly lido. **[SUPOSIÇÃO]** Nomes, semântica e layouts de struct.
-- **Limites:** só li os candidatos selecionados por constante, laço de byte e vizinhança; não li os ~1.400
-  marcados pela heurística. Folhas sem `.pdata` que só são chamadas por ponteiro ficam fora da varredura
-  (os 10 comparadores do CSV vieram dos `lea` nos chamadores de `qsort`/`bsearch`, e o fecho de pureza não os cobre).
-- `f1-m4-grupos-jogo.csv` quase não ajudou: a biblioteca de strings (`10ef00–110c40`) está sem grupo.
+- **[PROOF]** Direct analysis on the exe (read-only) with `.pdata` + capstone. The static analysis answered `pronto`, but
+  `procedure_pseudo_code` of `10f910` did not return in 60 s. There is no pseudocode in this scope.
+- Purity sweep by direct call closure: 59.281 functions, 8.127 without a mark (no indirect call,
+  TLS, lock, `.data` other than the cookie, nor import other than mem*/str*/math).
+- Excluded the `0x140…` addresses cited in `src/`, `include/`, `tools/`, `tests/`, `config/`.
+- **[PROOF]** The math comes from the assembly read. **[ASSUMPTION]** Names, semantics and struct layouts.
+- **Limits:** I only read the candidates selected by constant, byte loop and neighborhood; I did not read the ~1.400
+  marked by the heuristic. Leaves without `.pdata` that are only called by pointer are outside the sweep
+  (the 10 comparators of the CSV came from the `lea` in the callers of `qsort`/`bsearch`, and the purity closure does not cover them).
+- `f1-m4-grupos-jogo.csv` barely helped: the string library (`10ef00–110c40`) has no group.
 
-## Contagem
+## Count
 
-| Classe | Qtde |
+| Class | Count |
 |---|---|
-| pura, LOTE1 | 20 |
-| pura, lote 2 | 79 |
-| estado (amostra) | 19 |
+| pure, LOTE1 | 20 |
+| pure, batch 2 | 79 |
+| state (sample) | 19 |
 
 ## LOTE1 (20)
 
-| Família | Funções | Gerador |
+| Family | Functions | Generator |
 |---|---|---|
-| String C (7) | `110500` `10f460` `10fb00` `10f400` `10ef30` `10f070` `10fe80` | G-cstr, G-par, G-copia, G-busca |
+| C string (7) | `110500` `10f460` `10fb00` `10f400` `10ef30` `10f070` `10fe80` | G-cstr, G-par, G-copia, G-busca |
 | UTF-8/16 (7) | `10f100` `1102e0` `110400` `10fb50` `10f800` `10f5e0` `10f910` | G-cp, G-utf8, G-utf16 |
-| Número ↔ texto e bytes (6) | `b1c5e0` `b1c6c0` `b1c970` (+`b1c7c0`) `c1d8b0` `b1be50` `180cb0` | G-int, G-bytes, G-hex, G-u64 |
+| Number ↔ text and bytes (6) | `b1c5e0` `b1c6c0` `b1c970` (+`b1c7c0`) `c1d8b0` `b1be50` `180cb0` | G-int, G-bytes, G-hex, G-u64 |
 
-Ordem: `110500` e cópias → buscas (precisam de `strncmp` na IAT) → `10f100`/`1102e0`/`110400` → conversões em
-bloco → números.
+Order: `110500` and copies → searches (need `strncmp` in the IAT) → `10f100`/`1102e0`/`110400` → block
+conversions → numbers.
 
-## Geradores
+## Generators
 
-Misturar ~80% dirigido e ~20% bytes brutos. Todo buffer de entrada termina em NUL dentro de uma página com
-folga; saídas pré-preenchidas com o mesmo padrão nos dois lados e comparadas inteiras (pega escrita a mais).
+Mix ~80% directed and ~20% raw bytes. Every input buffer ends in NUL inside a page with
+slack; outputs pre-filled with the same pattern on both sides and compared whole (catches extra writes).
 
-- **G-cstr:** comprimento 0–300, alfabeto pequeno, bytes ≥ 0x80.
-- **G-par:** par com prefixo comum, iguais, um prefixo do outro, mesmo ponteiro, NULL.
-- **G-copia:** cap em {0, 1, len-1, len, len+1}; dst com e sem NUL dentro de cap; src NULL.
-- **G-busca:** agulha extraída do palheiro (início, meio, fim), ausente, vazia, maior; n negativo, 0 e curto.
-- **G-cp:** fronteiras 7F/80, 7FF/800, FFFF/10000, 1FFFFF, 3FFFFFF, 7FFFFFFF, 80000000, surrogates.
-- **G-utf8:** válido, truncado, continuação solta, overlong, líder F8–FF, surrogate codificado, > 10FFFF;
-  cap em torno do tamanho exato; `n` -1 e explícito.
-- **G-utf16:** par válido, alto sem baixo, baixo solto, alto na última unidade; cap exato e menor.
-- **G-int:** 0, ±1, ±9, ±10, potências de 10 ± 1, INT_MIN/MAX nas larguras 32 e 64.
-- **G-bytes / G-hex:** n 0–64; maiúsculas, minúsculas, letras g–z, pontuação, NUL no meio.
-- **G-u64:** 0, potências de 2 ± 1, bits aleatórios.
-- Lote 2: **G-caminho** (`/`, `\`, pontos, repetidos, raiz), **G-num** (sinal, `0x`, octal, base 2–36,
-  estouro), **G-cmp** (structs com campos empatados, extremos, NaN).
+- **G-cstr:** length 0–300, small alphabet, bytes ≥ 0x80.
+- **G-par:** pair with common prefix, equal, one a prefix of the other, same pointer, NULL.
+- **G-copia:** cap in {0, 1, len-1, len, len+1}; dst with and without NUL inside cap; src NULL.
+- **G-busca:** needle extracted from the haystack (start, middle, end), absent, empty, longer; n negative, 0 and short.
+- **G-cp:** boundaries 7F/80, 7FF/800, FFFF/10000, 1FFFFF, 3FFFFFF, 7FFFFFFF, 80000000, surrogates.
+- **G-utf8:** valid, truncated, loose continuation, overlong, lead F8–FF, encoded surrogate, > 10FFFF;
+  cap around the exact size; `n` -1 and explicit.
+- **G-utf16:** valid pair, high without low, loose low, high in the last unit; exact and smaller cap.
+- **G-int:** 0, ±1, ±9, ±10, powers of 10 ± 1, INT_MIN/MAX in widths 32 and 64.
+- **G-bytes / G-hex:** n 0–64; uppercase, lowercase, letters g–z, punctuation, NUL in the middle.
+- **G-u64:** 0, powers of 2 ± 1, random bits.
+- Batch 2: **G-caminho** (`/`, `\`, dots, repeated, root), **G-num** (sign, `0x`, octal, base 2–36,
+  overflow), **G-cmp** (structs with tied fields, extremes, NaN).
 
-## Armadilhas
+## Pitfalls
 
-1. **Surrogate:** `10f100` e `10f5e0` não rejeitam surrogate solto (saem 3 bytes). `10f910` e `10f100` não se
-   comportam como um codificador estrito; não usar `std::codecvt`.
-2. **UTF-8 antigo:** até 6 bytes. `10f100` troca só > 7FFFFFFF por U+FFFD; `10f910` troca > 10FFFF.
-3. **Leitura sem limite:** `1102e0` não recebe tamanho; `10f910` confere o comprimento do líder contra o fim,
-   mas com `n` < 0 o fim é o máximo. Buffer com folga.
-4. **Tabelas de salto** dentro da `.text` (`10f5e0`, `10f910`, `1102e0`, `110980`): o desmonte linear passa
-   por cima delas.
-5. **IAT:** `10fcc0` (e portanto `10ef30`, `10f070`) chama `strncmp`; `c7437a`/`c74374`/`c74380`/`c74386`/
-   `c7438c`/`c74392` são thunks de `memmove`/`memcpy`/`strchr`/`strstr`/`memcmp`/`memset`. O runner precisa
-   preencher essas entradas. Comparar só o que a original usa do retorno (sinal de `memcmp`).
-6. **Divisão:** as divisões por 10 e 1e9 são por multiplicação. `div` real por `base` em `c1c940`/`c1ca50`
-   (lote 2): base 0 derruba; gerar só base ≥ 2.
-7. **Overflow de parse:** `c1c940`/`c1ca50` marcam estouro por `bool`; `b1be50` não marca (desloca e perde os
-   bits altos) e aceita letras g–z como dígitos 16–35.
-8. **Overflow em comparador:** `41d970`, `830fa0`, `1d8340` devolvem a subtração; não trocar por `<`/`>`.
-9. **Aliasing:** `10f400`, `1105a0`, `110460` e `1101b0` leem e escrevem o mesmo buffer; incluir `src == dst`
-   e sobreposição parcial (com `dst` antes de `src` pode correr até o limite).
-10. **`cap - 1` sem guarda:** `1789a0` com cap 0; `1892b0` com n ≤ 0 lê antes do buffer.
-11. **Ponteiros para `.rdata`:** `10fda0`/`10fdb0`/`10fe20` devolvem a string vazia do exe com NULL; comparar
-    como "fora do buffer".
-12. **Retornos:** funções `bool` só definem `al`; `110500` devolve 64 bits.
-13. **6 argumentos:** `10f5e0` e `10f910`; 5: `c1d8b0`. Conferir o que o `gen.py` suporta.
+1. **Surrogate:** `10f100` and `10f5e0` do not reject a loose surrogate (3 bytes come out). `10f910` and `10f100` do not
+   behave like a strict encoder; do not use `std::codecvt`.
+2. **Old UTF-8:** up to 6 bytes. `10f100` replaces only > 7FFFFFFF with U+FFFD; `10f910` replaces > 10FFFF.
+3. **Unbounded read:** `1102e0` receives no size; `10f910` checks the lead length against the end,
+   but with `n` < 0 the end is the maximum. Buffer with slack.
+4. **Jump tables** inside `.text` (`10f5e0`, `10f910`, `1102e0`, `110980`): linear disassembly runs
+   over them.
+5. **IAT:** `10fcc0` (and therefore `10ef30`, `10f070`) calls `strncmp`; `c7437a`/`c74374`/`c74380`/`c74386`/
+   `c7438c`/`c74392` are thunks of `memmove`/`memcpy`/`strchr`/`strstr`/`memcmp`/`memset`. The runner needs
+   to fill in these entries. Compare only what the original uses from the return (sign of `memcmp`).
+6. **Division:** divisions by 10 and 1e9 are by multiplication. Real `div` by `base` in `c1c940`/`c1ca50`
+   (batch 2): base 0 crashes; generate only base ≥ 2.
+7. **Parse overflow:** `c1c940`/`c1ca50` mark overflow by `bool`; `b1be50` does not mark it (shifts and loses the
+   high bits) and accepts letters g–z as digits 16–35.
+8. **Overflow in comparator:** `41d970`, `830fa0`, `1d8340` return the subtraction; do not replace with `<`/`>`.
+9. **Aliasing:** `10f400`, `1105a0`, `110460` and `1101b0` read and write the same buffer; include `src == dst`
+   and partial overlap (with `dst` before `src` it may run up to the limit).
+10. **Unguarded `cap - 1`:** `1789a0` with cap 0; `1892b0` with n ≤ 0 reads before the buffer.
+11. **Pointers to `.rdata`:** `10fda0`/`10fdb0`/`10fe20` return the exe's empty string with NULL; compare
+    as "outside the buffer".
+12. **Returns:** `bool` functions only set `al`; `110500` returns 64 bits.
+13. **6 arguments:** `10f5e0` and `10f910`; 5: `c1d8b0`. Check what `gen.py` supports.
 
-## Estado (Fase 4)
+## State (Phase 4)
 
-- **[PROVA]** Dependem de locale da CRT: `10ff90`, `1100a0` (`isalnum`), `110c40` (`isspace`), `110d00`
+- **[PROOF]** Depend on the CRT locale: `10ff90`, `1100a0` (`isalnum`), `110c40` (`isspace`), `110d00`
   (`tolower`), `10f4a0`/`10efd0` (`_stricmp`/`_strnicmp`).
-- **[PROVA]** Conversão ANSI por Win32: `10f220`, `10f500`. Parse de float por CRT: `b1c4f0`, `c1c2e0`,
-  `189150`. Format por `vsprintf` ou chamada indireta: `1102a0`, `110d60`.
-- **[PROVA]** Comparadores que leem global: `3a82a0`, `7009b0`.
-- **Não achado [SUPOSIÇÃO]:** parse/format próprio de float, base64 e crc/adler fora da camada já barrada.
-  Só procurei por constante e vizinhança; isso não prova que não existem.
+- **[PROOF]** ANSI conversion by Win32: `10f220`, `10f500`. Float parse by CRT: `b1c4f0`, `c1c2e0`,
+  `189150`. Format by `vsprintf` or indirect call: `1102a0`, `110d60`.
+- **[PROOF]** Comparators that read a global: `3a82a0`, `7009b0`.
+- **Not found [ASSUMPTION]:** own float parse/format, base64 and crc/adler outside the already barred layer.
+  I only searched by constant and neighborhood; that does not prove they do not exist.
 
-## Lote 2 (ordem sugerida)
+## Batch 2 (suggested order)
 
-1. Caminhos (`10fda0`…`110b70`, `1105a0`): mesma biblioteca do LOTE1, gerador único.
-2. `ca6b80–ca7050` (string ASCII e UTF-8) e os comparadores.
-3. Format próprio (`b75280`–`b75ff0`, `c1b980`, `c1ba60`, `c1bfc0`).
-4. Parse inteiro (`c1c2b0`–`c1ca50`): pinar antes a assinatura (args na pilha).
-5. Antes de portar, confirmar se `c67520` e `c6e060–c6e1e0` são biblioteca de terceiros **[SUPOSIÇÃO]**
-   (parser de IP e X.509); se forem, ficam fora.
+1. Paths (`10fda0`…`110b70`, `1105a0`): same library as LOTE1, single generator.
+2. `ca6b80–ca7050` (ASCII and UTF-8 string) and the comparators.
+3. Own format (`b75280`–`b75ff0`, `c1b980`, `c1ba60`, `c1bfc0`).
+4. Integer parse (`c1c2b0`–`c1ca50`): pin the signature first (args on the stack).
+5. Before porting, confirm whether `c67520` and `c6e060–c6e1e0` are a third-party library **[ASSUMPTION]**
+   (IP and X.509 parser); if they are, they stay out.
 
-Não listados: a família de decodificação UTF-8 com estado (`b6e3d0–b6f300`, `c1b550–c1b710`; o `c1b830` já
-está portado) e as árvores (`113b10`, `113740`, `176a70`, `176cb0`), que pedem gerador de struct ligada.
+Not listed: the family of stateful UTF-8 decoding (`b6e3d0–b6f300`, `c1b550–c1b710`; `c1b830` is already
+ported) and the trees (`113b10`, `113740`, `176a70`, `176cb0`), which require a linked struct generator.

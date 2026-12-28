@@ -1,40 +1,40 @@
-# Fase 1 — Resumo das trilhas de enriquecimento (23/12/2026)
+# Phase 1 — Summary of the enrichment tracks (23/12/2026)
 
-Rodada em paralelo, em várias trilhas de análise estática.
-Ponto de partida do mapa (docs/F1-mapa.md): 59.680 funções, **41.378 em "não sei"**.
+Run in parallel, in several static analysis tracks.
+Map starting point (docs/F1-mapa.md): 59.680 functions, **41.378 "unknown"**.
 
-## O que cada trilha rendeu
+## What each track yielded
 
-| Trilha | Quem | Entrega | Reduz "não sei" (forte) | Hipótese |
+| Track | Who | Delivery | Reduces "unknown" (strong) | Hypothesis |
 |---|---|---|---:|---:|
-| M3a | — | 1.324 ações de UI (0x140035190) + globais de id | 0 funções* | — |
-| M3b | — | mensagens: opcode→tipo (242 tipos, 557/560 opcodes), dispatcher recv/send | **217** | +36 |
-| M2 | — | assinaturas runtime/biblioteca (CASC/curl/CRT/zlib/bzip2/FMOD/PCRE) | **288** | +5.267 |
-| M1 | — | grafo indireto (vtable/ponteiro) | **0 (negativo)** | — |
-| M4 | — | 12 grupos de subsistema + ordem da Fase 3 | agrupa | — |
+| M3a | — | 1.324 UI actions (0x140035190) + id globals | 0 functions* | — |
+| M3b | — | messages: opcode→type (242 types, 557/560 opcodes), recv/send dispatcher | **217** | +36 |
+| M2 | — | runtime/library signatures (CASC/curl/CRT/zlib/bzip2/FMOD/PCRE) | **288** | +5.267 |
+| M1 | — | indirect graph (vtable/pointer) | **0 (negative)** | — |
+| M4 | — | 12 subsystem groups + Phase 3 order | groups | — |
 
-*M3a nomeia 1.324 GLOBAIS de dado (não funções); valor de referência (vocabulário de UI), não corta o "não sei" de funções.
+*M3a names 1.324 data GLOBALS (not functions); reference value (UI vocabulary), does not cut the functions "unknown".
 
-## Leitura honesta
-- **Redução sólida (forte) do "não sei" de funções: ~505** (217 M3b + 288 M2). Com as hipóteses médias (grafo/vizinhança da M2 + M3b) seriam até ~5.800, mas MÉDIA é hipótese encadeada — não integrar como confirmado sem reconferir.
-- **M1 foi negativo e isso é informação:** arestas indiretas não reduzem o mapa (alvos já conhecidos; virtual já vem do RTTI). Fecha a questão de "faltam as chamadas por ponteiro".
-- **M4** dá a ordem de ataque da Fase 3: dados-serialização → memória → movimento → mapas → patch → itens → render → animação → rede → UI (os 3 primeiros são conferíveis no runner nativo).
+## Honest reading
+- **Solid (strong) reduction of the functions "unknown": ~505** (217 M3b + 288 M2). With the medium hypotheses (M2 graph/neighborhood + M3b) it would be up to ~5.800, but MEDIUM is a chained hypothesis — do not integrate as confirmed without rechecking.
+- **M1 was negative and that is information:** indirect edges do not reduce the map (targets already known; virtual already comes from RTTI). It closes the "the pointer calls are missing" question.
+- **M4** gives the Phase 3 attack order: data-serialization → memory → movement → maps → patch → items → render → animation → network → UI (the first 3 are checkable in the native runner).
 
-## Próxima alavanca (sugerida, não testada)
-12.475 funções sem evidência direta E sem chamador direto. Medir quais têm o endereço guardado em tabela ou carregado por
-`lea` (callbacks/tabelas de registro) e usar como ARESTA DE REFERÊNCIA — é o que M3a/M3b provaram funcionar em tabelas específicas.
-Essa é a trilha com maior retorno esperado para fechar a Fase 1.
+## Next lever (suggested, not tested)
+12.475 functions with no direct evidence AND no direct caller. Measure which have their address stored in a table or loaded by
+`lea` (callbacks/registration tables) and use it as a REFERENCE EDGE — this is what M3a/M3b proved to work in specific tables.
+This is the track with the highest expected return to close Phase 1.
 
-## Pendências antes de fechar a Fase 1 (régua Opção 1, mapa completo)
-- Reconferir as 5.267 hipóteses MÉDIA da M2 (amostra) antes de contar como biblioteca.
-- M3b: 325 casos de recepção fora do catálogo do Ghidra (a tabela de salto não foi seguida) e 16 nomes duplicados a desambiguar.
-- Rodar a alavanca de arestas de referência nas 12.475 sem chamador.
+## Pending items before closing Phase 1 (Option 1 bar, complete map)
+- Recheck the 5.267 MEDIUM hypotheses of M2 (sample) before counting them as library.
+- M3b: 325 receive cases outside the Ghidra catalog (the jump table was not followed) and 16 duplicate names to disambiguate.
+- Run the reference-edge lever on the 12.475 without a caller.
 
 ---
-## Atualização 23/12 (noite) — trilha de arestas de referência + verificação
-- **Arestas de referência:** 17.584/21.747 (80%) das sem-chamador ANCORADAS (tabela 13.817 + lea 4.228 + tail-call 708); 4.163 órfãs. Ver docs/F1-REF-arestas.md.
-- **nomeia-tab:** 3.523 funções nomeadas; tabelas grandes sem RTTI = inicializadores estáticos C++ (não dispatch).
-- **M2-verify:** hipóteses MÉDIA da M2 têm 81% de precisão. Reprocessar "protos do D3" (29%) e CRT(MS) (70%). Ver docs/F1-M2-verify.md.
-- **Correção do mapa:** OnlineService:: deixou de ser falso-protobuf → +628 funções do jogo recuperadas (gerado confirmado 8313→7687, jogo hipótese 1767→2395).
-- **M3b-fixups:** 325 "handlers" recv são blocos case do dispatcher (não funções); 16 nomes duplicados resolvidos. Ver docs/F1-M3b-fixups.md.
-- **CRÍTICO p/ fechar F1:** catálogo do Ghidra incompleto (~9.925 funclets + 472 alvos de tabela sem função definida) → próxima trilha = reanalisar/expandir o catálogo.
+## Update 23/12 (evening) — reference-edge track + verification
+- **Reference edges:** 17.584/21.747 (80%) of those without a caller ANCHORED (table 13.817 + lea 4.228 + tail-call 708); 4.163 orphans. See docs/F1-REF-arestas.md.
+- **nomeia-tab:** 3.523 functions named; large tables without RTTI = C++ static initializers (not dispatch).
+- **M2-verify:** M2 MEDIUM hypotheses have 81% precision. Reprocess "D3 protos" (29%) and CRT(MS) (70%). See docs/F1-M2-verify.md.
+- **Map fix:** OnlineService:: stopped being false protobuf → +628 game functions recovered (generated confirmed 8313→7687, game hypothesis 1767→2395).
+- **M3b-fixups:** 325 recv "handlers" are dispatcher case blocks (not functions); 16 duplicate names resolved. See docs/F1-M3b-fixups.md.
+- **CRITICAL to close F1:** Ghidra catalog incomplete (~9.925 funclets + 472 table targets without a defined function) → next track = reanalyze/expand the catalog.

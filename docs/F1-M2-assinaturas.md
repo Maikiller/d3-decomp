@@ -1,29 +1,29 @@
-# Fase 1 / M2 — Assinaturas de runtime/biblioteca (23/12)
+# Phase 1 / M2 — Runtime/library signatures (23/12)
 
-Tira do "não sei" funções que são runtime/biblioteca em C (sem RTTI). Ferramenta: `tools/f1_assinaturas.py` (precisa de capstone).
-Dados: `docs/data/f1-m2-assinaturas-runtime.csv` (5.555 endereços, todos "não sei" no mapa).
+Takes out of "unknown" the functions that are C runtime/library (without RTTI). Tool: `tools/f1_assinaturas.py` (needs capstone).
+Data: `docs/data/f1-m2-assinaturas-runtime.csv` (5.555 addresses, all "unknown" in the map).
 
-## Resultado
-5.555 classificadas — **288 confiança ALTA**, 5.267 MÉDIA (hipótese). Fontes da alta: 134 thunks de import, 104 strings internas, 50 nomes do Ghidra. Da média: 3.284 por grafo de chamadas, 1.919 por vizinhança de endereço.
+## Result
+5.555 classified — **288 HIGH confidence**, 5.267 MEDIUM (hypothesis). Sources of high: 134 import thunks, 104 internal strings, 50 Ghidra names. Of medium: 3.284 by call graph, 1.919 by address neighborhood.
 
-| Biblioteca | Alta | Total |
+| Library | High | Total |
 |---|---:|---:|
 | CASC/TACT | 60 | 553 | 
 | curl | 32 | 441 |
 | CRT (MS) | 108 | 178 |
 | zlib | 12 | 52 |
 | bzip2 | 10 | 42 |
-| thunks de API Windows | 54 | 54 |
+| Windows API thunks | 54 | 54 |
 | FMOD | 0 | 901 |
-| protos D3 / bgs-sdk (gerado) | 0 | ~3.000 |
+| D3 protos / bgs-sdk (generated) | 0 | ~3.000 |
 
-Erro medido (metade escondida): vizinhança 99,2%, grafo 97,1% — OTIMISTA (só funções já provadas).
+Measured error (half hidden): neighborhood 99,2%, graph 97,1% — OPTIMISTIC (only already proven functions).
 
-## Ressalvas — tratar MÉDIA como hipótese
-- Grafo encadeia hipótese sobre hipótese e não vê chamada indireta; é a maior parte das médias.
-- Já corrigido: CRT inflava 1.385 (muita coisa do jogo) → 178; CRT/STL não propagam mais por grafo.
-- CASC em 0x14071xxxx: strings NGDP na faixa do jogo — pode ser código do D3 que usa a lib; conferir antes de excluir.
-- "gerado"/bgs-sdk (≈3.000) não é runtime em C — já é coberto pela detecção de protobuf do mapa; filtrar por nome se quiser só o escopo real da M2.
-- Ponte 7814: `list_names` sem filtro travou ~20 min; evitar.
+## Caveats — treat MEDIUM as hypothesis
+- The graph chains hypothesis upon hypothesis and does not see indirect calls; it is most of the medium ones.
+- Already fixed: CRT inflated to 1.385 (a lot of game stuff) → 178; CRT/STL no longer propagate by graph.
+- CASC at 0x14071xxxx: NGDP strings in the game range — may be D3 code that uses the lib; check before excluding.
+- "generated"/bgs-sdk (≈3.000) is not C runtime — it is already covered by the map's protobuf detection; filter by name if you want only the real scope of M2.
+- Bridge 7814: `list_names` without a filter hung for ~20 min; avoid.
 
-Confiança: ALTA = integrável como biblioteca; MÉDIA = hipótese, não sobrescrever o mapa sem reconferir.
+Confidence: HIGH = can be integrated as library; MEDIUM = hypothesis, do not overwrite the map without rechecking.

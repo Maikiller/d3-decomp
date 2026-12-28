@@ -1,100 +1,100 @@
-# Fase 2 L2b: TypeDescriptor e harness das agregadas (D3 2.8.0 x64)
+# Phase 2 L2b: TypeDescriptor and harness of the aggregates (D3 2.8.0 x64)
 
-Só análise. Ponte 7812 não precisou ser usada: li o mesmo exe (`D3_280_x64.exe`, só leitura) com capstone, e testei um protótipo em processo Linux.
-**[PROVA]** = assembly, bytes ou execução. **[SUPOSIÇÃO]** = inferência. Campos: `l2b-desc.csv`.
+Analysis only. Bridge 7812 did not need to be used: I read the same exe (`D3_280_x64.exe`, read-only) with capstone, and tested a prototype in a Linux process.
+**[PROOF]** = assembly, bytes or execution. **[ASSUMPTION]** = inference. Fields: `l2b-desc.csv`.
 
-## Recomendação: caminho (a), instâncias reais
+## Recommendation: path (a), real instances
 
-Rodar os inicializadores originais no runner funciona. [PROVA] Não é preciso sintetizar descritores para as agregadas; sintético só para casos de borda.
-Isto substitui a recomendação (b) de `docs/F2-escopo-leitura-arquivo.md`.
+Running the original initializers in the runner works. [PROOF] There is no need to synthesize descriptors for the aggregates; synthetic only for edge cases.
+This replaces recommendation (b) of `docs/F2-escopo-leitura-arquivo.md`.
 
-| medida do protótipo | resultado |
+| prototype measurement | result |
 |---|---|
-| inicializadores chamados | 1.420, 0 falhas |
-| tipos compostos na lista / campos | 687 / 5.333 |
-| passe de `bits` (`+0x118` em todo campo) | 0 falhas |
-| structs sem array variável, cstring nem stub (`0x1406f7e30`, buffer aleatório) | 522 structs: 81.261 ok, 23.139 erro, 0 crash |
-| com ponteiros preparados (slot `+0x108` de cada tipo) | 650 structs: 46.435 ok, 18.565 erro, 0 crash |
-| excluídas | 35 com tipo stub, 2 por recursão acima de 16 níveis |
+| initializers called | 1.420, 0 failures |
+| composite types in the list / fields | 687 / 5.333 |
+| `bits` pass (`+0x118` on every field) | 0 failures |
+| structs without variable array, cstring or stub (`0x1406f7e30`, random buffer) | 522 structs: 81.261 ok, 23.139 error, 0 crash |
+| with prepared pointers (slot `+0x108` of each type) | 650 structs: 46.435 ok, 18.565 error, 0 crash |
+| excluded | 35 with stub type, 2 for recursion above 16 levels |
 
-Isso é teste de fumaça **dos originais**: ainda não há diferencial, porque as agregadas não foram decompiladas.
+This is a smoke test **of the originals**: there is no differential yet, because the aggregates have not been decompiled.
 
-## Layout [PROVA]
+## Layout [PROOF]
 
-- `0x140188d10(self,i)` = `self[+0x18] + i*0xC0`. Passo **0xC0** confirmado.
-- Instância primitiva (`DT_*`): 0x38 bytes, `vtable` e `nome`. Instância composta: `+0x18` campos, `+0x20` n, `+0x58` próximo.
-- `n` inclui a sentinela (`nome==NULL`). O `+0x10` de struct/variante (`0x140181c70`) devolve o `offset` da sentinela. `0x1406f7e30` percorre `n-1`; `0x1406f84f0` para na sentinela.
-- `+0x10` de FIXEDARRAY, VARIABLEARRAY, CSTRING, CHARARRAY e FLAG faz assert: **não podem ser tipo de elemento**.
+- `0x140188d10(self,i)` = `self[+0x18] + i*0xC0`. Stride **0xC0** confirmed.
+- Primitive instance (`DT_*`): 0x38 bytes, `vtable` and `nome`. Composite instance: `+0x18` fields, `+0x20` n, `+0x58` next.
+- `n` includes the sentinel (`nome==NULL`). The `+0x10` of struct/variant (`0x140181c70`) returns the sentinel's `offset`. `0x1406f7e30` walks `n-1`; `0x1406f84f0` stops at the sentinel.
+- `+0x10` of FIXEDARRAY, VARIABLEARRAY, CSTRING, CHARARRAY and FLAG asserts: **they cannot be an element type**.
 
-## Na imagem
+## In the image
 
-As instâncias existem em `.data`, mas incompletas: só `vtable` **base** (`XTypeDescriptor`, `0x140fce828`) e `nome`. Vtable derivada, `+0x18/+0x20` e os arrays de campos (BSS, zerados) só aparecem após os inicializadores. Os globais dos vetores (`0x14146e280..e2b0`) também são BSS. [PROVA]
+The instances exist in `.data`, but incomplete: only the **base** `vtable` (`XTypeDescriptor`, `0x140fce828`) and `nome`. Derived vtable, `+0x18/+0x20` and the field arrays (BSS, zeroed) only appear after the initializers. The vector globals (`0x14146e280..e2b0`) are also BSS. [PROOF]
 
-Exemplos (instâncias):
+Examples (instances):
 
-| tipo | instância |
+| type | instance |
 |---|---|
 | FIXEDARRAY / VARIABLEARRAY / CSTRING / OPTIONAL | `0x1413e0748` / `0780` / `07f0` / `0828` |
 | CHARARRAY / FLAG | `0x1413e05c0` / `06d8` |
-| Variant (única: `DspEffect`) | `0x1413f6180`, campos `0x1416ca6c0` |
-| struct `LevelArea` (tam. 40) | `0x1413fbea0`, campos `0x141707680`, init `0x14005af40` + `0x14005c1c0` |
+| Variant (only one: `DspEffect`) | `0x1413f6180`, fields `0x1416ca6c0` |
+| struct `LevelArea` (size 40) | `0x1413fbea0`, fields `0x141707680`, init `0x14005af40` + `0x14005c1c0` |
 
-## Inicializadores
+## Initializers
 
-Entradas do array `.CRT$XC` (`0x140fc2918..0x140fc6d10`), **na ordem do array**, filtradas por `work/ref/func-nomeadas-tab.csv` (está no checkout principal):
+Entries of the `.CRT$XC` array (`0x140fc2918..0x140fc6d10`), **in array order**, filtered by `work/ref/func-nomeadas-tab.csv` (it is in the main checkout):
 
-- nomes `reg_type_*`, `fields_*`, `init_VariantTypeDescriptor*`, `init_TypeDescriptorClass*`;
-- mais `0x14002d0a0`, `0x14002d0c0` (instâncias `0x14146f158/f190`, sem eles 18 campos ficam sem vtable);
-- mais `0x14004a860` (monta os campos da variante).
+- names `reg_type_*`, `fields_*`, `init_VariantTypeDescriptor*`, `init_TypeDescriptorClass*`;
+- plus `0x14002d0a0`, `0x14002d0c0` (instances `0x14146f158/f190`, without them 18 fields are left without a vtable);
+- plus `0x14004a860` (builds the variant fields).
 
-Depois, o passe que o jogo faz em `0x1408a60e0`: para cada tipo na lista `[0x14146f1d0]` (próximo em `+0x58`), para cada campo até a sentinela, chamar `0x140189820(campo)`. Sem ele `bits` fica 0.
+Then, the pass the game does at `0x1408a60e0`: for each type in the list `[0x14146f1d0]` (next at `+0x58`), for each field up to the sentinel, call `0x140189820(campo)`. Without it `bits` stays 0.
 
-Ambiente que o runner precisa fornecer (além do que `bits_runner` já faz):
+Environment the runner needs to provide (beyond what `bits_runner` already does):
 
-| item | motivo |
+| item | reason |
 |---|---|
-| mapear a imagem RWX (ou reproteger depois) | inicializadores escrevem em `.data`/BSS |
-| `0x140c71174` (atexit) → `ret 0` | CRT não inicializado |
-| `0x140c70ed4` / `0x140c70e68` (static init) → stubs: se `*g==0` grava -1; footer grava 1 | usam CRT |
-| `gs` apontando p/ TEB falso: `[gs:0x58]` → vetor TLS, época em `+0x60` = `INT32_MIN` | statics por thread |
-| `0x140170f40` (log) → stub | já existe |
+| map the image RWX (or re-protect afterwards) | initializers write to `.data`/BSS |
+| `0x140c71174` (atexit) → `ret 0` | CRT not initialized |
+| `0x140c70ed4` / `0x140c70e68` (static init) → stubs: if `*g==0` writes -1; footer writes 1 | they use CRT |
+| `gs` pointing to a fake TEB: `[gs:0x58]` → TLS vector, epoch at `+0x60` = `INT32_MIN` | per-thread statics |
+| `0x140170f40` (log) → stub | already exists |
 
-## Plano por agregada
+## Plan per aggregate
 
-Comum: inicializar uma vez; `out` e arenas nos **mesmos endereços** para original e nossa (snapshot, reset, comparar retorno, stream, `out` inteiro, arena e log). `out` começa idêntico e zerado ou com padrão.
+Common: initialize once; `out` and arenas at the **same addresses** for original and ours (snapshot, reset, compare return, stream, whole `out`, arena and log). `out` starts identical and zeroed or with a pattern.
 
-**Importante:** dentro da recursão as chamadas vão pela vtable, então "nossa agregada" chamaria folhas originais. Isso já valida a agregada. Para validar de ponta a ponta, gravar os ponteiros nossos (`ms_abi`) no slot `+0x108` das classes durante a rodada "nossa" e restaurar depois.
+**Important:** inside the recursion the calls go through the vtable, so "our aggregate" would call original leaves. That already validates the aggregate. To validate end to end, write our pointers (`ms_abi`) into slot `+0x108` of the classes during the "ours" round and restore afterwards.
 
-| função | dados reais disponíveis (campos) | preparar | bordas (mutar cópia do descritor) |
+| function | real data available (fields) | prepare | edges (mutate a copy of the descriptor) |
 |---|---|---|---|
-| `6f7e30` struct | 687 tipos | nada além dos ponteiros dos arrays internos | struct só com sentinela (`n=1`). `n=0` dá laço enorme: não testar |
-| `6f8090` fixo | 149 (13 com contagem no stream) | nada se elemento simples | contagem > max (ret 2), contagem negativa |
-| `6f82b0` opcional | 56 | `out+tam(E)` inicializado igual (falha de leitura usa o valor antigo) | stream curto |
-| `6f8370` var/cstring | 226 + 10 | `*(void**)out` = bloco de `256*tam(E)`, recursivo; SerializeData em `out+serialize_off` | contagem 0 e 255, stream curto |
-| `6f84f0` variante | 1 (`DspEffect`, 47 ramos, disc em `out+0`, tags 0..9) | gravar o discriminador em `out` antes | disc sem tag correspondente |
-| `6f7f60` char array | 107 | `out` >= `max_count` | `len >= max` (ret 2), `bits=32` com len negativo |
-| `6f8190` flag | 46 | `*out` com padrão aleatório | `flag_bit` 0..31 e >= 32 (bts usa mod 32) |
+| `6f7e30` struct | 687 types | nothing besides the pointers of the internal arrays | struct with only the sentinel (`n=1`). `n=0` gives a huge loop: do not test |
+| `6f8090` fixed | 149 (13 with count in the stream) | nothing if simple element | count > max (ret 2), negative count |
+| `6f82b0` optional | 56 | `out+tam(E)` initialized the same (read failure uses the old value) | short stream |
+| `6f8370` var/cstring | 226 + 10 | `*(void**)out` = block of `256*tam(E)`, recursive; SerializeData at `out+serialize_off` | count 0 and 255, short stream |
+| `6f84f0` variant | 1 (`DspEffect`, 47 branches, disc at `out+0`, tags 0..9) | write the discriminator into `out` beforehand | disc without a matching tag |
+| `6f7f60` char array | 107 | `out` >= `max_count` | `len >= max` (ret 2), `bits=32` with negative len |
+| `6f8190` flag | 46 | `*out` with random pattern | `flag_bit` 0..31 and >= 32 (bts uses mod 32) |
 
-No protótipo, para economizar arena, todos os elementos de um array variável compartilham os mesmos blocos filhos. Vale como está, pois os dois lados recebem o mesmo preparo.
+In the prototype, to save arena, all elements of a variable array share the same child blocks. It holds as is, since both sides receive the same preparation.
 
-## DT_FLAG e DT_CHARARRAY com CampoDesc sintético: **sim**
+## DT_FLAG and DT_CHARARRAY with synthetic CampoDesc: **yes**
 
-Não recursivas e ignoram `self`. [PROVA]
+Non-recursive and they ignore `self`. [PROOF]
 
-- FLAG: só `+0x60`.
-- CHARARRAY: `+0x4c` (bits) e `+0x44` (max).
+- FLAG: only `+0x60`.
+- CHARARRAY: `+0x4c` (bits) and `+0x44` (max).
 
-**Atenção:** `CampoDesc` em `include/d3priv/bits.hpp` tem `sizeof == 0x50`; FLAG lê em `+0x60` (e a variante em `+0x78`). A struct precisa crescer para `0xC0` (ajustar o `static_assert`).
+**Attention:** `CampoDesc` in `include/d3priv/bits.hpp` has `sizeof == 0x50`; FLAG reads at `+0x60` (and the variant at `+0x78`). The struct needs to grow to `0xC0` (adjust the `static_assert`).
 
-## Ordem sugerida
+## Suggested order
 
-1. `6f8190` e `6f7f60` (sintético, direto no `bits_runner`).
-2. Carregador de descritores reais no runner (o trecho de init do protótipo).
-3. `6f7e30`, `6f8090`, `6f82b0`; depois `6f8370` e `6f84f0`.
+1. `6f8190` and `6f7f60` (synthetic, directly in `bits_runner`).
+2. Real descriptor loader in the runner (the init section of the prototype).
+3. `6f7e30`, `6f8090`, `6f82b0`; then `6f8370` and `6f84f0`.
 
-## Limites e suposições
+## Limits and assumptions
 
-- Que o filtro de inicializadores cubra **todos** os tipos do jogo é [SUPOSIÇÃO]; cobre tudo que os 687 compostos referenciam.
-- Significado dos bits de `flags` além de `0x08/0x10/0x80`: não investigado.
-- 37 structs ficaram fora do teste (stubs e recursivas fundas).
-- `l2b-proto/proto.cpp`: protótipo descartável (mapeia, inicializa, despeja, fumaça). Lê `inits.txt` e `vt.txt` do diretório atual: lista acima e `endereço classe` de `work/rtti_vtables.json`.
+- That the initializer filter covers **all** the game's types is an [ASSUMPTION]; it covers everything the 687 composites reference.
+- Meaning of the `flags` bits beyond `0x08/0x10/0x80`: not investigated.
+- 37 structs were left out of the test (stubs and deeply recursive ones).
+- `l2b-proto/proto.cpp`: throwaway prototype (maps, initializes, dumps, smoke). Reads `inits.txt` and `vt.txt` from the current directory: the list above and `endereço classe` from `work/rtti_vtables.json`.

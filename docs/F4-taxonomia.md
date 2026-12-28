@@ -1,25 +1,25 @@
-# F4 — taxonomia de status (placar honesto)
+# F4 — status taxonomy (honest scoreboard)
 
-Vocabulário de `status` nos CSVs `docs/data/f4*.csv`, para separar decomp fiel de verdade
-do que é provisório ou biblioteca. Régua intacta (byte-exato no harness diferencial);
-o que muda é **o que conta no placar**.
+Vocabulary of `status` in the CSVs `docs/data/f4*.csv`, to separate truly faithful decomp
+from what is provisional or library. The bar is intact (byte-exact in the differential harness);
+what changes is **what counts in the scoreboard**.
 
-| status | conta? | significado |
+| status | counts? | meaning |
 |---|---|---|
-| `feito` | **sim (fiel)** | reimpl portável byte-exata, legível, 0-dif nas 3 sementes |
-| `feito-translit` | não (provisório) | byte-exato mas transliterado disasm→C++ por script (ilegível / sem semântica). Andaime: prova bounds+comportamento; **reescrever à mão** quando passarmos pelo subsistema com o laço de pseudocódigo |
-| `biblioteca` | não | terceiros (LZMA/7-zip, zlib, CRT…). Política de fronteira: **linkar, não decompilar**. Reimpl mantida só como referência |
-| `pulado` | não | não reimplementada (recursiva/grande/sem contrato claro); nota no CSV |
-| `pendente` | não | não tentada ainda |
+| `feito` | **yes (faithful)** | byte-exact portable reimpl, readable, 0-diff on the 3 seeds |
+| `feito-translit` | no (provisional) | byte-exact but transliterated disasm→C++ by script (unreadable / without semantics). Scaffolding: proves bounds+behavior; **rewrite by hand** when we go through the subsystem with the pseudocode loop |
+| `biblioteca` | no | third parties (LZMA/7-zip, zlib, CRT…). Boundary policy: **link, do not decompile**. Reimpl kept only as reference |
+| `pulado` | no | not reimplemented (recursive/large/without a clear contract); note in the CSV |
+| `pendente` | no | not attempted yet |
 
-## Tags na nota (não mudam o status)
-- `le-global-runtime` — a função lê um ponteiro **global populado em runtime** (não tabela const).
-  O 0-dif prova que a lógica é fiel para qualquer memória apontada; o global só precisa estar
-  populado quando religarmos no binário. Dependência, não defeito.
-- `dom-restrito` — 0-dif validado num **domínio** (ex.: mês 0–11, N múltiplo de 16). Fiel **se**
-  a restrição for o contrato real do chamador. ~18 funções; a maioria é contrato legítimo.
-  Candidatas a re-teste de domínio amplo se a régua exigir.
+## Tags in the note (do not change the status)
+- `le-global-runtime` — the function reads a **global pointer populated at runtime** (not a const table).
+  The 0-diff proves that the logic is faithful for any memory pointed to; the global only needs to be
+  populated when we reconnect it in the binary. A dependency, not a defect.
+- `dom-restrito` — 0-diff validated on a **domain** (e.g. month 0–11, N a multiple of 16). Faithful **if**
+  the restriction is the caller's real contract. ~18 functions; most are a legitimate contract.
+  Candidates for a wide-domain re-test if the bar requires it.
 
-## Placar (HEAD pós-reclassificação)
-- **669 `feito`** (fiel limpo) · 26 `feito-translit` · 5 `biblioteca` · 27 `pulado` · 210 `pendente`
-- Produção bruta da onda: 700 → **669 fiéis** após tirar lib (5) e translit (26).
+## Scoreboard (HEAD post-reclassification)
+- **669 `feito`** (cleanly faithful) · 26 `feito-translit` · 5 `biblioteca` · 27 `pulado` · 210 `pendente`
+- Gross output of the wave: 700 → **669 faithful** after removing lib (5) and translit (26).

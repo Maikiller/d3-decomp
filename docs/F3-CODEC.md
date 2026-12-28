@@ -1,20 +1,20 @@
-# Fase 3, frente codec (`0xa00000-0xa10000`)
+# Phase 3, codec front (`0xa00000-0xa10000`)
 
-Binario `D3_280_x64.exe`. Enderecos sem o prefixo `0x140`.
+Binary `D3_280_x64.exe`. Addresses without the `0x140` prefix.
 
-## Veredito
-**28 funcoes portadas, 28 com 0 diferencas** nas seeds 1, 2 e 0x5eed1234 (N=300000 + 150000 extremos = 450000 casos
-por funcao e por seed).
+## Verdict
+**28 functions ported, 28 with 0 differences** on seeds 1, 2 and 0x5eed1234 (N=300000 + 150000 extremes = 450000 cases
+per function and per seed).
 
-**Atencao (decisao do orquestrador):** 26 das 28 sao o **PCRE 8.x** embutido no exe (8 bits, UTF-8, UCP), ou seja,
-**middleware de terceiros**, que o briefing manda excluir em geral. Portei porque a frente pedida e "regex/codec" e a
-faixa quase so tem isso. Se nao contar para o projeto, descartar as `pcre_*`; sobram `a04300` e `a04390`.
+**Attention (orchestrator's decision):** 26 of the 28 are the **PCRE 8.x** embedded in the exe (8 bits, UTF-8, UCP), that is,
+**third-party middleware**, which the briefing says to exclude in general. I ported it because the requested front is "regex/codec" and the
+range has almost nothing else. If it does not count for the project, discard the `pcre_*`; `a04300` and `a04390` remain.
 
-## Arquivos
-`include/d3priv/codec.hpp`, `src/portable/codec.cpp`, `tools/codec_runner.cpp` (CMakeLists nao mudou).
+## Files
+`include/d3priv/codec.hpp`, `src/portable/codec.cpp`, `tools/codec_runner.cpp` (CMakeLists did not change).
 
-## Funcoes (difs nas seeds 1/2/0x5eed1234)
-| RVA | nome | assinatura | difs |
+## Functions (diffs on seeds 1/2/0x5eed1234)
+| RVA | name | signature | diffs |
 |---|---|---|---|
 | `a04300` | `campo_f8_recebe_5` | `void(void*)` | 0/0/0 |
 | `a04390` | `base64_decodifica` | `u8(u8* out,u64* outlen,const u8* in,u64 n)` | 0/0/0 |
@@ -45,32 +45,32 @@ faixa quase so tem isso. Se nao contar para o projeto, descartar as `pcre_*`; so
 | `a0e010` | `pcre_is_startline` | `int(code,mapa,cd,atomicos,em_assert)` | 0/0/0 |
 | `a0eed0` | `pcre_read_repeat_counts` | `const u8*(p,int* min,int* max,int* err)` | 0/0/0 |
 
-Nomes e semantica sao [SUPOSICAO] (correspondencia com o PCRE pelo assembly); o comportamento e [PROVA] no diferencial.
-As tabelas `.rdata` (tamanhos de opcode, UCD, escapes, UTT, base64) entram por `PcreTab`, apontando para o exe mapeado:
-usar a lib fora do harness exige fornecer essas tabelas.
+Names and semantics are [ASSUMPTION] (correspondence with PCRE by the assembly); the behavior is [PROOF] in the differential.
+The `.rdata` tables (opcode sizes, UCD, escapes, UTT, base64) come in through `PcreTab`, pointing to the mapped exe:
+using the lib outside the harness requires providing these tables.
 
-## Sensibilidade
-Um mutante por funcao (aplicado no fonte e revertido): **28 de 28 acusados**. Na 1a rodada passaram 2:
-`could_be_empty_branch` (o gerador nunca produzia grupo com link 0; corrigido) e `is_startline` (mutante quase
-equivalente; trocado).
+## Sensitivity
+One mutant per function (applied to the source and reverted): **28 of 28 flagged**. In the 1st round 2 got through:
+`could_be_empty_branch` (the generator never produced a group with link 0; fixed) and `is_startline` (almost
+equivalent mutant; replaced).
 
-## Limites
-- O bytecode vem de um gerador proprio (estruturalmente valido), nao do `pcre_compile` real.
-- `add_not_list_to_class` com UTF + caseless percorre ate 0x10ffff: amostrado em ~1/1500 dos casos desse tipo.
-  Lista vazia nao e testada (sairia da tabela UCD; o PCRE nao a passa).
-- `add_to_class`: faixas de ate 600 codigos.
-- `get_chr_property_list`: o ramo de lista de caixa com mais de 6 entradas e inalcancavel com a tabela real (nao testado).
-- memcpy/memmove/memcmp da IAT sao os do host, iguais nos dois lados.
+## Limits
+- The bytecode comes from a generator of our own (structurally valid), not from the real `pcre_compile`.
+- `add_not_list_to_class` with UTF + caseless walks up to 0x10ffff: sampled in ~1/1500 of the cases of that type.
+  Empty list is not tested (it would leave the UCD table; PCRE does not pass it).
+- `add_to_class`: ranges of up to 600 codes.
+- `get_chr_property_list`: the branch of the case list with more than 6 entries is unreachable with the real table (not tested).
+- memcpy/memmove/memcmp from the IAT are the host's, equal on both sides.
 
-## Puladas / excluidas
-- `a044b0` (base64 encode): ja portada em `util_a` (dedup).
-- `a047f0`, `a05080`, `a04660`, `a04770`: SHA-1 (hash criptografico), excluidas.
-- `a06a00` (compare_opcodes, 981 instr.) e `a05940` (auto_possessify, depende dela): puras pelo fecho, **nao portadas**
-  (porte grande, gerador proprio); candidatas a um lote futuro.
-- Demais da faixa (`a01a70`, `a023c0`, `a02940`, `a029e0`, `a03a80`, `a04220`, `a04310`, `a06900`, `a077a0`, `a0c0e0`,
-  `a0cbb0`, `a0e250`, `a0e280`, `a0ef80`): impuras (chamada indireta, TLS, import ou `.data`).
+## Skipped / excluded
+- `a044b0` (base64 encode): already ported in `util_a` (dedup).
+- `a047f0`, `a05080`, `a04660`, `a04770`: SHA-1 (cryptographic hash), excluded.
+- `a06a00` (compare_opcodes, 981 instr.) and `a05940` (auto_possessify, depends on it): pure by closure, **not ported**
+  (large port, own generator); candidates for a future batch.
+- The others of the range (`a01a70`, `a023c0`, `a02940`, `a029e0`, `a03a80`, `a04220`, `a04310`, `a06900`, `a077a0`, `a0c0e0`,
+  `a0cbb0`, `a0e250`, `a0e280`, `a0ef80`): impure (indirect call, TLS, import or `.data`).
 
-## Reproduzir
+## Reproduce
 ```
 cmake -S . -B bld3b -DCMAKE_BUILD_TYPE=Release && cmake --build bld3b --target codec_runner
 for s in 1 2 0x5eed1234; do ./bld3b/codec_runner D3_280_x64.exe --seed $s; done

@@ -1,29 +1,29 @@
-# Tabelas de ponteiros sem RTTI — o que despacham
+# Pointer tables without RTTI — what they dispatch
 
-Alvo: `D3_280_x64.exe` (sha256 753d5f79…). Análise estática (capstone sobre bytes lidos pela análise estática; decompilação Ghidra para os consumidores).
+Target: `D3_280_x64.exe` (sha256 753d5f79…). Static analysis (capstone over bytes read by static analysis; Ghidra decompilation for the consumers).
 
-## Resultado
-3523 funções com nome em `func-nomeadas-tab.csv`: **2252 forte**, **1271 hipótese**.
-Das hipóteses, 826 são nomes **genéricos** (`dyn_init_*` e seus `atexit_`), que só dizem o papel da função. Nomes com conteúdo: 2697.
-1207 linhas são destrutores registrados por `atexit`: não estão na tabela, e as colunas `tabela`/`indice` são as do inicializador que os registra.
+## Result
+3523 functions with a name in `func-nomeadas-tab.csv`: **2252 strong**, **1271 hypothesis**.
+Of the hypotheses, 826 are **generic** names (`dyn_init_*` and their `atexit_`), which only tell the function's role. Names with content: 2697.
+1207 rows are destructors registered by `atexit`: they are not in the table, and the `tabela`/`indice` columns are those of the initializer that registers them.
 
-## 1. 0x140fc4f08, 0x140fc3c80, 0x140fc5d30 e vizinhas: array `.CRT$XC` (inicializadores estáticos C++)
-**Não são tabelas de dispatch.** A hipótese do briefing está refutada.
+## 1. 0x140fc4f08, 0x140fc3c80, 0x140fc5d30 and neighbors: `.CRT$XC` array (C++ static initializers)
+**They are not dispatch tables.** The briefing's hypothesis is refuted.
 
-**Prova:** `__scrt_common_main_seh` (`0x140c71270`) chama `_initterm(&DAT_140fc2918, &DAT_140fc6d10)`. O `refscan` partiu esse array único em 85 "tabelas", quebrando nos nulos e nas entradas fora do catálogo. Todo ponteiro não nulo do intervalo (2174) é chamado uma vez, em ordem, antes do WinMain. Não há índice que mapeie para nomes.
-(`_initterm_e(0x140fc6d38, 0x140fc6d50)` é o array de inicializadores C.)
+**Proof:** `__scrt_common_main_seh` (`0x140c71270`) calls `_initterm(&DAT_140fc2918, &DAT_140fc6d10)`. `refscan` split this single array into 85 "tables", breaking at nulls and at entries outside the catalog. Every non-null pointer of the interval (2174) is called once, in order, before WinMain. There is no index that maps to names.
+(`_initterm_e(0x140fc6d38, 0x140fc6d50)` is the C initializer array.)
 
-**O que os inicializadores fazem**
-- **686 registram um `ComplexTypeDescriptor`** (vtable `0x140fce978`, confirmada por RTTI). O nome da struct é a string estática em `objeto+8`; `+0x18` aponta para o array de campos; `+0x20` é o número de entradas. Nome: `reg_type_<Struct>`.
-- **686 montam o array de campos** de cada uma dessas structs (entradas de 0xC0 bytes, via `0x1401895e0` e variantes). A ligação é pelo endereço do array. Nome: `fields_<Struct>`.
-  Conferência: em 534 o número de chamadas de construtor é igual a `n`; em 152 é menor (o resto seria preenchido inline: suposição); em nenhum é maior, e nenhuma escrita sai de `[F, F+n*0xC0)`.
-- Os tipos primitivos gravam vtables RTTI `TypeDescriptorClass_DT_*`: `reg_type_DT_*`.
-- Os demais recebem `init_<1ª string>` (hipótese), `init_<classe RTTI>_<global>` (forte) ou `dyn_init_<n>` (genérico).
-- Os `init_ui_*` chamam `0x14017da10` com strings `UI_*`; o M3 já cobre as ações de UI, e o nome daqui é só a 1ª string.
+**What the initializers do**
+- **686 register a `ComplexTypeDescriptor`** (vtable `0x140fce978`, confirmed by RTTI). The struct name is the static string at `objeto+8`; `+0x18` points to the field array; `+0x20` is the number of entries. Name: `reg_type_<Struct>`.
+- **686 build the field array** of each of these structs (entries of 0xC0 bytes, via `0x1401895e0` and variants). The link is by the array address. Name: `fields_<Struct>`.
+  Check: in 534 the number of constructor calls equals `n`; in 152 it is smaller (the rest would be filled inline: assumption); in none is it larger, and no write leaves `[F, F+n*0xC0)`.
+- The primitive types write RTTI vtables `TypeDescriptorClass_DT_*`: `reg_type_DT_*`.
+- The others get `init_<1ª string>` (hypothesis), `init_<classe RTTI>_<global>` (strong) or `dyn_init_<n>` (generic).
+- The `init_ui_*` call `0x14017da10` with `UI_*` strings; M3 already covers the UI actions, and the name here is only the 1st string.
 
-Maiores fatias (contagem de linhas do CSV por fatia):
+Largest slices (count of CSV rows per slice):
 
-| tabela | entradas | reg_type | fields | init_ | genérico | atexit (fora da tabela) |
+| table | entries | reg_type | fields | init_ | generic | atexit (outside the table) |
 |---|---|---|---|---|---|---|
 | `0x140fc4f08` | 320 | 160 | 160 | 0 | 0 | 160 |
 | `0x140fc3c80` | 192 | 95 | 95 | 2 | 0 | 97 |
@@ -38,30 +38,30 @@ Maiores fatias (contagem de linhas do CSV por fatia):
 | `0x140fc5ab0` | 55 | 3 | 3 | 0 | 49 | 52 |
 | `0x140fc4520` | 52 | 25 | 25 | 0 | 2 | 26 |
 
-Método dos nomes: interpretação linear de cada inicializador (constantes, gravações globais, chamadas). Desvios condicionais não são seguidos; são raros (38 funções).
+Naming method: linear interpretation of each initializer (constants, global writes, calls). Conditional branches are not followed; they are rare (38 functions).
 
-## 2. 0x1411b9d48 / 0x1411b9e30 / 0x1411b9f58: kernels escolhidos por CPUID
-Consumidor `0x140109820` (também é um inicializador): copia um de três blocos de 40 qwords para `0x141841f50`: `0x1411b9e10` (AVX), `0x1411b9cd0` (SSE) ou `0x1411b9f50` (sem SSE). O slot 0 (0x10/0x10/0x4) não é ponteiro.
-**Prova:** seleção e cópia. **Suposição:** serem rotinas DSP do FMOD (há strings `fmod_codec.cpp` por perto). Nome `kern_<variantes>_s<slot>`: o "forte" vale só para variante e slot.
+## 2. 0x1411b9d48 / 0x1411b9e30 / 0x1411b9f58: kernels chosen by CPUID
+Consumer `0x140109820` (also an initializer): copies one of three blocks of 40 qwords to `0x141841f50`: `0x1411b9e10` (AVX), `0x1411b9cd0` (SSE) or `0x1411b9f50` (no SSE). Slot 0 (0x10/0x10/0x4) is not a pointer.
+**Proof:** selection and copy. **Assumption:** that they are FMOD DSP routines (there are `fmod_codec.cpp` strings nearby). Name `kern_<variantes>_s<slot>`: "strong" applies only to variant and slot.
 
-## 3. 0x14118b1b0 e 0x14118e500/0x14118e550: libcurl `struct Curl_ssl`
-Structs `multi` (`0x14118b190`, comparada em `0x140c3aab0`) e `schannel` (`0x14118e4e0`, apontada por `0x141414940` e `0x141414a30`).
-**Prova:** strings `multi`/`schannel`, `curl 8.4.0` no binário, e o layout de `lib/vtls/vtls_int.h` da tag curl-8_4_0 encaixa (nulos em `attach_data`/`detach_data`). Nomes dos campos = forte. Stubs genéricos compartilhados (`0x140113ee0`, `0x140113ef0`, `0x140113190`, `0x1401857e0`, `0x140181b60`) não foram nomeados.
+## 3. 0x14118b1b0 and 0x14118e500/0x14118e550: libcurl `struct Curl_ssl`
+`multi` structs (`0x14118b190`, compared at `0x140c3aab0`) and `schannel` (`0x14118e4e0`, pointed to by `0x141414940` and `0x141414a30`).
+**Proof:** `multi`/`schannel` strings, `curl 8.4.0` in the binary, and the layout of `lib/vtls/vtls_int.h` of tag curl-8_4_0 fits (nulls in `attach_data`/`detach_data`). Field names = strong. Shared generic stubs (`0x140113ee0`, `0x140113ef0`, `0x140113190`, `0x1401857e0`, `0x140181b60`) were not named.
 
-## 4. 0x1413de050: stubs de ligação tardia
-`0x140119040`/`0x1401190a0` chamam `0x14011d430` (testa a versão do Windows) e saltam pelo próprio slot, que `0x14011d430` regrava com a implementação escolhida. `0x140119100` repete nos slots 2 a 33. **Suposição:** primitivas de `Blizzard::Thread` (strings vizinhas).
-`0x1413de170` e `0x1413de800` contêm só o stub `0x140113ef0` repetido (consumidores: `0x140119100` para a primeira; a segunda não foi analisada). Nada a nomear.
+## 4. 0x1413de050: late-binding stubs
+`0x140119040`/`0x1401190a0` call `0x14011d430` (tests the Windows version) and jump through their own slot, which `0x14011d430` rewrites with the chosen implementation. `0x140119100` repeats this in slots 2 to 33. **Assumption:** `Blizzard::Thread` primitives (neighboring strings).
+`0x1413de170` and `0x1413de800` contain only the stub `0x140113ef0` repeated (consumers: `0x140119100` for the first; the second was not analyzed). Nothing to name.
 
-## 5. Sem prova suficiente (nome por índice, hipótese)
-- `0x1411c3178`, `0x1411d3608`: provável FreeType (strings BDF/PCF e `sfnt-table`/`tt-cmaps` por perto).
-- `0x1411b9468`: provável FMOD (`fmod_profile.cpp`).
-- `0x1411fdae8`: parte de um grupo de tabelas apontadas por `0x1411f55b8..`; biblioteca não identificada.
+## 5. Without enough proof (name by index, hypothesis)
+- `0x1411c3178`, `0x1411d3608`: probably FreeType (BDF/PCF and `sfnt-table`/`tt-cmaps` strings nearby).
+- `0x1411b9468`: probably FMOD (`fmod_profile.cpp`).
+- `0x1411fdae8`: part of a group of tables pointed to by `0x1411f55b8..`; library not identified.
 
-## Não coberto
-As demais tabelas sem RTTI fora do `.CRT$XC` (1474 linhas no CSV original contando as acima; 1077 têm 1 entrada só) não foram analisadas uma a uma.
+## Not covered
+The other tables without RTTI outside `.CRT$XC` (1474 rows in the original CSV counting the ones above; 1077 have only 1 entry) were not analyzed one by one.
 
-## Ressalva sobre o catálogo
-472 endereços do CSV não são inícios de função em `ghidra.txt`: são inicializadores e destrutores de `atexit` que o catálogo não lista (os inicializadores são funções de fato, pois `_initterm` os chama). Quem importar o CSV pelo catálogo precisa criar essas funções antes.
+## Caveat about the catalog
+472 addresses of the CSV are not function starts in `ghidra.txt`: they are initializers and `atexit` destructors that the catalog does not list (the initializers are in fact functions, since `_initterm` calls them). Anyone importing the CSV through the catalog needs to create these functions first.
 
-## Reproduzir
-Em `work/ref/`, com a ponte em 7813: `python3 dump.py && python3 nomeia.py && python3 extra.py && python3 md.py`. `nomeia.py`/`extra.py` leem os CSVs de `work/ref/` e o catálogo `work/ghidra.txt`.
+## Reproduce
+In `work/ref/`, with the bridge on 7813: `python3 dump.py && python3 nomeia.py && python3 extra.py && python3 md.py`. `nomeia.py`/`extra.py` read the CSVs from `work/ref/` and the catalog `work/ghidra.txt`.

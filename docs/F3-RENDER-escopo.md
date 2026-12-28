@@ -1,110 +1,110 @@
-# Fase 3 — escopo das folhas puras de render-math / cor / util (só análise)
+# Phase 3 — scope of the pure render-math / color / util leaves (analysis only)
 
-Data: 2026-12-24. Binário `D3_280_x64.exe`, sha256 `753d5f79…dd23cc4` (o do `/estado` da análise estática).
-Lista completa: `rnd-puras.csv` (67 linhas). Endereços abaixo sem o prefixo `0x140`.
+Date: 2026-12-24. Binary `D3_280_x64.exe`, sha256 `753d5f79…dd23cc4` (the one in the static analysis `/estado`).
+Full list: `rnd-puras.csv` (67 rows). Addresses below without the `0x140` prefix.
 
-## Método
+## Method
 
-- **[PROVA]** Análise direto no exe (só leitura) com `.pdata` + capstone, o mesmo método do escopo de colisão.
-  Da análise estática usei só o `/estado` (`pronto`); não pedi pseudo-código, então não há nenhum aqui.
-- Varredura de pureza pelo fecho de chamadas diretas: 58.963 funções alcançadas, 6.328 sem marca de impureza,
-  5.797 delas com mais de 8 bytes e fora do que o código já cita.
-- Candidatas filtradas por constantes (cor, quantização), instruções de float e deslocamentos, depois leitura
-  do assembly.
-- **[PROVA]** Os grupos `render-d3d` e `utilitarios-comuns` de `f1-m4-grupos-jogo.csv` renderam só 25 puras pela
-  varredura, quase todas acessoras ou hash, sem float. A matemática de render está em funções sem grupo.
-- Excluídas as já portadas pelos endereços `0x140…` citados em `src/`, `include/`, `tools/`, `tests/`, `config/`.
-- **Limites:** não li as 5.797 uma a uma. Nomes e semântica são **[SUPOSIÇÃO]** deduzida das contas. As linhas
-  marcadas "não lida" ou "a pinar" não têm assinatura confirmada.
+- **[PROOF]** Analysis directly on the exe (read-only) with `.pdata` + capstone, the same method as the collision scope.
+  From the static analysis I used only `/estado` (`pronto`); I did not request pseudocode, so there is none here.
+- Purity sweep by direct call closure: 58.963 functions reached, 6.328 without an impurity mark,
+  5.797 of them with more than 8 bytes and outside what the code already cites.
+- Candidates filtered by constants (color, quantization), float instructions and shifts, then reading
+  of the assembly.
+- **[PROOF]** The `render-d3d` and `utilitarios-comuns` groups of `f1-m4-grupos-jogo.csv` yielded only 25 pure ones from the
+  sweep, almost all accessors or hashes, without float. The render math is in functions without a group.
+- Excluded the already ported ones by the `0x140…` addresses cited in `src/`, `include/`, `tools/`, `tests/`, `config/`.
+- **Limits:** I did not read the 5.797 one by one. Names and semantics are an **[ASSUMPTION]** deduced from the math. Rows
+  marked "não lida" or "a pinar" do not have a confirmed signature.
 
-## Contagem
+## Count
 
-| Classe | Qtde |
+| Class | Count |
 |---|---|
-| pura, LOTE1 | 20 |
-| pura, lote 2 / outras | 37 |
-| estado (amostra) | 10 |
+| pure, LOTE1 | 20 |
+| pure, batch 2 / others | 37 |
+| state (sample) | 10 |
 
-## O que não achei
+## What I did not find
 
-**[PROVA, só para funções com essas constantes]** Não apareceu função isolada de RGB↔HSV, sRGB/gamma,
-565, 101010, morton/z-order, nem extração de planos de frustum a partir de VP. A busca por 2,2 / 0,4545 / 2,4 /
-12,92 não achou nada em funções de até 700 bytes. **[SUPOSIÇÃO]** Esse trabalho está nos shaders, inline em
-funções grandes ou em biblioteca. A busca por constante não prova que não existe.
+**[PROOF, only for functions with these constants]** No isolated function appeared for RGB↔HSV, sRGB/gamma,
+565, 101010, morton/z-order, nor frustum plane extraction from VP. The search for 2,2 / 0,4545 / 2,4 /
+12,92 found nothing in functions of up to 700 bytes. **[ASSUMPTION]** This work is in the shaders, inline in
+large functions or in a library. A search by constant does not prove it does not exist.
 
 ## LOTE1 (20)
 
-| Família | Funções | Gerador |
+| Family | Functions | Generator |
 |---|---|---|
-| Projeção e view (3) | `18d160` ortho, `18d1f0` perspectiva, `18d2b0` look-at | G-proj, G-lookat |
-| Matriz (6) | `18acb0` → `18a990`, `18a420`; `18ad60`; `e43340`; `18c940` | G-mat, G-mat-rigida, G-eixo-angulo |
-| Pack / cor / UV (3) | `5a1ad0`, `4fd8b0`, `396900` | G-pack, G-u8x4, G-ret-textura |
-| Atenuação e intensidade (3) | `5a0130` → `59fd00`; `4d0a50` | G-ponto-raio, G-fator |
-| Util numérica (5) | `34aed0`, `83a550`, `276320`, `e708d0`, `1d1950` | G-unit, G-intervalo, G-div, angulo, G-ray |
+| Projection and view (3) | `18d160` ortho, `18d1f0` perspective, `18d2b0` look-at | G-proj, G-lookat |
+| Matrix (6) | `18acb0` → `18a990`, `18a420`; `18ad60`; `e43340`; `18c940` | G-mat, G-mat-rigida, G-eixo-angulo |
+| Pack / color / UV (3) | `5a1ad0`, `4fd8b0`, `396900` | G-pack, G-u8x4, G-ret-textura |
+| Attenuation and intensity (3) | `5a0130` → `59fd00`; `4d0a50` | G-ponto-raio, G-fator |
+| Numeric util (5) | `34aed0`, `83a550`, `276320`, `e708d0`, `1d1950` | G-unit, G-intervalo, G-div, angle, G-ray |
 
-Ordem: util → pack → `18acb0` e matrizes → `18d160`/`18d2b0` → atenuação → `18d1f0` e `18c940` (precisam de
-preparo no runner).
+Order: util → pack → `18acb0` and matrices → `18d160`/`18d2b0` → attenuation → `18d1f0` and `18c940` (need
+preparation in the runner).
 
-`18ad60`, `18acb0`, `18a990` e `18a420` já constavam como puras em `f3-anim-puras.csv` (lote 2) e não foram
-portadas.
+`18ad60`, `18acb0`, `18a990` and `18a420` were already listed as pure in `f3-anim-puras.csv` (batch 2) and were not
+ported.
 
-## Geradores
+## Generators
 
-Misturar ~80% dirigido e ~20% bits brutos, como na colisão.
+Mix ~80% directed and ~20% raw bits, as in collision.
 
-- **G-proj:** h e fovy plausíveis (fovy em (0,1; 3,0)), aspecto 0,5–2,5, zn 0,1–10, zf = zn + 1–1e4;
-  `lh` 0 e 1; 5% com zn = zf ou h = 0.
-- **G-lookat:** olho em ±1000; dir e cima unitários ou não; 10% paralelos ou nulos (ramos de 1e-6).
-- **G-mat:** elementos em ±10; identidade; singulares (linha repetida); `out` sobreposto a `a`/`b` em `18ad60`.
-- **G-mat-rigida:** quat unitário → 3x3 + translação, última coluna 0,0,0,1; buffers alinhados em 16.
-- **G-eixo-angulo:** eixo unitário, ângulo em ±4π, e |ang/2| em torno de 0,000122 (atalho do sincos).
-- **G-pack:** componentes em [-1,5; 1,5], mais ±1, ±0, NaN e inf.
-- **G-u8x4:** quatro u8 com 0 e 255 frequentes e empates.
-- **G-ret-textura:** larg/alt 1–8192 (5% zero), retângulo com x1 < x0 também.
-- **G-ponto-raio:** distância em torno de 155 e 160.
-- **G-fator:** tipo em {0, 6, 7, 8, 9}; f em [-0,1; 1,1] e em torno de 1e-6, 0,999999 e k/255.
-- **G-unit / G-intervalo / G-div:** fronteiras exatas 0,5 e 0,9; a≈b; b em torno de 1e-6, negativo, zero.
-- **angulo / G-ray:** os quatro quadrantes, |y/x| ≈ 1, x = 0; pontos coincidentes.
+- **G-proj:** plausible h and fovy (fovy in (0,1; 3,0)), aspect 0,5–2,5, zn 0,1–10, zf = zn + 1–1e4;
+  `lh` 0 and 1; 5% with zn = zf or h = 0.
+- **G-lookat:** eye in ±1000; dir and up unit or not; 10% parallel or null (1e-6 branches).
+- **G-mat:** elements in ±10; identity; singular (repeated row); `out` overlapping `a`/`b` in `18ad60`.
+- **G-mat-rigida:** unit quat → 3x3 + translation, last column 0,0,0,1; buffers aligned to 16.
+- **G-eixo-angulo:** unit axis, angle in ±4π, and |ang/2| around 0,000122 (sincos shortcut).
+- **G-pack:** components in [-1,5; 1,5], plus ±1, ±0, NaN and inf.
+- **G-u8x4:** four u8 with frequent 0 and 255 and ties.
+- **G-ret-textura:** width/height 1–8192 (5% zero), rectangle with x1 < x0 too.
+- **G-ponto-raio:** distance around 155 and 160.
+- **G-fator:** type in {0, 6, 7, 8, 9}; f in [-0,1; 1,1] and around 1e-6, 0,999999 and k/255.
+- **G-unit / G-intervalo / G-div:** exact boundaries 0,5 and 0,9; a≈b; b around 1e-6, negative, zero.
+- **angle / G-ray:** the four quadrants, |y/x| ≈ 1, x = 0; coincident points.
 
-## Armadilhas
+## Pitfalls
 
-1. **IAT (`18d1f0`):** **[PROVA]** chama `tanf` de `api-ms-win-crt-math-l1-1-0.dll`. No runner Linux o exe
-   mapeado não tem a IAT resolvida. Preencher a entrada com um `tanf` do host em ABI Win64 e usar o mesmo
-   ponteiro no porte. Isso valida a montagem da matriz, não o `tanf` da UCRT.
-2. **Despacho de CPU (`18c940`):** **[PROVA]** o sincos (`c71c40` → `c71c20`) lê um inteiro em `.data`
-   (RVA `1415068`) e, com valor ≥ 2, usa outro caminho. No runner vale o valor inicial do arquivo (caminho
-   SSE); no jogo o CRT pode ter subido o valor. **[SUPOSIÇÃO]** Para o porte, o mais seguro é chamar o `c71c40`
-   original por ponteiro em vez de usar `std::sin`/`cos`.
-3. **Divisão sem guarda:** `18d160`, `18d1f0`, `396900`, `362a30`, `362ac0`. Só float; não há `idiv` no LOTE1.
-4. **NaN:** reproduzir o sentido de `comiss` + salto. Em `5a1ad0` NaN vira 0; `std::clamp` não faz isso.
-5. **Alinhamento:** `e43340` usa `mulps` direto na saída; buffer desalinhado derruba os dois lados.
-6. **Aliasing:** `18ad60` relê a entrada depois de escrever. Manter a ordem.
-7. **Saída condicional:** `83a550` não escreve `t` quando b≈a; `18d2b0` e `1d1950` têm ramos sem normalizar.
-   Pré-preencher os buffers igual nos dois lados.
-8. **Retornos:** `18ad60`, `5a1ad0`, `e43340` devolvem o ponteiro de saída (comparar relativo ao buffer);
-   `59fd00` e `83a550` devolvem só `al` (ignorar os bits altos); `f43ec0` (lote 2) devolve vetor em `xmm0`.
-9. **`e708d0`:** aproximação racional própria; não trocar por `atan2f`.
-10. **Funções de 5 ou 6 argumentos** (`18d160`, `18d1f0`, `18d2b0`) e de 9 (`18acb0`): conferir o que o
-    `gen.py` suporta; senão, runner próprio, como nos lotes anteriores.
+1. **IAT (`18d1f0`):** **[PROOF]** calls `tanf` from `api-ms-win-crt-math-l1-1-0.dll`. In the Linux runner the mapped
+   exe does not have the IAT resolved. Fill the entry with a host `tanf` in Win64 ABI and use the same
+   pointer in the port. This validates the matrix assembly, not the UCRT `tanf`.
+2. **CPU dispatch (`18c940`):** **[PROOF]** the sincos (`c71c40` → `c71c20`) reads an integer in `.data`
+   (RVA `1415068`) and, with a value ≥ 2, uses another path. In the runner the initial value of the file applies (SSE
+   path); in the game the CRT may have raised the value. **[ASSUMPTION]** For the port, the safest is to call the original
+   `c71c40` by pointer instead of using `std::sin`/`cos`.
+3. **Unguarded division:** `18d160`, `18d1f0`, `396900`, `362a30`, `362ac0`. Float only; there is no `idiv` in LOTE1.
+4. **NaN:** reproduce the sense of `comiss` + jump. In `5a1ad0` NaN becomes 0; `std::clamp` does not do that.
+5. **Alignment:** `e43340` uses `mulps` directly on the output; a misaligned buffer crashes both sides.
+6. **Aliasing:** `18ad60` rereads the input after writing. Keep the order.
+7. **Conditional output:** `83a550` does not write `t` when b≈a; `18d2b0` and `1d1950` have branches without normalizing.
+   Pre-fill the buffers equally on both sides.
+8. **Returns:** `18ad60`, `5a1ad0`, `e43340` return the output pointer (compare relative to the buffer);
+   `59fd00` and `83a550` return only `al` (ignore the high bits); `f43ec0` (batch 2) returns a vector in `xmm0`.
+9. **`e708d0`:** its own rational approximation; do not replace with `atan2f`.
+10. **Functions with 5 or 6 arguments** (`18d160`, `18d1f0`, `18d2b0`) and with 9 (`18acb0`): check what
+    `gen.py` supports; otherwise, own runner, as in the previous batches.
 
-## Lote 2 (ordem sugerida)
+## Batch 2 (suggested order)
 
-1. Util e 2D simples: `3cad80`, `834d20`, `834d60`, `834e90`, `8f4260`, `8f4340`, `8e5b80`, `8f4530`
-   (conferir duplicata de `eaee20`), `59cc20`, `3b64b0`, `376b40`.
-2. Grade, retângulo e UI: `362a30`, `362ac0`, `1e2c70`, `1f06b0`, `586b40`, `586bf0`, `37d050`.
-3. Assinatura a pinar: `584560` (parece skinning de pontos), `8f5100` → `8f43b0`, `4f93f0`, `4f9570`, `4f8d40`.
-4. Pouco valor para render: hash, RNG, varint, byte swap e UTF (`175420`, `189c10`, `af8980`, `c1b830`…).
+1. Util and simple 2D: `3cad80`, `834d20`, `834d60`, `834e90`, `8f4260`, `8f4340`, `8e5b80`, `8f4530`
+   (check duplicate of `eaee20`), `59cc20`, `3b64b0`, `376b40`.
+2. Grid, rectangle and UI: `362a30`, `362ac0`, `1e2c70`, `1f06b0`, `586b40`, `586bf0`, `37d050`.
+3. Signature to pin: `584560` (looks like point skinning), `8f5100` → `8f43b0`, `4f93f0`, `4f9570`, `4f8d40`.
+4. Little value for render: hash, RNG, varint, byte swap and UTF (`175420`, `189c10`, `af8980`, `c1b830`…).
 
-## Estado (Fase 4)
+## State (Phase 4)
 
-- **[PROVA]** Os helpers de cor do renderer (`18e530`, `1b0af0`) escrevem num bloco global (`141470d80`)
-  indexado por thread. A conversão u8→/255 está embutida neles.
-- **[PROVA]** A maior parte de `18d4e0–18eb00` toca `141470d80`, `1414720c8` ou tem chamada indireta.
-- `cefcc0`, `d31de0`: só campos de objeto; pedem struct montada ou o harness no jogo.
-- Fora do escopo: mistura/ganho de int16 e FFT (`ca9be0`, `d4xxxx`), que parecem áudio. **[SUPOSIÇÃO]**
+- **[PROOF]** The renderer's color helpers (`18e530`, `1b0af0`) write to a global block (`141470d80`)
+  indexed by thread. The u8→/255 conversion is embedded in them.
+- **[PROOF]** Most of `18d4e0–18eb00` touches `141470d80`, `1414720c8` or has an indirect call.
+- `cefcc0`, `d31de0`: only object fields; they need a built struct or the in-game harness.
+- Out of scope: int16 mixing/gain and FFT (`ca9be0`, `d4xxxx`), which look like audio. **[ASSUMPTION]**
 
-## Pendências
+## Pending items
 
-- Confirmar assinaturas no pseudo-código (análise estática ou 7813), em especial `18d160`, `18d2b0` e `584560`.
-- Levantar os prólogos para `funcoes.lista` (não feito).
-- `work/` está no `.gitignore`: as duas saídas só existem neste worktree.
+- Confirm signatures in the pseudocode (static analysis or 7813), especially `18d160`, `18d2b0` and `584560`.
+- Collect the prologues for `funcoes.lista` (not done).
+- `work/` is in `.gitignore`: the two outputs only exist in this worktree.

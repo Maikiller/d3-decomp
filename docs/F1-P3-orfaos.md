@@ -1,47 +1,47 @@
-# P3: órfãos reais agrupados por subsistema
+# P3: real orphans grouped by subsystem
 
-Tudo aqui é **hipótese** de agrupamento. Lista por função: `work/cat/orfaos-agrupados.csv`.
+Everything here is a grouping **hypothesis**. Per-function list: `work/cat/orfaos-agrupados.csv`.
 
-## Quantos são
+## How many there are
 
-4.163 órfãs menos as exclusões = **1385 órfãos reais** (415966 bytes).
+4.163 orphans minus the exclusions = **1385 real orphans** (415966 bytes).
 
-| Excluído | Qtde | Grau |
+| Excluded | Count | Degree |
 |---|---:|---|
-| funclets de unwind (lista `work/ref/func-eh4.txt`) | 2291 | prova (tabela FH4) |
-| stubs NVAPI (ID em `ecx` + cache por `0x14185e458`) | 446 | padrão conferido nos 446, IDs distintos; que seja o `nvapi64.lib` é suposição |
-| continuações (só alvo de `jcc` de outra função) | 40 | forte |
-| stub <=32 B sem referência | 1 | prova |
+| unwind funclets (list `work/ref/func-eh4.txt`) | 2291 | proof (FH4 table) |
+| NVAPI stubs (ID in `ecx` + cache via `0x14185e458`) | 446 | pattern checked on all 446, distinct IDs; that it is `nvapi64.lib` is an assumption |
+| continuations (only `jcc` target of another function) | 40 | strong |
+| stub <=32 B without reference | 1 | proof |
 
-Ligação que mantém cada um na lista:
+Link that keeps each one in the list:
 
-| Ligação | Qtde |
+| Link | Count |
 |---|---:|
-| alvo de thunk | 663 |
-| alvo de funclet (destrutor) | 407 |
+| thunk target | 663 |
+| funclet target (destructor) | 407 |
 | tail-call/call | 192 |
-| so bloco solto/orfa (indeterminada) | 94 |
-| sem referencia (indeterminada) | 28 |
+| only loose/orphan block (undetermined) | 94 |
+| no reference (undetermined) | 28 |
 | lea | 1 |
 
-As duas linhas "indeterminada" (122) podem ser código morto; sem elas o núcleo é 1263.
-A análise anterior estimou ~1.293 + ~126 indeterminadas e contou 412 stubs NVAPI sem referência; aqui os stubs com referência só de bloco solto também saíram.
+The two "undetermined" rows (122) may be dead code; without them the core is 1263.
+The previous analysis estimated ~1.293 + ~126 undetermined and counted 412 NVAPI stubs without reference; here the stubs with a reference only from a loose block also came out.
 
-## Jogo ou biblioteca
+## Game or library
 
-| Tipo | Qtde | Leitura |
+| Type | Count | Reading |
 |---|---:|---|
-| jogo (grupo nomeado) | 473 | entra na Fase 3 no grupo |
-| indefinido abaixo de 0x140722400 | 323 | provável jogo, só pela faixa (hipótese do F1-mapa) |
-| indefinido / utilitário acima disso | 72 | não dá para dizer |
-| biblioteca (`lib:*`) | 471 | não decompilar; usar a biblioteca |
-| gerado (`gerado:*`) | 46 | regenerar do .proto, não decompilar |
+| game (named group) | 473 | goes into Phase 3 in the group |
+| undefined below 0x140722400 | 323 | probably game, only by the range (F1-mapa hypothesis) |
+| undefined / utility above that | 72 | cannot tell |
+| library (`lib:*`) | 471 | do not decompile; use the library |
+| generated (`gerado:*`) | 46 | regenerate from the .proto, do not decompile |
 
-Candidatas a jogo: **796**. Biblioteca + gerado: **517**.
+Game candidates: **796**. Library + generated: **517**.
 
-## Distribuição por grupo
+## Distribution by group
 
-| Grupo | Funções | Bytes | alta | média | baixa |
+| Group | Functions | Bytes | high | medium | low |
 |---|---:|---:|---:|---:|---:|
 | indefinido | 389 | 108591 | 0 | 0 | 0 |
 | lib:bgs-sdk | 287 | 57366 | 2 | 211 | 74 |
@@ -73,9 +73,9 @@ Candidatas a jogo: **796**. Biblioteca + gerado: **517**.
 | lib:runtime C++ (MS) | 1 | 5 | 0 | 0 | 1 |
 | lib:thunk KERNEL32 | 1 | 235 | 0 | 0 | 1 |
 
-## Por faixa de endereço
+## By address range
 
-| Faixa | Órfãos | Maiores grupos |
+| Range | Orphans | Largest groups |
 |---|---:|---|
 | 0x140100000-0x1401fffff | 83 | indefinido 27, lib:Blizzard 16, dados-serializacao 7, interface-ui 7 |
 | 0x140200000-0x1402fffff | 144 | indefinido 58, interface-ui 44, rede-online 37, dados-serializacao 2 |
@@ -93,11 +93,11 @@ Candidatas a jogo: **796**. Biblioteca + gerado: **517**.
 | 0x140e00000-0x140efffff | 121 | lib:bgs-sdk 103, gerado:bgs-sdk 7, arquivos-patch 4, indefinido 4 |
 | 0x140f00000-0x140fc0fff | 22 | lib:bgs-sdk 21, indefinido 1 |
 
-## Maiores blocos
+## Largest blocks
 
-Sequência de órfãos vizinhos do mesmo grupo (vão até 0x1000, sem órfão de outro grupo no meio).
+Sequence of neighboring orphans of the same group (gap up to 0x1000, no orphan of another group in between).
 
-| Início | Fim | Órfãos | Grupo |
+| Start | End | Orphans | Group |
 |---|---|---:|---|
 | 0x140b30890 | 0x140b31d20 | 30 | lib:bgs-sdk |
 | 0x140e00390 | 0x140e00fa0 | 20 | lib:bgs-sdk |
@@ -125,33 +125,33 @@ Sequência de órfãos vizinhos do mesmo grupo (vão até 0x1000, sem órfão de
 | 0x1403414e0 | 0x1403429c0 | 6 | indefinido |
 | 0x140602d80 | 0x140603ac0 | 6 | indefinido |
 
-## Método e peso da evidência
+## Method and weight of evidence
 
-Voto por função (maior soma vence; empate = indefinido):
+Vote per function (largest sum wins; tie = undefined):
 
-- **rtti** (5): a órfã carrega vtable de classe. A referência é prova; o grupo vem das regras de `tools/f1_grupos.py`.
-- **str** (3): string própria com termo específico. Lista curta de termos, escolhida à mão.
-- **ref** (3): grupo de quem referencia (tail-call, função-mãe do funclet via FH4, quem carrega o thunk); exige 60% de acordo. A referência é prova estática; herdar o grupo é suposição.
-- **call** (2) / **glob** (1,5): grupo dos chamados e das globais `.data` usadas por um só grupo. CRT/ATL/kernel32 não votam; abaixo de 0x140722400 nenhuma biblioteca vota por chamada (jogo chama lib).
-- **vizinhos** (1): funções rotuladas dos dois lados até 0x4000. O sinal mais fraco.
-- Rótulos de partida: `docs/data/f1-m4-grupos-jogo.csv` e biblioteca/gerado de `mapa/funcoes-v1.csv`; órfã com confiança alta/média vira origem para outras (2 passagens extras).
+- **rtti** (5): the orphan loads a class vtable. The reference is proof; the group comes from the rules of `tools/f1_grupos.py`.
+- **str** (3): own string with a specific term. Short list of terms, chosen by hand.
+- **ref** (3): group of whoever references it (tail call, parent function of the funclet via FH4, whoever loads the thunk); requires 60% agreement. The reference is static proof; inheriting the group is an assumption.
+- **call** (2) / **glob** (1,5): group of the callees and of the `.data` globals used by a single group. CRT/ATL/kernel32 do not vote; below 0x140722400 no library votes by call (the game calls libs).
+- **neighbors** (1): labeled functions on both sides up to 0x4000. The weakest signal.
+- Starting labels: `docs/data/f1-m4-grupos-jogo.csv` and library/generated from `mapa/funcoes-v1.csv`; an orphan with high/medium confidence becomes a source for others (2 extra passes).
 
-Confiança: alta = tem rtti do grupo; média = soma >= 3; baixa = o resto. **Não há taxa de acerto medida.**
+Confidence: high = has rtti of the group; medium = sum >= 3; low = the rest. **There is no measured hit rate.**
 
-## Calibração (31 pseudocódigos, análise estática)
+## Calibration (31 pseudocodes, static analysis)
 
-Leitura de uma versão anterior das regras, que levou a duas correções:
+Reading of an earlier version of the rules, which led to two corrections:
 
-- vtable de stream `blz` (log inline) marcava código de rede/UI como `lib:blz`: deixou de contar;
-- chamada a uma função de biblioteca puxava código do jogo para a lib (ex. `0x1402eb550` como CASC): restrita.
+- `blz` stream vtable (inline log) marked network/UI code as `lib:blz`: it no longer counts;
+- a call to a library function pulled game code into the lib (e.g. `0x1402eb550` as CASC): restricted.
 
-Também entraram termos vistos na amostra (`Error_Party_*`, `>>> Bnet...`, `sUI...`). A amostra foi usada para ajustar, então não serve de medida de acerto; as regras finais não foram reamostradas.
+Terms seen in the sample were also added (`Error_Party_*`, `>>> Bnet...`, `sUI...`). The sample was used to tune, so it does not serve as a measure of accuracy; the final rules were not re-sampled.
 
-Cerca de 120 funções de `rede-online` vêm de strings `Error_Party/Group/Clan_*` e `>>> Bnet...`: são callbacks de serviço online que mostram erro na tela e podem ser lidos junto com `interface-ui`.
+About 120 `rede-online` functions come from `Error_Party/Group/Clan_*` and `>>> Bnet...` strings: they are online service callbacks that show an error on screen and can be read together with `interface-ui`.
 
-## Ressalvas
+## Caveats
 
-- Referência estática não prova que a função roda; muitos destrutores só rodam em caminho de exceção.
-- Grupo de template instanciado (contêiner, smart pointer) reflete quem usa, não o dono do código.
-- Rótulos `lib:*` de origem em `funcoes-v1.csv` já eram hipótese; erro neles se propaga.
-- A busca de referência é por padrão de bytes (`call`/`jmp`/`lea` rel32), pode ter falso positivo.
+- A static reference does not prove that the function runs; many destructors only run on an exception path.
+- The group of an instantiated template (container, smart pointer) reflects who uses it, not the owner of the code.
+- Source `lib:*` labels in `funcoes-v1.csv` were already hypotheses; an error in them propagates.
+- The reference search is by byte pattern (`call`/`jmp`/`lea` rel32), may have false positives.

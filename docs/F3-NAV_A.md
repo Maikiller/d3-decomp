@@ -1,31 +1,31 @@
-# Frente nav_a: 0x830000-0x860000 (navegação A)
+# nav_a front: 0x830000-0x860000 (navigation A)
 
-Binário `D3_280_x64.exe`, lido de cópia local. Endereços sem o prefixo `0x140`.
+Binary `D3_280_x64.exe`, read from a local copy. Addresses without the `0x140` prefix.
 
-## Resultado
-**58 funções, todas com 0 diferenças** nas seeds 1, 2 e 0x5eed1234 (N=300000 + 150000 extremos = 450000 casos por
-função e por seed). Nenhuma das portadas precisou ser pulada. Mutantes: 58 de 58 acusados (uma mutação textual
-por função, N=20000; script em `work/nav_a/mut.py`, fora do git). Na 1ª rodada, 2 mutantes eram equivalentes
-(`839360`, `841f90`) e foram trocados.
+## Result
+**58 functions, all with 0 differences** on seeds 1, 2 and 0x5eed1234 (N=300000 + 150000 extremes = 450000 cases per
+function and per seed). None of the ported ones had to be skipped. Mutants: 58 of 58 flagged (one textual mutation
+per function, N=20000; script in `work/nav_a/mut.py`, outside git). In the 1st round, 2 mutants were equivalent
+(`839360`, `841f90`) and were replaced.
 
-`7cf2f0` está fora da faixa; entrou como auxiliar de `8378b0`. Reusados sem novo porte: `175c80` (`view_compara`),
+`7cf2f0` is outside the range; it came in as a helper of `8378b0`. Reused without new porting: `175c80` (`view_compara`),
 `175420` (`fnv1a_u32`), `eaece0` (`raio_triangulo_ponto`).
 
-## Método
-Fecho de chamadas diretas sobre `ghidra-v2.txt`: 143 funções puras na faixa. Descontadas as já portadas e as
-exclusões abaixo, sobraram as da tabela. Funções de 1 ou 2 instruções não foram examinadas.
+## Method
+Direct call closure over `ghidra-v2.txt`: 143 pure functions in the range. After discounting the already ported ones and the
+exclusions below, those in the table remained. Functions of 1 or 2 instructions were not examined.
 
-## Fora de escopo (puras pelo fecho, não portadas)
-- **Protobuf gerado** (ByteSize, Serialize, WriteMessage, SharedCtor): `843b00 844560 8445c0 844660 84d9d0 84e490
+## Out of scope (pure by closure, not ported)
+- **Generated protobuf** (ByteSize, Serialize, WriteMessage, SharedCtor): `843b00 844560 8445c0 844660 84d9d0 84e490
   84e500 84e5b0 84f100 8512b0 852b20 853400 853500 853570 853830 853920 853a70 853af0 85d7c0 85e1a0 85e280 85e310
-  85e600 85e700 85e830 85e8b0` (`84f100` e `8512b0` são do runtime do protobuf).
-- **Construtores e inicializadores de classes geradas** (vtables de base protobuf): a família `842ae0`-`843160`,
+  85e600 85e700 85e830 85e8b0` (`84f100` and `8512b0` are from the protobuf runtime).
+- **Constructors and initializers of generated classes** (protobuf base vtables): the family `842ae0`-`843160`,
   `8513d0`-`851b10`, `85e980 85eab0 84ec20 84ec50 84ecf0 84ed60 84ed80 84edb0 84edd0 85eb40 85eb60 85eb80`.
-  A classificação como gerado é [SUPOSIÇÃO] pelo padrão do assembly.
-- **Já portadas antes:** `834d20 834d60 834da0 834e90 837390 837a60 839af0 83a550`.
+  The classification as generated is an [ASSUMPTION] from the assembly pattern.
+- **Already ported before:** `834d20 834d60 834da0 834e90 837390 837a60 839af0 83a550`.
 
-## Funções (difs nas seeds 1 / 2 / 0x5eed1234)
-| addr | nome | assinatura | difs |
+## Functions (diffs on seeds 1 / 2 / 0x5eed1234)
+| addr | name | signature | diffs |
 |---|---|---|---|
 | `830990` | vetor_u32_contem | `std::int32_t (const void* obj, std::uint32_t v)` | 0/0/0 |
 | `831ea0` | slot20_reinicia | `void (void* p)` | 0/0/0 |
@@ -86,19 +86,19 @@ exclusões abaixo, sobraram as da tabela. Funções de 1 ou 2 instruções não 
 | `83f080` | distancia_64v | `std::int64_t (std::int64_t a, std::int64_t b)` | 0/0/0 |
 | `840bd0` | tabela_ponteiros | `std::uint64_t* (std::uint64_t* out, std::int32_t idx)` | 0/0/0 |
 
-## Achados (assembly + diferencial)
-- `83f080` passa os operandos trocados para `83eef0`: o resultado é `(b - a) >> 6`. O porte inicial errou nisso.
-- `839a80`: `ponto.x` ou `.y` NaN vira o limite inferior.
-- `841ec0`: ordena pelo qword +0x20 decrescente e depois pelo +0x28 crescente.
-- `841f10` e `841f90` são o par leitura/montagem de uma chave de 64 bits `{prio:8, 0xffffff - tempo:24, ~seq:32}`.
+## Findings (assembly + differential)
+- `83f080` passes the operands swapped to `83eef0`: the result is `(b - a) >> 6`. The initial port got this wrong.
+- `839a80`: NaN `ponto.x` or `.y` becomes the lower limit.
+- `841ec0`: sorts by the qword +0x20 descending and then by +0x28 ascending.
+- `841f10` and `841f90` are the read/build pair of a 64-bit key `{prio:8, 0xffffff - tempo:24, ~seq:32}`.
 
-## Limites
-- `memset` e `memcmp` do host são escritos na IAT (`fc1e28`, `fc1e30`).
-- Domínios restritos para não derrubar o original: `8384c0` sem divisor 0/-1; `83f920` com índices 0..255;
-  ponteiros sempre válidos.
-- Nomes e semântica são [SUPOSIÇÃO].
+## Limits
+- The host's `memset` and `memcmp` are written into the IAT (`fc1e28`, `fc1e30`).
+- Domains restricted so as not to crash the original: `8384c0` without divisor 0/-1; `83f920` with indices 0..255;
+  pointers always valid.
+- Names and semantics are [ASSUMPTION].
 
-## Reproduzir
+## Reproduce
 ```
 cmake -S . -B bld3b && cmake --build bld3b --target nav_a_runner
 ./bld3b/nav_a_runner D3_280_x64.exe --seed 1   # também 2 e 0x5eed1234

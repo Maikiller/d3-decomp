@@ -1,12 +1,12 @@
-# Fase 3, frente mini (0x360000-0x36ffff, "minimapa")
+# Phase 3, mini front (0x360000-0x36ffff, "minimap")
 
-Binário `D3_280_x64.exe`. Endereços sem o prefixo `0x140`. Nomes e semântica são **[SUPOSIÇÃO]**.
+Binary `D3_280_x64.exe`. Addresses without the `0x140` prefix. Names and semantics are an **[ASSUMPTION]**.
 
-## Resultado
-**10 puras novas, todas com 0 diferenças** nas seeds 1, 2 e 0x5eed1234, 450000 casos por função e por seed.
-Nenhuma pulada. 10 mutantes (um por função), 10 acusados (`mini_runner <exe> --mutantes`).
+## Result
+**10 new pure functions, all with 0 differences** on seeds 1, 2 and 0x5eed1234, 450000 cases per function and per seed.
+None skipped. 10 mutants (one per function), 10 flagged (`mini_runner <exe> --mutantes`).
 
-| addr | nome | assinatura | difs (3 seeds) |
+| addr | name | signature | diffs (3 seeds) |
 |---|---|---|---|
 | `361110` | `grade_fracao_ff` | `float(const void* g)` | 0 |
 | `3617e0` | `grade_celula_marcada` | `i32(const float* pos, const void* g)` | 0 |
@@ -19,23 +19,23 @@ Nenhuma pulada. 10 mutantes (um por função), 10 acusados (`mini_runner <exe> -
 | `364c00` | `marcador_modo2` | `void(void* o, u32 a)` | 0 |
 | `364c10` | `lista_tem_item_valido` | `i32(const void* c)` | 0 |
 
-- `3617e0` reusa `mundo_para_celula` (`362a30`, rnd_b).
-- `361b70` incorpora os callees `73a830`, `737a20`, `73d040`, `73c620`, `73cdf0` (fora da faixa) como código
-  interno, sem exportar.
+- `3617e0` reuses `mundo_para_celula` (`362a30`, rnd_b).
+- `361b70` incorporates the callees `73a830`, `737a20`, `73d040`, `73c620`, `73cdf0` (outside the range) as internal
+  code, without exporting.
 
-## Levantamento da faixa
-- 265 funções com entrada no Ghidra; 15 puras pelo fecho de chamadas diretas; 250 impuras (a maioria por
-  `.data` em callees).
-- 5 das 15 já estavam portadas: `361070`, `3616f0`, `3628f0` (util_a), `362a30`, `362ac0` (rnd_b).
-- O cookie é `0x141415000`, checado em `c70de0`; referências a ele não contam como impureza.
-- Fecho próprio (capstone); saltos por registrador não foram validados.
+## Survey of the range
+- 265 functions with an entry in Ghidra; 15 pure by the direct call closure; 250 impure (most because of
+  `.data` in callees).
+- 5 of the 15 were already ported: `361070`, `3616f0`, `3628f0` (util_a), `362a30`, `362ac0` (rnd_b).
+- The cookie is `0x141415000`, checked at `c70de0`; references to it do not count as impurity.
+- Own closure (capstone); jumps through a register were not validated.
 
-## Limites
-- Os layouts de struct saem do assembly; nos testes só os campos lidos têm valores dirigidos.
-- Os geradores de `grade_*` usam grades de até 30x30; índices com wrap de 32 bits não são exercitados.
-- `364c10`: listas de até 3 nós, 5 grupos e 2 itens; `3646e0`: até 8 nós.
+## Limits
+- The struct layouts come from the assembly; in the tests only the fields read have directed values.
+- The `grade_*` generators use grids of up to 30x30; indices with 32-bit wrap are not exercised.
+- `364c10`: lists of up to 3 nodes, 5 groups and 2 items; `3646e0`: up to 8 nodes.
 
-## Reproduzir
+## Reproduce
 ```
 cmake -S . -B bld3b && cmake --build bld3b --target mini_runner
 ./bld3b/mini_runner D3_280_x64.exe --seed 1

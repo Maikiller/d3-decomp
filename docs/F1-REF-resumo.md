@@ -1,13 +1,13 @@
-# Trilha REF — resumo (arestas de referência)
-sem-chamador: 21747
-ANCORADAS (ganharam lea/data ou estão em tabela): 17584 (80%)
-órfãs de verdade (nenhuma referência útil): 4163
+# REF track — summary (reference edges)
+without caller: 21747
+ANCHORED (gained lea/data or are in a table): 17584 (80%)
+true orphans (no useful reference): 4163
 
-Entre as sem-chamador, por tipo de referência:
-  data (tabela de ponteiros): 13817
-  lea  (callback em código):  4228
-  call (chamada que o grafo não tinha): 708
-  outro: 20914
+Among those without a caller, by reference type:
+  data (pointer table): 13817
+  lea  (callback in code):  4228
+  call (call the graph did not have): 708
+  other: 20914
 
-Total de arestas por tipo (todas as referências): {'outro': 21433, 'data': 31069, 'lea': 9009, 'call': 792}
-Funções em tabela de ponteiros (datascan): 19953
+Total edges by type (all references): {'outro': 21433, 'data': 31069, 'lea': 9009, 'call': 792}
+Functions in a pointer table (datascan): 19953

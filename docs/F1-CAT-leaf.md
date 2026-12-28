@@ -1,50 +1,50 @@
-# Trilha CATÁLOGO: funções-folha a partir de alvos de referência
+# CATALOG track: leaf functions from reference targets
 
-**Resultado: 472 candidatos, 472 aceitos, 0 rejeitados.** O catálogo passa de 59.680 para **60.152** funções.
+**Result: 472 candidates, 472 accepted, 0 rejected.** The catalog goes from 59.680 to **60.152** functions.
 
-Binário `D3_280_x64.exe` (sha256 `753d5f79d12b035b7268fdb255b5b2502ec858d149b6ebb62969a6e92dd23cc4`),
-`.text` lido pela análise estática e desmontado localmente com capstone 5.0.7.
+Binary `D3_280_x64.exe` (sha256 `753d5f79d12b035b7268fdb255b5b2502ec858d149b6ebb62969a6e92dd23cc4`),
+`.text` read by static analysis and disassembled locally with capstone 5.0.7.
 
-## Candidatos
+## Candidates
 
-| fonte | endereços | fora do catálogo |
+| source | addresses | outside the catalog |
 |---|---|---|
 | `func-em-tabela.txt` | 19.953 | 0 |
 | `func-em-tabela-rva.txt` | 7.459 | 0 |
-| nomeia-tab (`f1-ref-func-nomeadas-tab.csv`) | 3.523 distintos | **472** |
+| nomeia-tab (`f1-ref-func-nomeadas-tab.csv`) | 3.523 distinct | **472** |
 
-Todos os candidatos vêm do nomeia-tab. As outras duas listas já estavam inteiras no catálogo.
+All candidates come from nomeia-tab. The other two lists were already entirely in the catalog.
 
-## Regra de aceite (`leaf.py`)
+## Acceptance rule (`leaf.py`)
 
-1. Antes do alvo: `CC`, `C3`, `nop` de alinhamento, ou (alvo alinhado em 16 / `jmp` imediato) um `jmp` que termina a função anterior.
-2. Fora das faixas `R` do catálogo.
-3. Fluxo seguido a partir do alvo: tudo desmonta, todo caminho termina em `ret`/`jmp`/`int3`, sem invadir a função
-   seguinte do catálogo, sem sobreposição com outra folha aceita.
+1. Before the target: `CC`, `C3`, alignment `nop`, or (16-aligned target / immediate `jmp`) a `jmp` that ends the previous function.
+2. Outside the catalog's `R` ranges.
+3. Flow followed from the target: everything disassembles, every path ends in `ret`/`jmp`/`int3`, without invading the next
+   catalog function, without overlapping another accepted leaf.
 
-## Números (prova: leitura do binário)
+## Numbers (proof: reading the binary)
 
-| item | valor |
+| item | value |
 |---|---|
-| precedidos por `CC` | 344 |
-| precedidos por `C3` | 115 |
-| precedidos por `jmp rel32` (`E9`) | 12 |
-| precedidos por `jmp [rip+d]` (`48 FF 25`) | 1 (`0x1400464b0`) |
-| alinhados em 16 | 471 |
-| último byte do corpo: `jmp` / `ret` (maior endereço) | 275 / 197 |
-| tamanho mín / mediana / máx | 8 / 19 / 451 bytes |
-| total de bytes | 13.223 |
-| com `call` / que mexem em `rsp` ou fazem `push` | 0 / 0 (folhas de fato) |
-| corpos com lacuna | 0 |
-| **aceitos entre as 4.163 órfãs** | **0** |
+| preceded by `CC` | 344 |
+| preceded by `C3` | 115 |
+| preceded by `jmp rel32` (`E9`) | 12 |
+| preceded by `jmp [rip+d]` (`48 FF 25`) | 1 (`0x1400464b0`) |
+| 16-aligned | 471 |
+| last byte of the body: `jmp` / `ret` (highest address) | 275 / 197 |
+| size min / median / max | 8 / 19 / 451 bytes |
+| total bytes | 13.223 |
+| with `call` / that touch `rsp` or do `push` | 0 / 0 (true leaves) |
+| bodies with gaps | 0 |
+| **accepted among the 4.163 orphans** | **0** |
 
-O zero nas órfãs é esperado: `sem-chamador.txt` só tem funções que já estão no catálogo (0 das 21.747 fora dele).
-Estas 472 são funções novas, então não reduzem o número de órfãs.
+The zero among orphans is expected: `sem-chamador.txt` only has functions that are already in the catalog (0 of the 21.747 outside it).
+These 472 are new functions, so they do not reduce the number of orphans.
 
-`0x1400464b0` foi rejeitado na 1ª execução, porque a regra não previa `jmp` indireto antes do alvo.
-Acrescentei o caso, já que o alvo é alinhado em 16 e o `jmp` encerra a função anterior.
+`0x1400464b0` was rejected on the 1st run, because the rule did not account for an indirect `jmp` before the target.
+I added the case, since the target is 16-aligned and the `jmp` ends the previous function.
 
-## Prova: bytes antes do alvo e primeiras instruções
+## Proof: bytes before the target and first instructions
 
 ```
 0x14002c490  antes: cc cc cc cc cc cc
@@ -72,21 +72,21 @@ Acrescentei o caso, já que o alvo é alinhado em 16 e o `jmp` encerra a funçã
   c3                              ret                             fim 0x140fc09a0
 ```
 
-Conferência no Ghidra (`inspect_native_instruction` e `resolve_containing_procedure`), em `0x14002c490`,
-`0x140046790`, `0x1400464b0` e `0x140fc0980`: a primeira instrução decodifica igual e não há procedimento no endereço.
-É uma amostra de 4, não dos 472.
+Check in Ghidra (`inspect_native_instruction` and `resolve_containing_procedure`), at `0x14002c490`,
+`0x140046790`, `0x1400464b0` and `0x140fc0980`: the first instruction decodes the same and there is no procedure at the address.
+This is a sample of 4, not of the 472.
 
-## Saídas
+## Outputs
 
-- `leaf-novas.txt`: 472 linhas `inicio fim` (fim exclusivo).
-- `ghidra-v2.txt`: catálogo antigo com as 472 `F`/`R` inseridas em ordem. Nenhuma linha antiga se perdeu (o script confere).
-- `leaf.py`: reproduz tudo com `python3 -I work/cat/leaf.py`.
+- `leaf-novas.txt`: 472 lines `inicio fim` (exclusive end).
+- `ghidra-v2.txt`: old catalog with the 472 `F`/`R` inserted in order. No old line was lost (the script checks).
+- `leaf.py`: reproduces everything with `python3 -I work/cat/leaf.py`.
 
-## Limites (suposição x prova)
+## Limits (assumption x proof)
 
-- **Suposição:** o "fim" vem do fluxo estático; não há `.pdata` para confirmá-lo.
-- **Sem arestas:** não gerei linhas `C`/`J` para as funções novas.
-- **Fora do escopo, não adicionados:** seis destinos de `jmp` de cauda dessas folhas também não estão no catálogo:
+- **Assumption:** the "end" comes from the static flow; there is no `.pdata` to confirm it.
+- **No edges:** I did not generate `C`/`J` lines for the new functions.
+- **Out of scope, not added:** six tail `jmp` destinations of these leaves are also not in the catalog:
   `0x140125ab0`, `0x14012f8a0`, `0x1404f9c40`, `0x1404fe4d0`, `0x140a86bd0`, `0x140ad1810`.
-  Nenhum cai em faixa `R`. São candidatos para uma próxima rodada; não os validei.
-- `func-em-tabela-abs.txt` não estava nas entradas do briefing; conferi que também não tem endereço fora do catálogo.
+  None falls in an `R` range. They are candidates for a next round; I did not validate them.
+- `func-em-tabela-abs.txt` was not among the briefing inputs; I checked that it also has no address outside the catalog.

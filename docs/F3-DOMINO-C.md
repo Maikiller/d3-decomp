@@ -1,48 +1,48 @@
-# F3: Domino classe C (matemática SIMD)
+# F3: Domino class C (SIMD math)
 
-Faixa `0x140e40000–0x140e80000`. **50 das 58** funções portadas com 0 difs; 8 não foram portadas.
+Range `0x140e40000–0x140e80000`. **50 of the 58** functions ported with 0 diffs; 8 were not ported.
 
-## Arquivos
+## Files
 
-- `include/d3priv/domino_c.hpp`: assinaturas, com o endereço de cada função no comentário.
-- `src/portable/domino_c.cpp`: porte.
-- `tools/domino_c_runner.cpp`: diferencial contra o exe mapeado.
+- `include/d3priv/domino_c.hpp`: signatures, with the address of each function in the comment.
+- `src/portable/domino_c.cpp`: port.
+- `tools/domino_c_runner.cpp`: differential against the mapped exe.
 
-## Validação
+## Validation
 
 ```
 cmake --build bld3b --target domino_c_runner
 ./bld3b/domino_c_runner D3_280_x64.exe --seed 1   # idem 2 e 0x5eed1234
 ```
 
-Nas três seeds: 50 linhas, `TOTAL difs=0` (450000 casos por função).
+On all three seeds: 50 lines, `TOTAL difs=0` (450000 cases per function).
 
-- NaN nos dois lados com bits diferentes conta como `nan_only`, não como dif (modo FLOAT). Nos solvers
-  `e75080`/`e73790` isso chega a ~9% dos casos.
-- Os testes são sintéticos. Não há dados capturados do jogo.
+- NaN on both sides with different bits counts as `nan_only`, not as a diff (FLOAT mode). In the solvers
+  `e75080`/`e73790` this reaches ~9% of the cases.
+- The tests are synthetic. There is no data captured from the game.
 
-## Constantes SIMD
+## SIMD constants
 
-O runner mapeia a imagem RWX e chama `140109fd0..14010a100` antes dos testes. Cada um copia 16 bytes de
-`.rdata` para `14185e9b0..eae0`. O runner confere quatro valores e aborta se não tiverem sido preenchidos.
-O porte usa literais com os mesmos bits.
+The runner maps the image RWX and calls `140109fd0..14010a100` before the tests. Each one copies 16 bytes from
+`.rdata` to `14185e9b0..eae0`. The runner checks four values and aborts if they have not been filled in.
+The port uses literals with the same bits.
 
-## Assinaturas que diferem do reconhecimento
+## Signatures that differ from the reconnaissance
 
-- `e63930`: retorna o volume em `xmm0` (o recon dizia `void`).
-- `e63730`: 8 argumentos `(acc, d, p0, p1, p2, h0, h1, h2)`, retorna `__m128`.
-- `e5a380`, `e5a280`, `e59e90`: retornam `__m128` (distância), não `float`.
+- `e63930`: returns the volume in `xmm0` (the recon said `void`).
+- `e63730`: 8 arguments `(acc, d, p0, p1, p2, h0, h1, h2)`, returns `__m128`.
+- `e5a380`, `e5a280`, `e59e90`: return `__m128` (distance), not `float`.
 - `e59010`: `(tri, out, p1, p2, maxFrac)`.
 - `e58050`: `(esfera, outVolume, outCentro, xf, normal, desloc)`.
-- `e62370`: monta um polytope de 3 vértices e 4 planos (`+0x80 = 4`); portado como `polytope_monta_tri`.
+- `e62370`: builds a polytope of 3 vertices and 4 planes (`+0x80 = 4`); ported as `polytope_monta_tri`.
 
-Os nomes continuam sendo suposição.
+The names remain assumptions.
 
-## Não portadas (8)
+## Not ported (8)
 
-Não foram tentadas, por tamanho. Nenhuma falhou no diferencial.
+They were not attempted, due to size. None failed the differential.
 
-| addr | nome sugerido | instr |
+| addr | suggested name | instr |
 |---|---|---|
 | `e5b810` | `dmSimplex_Solve4` | 1274 |
 | `e5ce60` | `dmSimplex_Solve3` | 433 |
@@ -55,4 +55,4 @@ Não foram tentadas, por tamanho. Nenhuma falhou no diferencial.
 
 ## Dedup
 
-Nenhum dos 50 endereços aparece em outro arquivo de `include/`, `src/` ou `tools/`.
+None of the 50 addresses appears in another file of `include/`, `src/` or `tools/`.

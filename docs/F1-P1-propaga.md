@@ -1,43 +1,43 @@
-# P1: propagação de grupo pela aresta de referência
+# P1: group propagation through the reference edge
 
-**Tudo aqui é HIPÓTESE.** Uma aresta de referência não prova execução nem autoria.
+**Everything here is a HYPOTHESIS.** A reference edge proves neither execution nor authorship.
 
-## Resultado
-Das **7.603** funções "nao sei" com âncora, **263 ganharam grupo** (3,5%).
+## Result
+Of the **7.603** "nao sei" functions with an anchor, **263 gained a group** (3,5%).
 
-| grupo | por `lea` | por tabela (`data`) | total |
+| group | by `lea` | by table (`data`) | total |
 |---|---|---|---|
-| jogo | 126 | 0 | **126** |
-| biblioteca | 111 | 26 | **137** |
-| gerado | 0 | 0 | **0** |
+| game | 126 | 0 | **126** |
+| library | 111 | 26 | **137** |
+| generated | 0 | 0 | **0** |
 | **total** | 237 | 26 | **263** |
 
-| sem grupo novo | funções |
+| no new group | functions |
 |---|---|
-| ambíguas (detalhe abaixo) | 6.125 |
-| sem aresta `lea` nem `data` (só `call`/`outro`) | 1.215 |
+| ambiguous (detail below) | 6.125 |
+| no `lea` or `data` edge (only `call`/`outro`) | 1.215 |
 | **total** | **7.340** |
 
-### As 6.125 ambíguas, por motivo
-| motivo | funções |
+### The 6.125 ambiguous ones, by reason
+| reason | functions |
 |---|---|
-| `lea`: todos os referenciadores são "nao sei" | 3.212 |
-| `data`: tabela sem consumidor/nome que dê grupo | 2.827 |
-| `lea`: referenciador fora do catálogo (com ou sem "nao sei") | 50 |
-| `lea`: grupo misturado (entre si, com "nao sei", fora do catálogo ou "compartilhada") | 36 |
+| `lea`: all referrers are "nao sei" | 3.212 |
+| `data`: table without a consumer/name that gives a group | 2.827 |
+| `lea`: referrer outside the catalog (with or without "nao sei") | 50 |
+| `lea`: mixed group (among themselves, with "nao sei", outside the catalog or "compartilhada") | 36 |
 
-## Regras aplicadas
-- **`lea`:** o `referenciador` das arestas é o endereço da **instrução**, não o início da função, como dizia o briefing. A função dona foi achada por `endereco`+`tamanho` do `funcoes-v1.csv`. Só há grupo se todos os referenciadores `lea` concordam em jogo, biblioteca ou gerado.
-- **`data`:** só duas famílias de tabela têm nome que identifica a dona: `Curl_ssl` (libcurl) e `freetype_tbl_*` (FreeType). A segunda é a mais fraca, porque o nome vem de strings vizinhas.
-- **RTTI:** nenhum slot `data` das 7.603 cai em vtable de `tabelas-rtti.csv`. A regra "RTTI de jogo => jogo" não se aplicou a nenhuma.
-- Passagem única, sobre os grupos do v1. Não houve iteração a partir dos grupos recém-atribuídos.
+## Rules applied
+- **`lea`:** the `referenciador` of the edges is the address of the **instruction**, not the function start, as the briefing said. The owner function was found by `endereco`+`tamanho` from `funcoes-v1.csv`. There is only a group if all `lea` referrers agree on game, library or generated.
+- **`data`:** only two table families have a name that identifies the owner: `Curl_ssl` (libcurl) and `freetype_tbl_*` (FreeType). The second is the weakest, because the name comes from neighboring strings.
+- **RTTI:** no `data` slot of the 7.603 falls in a vtable from `tabelas-rtti.csv`. The rule "game RTTI => game" applied to none.
+- Single pass, over the v1 groups. There was no iteration from the newly assigned groups.
 
-## Decisão pendente: array `CRT$XC`
-A maior parte das ambíguas por `data` vem de inicializadores estáticos. O consumidor do array é o `_initterm` da CRT, que apenas os executa. Herdar o grupo dele marcaria código do D3 como biblioteca, então **não foi atribuído grupo**.
+## Pending decision: `CRT$XC` array
+Most of the `data` ambiguous ones come from static initializers. The consumer of the array is the CRT's `_initterm`, which only executes them. Inheriting its group would mark D3 code as library, so **no group was assigned**.
 
-Funções das 7.603 ainda sem grupo que têm nome em `func-nomeadas-tab.csv`:
+Functions of the 7.603 still without a group that have a name in `func-nomeadas-tab.csv`:
 
-| prefixo | funções |
+| prefix | functions |
 |---|---|
 | `atexit_*` | 982 |
 | `reg_type_*` | 730 |
@@ -48,11 +48,11 @@ Funções das 7.603 ainda sem grupo que têm nome em `func-nomeadas-tab.csv`:
 | `tbl_*` | 17 |
 | `lazybind_*` | 1 |
 
-(`atexit_*` e parte das demais entram pelo nome e não necessariamente pela tabela.)
+(`atexit_*` and part of the others come in by name and not necessarily through the table.)
 
-**Candidato a uma próxima rodada:** `reg_type_*` e `fields_*` (**1.416** funções) registram descritores do sistema de reflexão do jogo. O `classes.csv` já marca `ComplexTypeDescriptor` e `TypeDescriptorClass_DT_*` como **jogo**. Classificá-las como `jogo` (ou `gerado`) pelo nome é defensável, mas foge da regra do briefing e precisa de decisão do orquestrador.
+**Candidate for a next round:** `reg_type_*` and `fields_*` (**1.416** functions) register descriptors of the game's reflection system. `classes.csv` already marks `ComplexTypeDescriptor` and `TypeDescriptorClass_DT_*` as **game** (`jogo`). Classifying them as `jogo` (or `gerado`) by name is defensible, but departs from the briefing's rule and needs the orchestrator's decision.
 
-`kern_*` ficou de fora porque "FMOD" é só suposição em `tabelas-nomeadas.md`. `tbl_*` e `lazybind_*` não têm biblioteca ou grupo identificado.
+`kern_*` was left out because "FMOD" is only an assumption in `tabelas-nomeadas.md`. `tbl_*` and `lazybind_*` have no identified library or group.
 
-## Reproduzir
-Na raiz do repositório: `python3 work/cat/p1-propaga.py`. Lê as arestas e tabelas de `work/ref/`, sem usar a ponte.
+## Reproduce
+At the repository root: `python3 work/cat/p1-propaga.py`. It reads the edges and tables from `work/ref/`, without using the bridge.

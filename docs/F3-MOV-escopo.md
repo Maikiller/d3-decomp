@@ -1,76 +1,76 @@
-# Fase 3 — escopo das folhas puras de movimento-fisica (só análise)
+# Phase 3 — scope of the pure leaves of movimento-fisica (analysis only)
 
-Data: 2026-12-24. Binário: `D3_280_x64.exe`, sha256 `753d5f79…3cc4` (o mesmo da análise estática).
-Lista completa: `mov-puras.csv` (132 do grupo + 21 helpers de fora).
+Date: 2026-12-24. Binary: `D3_280_x64.exe`, sha256 `753d5f79…3cc4` (the same as the static analysis).
+Full list: `mov-puras.csv` (132 from the group + 21 outside helpers).
 
-## Método (desvio do briefing)
+## Method (deviation from the briefing)
 
-- **[PROVA]** A análise estática respondia `/estado = pronto`, mas as chamadas a ferramentas estouravam o tempo
-  (>600 s na primeira; depois 100 s e 60 s).
-- **[SUPOSIÇÃO]** A causa é a fila presa num `decompile` do Ghidra (usuário `d3rea`, ~2 h de vida, ~20 GB).
-  Não mexi no processo.
-- Por isso **não usei pseudo-código**: li o exe (só leitura, como root, o arquivo é 0400 de `d3rea`) com
-  `.pdata` + capstone e revisei o assembly à mão.
-- Varredura automática: segue o fecho de chamadas diretas e marca impuro quem tem chamada ou salto indireto,
-  import, `gs:`, `lock`/`rdtsc`/`cpuid`/`int`, leitura ou escrita em `.data`. Leitura de `.rdata` é aceita.
-- O filtro **não vê ponteiro dentro de struct**. Por isso cada candidata foi lida à mão.
+- **[PROOF]** The static analysis answered `/estado = pronto`, but the tool calls timed out
+  (>600 s on the first; then 100 s and 60 s).
+- **[ASSUMPTION]** The cause is the queue stuck on a Ghidra `decompile` (user `d3rea`, ~2 h alive, ~20 GB).
+  I did not touch the process.
+- So **I did not use pseudocode**: I read the exe (read-only, as root, the file is 0400 of `d3rea`) with
+  `.pdata` + capstone and reviewed the assembly by hand.
+- Automatic sweep: follows the direct call closure and marks as impure whatever has an indirect call or jump,
+  import, `gs:`, `lock`/`rdtsc`/`cpuid`/`int`, read or write in `.data`. Reading `.rdata` is accepted.
+- The filter **does not see pointers inside structs**. So each candidate was read by hand.
 
-## Contagem
+## Count
 
-| Conjunto | Puras | Estado |
+| Set | Pure | State |
 |---|---|---|
-| 132 de movimento-fisica | 16 | 116 |
-| Helpers de fora, listados | 18 | 3 |
+| 132 of movimento-fisica | 16 | 116 |
+| Outside helpers, listed | 18 | 3 |
 
-- Das 116 de estado, 87 têm marca própria e 29 caem só por causa de uma callee impura.
-  Essas 29 são **[SUPOSIÇÃO]** conservadora: não foram lidas à mão.
-- Marcas entre as 132 (uma função pode ter várias): `.data` 68, chamada indireta 48, import/indireta por
-  memória 24, salto indireto 12, `lea` de `.data` 3.
-- **[PROVA]** Os métodos de `CActorMovement`/`ActorMovement` são todos de estado: vtable e globais em BSS
-  (ex.: `0x1416f5250`, sem valor no arquivo).
-- As 16 puras do grupo: 11 no lote 1, 3 no lote 2 e 2 fora (flag trivial e getter de 7 bytes).
-- Os helpers de fora **não são todas as puras do exe**: só os relevantes que apareceram no fecho de chamadas.
+- Of the 116 of state, 87 have their own mark and 29 fall only because of an impure callee.
+  Those 29 are a conservative **[ASSUMPTION]**: they were not read by hand.
+- Marks among the 132 (a function may have several): `.data` 68, indirect call 48, import/indirect through
+  memory 24, indirect jump 12, `lea` of `.data` 3.
+- **[PROOF]** The methods of `CActorMovement`/`ActorMovement` are all of state: vtable and globals in BSS
+  (e.g. `0x1416f5250`, without a value in the file).
+- The 16 pure ones of the group: 11 in batch 1, 3 in batch 2 and 2 out (trivial flag and 7-byte getter).
+- The outside helpers are **not all the pure ones of the exe**: only the relevant ones that appeared in the call closure.
 
-## Lote 1 proposto (22 funções: 11 do grupo, 11 helpers)
+## Proposed batch 1 (22 functions: 11 from the group, 11 helpers)
 
-| Família | Funções | Gerador |
+| Family | Functions | Generator |
 |---|---|---|
-| Escalar/ângulo (5) | `17d5e0` atan2, `18c760` normaliza, `4e3f60` diferença, `5ac9e0` aproxima, `7e5ad0` raiz | genérico + faixa de ±60 |
-| Vetor (4) | `5aefd0` normaliza4, `7e7c90` normaliza2, `7ebb60` limita a 50, `7e8530` reflete | genérico |
-| Quaternion (4) | `3aa220` mul, `18c7b0` rotaciona vec3, `5ad180` vel. angular, `18b8f0` interpola | `quat` (já existe) |
-| Transform/matriz (4) | `4dcd10` compõe, `eac880` interpola, `eaca30` para mat4, `18cac0` mat4 mul | transform (novo), genérico |
-| Geometria (5) | `eaf6f0` segmento×triângulo, `eaece0` raio×triângulo, `eaee20` raio×círculo, `eb3c10` união de esferas, `834da0` igualdade | dirigidos (novos) |
+| Scalar/angle (5) | `17d5e0` atan2, `18c760` normalize, `4e3f60` difference, `5ac9e0` approach, `7e5ad0` root | generic + range of ±60 |
+| Vector (4) | `5aefd0` normalize4, `7e7c90` normalize2, `7ebb60` limit to 50, `7e8530` reflect | generic |
+| Quaternion (4) | `3aa220` mul, `18c7b0` rotate vec3, `5ad180` ang. velocity, `18b8f0` interpolate | `quat` (already exists) |
+| Transform/matrix (4) | `4dcd10` compose, `eac880` interpolate, `eaca30` to mat4, `18cac0` mat4 mul | transform (new), generic |
+| Geometry (5) | `eaf6f0` segment×triangle, `eaece0` ray×triangle, `eaee20` ray×circle, `eb3c10` sphere union, `834da0` equality | directed (new) |
 
-(Endereços com prefixo `0x140` omitido; `17d5e0` = `0x14017d5e0`, `eac880` = `0x140eac880`.)
+(Addresses with the `0x140` prefix omitted; `17d5e0` = `0x14017d5e0`, `eac880` = `0x140eac880`.)
 
-### Por que é validável
+### Why it is validatable
 
-- Entradas e saídas são escalares ou `float[N]` planos, sem ponteiro aninhado.
-- Todas têm no máximo 4 argumentos, o limite de `tools/gen.py` e do thunk.
-- Não há global mutável, heap, IO nem vtable no fecho; só constantes de `.rdata`.
-- Os laços de `±2π` são limitados pelo clamp em ±16π, então NaN/inf não travam o runner.
-- Dependências: `5ad180`→`3aa220`; `eac880`→`18b8f0`→`quat_dot_sinal`+`quat_nlerp` (já portadas);
-  `eaece0`→`eaf6f0`. Ordem de porte: folhas primeiro.
+- Inputs and outputs are scalars or flat `float[N]`, without nested pointers.
+- All have at most 4 arguments, the limit of `tools/gen.py` and of the thunk.
+- There is no mutable global, heap, IO or vtable in the closure; only `.rdata` constants.
+- The `±2π` loops are limited by the clamp to ±16π, so NaN/inf do not hang the runner.
+- Dependencies: `5ad180`→`3aa220`; `eac880`→`18b8f0`→`quat_dot_sinal`+`quat_nlerp` (already ported);
+  `eaece0`→`eaf6f0`. Porting order: leaves first.
 
-## Cuidados para quem portar
+## Cautions for whoever ports
 
-1. Aliasing: `4dcd10` e `18cac0` leem entradas depois de começar a escrever `out`. Manter a ordem.
-2. `834da0`: `ucomiss`+`jne` trata NaN como igual. `a == b` em C++ divergiria.
-3. Argumentos ignorados no 1º slot (`5ac9e0`, `7e8530`): declarar como `i64` para não deslocar os demais.
-4. Saída escrita só quando há acerto (`eaf6f0`, `eaece0`, `eaee20`): o runner deve comparar o buffer inteiro
-   pré-preenchido igual nos dois lados.
-5. Funções curtas (`5ac9e0`, 29 bytes) podem não aceitar gancho na DLL. **[SUPOSIÇÃO]** não conferi o motor.
-6. Com floats de bits aleatórios, raio×triângulo quase nunca acerta. Sem gerador dirigido, "0 difs" só
-   cobriria o caminho de erro.
-7. A tabela `funcoes.lista` pede ainda o prólogo de 32 hex de cada função; não levantei.
+1. Aliasing: `4dcd10` and `18cac0` read inputs after starting to write `out`. Keep the order.
+2. `834da0`: `ucomiss`+`jne` treats NaN as equal. `a == b` in C++ would diverge.
+3. Ignored arguments in the 1st slot (`5ac9e0`, `7e8530`): declare as `i64` so as not to shift the others.
+4. Output written only when there is a hit (`eaf6f0`, `eaece0`, `eaee20`): the runner must compare the whole buffer
+   pre-filled equally on both sides.
+5. Short functions (`5ac9e0`, 29 bytes) may not accept a hook in the DLL. **[ASSUMPTION]** I did not check the engine.
+6. With random-bit floats, ray×triangle almost never hits. Without a directed generator, "0 diffs" would only
+   cover the error path.
+7. The `funcoes.lista` table also asks for the 32-hex prologue of each function; I did not collect it.
 
-## Lote 2 (puras, mas pedem ajuste)
+## Batch 2 (pure, but they need adjustment)
 
-- 5 argumentos ou mais: `589d20`, `589b10`, `eb60b0`, `8e5890`. Exige estender o gerador e o thunk.
-- Struct opaco ou grade: `5b1310`, `5841a0`, `3aa3f0`, `3c6060`, `837a60`, `8cd940` (`idiv`: divisor 0
-  derruba o runner).
+- 5 arguments or more: `589d20`, `589b10`, `eb60b0`, `8e5890`. Requires extending the generator and the thunk.
+- Opaque struct or grid: `5b1310`, `5841a0`, `3aa3f0`, `3c6060`, `837a60`, `8cd940` (`idiv`: divisor 0
+  crashes the runner).
 
-## Pendências
+## Pending items
 
-- Nomes são sugestões (**[SUPOSIÇÃO]**); a semântica dos campos de transform `[quat, pos, escala]` também.
-- Assinaturas vêm da leitura de registradores no assembly. Confirmar no pseudo-código quando a ponte voltar.
+- Names are suggestions (**[ASSUMPTION]**); the semantics of the transform fields `[quat, pos, escala]` too.
+- Signatures come from reading registers in the assembly. Confirm in the pseudocode when the bridge comes back.

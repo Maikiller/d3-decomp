@@ -1,18 +1,18 @@
-# Fase 3, frente fmt_a: puras de 0xc00000 a 0xc30000 (hash/formatação A)
+# Phase 3, fmt_a front: pure functions from 0xc00000 to 0xc30000 (hash/formatting A)
 
-Binário `D3_280_x64.exe`, lido de cópia local. Endereços sem o prefixo `0x140`.
+Binary `D3_280_x64.exe`, read from a local copy. Addresses without the `0x140` prefix.
 
-## Veredito
-**57 funções portadas, 57 com 0 diferenças** nas seeds 1, 2 e 0x5eed1234 (N=300000 + 150000 extremos =
-450000 casos por função e por seed). Nenhuma das portadas precisou ser pulada por não zerar.
+## Verdict
+**57 functions ported, 57 with 0 differences** on seeds 1, 2 and 0x5eed1234 (N=300000 + 150000 extremes =
+450000 cases per function and per seed). None of the ported ones had to be skipped for not reaching zero.
 
-Sensibilidade: 1 mutante por função, **57 de 57 acusados**. Na primeira rodada passaram 2: `utf8_passo`
-(faltava o estado 0xfdef no gerador; corrigido) e `query_busca_param` (mutante equivalente numa linha inalcançável;
-linha removida e mutante trocado).
+Sensitivity: 1 mutant per function, **57 of 57 flagged**. In the first round 2 got through: `utf8_passo`
+(state 0xfdef was missing in the generator; fixed) and `query_busca_param` (equivalent mutant on an unreachable line;
+line removed and mutant replaced).
 
-## Funções (difs por seed: 1 / 2 / 0x5eed1234)
+## Functions (diffs per seed: 1 / 2 / 0x5eed1234)
 
-| RVA | nome | assinatura | difs |
+| RVA | name | signature | diffs |
 |---|---|---|---|
 | `c0f070` | `codigo_para_grupo` | `u8 (u32 c)` | 0/0/0 |
 | `c15a20` | `murmur3_128_final` | `void (u64* out, u64 h1, u64 h2, u64 len)` | 0/0/0 |
@@ -72,36 +72,36 @@ linha removida e mutante trocado).
 | `c23d40` | `multiplo_de_pow5` | `bool (u64 v, u32 p)` | 0/0/0 |
 | `c246f0` | `utf8_inicio_do_char` | `u32 (const u8* p, i32 i)` | 0/0/0 |
 
-Nomes e semântica são suposição; o que está provado é a igualdade com a original nos casos gerados.
+Names and semantics are assumptions; what is proven is equality with the original in the generated cases.
 
-## Achados
-- `c1f710/c1f7f0/c1f8f0` leem número **sem sinal** com `+`/`-` opcional: negativo diferente de zero dá 0 + estouro;
-  acima do limite satura em tudo-um + estouro.
-- A marca de estouro de `c1fa00/a70/ad0` é só "o acumulado diminuiu" (não pega todo estouro).
-- `c206c0` compara o nome por prefixo da chave e devolve verdadeiro (saída zerada) para chave sem `=` ou segmento vazio.
-- `c23d40` não termina com v=0 (o gerador evita). `c177d0` foi testada com cap >= 1.
-- `c1b6b0` chama `c1b830`, que já estava em `rnd_b` (`utf32_para_utf16`): reusada, não duplicada.
+## Findings
+- `c1f710/c1f7f0/c1f8f0` read an **unsigned** number with optional `+`/`-`: a negative different from zero gives 0 + overflow;
+  above the limit it saturates to all-ones + overflow.
+- The overflow mark of `c1fa00/a70/ad0` is only "the accumulator decreased" (it does not catch every overflow).
+- `c206c0` compares the name by key prefix and returns true (zeroed output) for a key without `=` or an empty segment.
+- `c23d40` does not terminate with v=0 (the generator avoids it). `c177d0` was tested with cap >= 1.
+- `c1b6b0` calls `c1b830`, which was already in `rnd_b` (`utf32_para_utf16`): reused, not duplicated.
 
-## Puladas / fora
-O fecho de pureza achou 271 puras na faixa, 257 sem citação prévia no código. Foram escolhidas as de hash, texto,
-codificação e mapas. O resto **não foi portado nem testado**:
-- Já portadas em outra frente: `c1daa0` (`util_b`), `c1b830` (`rnd_b`).
-- Terceiros, pela leitura do assembly e strings (suposição): zlib (`c24xxx`-`c2bxxx`, deflate/inflate), libcurl
+## Skipped / left out
+The purity closure found 271 pure ones in the range, 257 without a previous citation in the code. Those of hash, text,
+encoding and maps were chosen. The rest **was not ported or tested**:
+- Already ported on another front: `c1daa0` (`util_b`), `c1b830` (`rnd_b`).
+- Third-party, by reading the assembly and strings (assumption): zlib (`c24xxx`-`c2bxxx`, deflate/inflate), libcurl
   (`c2c210`, `c2cb00`, `c2d460`, `c2d8d0`, `c2d9b0`).
-- Cripto e vizinhas: `c23f70` (MD5), `c23670`, `c23c20`, `c23da0`. `c23d40` (múltiplo de potência de 5) entrou por não
-  ter nada de cifra.
-- Não são hash/formatação: ordenação/heap estilo STL (`c0axxx`, `c0d3xx`-`c0dxxx`, `c12cxx`), fila com `mfence`
-  (`c06ad0`-`c06c80`, `c06510`, `c066b0`, `c06990`), construtores e acessores de struct.
-- Ainda candidatas para outro lote: `c044f0`, `c09930`, `c05760`, `c11d00`, `c135b0`, `c142a0`, `c14300`, `c20b50`,
+- Crypto and neighbors: `c23f70` (MD5), `c23670`, `c23c20`, `c23da0`. `c23d40` (multiple of a power of 5) got in because it
+  has nothing of a cipher.
+- Not hash/formatting: STL-style sort/heap (`c0axxx`, `c0d3xx`-`c0dxxx`, `c12cxx`), queue with `mfence`
+  (`c06ad0`-`c06c80`, `c06510`, `c066b0`, `c06990`), struct constructors and accessors.
+- Still candidates for another batch: `c044f0`, `c09930`, `c05760`, `c11d00`, `c135b0`, `c142a0`, `c14300`, `c20b50`,
   `c20eb0`, `c20f80`.
 
 ## Harness
-`tools/fmt_a_runner.cpp` é cópia adaptada de `utila_runner.cpp` (sem IAT: nada daqui usa import). Compara o buffer
-inteiro e o retorno; ponteiros internos viram deslocamento antes da comparação. Não há saída float.
+`tools/fmt_a_runner.cpp` is an adapted copy of `utila_runner.cpp` (without IAT: nothing here uses imports). Compares the whole
+buffer and the return; internal pointers become offsets before the comparison. There is no float output.
 
-## Reproduzir
+## Reproduce
 ```
 cmake -S . -B bld3b && cmake --build bld3b --target fmt_a_runner
 ./bld3b/fmt_a_runner D3_280_x64.exe --seed 1
 ```
-`ctest` em `bld3b`: 10/10 sem falha (3 `*_vs_original` pulados). Nada commitado.
+`ctest` in `bld3b`: 10/10 without failure (3 `*_vs_original` skipped). Nothing committed.

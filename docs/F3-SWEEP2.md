@@ -1,52 +1,52 @@
-# Fase 3 SWEEP-2: resultado
+# Phase 3 SWEEP-2: result
 
-Binário: `D3_280_x64.exe`, lido de cópia local. Endereços sem o prefixo `0x140`. Assembly lido por `objdump`.
+Binary: `D3_280_x64.exe`, read from a local copy. Addresses without the `0x140` prefix. Assembly read with `objdump`.
 
-## Veredito
-**33 de 33 implementadas (lote2 inteiro), 0 diferenças** nas seeds 1, 2 e 0x5eed1234, com N=300000 + 150000
-extremos (450000 casos por função e por seed). **Nenhuma pulada**: não há FMOD, lib, protobuf nem chamada indireta.
-DEDUP **[PROVA]**: nenhum dos 33 endereços aparecia em `include/`, `src/` ou `tools/*.cpp`.
+## Verdict
+**33 of 33 implemented (the whole lote2), 0 differences** on seeds 1, 2 and 0x5eed1234, with N=300000 + 150000
+extremes (450000 cases per function and per seed). **None skipped**: there is no FMOD, lib, protobuf or indirect call.
+DEDUP **[PROOF]**: none of the 33 addresses appeared in `include/`, `src/` or `tools/*.cpp`.
 
-## Arquivos
-- `include/d3priv/util_b.hpp`, `src/portable/util_b.cpp` (novos)
-- `tools/utilb_runner.cpp` (novo), `CMakeLists.txt` (util_b.cpp na lib + alvo `utilb_runner`)
+## Files
+- `include/d3priv/util_b.hpp`, `src/portable/util_b.cpp` (new)
+- `tools/utilb_runner.cpp` (new), `CMakeLists.txt` (util_b.cpp in the lib + `utilb_runner` target)
 
-## Funções
+## Functions
 `c1daa0 15ec80 4d1660 4d19e0 4d5600 837390 3aacb0 3d66c0 3d6730 8e6f00 7cfd30 7e5600 7d03c0 166060 abfea0
 27cd60 4c1f70 89fa80 923720 9237a0 744930 588d80 5d5290 5d6540 8a3bb0 5d0e50 5d1690 5d2f50 5d1de0 5d2490
-6c71d0 586c70 587500` (+ helper `587220`, interno de `586c70`).
-Reuso por include: `18c7b0` (mov_a), `17d510` (anim_c), `189c10` (rnd_b).
+6c71d0 586c70 587500` (+ helper `587220`, internal to `586c70`).
+Reuse by include: `18c7b0` (mov_a), `17d510` (anim_c), `189c10` (rnd_b).
 
-## Achados [PROVA] (assembly + diferencial)
-- `4d19e0` ignora o retorno de `4d1660`; com `i==0` e `n<=1` usa 3 floats de pilha não inicializados.
-- `4d5600`: em par coincidente, `repouso*0.5` entra na soma retornada mesmo quando nada é movido.
-- `5d2490`: o 1º passe calcula `d*(s*t)` e o 3º `(d*s)*t`; o arredondamento difere, não dá para fatorar os dois.
-- `5d1de0`: raiz inversa rápida (`0x5f3759df`); buffer de pilha para no máximo 16 segmentos.
-- `5d2f50`: a observação "usa expf" do CSV está errada (não há chamada).
-- `5d6540`: busca em `std::map` com chaves 1..147 e, no 148º, 0x9a, com deslocamento próprio.
-- `6c71d0`: os ponteiros de entrada e saída avançam por banda, não só por amostra.
-- `586c70`: tipo 4 (e fora de 1..7) retorna sem escrever nada.
-- `587500`: a validade do cache testa os bits do `1/dt` como inteiro.
+## Findings [PROOF] (assembly + differential)
+- `4d19e0` ignores the return of `4d1660`; with `i==0` and `n<=1` it uses 3 uninitialized stack floats.
+- `4d5600`: in a coincident pair, `repouso*0.5` goes into the returned sum even when nothing is moved.
+- `5d2490`: the 1st pass computes `d*(s*t)` and the 3rd `(d*s)*t`; the rounding differs, the two cannot be factored.
+- `5d1de0`: fast inverse root (`0x5f3759df`); stack buffer for at most 16 segments.
+- `5d2f50`: the CSV note "uses expf" is wrong (there is no call).
+- `5d6540`: lookup in a `std::map` with keys 1..147 and, at the 148th, 0x9a, with its own offset.
+- `6c71d0`: the input and output pointers advance per band, not only per sample.
+- `586c70`: type 4 (and outside 1..7) returns without writing anything.
+- `587500`: the cache validity tests the bits of `1/dt` as an integer.
 
-## Limites (domínio não testado)
-- `15ec80`: `bitpos+nbits` que estoura u32 não é gerado (a original escreveria fora do buffer).
-- `4d19e0`: só `n>=2`. `4d1660`: `i` em `[0, n]`.
-- `4d5600`, `586c70`, `587500`: índices e listas sempre válidos; `587500` com 2+ chaves e dica `>=0`.
-- `5d1de0`: `nseg<=16`. O porte para em 16; a original corromperia a pilha.
-- `586c70`: árvore sempre finita (filhos com índice maior que o pai).
-- `27cd60`: `cosf` do host nos dois lados. Paridade com a `cosf` da CRT do jogo **não** testada **[SUPOSIÇÃO]**.
-- `5d1de0` lê o cookie de segurança da pilha (`.data`, 0x141415000). Não é estado do jogo; portada sem ele.
-- NaN com bits diferentes nos dois lados é tolerado só em saída float/double (coluna `nan_only`). Em
-  `fita_gera_malha` chega a 12% dos casos, vindos dos extremos; os outros casos são comparados bit a bit.
+## Limits (domain not tested)
+- `15ec80`: `bitpos+nbits` that overflows u32 is not generated (the original would write outside the buffer).
+- `4d19e0`: only `n>=2`. `4d1660`: `i` in `[0, n]`.
+- `4d5600`, `586c70`, `587500`: indices and lists always valid; `587500` with 2+ keys and hint `>=0`.
+- `5d1de0`: `nseg<=16`. The port stops at 16; the original would corrupt the stack.
+- `586c70`: tree always finite (children with index greater than the parent).
+- `27cd60`: the host's `cosf` on both sides. Parity with the `cosf` of the game's CRT **not** tested **[ASSUMPTION]**.
+- `5d1de0` reads the security cookie from the stack (`.data`, 0x141415000). It is not game state; ported without it.
+- NaN with different bits on both sides is tolerated only in float/double output (column `nan_only`). In
+  `fita_gera_malha` it reaches 12% of the cases, coming from the extremes; the other cases are compared bit by bit.
 
-## Cobertura e sensibilidade
-- gcov de `util_b.cpp` (N=100000): 100% das linhas e dos ramos executados; 99,46% tomados nos dois sentidos.
-  Os dois ramos que faltam são a guarda `k<16` de `5d1de0` (fora do domínio).
-- 33 mutantes (um por função), **33 acusados**.
+## Coverage and sensitivity
+- gcov of `util_b.cpp` (N=100000): 100% of the lines and branches executed; 99,46% taken both ways.
+  The two branches that are missing are the `k<16` guard of `5d1de0` (outside the domain).
+- 33 mutants (one per function), **33 flagged**.
 
-Nomes e semântica das funções são [SUPOSIÇÃO].
+Names and semantics of the functions are [ASSUMPTION].
 
-## Saída (seed 1; seeds 2 e 0x5eed1234 também TOTAL difs=0)
+## Output (seed 1; seeds 2 and 0x5eed1234 also TOTAL difs=0)
 ```
 i32_para_texto                   casos=450000 difs=0 nan_only=0 ret!=0=100%
 bits_copia_para_buffer           casos=450000 difs=0 nan_only=0 ret!=0=79%
@@ -84,9 +84,9 @@ curva_anim_interpola             casos=450000 difs=0 nan_only=357 ret!=0=0%
 TOTAL difs=0 seed=1 N=300000
 ```
 
-## Reproduzir
+## Reproduce
 ```
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --target utilb_runner
 build/utilb_runner D3_280_x64.exe --seed 1
 ```
-ctest: 10/10 sem falha (3 `*_vs_original` pulados). Nada commitado.
+ctest: 10/10 without failure (3 `*_vs_original` skipped). Nothing committed.

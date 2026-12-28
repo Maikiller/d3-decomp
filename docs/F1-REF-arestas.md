@@ -1,31 +1,31 @@
-# Fase 1 — Arestas de referência (fechamento da trilha)
+# Phase 1 — Reference edges (track closeout)
 
-23/12/2026. Alavanca sugerida pela M1: funções sem chamador direto podem ter o endereço guardado em TABELA
-(.rdata/.data) ou carregado por `LEA` em código (callback). Rodado em paralelo, ~45 min.
+23/12/2026. Lever suggested by M1: functions without a direct caller may have their address stored in a TABLE
+(.rdata/.data) or loaded by `LEA` in code (callback). Run in parallel, ~45 min.
 
-## Resultado principal
-Das **21.747** funções sem chamador (direto+indireto), **17.584 (80%) ficam ANCORADAS** por aresta de referência:
-- tabela de ponteiros (data): 13.817
-- `lea`/callback em código: 4.228
-- _(à parte: 708 funções têm só tail-call `jmp` — aresta real que o grafo direto não tinha, mas NÃO contadas em "ancoradas", que exige lea/data/tabela)_
+## Main result
+Of the **21.747** functions without a caller (direct+indirect), **17.584 (80%) become ANCHORED** by a reference edge:
+- pointer table (data): 13.817
+- `lea`/callback in code: 4.228
+- _(separately: 708 functions have only a `jmp` tail call — a real edge the direct graph did not have, but NOT counted in "anchored", which requires lea/data/table)_
 
-Restam **4.163 órfãs de verdade** (nenhuma referência conhecida pelo Ghidra). Integrador: `tools/f1_ref_integra.py`.
-Detalhe por função em `docs/data/f1-ref-ancoradas.csv`; resumo em `docs/F1-REF-resumo.md`.
+**4.163 true orphans** remain (no reference known to Ghidra). Integrator: `tools/f1_ref_integra.py`.
+Per-function detail in `docs/data/f1-ref-ancoradas.csv`; summary in `docs/F1-REF-resumo.md`.
 
-## Como foi obtido (workers)
-- **xrefs (refa–refd):** `xrefs` do Ghidra para cada função sem chamador, classificando call/lea/data. `.pdata` descartado (ruído de unwind).
-- **datascan absoluto (refscan):** QWORDs em .rdata/.data que batem em início de função → 14.069 funções em tabela (32.735 entradas); vtables por RTTI (GFXD3D11, GFX, BnetParty…).
-- **datascan RVA (refscan2):** DWORDs RVA (base+RVA em .text) → +7.459 funções; união = 19.953.
-- **nomeia-tab:** nomeou 3.523 funções das tabelas. Achado: as tabelas grandes sem RTTI no início de .rdata são
-  **inicializadores estáticos do C++** (fields de protobuf 686, `atexit_*` 735, kernels por CPUID 72, libcurl 22),
-  não dispatch de jogo. Detalhe em `docs/F1-REF-tabelas-nomeadas.md` e `docs/data/f1-ref-func-nomeadas-tab.csv`.
+## How it was obtained (workers)
+- **xrefs (refa–refd):** Ghidra `xrefs` for each function without a caller, classifying call/lea/data. `.pdata` discarded (unwind noise).
+- **absolute datascan (refscan):** QWORDs in .rdata/.data that hit a function start → 14.069 functions in tables (32.735 entries); vtables by RTTI (GFXD3D11, GFX, BnetParty…).
+- **RVA datascan (refscan2):** RVA DWORDs (base+RVA in .text) → +7.459 functions; union = 19.953.
+- **nomeia-tab:** named 3.523 functions from the tables. Finding: the large tables without RTTI at the start of .rdata are
+  **C++ static initializers** (protobuf fields 686, `atexit_*` 735, CPUID kernels 72, libcurl 22),
+  not game dispatch. Detail in `docs/F1-REF-tabelas-nomeadas.md` and `docs/data/f1-ref-func-nomeadas-tab.csv`.
 
-## Achado crítico para a próxima trilha
-**O catálogo do Ghidra está INCOMPLETO.** refscan2 viu ~9.925 alvos de funclet (9.922 alinhados em 16) e nomeia-tab 472
-endereços de tabela que NÃO são início de função em `ghidra.txt`. Reanalisar/expandir o catálogo (criar essas funções)
-deve destravar boa parte das 4.163 órfãs e do "não sei". É a tarefa de maior retorno pendente na Fase 1.
+## Critical finding for the next track
+**The Ghidra catalog is INCOMPLETE.** refscan2 saw ~9.925 funclet targets (9.922 16-aligned) and nomeia-tab 472
+table addresses that are NOT a function start in `ghidra.txt`. Reanalyzing/expanding the catalog (creating these functions)
+should unlock a good part of the 4.163 orphans and of the "unknown". It is the pending task with the highest return in Phase 1.
 
-## Prova vs hipótese
-- **Prova:** xref do Ghidra; QWORD/RVA que cai exatamente em início de função; nome lido de string estática no descritor.
-- **Hipótese:** estar numa tabela prova que o endereço está guardado, não que a função roda; semântica de `kern_*`/FMOD é suposição.
-- **Fora da varredura:** tabelas em .text e _RDATA, ponteiros desalinhados — podem ancorar mais.
+## Proof vs hypothesis
+- **Proof:** Ghidra xref; QWORD/RVA that falls exactly on a function start; name read from a static string in the descriptor.
+- **Hypothesis:** being in a table proves that the address is stored, not that the function runs; the semantics of `kern_*`/FMOD is an assumption.
+- **Outside the scan:** tables in .text and _RDATA, unaligned pointers — may anchor more.

@@ -1,38 +1,38 @@
-# Fase 3 PURAS-CORE lote 1: pano/partícula (`4dxxxx–4fxxxx`)
+# Phase 3 PURAS-CORE batch 1: cloth/particle (`4dxxxx–4fxxxx`)
 
-Binário `D3_280_x64.exe`. Endereços sem o prefixo `0x140`. Tudo portado do assembly.
+Binary `D3_280_x64.exe`. Addresses without the `0x140` prefix. Everything ported from the assembly.
 
-## Resultado
-**[PROVA]** 53 de 53 funções com 0 diferenças nas seeds 1, 2 e 0x5eed1234 (450.000 casos por função e seed).
-São as 45 candidatas da região e 8 auxiliares chamadas por elas (`1d14d0 1d1510 57d4c0 57f8b0 57f3e0 4d4b80
-3c60a0 4aea30`). Nenhuma pulada. 53 mutantes (um por função), 53 acusados.
+## Result
+**[PROOF]** 53 of 53 functions with 0 differences on seeds 1, 2 and 0x5eed1234 (450.000 cases per function and seed).
+These are the 45 candidates of the region and 8 helpers called by them (`1d14d0 1d1510 57d4c0 57f8b0 57f3e0 4d4b80
+3c60a0 4aea30`). None skipped. 53 mutants (one per function), 53 flagged.
 
-Nomes e semântica são **[SUPOSIÇÃO]**; assinatura, layout e ordem de leitura/escrita vêm do assembly.
+Names and semantics are an **[ASSUMPTION]**; signature, layout and read/write order come from the assembly.
 
-## Arquivos
+## Files
 - `include/d3priv/pano_a.hpp`, `src/portable/pano_a.cpp`, `tools/pano_a_runner.cpp`
-- `src/portable/core_apoio.hpp`: leitura/escrita por offset e min/max do SSE, para os lotes PURAS-CORE
-- `src/portable/core_pool.hpp` e `tools/core_pool_gen.hpp`: template dos pools e seus geradores (usados também em `ui_a`)
-- `tools/core_harness.hpp`: harness comum, derivado do `utila_runner`, com o mesmo critério de comparação.
-  Diferenças: um processo por função (paralelo, e crash vira falha daquela função), IAT resolvida por nome
-  (import fora da lista de math/mem aborta) e `--so` com nome exato. `TOTAL` conta funções com diferença.
+- `src/portable/core_apoio.hpp`: read/write by offset and SSE min/max, for the PURAS-CORE batches
+- `src/portable/core_pool.hpp` and `tools/core_pool_gen.hpp`: pool template and its generators (also used in `ui_a`)
+- `tools/core_harness.hpp`: common harness, derived from `utila_runner`, with the same comparison criterion.
+  Differences: one process per function (parallel, and a crash becomes a failure of that function), IAT resolved by name
+  (an import outside the math/mem list aborts) and `--so` with exact name. `TOTAL` counts functions with differences.
 
-## Achados
-- Quatro pools do mesmo formato (passos `0x168` em blocos, `0x2b18`, `0x94`, `0x27c`): um template cobre todos.
-- `4dc520` e auxiliares: introsort da STL para u64. Função pura de biblioteca, instanciada no jogo.
-- `4d3f50` devolve os 8 primeiros bytes do item em `rax` e só o dword +8 pelo ponteiro.
-- `4e79d0` compara o índice com o número de vértices, mas indexa triângulos: aceita índice além do fim. Mantido.
-- `4f8720` usa `ucomiss` sem testar paridade: NaN conta como igual.
-- `4d5370` empurra sempre o mesmo ponto (`p+4`) contra todas as cápsulas.
+## Findings
+- Four pools of the same format (strides `0x168` in blocks, `0x2b18`, `0x94`, `0x27c`): one template covers all.
+- `4dc520` and helpers: STL introsort for u64. Pure library function, instantiated in the game.
+- `4d3f50` returns the first 8 bytes of the item in `rax` and only the dword +8 through the pointer.
+- `4e79d0` compares the index with the number of vertices, but indexes triangles: accepts an index past the end. Kept.
+- `4f8720` uses `ucomiss` without testing parity: NaN counts as equal.
+- `4d5370` always pushes the same point (`p+4`) against all capsules.
 
-## Limites (domínio não testado)
-- Pools: capacidade >= 1 (com 0 a original escreve fora) e ids coerentes com o índice.
-- `4dc710`: faixa não vazia. `4d3f50`: `n >= 1`. `4ef190`: até 16 ossos.
-- `tabela_valor` (`4f17a0`) lê antes da tabela com índice negativo; testado até -5, como a original.
-- NaN com bits diferentes nos dois lados só é tolerado em saída float (coluna `nan_only`; máximo 1% dos casos,
-  em `instancia_atualiza_esfera`).
+## Limits (domain not tested)
+- Pools: capacity >= 1 (with 0 the original writes outside) and ids consistent with the index.
+- `4dc710`: non-empty range. `4d3f50`: `n >= 1`. `4ef190`: up to 16 bones.
+- `tabela_valor` (`4f17a0`) reads before the table with a negative index; tested down to -5, like the original.
+- NaN with different bits on both sides is only tolerated in float output (column `nan_only`; maximum 1% of cases,
+  in `instancia_atualiza_esfera`).
 
-## Reproduzir
+## Reproduce
 ```
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --target pano_a_runner
 build/pano_a_runner D3_280_x64.exe --seed 1 --jobs 14

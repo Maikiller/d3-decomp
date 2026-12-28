@@ -1,23 +1,23 @@
-# M2: precisão das classificações "média" (D3 2.8.0 x64)
+# M2: precision of the "medium" classifications (D3 2.8.0 x64)
 
-## Resultado
+## Result
 
-- Amostra: **289** de 5.267 funções (aleatória, estratificada, proporcional com mínimo de 10; semente 20261223).
-- Vereditos: 181 sim, 68 provável, 40 não.
-- **Precisão geral ponderada pela população: 81%** (cerca de 4.268 de 5.267). A média simples da amostra (86%) superestima, porque as bibliotecas pequenas foram sobreamostradas.
-- **Sem "protos do D3 (gerado)": 99,5%** (3.892 funções). Os únicos erros restantes são 3 wrappers rotulados "CRT (MS)".
-- **"protos do D3 (gerado)": 29%** (15/52). Precisa reprocessar.
+- Sample: **289** of 5.267 functions (random, stratified, proportional with a minimum of 10; seed 20261223).
+- Verdicts: 181 yes, 68 probable, 40 no.
+- **Overall precision weighted by population: 81%** (about 4.268 of 5.267). The simple sample average (86%) overestimates, because the small libraries were oversampled.
+- **Without "D3 protos (generated)": 99,5%** (3.892 functions). The only remaining errors are 3 wrappers labeled "CRT (MS)".
+- **"D3 protos (generated)": 29%** (15/52). Needs reprocessing.
 
-## Precisão por biblioteca
+## Precision per library
 
-"Precisão" = (sim + provável) / amostra. IC95% de Wilson.
+"Precision" = (yes + probable) / sample. Wilson 95% CI.
 
-| biblioteca | pop. média | amostra | sim | provável | não | precisão | IC95% |
+| library | medium pop. | sample | yes | probable | no | precision | 95% CI |
 |---|--:|--:|--:|--:|--:|--:|---|
-| protos do D3 (gerado) | 1375 | 52 | 14 | 1 | 37 | 29% | 18%–42% |
+| D3 protos (generated) | 1375 | 52 | 14 | 1 | 37 | 29% | 18%–42% |
 | bgs-sdk | 950 | 36 | 8 | 28 | 0 | 100% | 90%–100% |
 | FMOD | 901 | 34 | 28 | 6 | 0 | 100% | 90%–100% |
-| bgs-sdk (gerado) | 679 | 26 | 25 | 1 | 0 | 100% | 87%–100% |
+| bgs-sdk (generated) | 679 | 26 | 25 | 1 | 0 | 100% | 87%–100% |
 | CASC | 493 | 19 | 14 | 5 | 0 | 100% | 83%–100% |
 | curl | 409 | 16 | 11 | 5 | 0 | 100% | 81%–100% |
 | Blizzard | 78 | 10 | 4 | 6 | 0 | 100% | 72%–100% |
@@ -28,92 +28,92 @@
 | protobuf | 34 | 10 | 7 | 3 | 0 | 100% | 72%–100% |
 | bzip2 | 32 | 10 | 10 | 0 | 0 | 100% | 72%–100% |
 | 7-zip | 24 | 10 | 10 | 0 | 0 | 100% | 72%–100% |
-| telemetria (gerado) | 19 | 10 | 10 | 0 | 0 | 100% | 72%–100% |
-| runtime C++ (MS) | 16 | 10 | 10 | 0 | 0 | 100% | 72%–100% |
+| telemetry (generated) | 19 | 10 | 10 | 0 | 0 | 100% | 72%–100% |
+| C++ runtime (MS) | 16 | 10 | 10 | 0 | 0 | 100% | 72%–100% |
 | Domino | 4 | 4 | 4 | 0 | 0 | 100% | 100%–100% |
 | MPQ (Blizzard) | 2 | 2 | 2 | 0 | 0 | 100% | 100%–100% |
 
-## Causa do erro principal (protos do D3)
+## Cause of the main error (D3 protos)
 
-- **Lido do exe:** `OnlineService::` (BnetParty, BnetGuild, Chat, BnetGames etc.) é código com log próprio (`' BnetParty::...'`, `' BnetGames::...'`), não protobuf gerado.
-- **Lido no código do projeto:** `tools/f1_mapa.py` tem `GEN_NS = {"OnlineService": "protos do D3 (gerado)"}`. A M2 herdou esse rótulo como âncora e o propagou pelo grafo de chamadas.
-- **O erro também está na base (F1):** `mapa/funcoes.csv` tem 626 funções "protos do D3" por vtable de `OnlineService::`. Elas não foram amostradas aqui (não são M2-média). O padrão indica que são código do jogo, marcado como "gerado/confirmado".
-- **Distribuição das 1.375 protos-média por endereço**
+- **Read from the exe:** `OnlineService::` (BnetParty, BnetGuild, Chat, BnetGames etc.) is code with its own logging (`' BnetParty::...'`, `' BnetGames::...'`), not generated protobuf.
+- **Read in the project code:** `tools/f1_mapa.py` has `GEN_NS = {"OnlineService": "protos do D3 (gerado)"}`. M2 inherited this label as an anchor and propagated it through the call graph.
+- **The error is also in the base (F1):** `mapa/funcoes.csv` has 626 "D3 protos" functions by `OnlineService::` vtable. They were not sampled here (they are not M2-medium). The pattern indicates they are game code, marked as "generated/confirmed".
+- **Distribution of the 1.375 medium protos by address**
 
-| faixa | população | amostra: ok / não |
+| range | population | sample: ok / no |
 |---|--:|---|
 | < 0x140700000 (OnlineService) | 685 | 0 / 32 |
-| 0x140700000–0x14093FFFF (protobuf de fato) | 581 | 15 / 1 |
+| 0x140700000–0x14093FFFF (actual protobuf) | 581 | 15 / 1 |
 | 0x140a4xxxx (bignum) | 40 | 0 / 3 |
-| resto | 69 | 0 / 1 |
+| rest | 69 | 0 / 1 |
 
-- **Bignum:** `140a4bb60` tem o formato de `mp_mul` do libtommath (limite 512, operandos `mp_int`), ao lado de `calloc` e CryptoAPI. Ser libtommath/libtomcrypt é **suposição pelo formato do código**. Não ser protobuf é claro. A ligação com OnlineService vem de 6 a 7 níveis de chamada acima.
+- **Bignum:** `140a4bb60` has the shape of libtommath's `mp_mul` (limit 512, `mp_int` operands), next to `calloc` and CryptoAPI. Being libtommath/libtomcrypt is an **assumption from the code shape**. Not being protobuf is clear. The link to OnlineService comes from 6 to 7 call levels above.
 
-## Classificações erradas
+## Wrong classifications
 
-| função | M2 disse | o que parece ser |
+| function | M2 said | what it appears to be |
 |---|---|---|
-| 0x14055ff70 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x140560020 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x140574410 | protos do D3 (gerado) | OnlineService: monta estado de Season/Leaderboard; codigo do jogo |
-| 0x1405df320 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x1405edb80 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x1405f2480 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x1405f5af0 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x1405f7790 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x1405f7a40 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x1405fadb0 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x1406131e0 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x140614050 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x14061dba0 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x140625a50 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x140658380 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x140660390 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x140662000 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x140666040 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x140675cd0 | protos do D3 (gerado) | OnlineService: handler com log Bnet*; codigo do jogo |
-| 0x14067d5e0 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x14068e620 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x140690f70 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x14069a090 | protos do D3 (gerado) | OnlineService: handler com log Bnet*; codigo do jogo |
-| 0x14069b630 | protos do D3 (gerado) | OnlineService: handler com log Bnet*; codigo do jogo |
-| 0x14069d9f0 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x1406a8650 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x1406abfa0 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x1406b8c70 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x1406bf9e0 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x1406bfae0 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x1406d8fd0 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x1406e84f0 | protos do D3 (gerado) | codigo escrito a mao de OnlineService:: (party/chat/guild/matchmaking), nao protobuf gerado |
-| 0x1408fdcc0 | protos do D3 (gerado) | codigo que preenche mensagem bgs (ctor bgs gerado); nao e proto D3 |
-| 0x140a469e0 | protos do D3 (gerado) | biblioteca de bignum (mp_mul com limite 512, calloc, CryptoAPI): libtommath/libtomcrypt |
-| 0x140a4b9f0 | protos do D3 (gerado) | biblioteca de bignum (mp_mul com limite 512, calloc, CryptoAPI): libtommath/libtomcrypt |
-| 0x140a4bb60 | protos do D3 (gerado) | biblioteca de bignum (mp_mul com limite 512, calloc, CryptoAPI): libtommath/libtomcrypt |
-| 0x140b8bc70 | CRT (MS) | memcpy de n*0x24 no meio do patch manifest: codigo CASC |
-| 0x140e2b730 | protos do D3 (gerado) | thunk blz func_poly para codigo bgs-sdk (140e2b140) |
-| 0x140e3de00 | CRT (MS) | _aligned_malloc com hook; 59 chamadores Domino: alocador do Domino |
-| 0x140eaa530 | CRT (MS) | fclose de GameTesting::StartFPSCollection: codigo do jogo |
+| 0x14055ff70 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x140560020 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x140574410 | D3 protos (generated) | OnlineService: builds Season/Leaderboard state; game code |
+| 0x1405df320 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x1405edb80 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x1405f2480 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x1405f5af0 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x1405f7790 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x1405f7a40 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x1405fadb0 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x1406131e0 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x140614050 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x14061dba0 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x140625a50 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x140658380 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x140660390 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x140662000 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x140666040 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x140675cd0 | D3 protos (generated) | OnlineService: handler with Bnet* log; game code |
+| 0x14067d5e0 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x14068e620 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x140690f70 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x14069a090 | D3 protos (generated) | OnlineService: handler with Bnet* log; game code |
+| 0x14069b630 | D3 protos (generated) | OnlineService: handler with Bnet* log; game code |
+| 0x14069d9f0 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x1406a8650 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x1406abfa0 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x1406b8c70 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x1406bf9e0 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x1406bfae0 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x1406d8fd0 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x1406e84f0 | D3 protos (generated) | hand-written code of OnlineService:: (party/chat/guild/matchmaking), not generated protobuf |
+| 0x1408fdcc0 | D3 protos (generated) | code that fills a bgs message (generated bgs ctor); not a D3 proto |
+| 0x140a469e0 | D3 protos (generated) | bignum library (mp_mul with limit 512, calloc, CryptoAPI): libtommath/libtomcrypt |
+| 0x140a4b9f0 | D3 protos (generated) | bignum library (mp_mul with limit 512, calloc, CryptoAPI): libtommath/libtomcrypt |
+| 0x140a4bb60 | D3 protos (generated) | bignum library (mp_mul with limit 512, calloc, CryptoAPI): libtommath/libtomcrypt |
+| 0x140b8bc70 | CRT (MS) | memcpy of n*0x24 in the middle of the patch manifest: CASC code |
+| 0x140e2b730 | D3 protos (generated) | blz func_poly thunk to bgs-sdk code (140e2b140) |
+| 0x140e3de00 | CRT (MS) | _aligned_malloc with hook; 59 Domino callers: Domino allocator |
+| 0x140eaa530 | CRT (MS) | fclose of GameTesting::StartFPSCollection: game code |
 
-## Recomendação
+## Recommendation
 
-**Integrar** (manter como "hipótese", não "confirmado"):
-- FMOD, bgs-sdk (gerado), bgs-sdk, CASC, curl: amostras de 16 a 36, sem erro; limite inferior do IC entre 81% e 90%.
-- PCRE, zlib, bzip2, 7-zip, telemetria, protobuf, runtime C++, cross-ssl, Blizzard: sem erro, mas amostra de 10 (limite inferior de 72%). O código é reconhecível na maioria.
-- Domino e MPQ: censo completo (4 e 2).
+**Integrate** (keep as "hypothesis", not "confirmed"):
+- FMOD, bgs-sdk (generated), bgs-sdk, CASC, curl: samples of 16 to 36, no error; CI lower bound between 81% and 90%.
+- PCRE, zlib, bzip2, 7-zip, telemetry, protobuf, C++ runtime, cross-ssl, Blizzard: no error, but a sample of 10 (lower bound of 72%). The code is recognizable in most.
+- Domino and MPQ: full census (4 and 2).
 
-**Reprocessar:**
-- **protos do D3 (gerado):** não integrar como está.
-  1. Tirar `OnlineService` de `GEN_NS` (classificar como jogo/online) e rodar F1 e M2 de novo.
-  2. Como filtro provisório, aceitar só a faixa 0x140700000–0x14093FFFF (581 funções; 15 de 16 na amostra).
-  3. Tirar o cluster 0x140a4xxxx para uma biblioteca de bignum/crypto.
-- **CRT (MS):** revisar os wrappers (regra "wrapper de N B só chama X"). Vários são do Domino, CASC ou jogo. São só 70 funções. Rotular como "wrapper de CRT, dono desconhecido" é mais honesto. `runtime C++` pode ser integrada.
+**Reprocess:**
+- **D3 protos (generated):** do not integrate as is.
+  1. Remove `OnlineService` from `GEN_NS` (classify as game/online) and run F1 and M2 again.
+  2. As a provisional filter, accept only the range 0x140700000–0x14093FFFF (581 functions; 15 of 16 in the sample).
+  3. Move the 0x140a4xxxx cluster to a bignum/crypto library.
+- **CRT (MS):** review the wrappers (rule "wrapper of N B only calls X"). Several belong to Domino, CASC or the game. It is only 70 functions. Labeling them "CRT wrapper, unknown owner" is more honest. `runtime C++` can be integrated.
 
-## Prova x suposição
+## Proof x assumption
 
-- **Lido do exe (REA/Ghidra, read-only):** pseudo-código das 289 funções, strings referenciadas, chamadas e referências diretas, vtables/RTTI, caminhos-fonte.
-- **"sim" (181):** evidência na própria função ou ligação curta com âncora forte, ou formato de código inconfundível. A identificação de algoritmos (LzFind, zlib, bzip2, PCRE/sljit, codecs) vem do meu conhecimento dessas bibliotecas; não houve comparação byte a byte com o binário de referência.
-- **"provável" (68):** coerente por vizinhança ou chamadores, sem prova própria. Pesa em bgs-sdk (28 de 36), onde a precisão é a menos independente da regra da própria M2.
-- **Limites:**
-  - Um único avaliador, julgando com dossiês em que o pseudo-código foi truncado em cerca de 420 caracteres.
-  - Chamadas indiretas não aparecem no grafo.
-  - "bgs-sdk" inclui `bnl::checkout` e utilitários cuja sublib exata não foi provada. Contam como biblioteca, mas o nome pode estar errado.
+- **Read from the exe (REA/Ghidra, read-only):** pseudocode of the 289 functions, referenced strings, direct calls and references, vtables/RTTI, source paths.
+- **"yes" (181):** evidence in the function itself or a short link to a strong anchor, or unmistakable code shape. The identification of algorithms (LzFind, zlib, bzip2, PCRE/sljit, codecs) comes from my knowledge of these libraries; there was no byte-by-byte comparison with the reference binary.
+- **"probable" (68):** consistent by neighborhood or callers, without its own proof. It weighs on bgs-sdk (28 of 36), where the precision is the least independent from M2's own rule.
+- **Limits:**
+  - A single evaluator, judging with dossiers in which the pseudocode was truncated at about 420 characters.
+  - Indirect calls do not appear in the graph.
+  - "bgs-sdk" includes `bnl::checkout` and utilities whose exact sublib was not proven. They count as library, but the name may be wrong.

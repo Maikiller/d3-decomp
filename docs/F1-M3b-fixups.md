@@ -1,16 +1,16 @@
-# M3b: fixups da recepção e nomes repetidos
+# M3b: receive fixups and repeated names
 
-Exe: `D3_280_x64.exe` (2.8.0 x64), só leitura. Os bytes abaixo foram lidos direto do arquivo (mapeamento PE por seção).
+Exe: `D3_280_x64.exe` (2.8.0 x64), read-only. The bytes below were read directly from the file (PE mapping by section).
 
-**Ponte REA (7819):** não respondeu nesta rodada (`read_bytes` e `resolve_containing_procedure` estouraram o tempo, até 600 s). A contenção de cada alvo foi decidida pela `.pdata` do exe e pelas faixas do catálogo. `resolve_containing_procedure` e `inspect_address_context` **não** confirmaram nada.
+**REA bridge (7819):** did not respond in this round (`read_bytes` and `resolve_containing_procedure` timed out, up to 600 s). The containment of each target was decided by the exe's `.pdata` and by the catalog ranges. `resolve_containing_procedure` and `inspect_address_context` did **not** confirm anything.
 
-## Resultado
+## Result
 
-- Os 325 alvos distintos da tabela de salto são **blocos `case` dentro de `FUN_1405b2d90`**, não funções separadas.
-- Atribuídos a uma função: **325 de 325** (todos a `0x1405b2d90`). Sem função: **0**. Funções novas a criar: **nenhuma**.
-- O que falta no catálogo são as faixas do corpo do dispatcher: o Ghidra tem só `1405b2d90-1405b2e0a` e `1405ba5e1-1405ba68f`.
+- The 325 distinct targets of the jump table are **`case` blocks inside `FUN_1405b2d90`**, not separate functions.
+- Assigned to a function: **325 of 325** (all to `0x1405b2d90`). Without a function: **0**. New functions to create: **none**.
+- What is missing from the catalog are the dispatcher body ranges: Ghidra has only `1405b2d90-1405b2e0a` and `1405ba5e1-1405ba68f`.
 
-## Formato da tabela de salto
+## Jump table format
 
 `0x1405b2ddc` (46 bytes):
 
@@ -18,65 +18,65 @@ Exe: `D3_280_x64.exe` (2.8.0 x64), só leitura. Os bytes abaixo foram lidos dire
 418b442404 83c0fe 3d2d020000 0f87f2770000 4898 488d3508d2a4ff 8b8c8610a95b00 4803ce 41bd01000000 ffe1
 ```
 
-| Bytes | Instrução | Significado |
+| Bytes | Instruction | Meaning |
 |---|---|---|
 | `418b442404` | `mov eax,[r12+4]` | opcode (`r12` = msg) |
 | `83c0fe` | `add eax,-2` | base: opcode 2 |
-| `3d2d020000 0f87f2770000` | `cmp eax,0x22d; ja 0x1405ba5e1` | 558 entradas (opcodes 2..0x22f); fora disso, padrão |
-| `488d3508d2a4ff` | `lea rsi,[rip-0x5b2df8]` | `rsi = 0x140000000` (base da imagem) |
-| `8b8c8610a95b00` | `mov ecx,[rsi+rax*4+0x5ba910]` | tabela em `0x1405ba910`, escala 4 |
-| `4803ce ffe1` | `add rcx,rsi; jmp rcx` | entradas são RVAs de 32 bits |
+| `3d2d020000 0f87f2770000` | `cmp eax,0x22d; ja 0x1405ba5e1` | 558 entries (opcodes 2..0x22f); outside that, default |
+| `488d3508d2a4ff` | `lea rsi,[rip-0x5b2df8]` | `rsi = 0x140000000` (image base) |
+| `8b8c8610a95b00` | `mov ecx,[rsi+rax*4+0x5ba910]` | table at `0x1405ba910`, scale 4 |
+| `4803ce ffe1` | `add rcx,rsi; jmp rcx` | entries are 32-bit RVAs |
 
-Início da tabela (`0x1405ba910`): `7e2e5b00 e1a55b00 e3995b00 029a5b00 269a5b00 3b9a5b00 679a5b00 509a5b00`, ou seja, opcode 2 -> `0x1405b2e7e`, opcode 3 -> `0x1405ba5e1`, opcode 4 -> `0x1405b99e3`.
-Fim (`0x1405bb1b8`): `e1a55b00 b3a55b00 c8a55b00 2e975b00`. Em `0x1405bb1c8` (`cd6c5b00 846d5b00`) já é outra tabela.
+Start of the table (`0x1405ba910`): `7e2e5b00 e1a55b00 e3995b00 029a5b00 269a5b00 3b9a5b00 679a5b00 509a5b00`, that is, opcode 2 -> `0x1405b2e7e`, opcode 3 -> `0x1405ba5e1`, opcode 4 -> `0x1405b99e3`.
+End (`0x1405bb1b8`): `e1a55b00 b3a55b00 c8a55b00 2e975b00`. At `0x1405bb1c8` (`cd6c5b00 846d5b00`) it is already another table.
 
-## Prova de que os alvos são do dispatcher
+## Proof that the targets belong to the dispatcher
 
-- `.pdata` tem **uma** `RUNTIME_FUNCTION` `{begin 0x1405b2d90, end 0x1405bb210, unwind 0x1412eadcc}`. Ela cobre o código, os blocos frios e as tabelas. A anterior termina em `0x1405b2d8a` e a seguinte começa em `0x1405bb230`.
+- `.pdata` has **one** `RUNTIME_FUNCTION` `{begin 0x1405b2d90, end 0x1405bb210, unwind 0x1412eadcc}`. It covers the code, the cold blocks and the tables. The previous one ends at `0x1405b2d8a` and the next starts at `0x1405bb230`.
 - Unwind info: `193f11002e783c002a683d00267485002664840026348300…`.
-- Nenhum dos 325 alvos é início de entrada `.pdata`, início `F` do catálogo ou destino de `call rel32` (varredura de bytes `E8` em `.text`).
-- Os blocos usam o quadro do dispatcher (`rbp`, `r12` = msg, `r13d` = 1). Exemplo, opcode 5 em `0x1405b9a02`: `4d8d4c2414 458b442410 418b54240c 418b4c2408 e8…`.
+- None of the 325 targets is the start of a `.pdata` entry, a catalog `F` start or a `call rel32` destination (scan of `E8` bytes in `.text`).
+- The blocks use the dispatcher frame (`rbp`, `r12` = msg, `r13d` = 1). Example, opcode 5 at `0x1405b9a02`: `4d8d4c2414 458b442410 418b54240c 418b4c2408 e8…`.
 
-## Distribuição (560 opcodes)
+## Distribution (560 opcodes)
 
-| Destino | Opcodes |
+| Destination | Opcodes |
 |---|---|
-| código próprio (325 alvos distintos) | 342 |
-| "só confirma" `0x1405b2e7e` | 13 |
-| padrão `0x1405ba5e1` | 205 (203 pela tabela, mais 1 e 560, barrados pelo `cmp`) |
+| own code (325 distinct targets) | 342 |
+| "only acknowledges" `0x1405b2e7e` | 13 |
+| default `0x1405ba5e1` | 205 (203 via the table, plus 1 and 560, blocked by the `cmp`) |
 
-O script confere que o destino de cada opcode é igual ao `caso_recv` de `docs/data/m3b-opcode-classe.csv`.
+The script checks that each opcode's destination equals the `caso_recv` of `docs/data/m3b-opcode-classe.csv`.
 
-## Colunas de `m3b-recv-completo.csv`
+## Columns of `m3b-recv-completo.csv`
 
-- `inicio_funcao`: sempre `0x1405b2d90`.
-- `no_catalogo`: 1 se o **endereço do handler** cai numa faixa `R` atual do catálogo. Só o padrão (205 linhas) cai. Os 325 alvos e o "só confirma" dão 0.
-- `nome`: **rótulo de bloco** (`caso_recv_<Tipo>_opNNN`, menor opcode quando o bloco é compartilhado), `recv_ack` ou `recv_padrao`. Não gravar como função. Os nomes das funções chamadas continuam em `docs/data/m3b-dispatch-handlers.csv`.
-- `confianca`: vale para o **cruzamento opcode x tamanho**. Endereço e função são provados em todas as linhas.
-  - `forte` (229 linhas): o bloco acessa payload (`[r12+8..]`, antes de `r12` ser reescrito) e tudo cabe no tamanho que `GetMessageInfo` dá ao opcode. Em 186 o último byte acessado é exatamente o tamanho, em 8 sobram até 4 bytes e em 35 sobram mais de 4.
-  - `hipotese` (331 linhas): 113 com código e sem prova por campo, 13 "só confirma" e 205 padrão.
-- `forte` é teste de consistência: poderia refutar o par, mas não o prova sozinho, principalmente quando há folga.
+- `inicio_funcao`: always `0x1405b2d90`.
+- `no_catalogo`: 1 if the **handler address** falls in a current catalog `R` range. Only the default (205 rows) does. The 325 targets and the "only acknowledges" give 0.
+- `nome`: **block label** (`caso_recv_<Tipo>_opNNN`, lowest opcode when the block is shared), `recv_ack` or `recv_padrao`. Do not record as a function. The names of the called functions remain in `docs/data/m3b-dispatch-handlers.csv`.
+- `confianca`: applies to the **opcode x size cross-check**. Address and function are proven in all rows.
+  - `forte` (229 rows): the block accesses payload (`[r12+8..]`, before `r12` is rewritten) and everything fits in the size that `GetMessageInfo` gives the opcode. In 186 the last byte accessed is exactly the size, in 8 up to 4 bytes are left over and in 35 more than 4 are left over.
+  - `hipotese` (331 rows): 113 with code and no per-field proof, 13 "only acknowledges" and 205 default.
+- `forte` is a consistency test: it could refute the pair, but does not prove it on its own, especially when there is slack.
 
-Único acesso além do tamanho: opcode 559 (`0x1405b972e`, tamanho `0x10`), `lea rbx,[r12+0x10]` (`498d5c2410`). O bloco copia `0x10` bytes e usa `[r12+0x10]` como início de um trecho variável. É compatível com cabeçalho fixo mais cauda (**suposição**), e a linha ficou `hipotese`.
+The only access beyond the size: opcode 559 (`0x1405b972e`, size `0x10`), `lea rbx,[r12+0x10]` (`498d5c2410`). The block copies `0x10` bytes and uses `[r12+0x10]` as the start of a variable section. It is compatible with a fixed header plus tail (**assumption**), and the row was left as `hipotese`.
 
-## 16 nomes repetidos
+## 16 repeated names
 
-Escopo: nomes forte+média ligados a mais de uma função (16 nomes, 37 funções). Resolução em `m3b-nomes-desambiguados.csv`:
+Scope: strong+medium names tied to more than one function (16 names, 37 functions). Resolution in `m3b-nomes-desambiguados.csv`:
 
-- **13 envios e 2 recepções de mesmo opcode** (`CurrencyModified`, `CurrencyCounterUpdate`): sufixo `_<endereço VA em hex>`. O endereço é único e não depende da ordem.
-- **1 recepção com opcodes disjuntos**, `recv_SNODataMessage`: `_op465` (`0x1403ea050`) e `_op260` (`0x1404e0720`).
+- **13 sends and 2 receives of the same opcode** (`CurrencyModified`, `CurrencyCounterUpdate`): suffix `_<endereço VA em hex>`. The address is unique and does not depend on order.
+- **1 receive with disjoint opcodes**, `recv_SNODataMessage`: `_op465` (`0x1403ea050`) and `_op260` (`0x1404e0720`).
 
-Lista dos 16:
+List of the 16:
 
-- Recepção: `recv_CurrencyCounterUpdateMessage`, `recv_CurrencyModifiedMessage`, `recv_SNODataMessage`.
-- Envio: `AssignSkillMessage_op110`, `BoolDataMessage_op183`, `BoolDataMessage_op411`, `DyeItemMessage_op355`, `EnchantAffixMessage`, `IntDataMessage_op033`, `InventoryRequestUseMessage`, `LogoutContextMessage_op027`, `SNODataMessage_op478`, `SimpleMessage_op188`, `SimpleMessage_op318`, `StashIconStateMessage_op038`, `TradeMessage_op185` (prefixo `envia_`).
+- Receive: `recv_CurrencyCounterUpdateMessage`, `recv_CurrencyModifiedMessage`, `recv_SNODataMessage`.
+- Send: `AssignSkillMessage_op110`, `BoolDataMessage_op183`, `BoolDataMessage_op411`, `DyeItemMessage_op355`, `EnchantAffixMessage`, `IntDataMessage_op033`, `InventoryRequestUseMessage`, `LogoutContextMessage_op027`, `SNODataMessage_op478`, `SimpleMessage_op188`, `SimpleMessage_op318`, `StashIconStateMessage_op038`, `TradeMessage_op185` (prefix `envia_`).
 
-Nenhum nome novo colide com nome existente nos dois CSVs.
+No new name collides with an existing name in the two CSVs.
 
-O critério é só de unicidade. Ele não diz o que distingue as funções (**não foram decompiladas**).
+The criterion is only uniqueness. It does not say what distinguishes the functions (**they were not decompiled**).
 
-## Pendências e riscos
+## Pending items and risks
 
-- Há 6 nomes repetidos a mais só entre as entradas `fraca` (22 no total). Ficaram fora do escopo.
-- Quatro funções têm nomes de papéis diferentes e precisam de decisão antes de gravar: `0x140353b90` e `0x140353620` (`recv_*` e `envia_*`), `0x1401d9a30` e `0x1401dea00` (vários `envia_*`).
-- Dois blocos têm salto indireto aninhado (`0x1405b6c8c` e `0x1405b701c`). Os ramos deles não entraram na análise de campos.
+- There are 6 more repeated names only among the `fraca` entries (22 in total). They were left out of scope.
+- Four functions have names with different roles and need a decision before recording: `0x140353b90` and `0x140353620` (`recv_*` and `envia_*`), `0x1401d9a30` and `0x1401dea00` (several `envia_*`).
+- Two blocks have a nested indirect jump (`0x1405b6c8c` and `0x1405b701c`). Their branches were not included in the field analysis.

@@ -1,39 +1,39 @@
-# Fase 3 COL-1: resultado (2026-12-24)
+# Phase 3 COL-1: result (2026-12-24)
 
-**21 de 21 implementadas, 0 puladas, 0 DIFERENÇAS** nas seeds 1, 2 e 20261224.
-Exe `D3_280_x64.exe` (sha256 `753d5f79…dd23cc4`, o da análise estática).
+**21 of 21 implemented, 0 skipped, 0 DIFFERENCES** on seeds 1, 2 and 20261224.
+Exe `D3_280_x64.exe` (sha256 `753d5f79…dd23cc4`, the one of the static analysis).
 
-## Arquivos
-- `include/d3priv/col_a.hpp`, `src/portable/col_a.cpp` (novos)
-- `tools/cola_runner.cpp` (novo)
-- `CMakeLists.txt` (col_a.cpp na lib + alvo `cola_runner`)
-- Reuso: `raio_circulo_2d` (`eaee20`) de `mov_b`. `segmento_triangulo`/`raio_triangulo_ponto` de `mov_b`
-  são **outros endereços** (`eaf6f0`/`eaece0`, outras contas), por isso não servem para `eaf980`/`eaed80`/`eaf460`.
+## Files
+- `include/d3priv/col_a.hpp`, `src/portable/col_a.cpp` (new)
+- `tools/cola_runner.cpp` (new)
+- `CMakeLists.txt` (col_a.cpp in the lib + `cola_runner` target)
+- Reuse: `raio_circulo_2d` (`eaee20`) from `mov_b`. `segmento_triangulo`/`raio_triangulo_ponto` from `mov_b`
+  are **other addresses** (`eaf6f0`/`eaece0`, other math), so they do not serve for `eaf980`/`eaed80`/`eaf460`.
 
-## Método
-- [PROVA] Assinaturas e layouts confirmados por assembly (`.pdata` + capstone, constantes lidas do exe).
-  Não usei o pseudo-código da ponte (só `/estado`).
-- [PROVA] Diferencial do buffer inteiro (entradas + saídas) e do retorno (ponteiro: offset); saídas sobrepostas
-  às entradas e ponteiros nulos onde a original aceita. 400k dirigidos/brutos (~80/20) + 200k extremos por função.
-- [PROVA] Sensibilidade: numa cópia em /tmp troquei `>` por `>=` em `eacc90` (3617 difs) e `>=` por `>`
-  em `eaed80` (2 difs, só no limite exato). O runner acusou os dois.
-- [SUPOSIÇÃO] Nomes e semântica (frustum, cápsula etc.) vêm das contas.
+## Method
+- [PROOF] Signatures and layouts confirmed by assembly (`.pdata` + capstone, constants read from the exe).
+  I did not use the bridge pseudocode (only `/estado`).
+- [PROOF] Differential of the whole buffer (inputs + outputs) and of the return (pointer: offset); outputs overlapping
+  the inputs and null pointers where the original accepts them. 400k directed/raw (~80/20) + 200k extremes per function.
+- [PROOF] Sensitivity: in a copy in /tmp I changed `>` to `>=` in `eacc90` (3617 diffs) and `>=` to `>`
+  in `eaed80` (2 diffs, only at the exact limit). The runner flagged both.
+- [ASSUMPTION] Names and semantics (frustum, capsule etc.) come from the math.
 
-## Correções ao escopo (vale o assembly) [PROVA]
-- `eb4a90`: devolve o próprio p quando ele está **FORA** (d² >= r²); dentro, projeta na superfície.
-- `eaefc0`: t = tmin se tmin > 1e-6; senão max(t de saída limitado por tmax, 0). Não é max(tmin, 0).
-- `eaf980`: o 1,0001 multiplica o det (limite de u e u+v); t recebe o numerador e só depois é dividido.
-- `eaf460`: relê a direção e `*u` depois de escrever `*u`/`*v` (aliasing preservado).
-- `eb4a90`, no ramo "fora" da cápsula não degenerada: escreve r[1] antes de ler p[2] (preservado).
+## Corrections to the scope (the assembly prevails) [PROOF]
+- `eb4a90`: returns p itself when it is **OUTSIDE** (d² >= r²); inside, projects onto the surface.
+- `eaefc0`: t = tmin if tmin > 1e-6; otherwise max(exit t limited by tmax, 0). It is not max(tmin, 0).
+- `eaf980`: the 1,0001 multiplies det (limit of u and u+v); t receives the numerator and is only divided afterwards.
+- `eaf460`: rereads the direction and `*u` after writing `*u`/`*v` (aliasing preserved).
+- `eb4a90`, in the "outside" branch of the non-degenerate capsule: writes r[1] before reading p[2] (preserved).
 
 ## nan_only
-Só em `eab5a0`, `eada30`, `eaf300` e `eb4a90`: o mesmo slot é NaN nos dois lados, com payload diferente
-([SUPOSIÇÃO] o compilador comutou operandos de add/mul). Não conta como diferença, como pede o briefing.
+Only in `eab5a0`, `eada30`, `eaf300` and `eb4a90`: the same slot is NaN on both sides, with a different payload
+([ASSUMPTION] the compiler commuted add/mul operands). It does not count as a difference, as the briefing asks.
 
-## Acertos e contagens (seed 1)
-"Acerto" = retorno 1; em `eb4a90` = saída disjunta diferente de p (ponto dentro, projetado).
-As de saída void não têm fração. Nos extremos a fração baixa é esperada (campos estragados).
-Nas seeds 2 e 20261224 as frações dos comuns variam menos de 0,5 ponto.
+## Hits and counts (seed 1)
+"Hit" = return 1; in `eb4a90` = disjoint output different from p (point inside, projected).
+Those with void output have no fraction. In the extremes a low fraction is expected (broken fields).
+On seeds 2 and 20261224 the fractions of the common cases vary by less than 0,5 point.
 
 ```
 seed=1 N=400000 (+200000 extremos)
@@ -61,11 +61,11 @@ eae6a0 raio_circulo_2d_limitado  casos=600000 difs=0 nan_only=0 acertos_comuns=5
 TOTAL difs=0
 ```
 
-## Reproduzir
+## Reproduce
 ```
 cmake -S . -B build && cmake --build build --target cola_runner
 ./build/cola_runner D3_280_x64.exe 400000 --seed 1
 ```
 
-## Pendências
-- Nada adicionado a `funcoes.lista`/gancho na DLL (fora do escopo).
+## Pending items
+- Nothing added to `funcoes.lista`/DLL hook (out of scope).

@@ -1,49 +1,49 @@
-# Fase 3 SWEEP-1: resultado
+# Phase 3 SWEEP-1: result
 
-Binário: `D3_280_x64.exe` (sha256 `753d5f79…dd23cc4`), lido de cópia local. Endereços sem o prefixo `0x140`.
+Binary: `D3_280_x64.exe` (sha256 `753d5f79…dd23cc4`), read from a local copy. Addresses without the `0x140` prefix.
 
-## Veredito
-**30 de 30 implementadas (LOTE1 inteiro), 0 diferenças** com 3 seeds (1, 2 e 0x5eed1234), N=300000 + 150000 extremos
-(450000 casos por função e por seed). **Nenhuma pulada**: não há FMOD, lib, global nem protobuf no lote.
+## Verdict
+**30 of 30 implemented (the whole LOTE1), 0 differences** with 3 seeds (1, 2 and 0x5eed1234), N=300000 + 150000 extremes
+(450000 cases per function and per seed). **None skipped**: there is no FMOD, lib, global or protobuf in the batch.
 
-## Arquivos
-- `include/d3priv/util_a.hpp`, `src/portable/util_a.cpp` (novos)
-- `tools/utila_runner.cpp` (novo), `CMakeLists.txt` (util_a.cpp na lib + alvo `utila_runner`)
+## Files
+- `include/d3priv/util_a.hpp`, `src/portable/util_a.cpp` (new)
+- `tools/utila_runner.cpp` (new), `CMakeLists.txt` (util_a.cpp in the lib + `utila_runner` target)
 
-## Funções
+## Functions
 `590fc0 115180 1189e0 c06e10 1c0120 6bb140 c0ead0 a044b0 5d3c60 51ce40 57dad0 394e30 7321e0 888ce0 3d0d70
 251e50 59b8b0 5d6eb0 59d320 839af0 8f4d50 1d24a0 361070 3616f0 3628f0 4d58d0 165a80 a8ddf0 abff70 c076c0`
 
-- Helpers: `189c10` (`rng_mwc`, rnd_b) e `eac2e0`/`eabfa0` (`ret2d_largura/altura`, col_b) reusados por include;
-  `59b870` portado como helper interno de `59b8b0`.
-- DEDUP **[PROVA]**: nenhum dos 30 endereços aparece em `include/`, `src/` ou `tools/*.cpp` antes deste lote.
+- Helpers: `189c10` (`rng_mwc`, rnd_b) and `eac2e0`/`eabfa0` (`ret2d_largura/altura`, col_b) reused by include;
+  `59b870` ported as an internal helper of `59b8b0`.
+- DEDUP **[PROOF]**: none of the 30 addresses appears in `include/`, `src/` or `tools/*.cpp` before this batch.
 
-## Achados [PROVA] (assembly + diferencial)
-- `115180` **não é o lookup2 padrão**: soma em `c` o resto (`len % 12`), não o comprimento total. O porte
-  inicial, "de livro", divergiu em cerca de 89% dos casos.
-- `1c0120`: MT19937 em buffer duplo, `{u32 idx; u32 mt[1248]; u32 mascara}` (0x1388 bytes); a máscara do
-  1º passo do tempering vem do estado (+0x1384). O layout `mt[624]` do briefing e do CSV está errado.
-- `51ce40`: h é multiplicado por `0x3fee8ec8966a768f` (0,95492963…, 3/π com π em float), então h está em
-  radianos; usa `fmod` da CRT.
-- `59b8b0`: o tipo 3 chama `59b870`, que usa `powf`.
-- `3616f0`: no modo círculo, NaN conta como "dentro" (`setbe`).
-- `394e30`: faixa zero **ou NaN** devolve `base` sem consumir o RNG.
-- `8f4d50`: é cruzamento de segmento ab × cd (o nome "triângulo" do CSV não descreve o que ela faz).
+## Findings [PROOF] (assembly + differential)
+- `115180` **is not the standard lookup2**: it adds to `c` the remainder (`len % 12`), not the total length. The initial
+  "textbook" port diverged in about 89% of the cases.
+- `1c0120`: double-buffer MT19937, `{u32 idx; u32 mt[1248]; u32 mascara}` (0x1388 bytes); the mask of the
+  1st tempering step comes from the state (+0x1384). The `mt[624]` layout of the briefing and the CSV is wrong.
+- `51ce40`: h is multiplied by `0x3fee8ec8966a768f` (0,95492963…, 3/π with π in float), so h is in
+  radians; uses the CRT's `fmod`.
+- `59b8b0`: type 3 calls `59b870`, which uses `powf`.
+- `3616f0`: in circle mode, NaN counts as "inside" (`setbe`).
+- `394e30`: zero **or NaN** range returns `base` without consuming the RNG.
+- `8f4d50`: it is a segment ab × cd intersection (the CSV name "triangle" does not describe what it does).
 
 ## Harness
-- ms_abi + mmap; compara o buffer inteiro e o retorno; ponteiros internos são trocados só durante a chamada.
-- NaN com bits diferentes nos dois lados é tolerado só em saída float/double (coluna `nan_only`); inteiro é bit a bit.
-- `fmod` e `powf` do host são escritos na IAT (os mesmos dos dois lados). **Limite**: a paridade de `51ce40` e
-  `59b8b0` tipo 3 com a CRT do jogo não é testada; `fmod` é exato, `powf` pode diferir em ULP na ucrtbase
-  **[SUPOSIÇÃO]**.
-- `3616f0`/`3628f0`: struct grande com só os campos lidos preenchidos.
+- ms_abi + mmap; compares the whole buffer and the return; internal pointers are swapped only during the call.
+- NaN with different bits on both sides is tolerated only in float/double output (column `nan_only`); integers are bit by bit.
+- The host's `fmod` and `powf` are written into the IAT (the same on both sides). **Limit**: the parity of `51ce40` and
+  `59b8b0` type 3 with the game's CRT is not tested; `fmod` is exact, `powf` may differ in ULP in ucrtbase
+  **[ASSUMPTION]**.
+- `3616f0`/`3628f0`: large struct with only the fields read filled in.
 
-## Sensibilidade
-30 mutantes (um por função), **30 acusados**. Na 1ª rodada passaram 3: dois por falta de caso de fronteira no
-gerador (`51ce40` h6=6 e `59d320` nx=±0.999; geradores corrigidos) e um mutante equivalente em `3d0d70`
-(só mudava o caminho com NaN; trocado).
+## Sensitivity
+30 mutants (one per function), **30 flagged**. In the 1st round 3 got through: two for lack of a boundary case in the
+generator (`51ce40` h6=6 and `59d320` nx=±0.999; generators fixed) and one equivalent mutant in `3d0d70`
+(it only changed the path with NaN; replaced).
 
-## Saída (seed 1; seeds 2 e 0x5eed1234 também TOTAL difs=0)
+## Output (seed 1; seeds 2 and 0x5eed1234 also TOTAL difs=0)
 ```
 hash_fnv1a_8                     casos=450000 difs=0 nan_only=0 ret!=0=100%
 hash_jenkins_lookup2             casos=450000 difs=0 nan_only=0 ret!=0=100%
@@ -78,10 +78,10 @@ media_ponderada_taxa             casos=450000 difs=0 nan_only=178 ret!=0=68%
 TOTAL difs=0 seed=1 N=300000
 ```
 
-## Reproduzir
+## Reproduce
 ```
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --target utila_runner
 build/utila_runner D3_280_x64.exe --seed 1
 ```
 
-Nomes e semântica das funções são [SUPOSIÇÃO]. ctest: 10/10 sem falha (3 `*_vs_original` pulados). Nada commitado.
+Names and semantics of the functions are [ASSUMPTION]. ctest: 10/10 without failure (3 `*_vs_original` skipped). Nothing committed.

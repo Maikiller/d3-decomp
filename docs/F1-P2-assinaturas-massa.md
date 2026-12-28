@@ -1,10 +1,10 @@
-# P2: assinaturas em massa sobre as "nao sei" (D3 2.8.0 x64)
+# P2: mass signatures over the "nao sei" (D3 2.8.0 x64)
 
-## Resultado
-- Antes: **37.565** "nao sei" (mapa/funcoes-v1.csv). Saíram **1685** (551 alta, 1134 média). Restam **35880**.
-- Saída: `work/cat/assinaturas-massa.csv`. Só contém funções que hoje são "nao sei" (conferido por script).
+## Result
+- Before: **37.565** "nao sei" (mapa/funcoes-v1.csv). **1685** left (551 high, 1134 medium). **35880** remain.
+- Output: `work/cat/assinaturas-massa.csv`. It only contains functions that are "nao sei" today (checked by script).
 
-| biblioteca | alta | média | total |
+| library | high | medium | total |
 |---|--:|--:|--:|
 | CASC | 183 | 377 | 560 |
 | bgs-sdk | 47 | 164 | 211 |
@@ -14,7 +14,7 @@
 | Domino | 21 | 141 | 162 |
 | FMOD | 69 | 3 | 72 |
 | bnl::checkout (Blizzard) | 59 | 7 | 66 |
-| telemetria (SDK) | 22 | 3 | 25 |
+| telemetry (SDK) | 22 | 3 | 25 |
 | Blizzard | 13 | 0 | 13 |
 | XML (expat?) | 0 | 9 | 9 |
 | bc (Blizzard) | 4 | 0 | 4 |
@@ -23,32 +23,32 @@
 | thunk CRYPT32 | 1 | 0 | 1 |
 | **total** | **551** | **1134** | **1685** |
 
-Por regra: string na própria função 559 (550 alta; 9 média, todas do parser XML); vizinhança 1125 (média); thunk de import 1 (alta).
+By rule: string in the function itself 559 (550 high; 9 medium, all from the XML parser); neighborhood 1125 (medium); import thunk 1 (high).
 
-## CRT, STL, ICU e ATL: quase nada saiu
-- **CRT:** `__chkstk`, `__security_check_cookie` e `__GSHandlerCheck` foram achados por bytes, mas o v1 já os classifica.
-- **STL:** não achei nas "nao sei" mensagem de erro de container (`vector<T> too long` e afins) nem thunk de MSVCP.
-- **ICU:** é DLL (icuuc57/icuin57). Chamar o ICU não faz da função código do ICU, então não marquei.
-- **ATL:** nenhuma prova direta nova.
-- O ganho veio das libs estáticas com texto próprio (CASC/TACT, bgs-sdk, FreeType, curl, protobuf, Domino, FMOD, bnl::checkout).
+## CRT, STL, ICU and ATL: almost nothing came out
+- **CRT:** `__chkstk`, `__security_check_cookie` and `__GSHandlerCheck` were found by bytes, but v1 already classifies them.
+- **STL:** I found no container error message (`vector<T> too long` and the like) nor MSVCP thunk among the "nao sei".
+- **ICU:** it is a DLL (icuuc57/icuin57). Calling ICU does not make the function ICU code, so I did not mark it.
+- **ATL:** no new direct proof.
+- The gain came from the static libs with their own text (CASC/TACT, bgs-sdk, FreeType, curl, protobuf, Domino, FMOD, bnl::checkout).
 
-## Método
-- **Alta:** a função referencia uma string da biblioteca, dentro da faixa de endereços dela. A regex por faixa está em `work/cat/p2_massa.py`.
-- **Média, vizinhança:** um passo só, sem propagação por grafo. A função está entre duas âncoras da mesma lib (string ou v1 "confirmado"), com vão de até 16 e nenhum outro rótulo no meio.
-- Os bytes vieram da análise estática; a desmontagem foi feita com capstone sobre o catálogo `ghidra-v2.txt` do repositório principal.
+## Method
+- **High:** the function references a string of the library, inside its address range. The regex per range is in `work/cat/p2_massa.py`.
+- **Medium, neighborhood:** a single step, without graph propagation. The function is between two anchors of the same lib (string or v1 "confirmado"), with a gap of up to 16 and no other label in between.
+- The bytes came from static analysis; disassembly was done with capstone over the `ghidra-v2.txt` catalog of the main repository.
 
-## Precisão esperada
-| medida (vão 16) | acerto | o que vale |
+## Expected precision
+| measure (gap 16) | hit rate | what it is worth |
 |---|---|---|
-| holdout (metade das âncoras escondida) | 541/545 (99%) | otimista: mede só a contiguidade entre âncoras |
-| vizinhança contra rótulos do v1 não usados como âncora | 1810/1901 (95%) | os rótulos do v1 também são hipóteses |
+| holdout (half of the anchors hidden) | 541/545 (99%) | optimistic: measures only contiguity between anchors |
+| neighborhood against v1 labels not used as anchor | 1810/1901 (95%) | the v1 labels are also hypotheses |
 
-- Dos 91 desacordos, pelo menos 31 são nome (v1 "bgs-sdk" × aqui "bnl::checkout"). Outros vêm de faixas do v1 sem nome ou "Blizzard" dentro do bloco de protobuf/telemetria.
-- **Suposição, não medida:** alta ≥ 97%; média 90% a 95%.
-- Conferi 30 médias olhando chamadores, chamadas e strings, sem ler pseudo-código. Não vi contradição clara, mas várias não têm ligação direta com a lib.
+- Of the 91 disagreements, at least 31 are naming (v1 "bgs-sdk" × here "bnl::checkout"). Others come from unnamed v1 ranges or "Blizzard" inside the protobuf/telemetry block.
+- **Assumption, not measured:** high ≥ 97%; medium 90% to 95%.
+- I checked 30 medium ones by looking at callers, calls and strings, without reading pseudocode. I saw no clear contradiction, but several have no direct link to the lib.
 
-## Riscos e suposições
-- **Nomes de lib** vêm do meu conhecimento das strings; não comparei byte a byte com binários de referência.
-- **"XML (expat?)"** (9, média): o parser XML é provado pela string; ser expat é suposição.
-- **"telemetria (SDK)" e "bnl::checkout"** são rótulos descritivos; falta decidir o nome canônico.
-- **0x140ed88e0** (bgs-sdk, média, 1.705 B) só tem um header do `blz` como texto: tratar como fraca.
+## Risks and assumptions
+- **Lib names** come from my knowledge of the strings; I did not compare byte by byte with reference binaries.
+- **"XML (expat?)"** (9, medium): the XML parser is proven by the string; being expat is an assumption.
+- **"telemetry (SDK)" and "bnl::checkout"** are descriptive labels; the canonical name is still to be decided.
+- **0x140ed88e0** (bgs-sdk, medium, 1.705 B) has only a `blz` header as text: treat as weak.

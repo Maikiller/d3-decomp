@@ -1,13 +1,13 @@
-# Fase 3, frente nav_b (0x860000-0x8affff)
+# Phase 3, nav_b front (0x860000-0x8affff)
 
-Binário `D3_280_x64.exe`. Endereços sem o prefixo `0x140`. Nada commitado.
+Binary `D3_280_x64.exe`. Addresses without the `0x140` prefix. Nothing committed.
 
-## Resultado
-**41 funções portadas, 41 com 0 diferenças** nos 3 seeds (1, 2, 0x5eed1234). Nenhuma das portadas precisou ser pulada.
-Nomes e semântica são [SUPOSIÇÃO]; o que está provado é a equivalência byte a byte nos casos gerados.
+## Result
+**41 functions ported, 41 with 0 differences** on the 3 seeds (1, 2, 0x5eed1234). None of the ported ones had to be skipped.
+Names and semantics are [ASSUMPTION]; what is proven is byte-by-byte equivalence in the generated cases.
 
-## Funções
-| addr | nome | assinatura | casos/seed | difs (seeds 1 / 2 / 0x5eed1234) |
+## Functions
+| addr | name | signature | cases/seed | diffs (seeds 1 / 2 / 0x5eed1234) |
 |---|---|---|---|---|
 | `860590` | lista_ids_reinicia | `void(void* obj)` | 450000 | 0 / 0 / 0 |
 | `860520` | lista_ids_preenche | `void(void* obj, const void* src)` | 112500 | 0 / 0 / 0 |
@@ -51,39 +51,39 @@ Nomes e semântica são [SUPOSIÇÃO]; o que está provado é a equivalência by
 | `8a4360` | altura_celula | `float(const void* grade, i32 x, i32 y)` | 450000 | 0 / 0 / 0 |
 | `8a43f0` | raio_terreno | `i32(a, b, mapa, u16 inclui, u16 exclui, u32 ignora, float* out)` | 450000 | 0 / 0 / 0 |
 
-## Desvios de assinatura
-- Tabelas fixas (`888120`, `888150`, `8891b0`, `8891e0`, `889280`, `8892b0`): a original lê a própria tabela do exe;
-  a nossa recebe o ponteiro da tabela (RVAs no header), para não embutir dado do jogo.
-- Inicializadores e `888c70`: o 1º argumento da original não é usado e foi omitido.
-- `8a43f0` reusa `triangulo_interseccao` (util_b, `8a3bb0`); `8885f0` reusa `rng_mwc` (rnd_b).
-- `8f4260` e `8f4340` (fora da faixa), usados por `8a0c00`, entraram como helpers internos (namespace anônimo).
-  Se a frente `geom` os portar, haverá cópia duplicada, sem conflito de link.
+## Signature deviations
+- Fixed tables (`888120`, `888150`, `8891b0`, `8891e0`, `889280`, `8892b0`): the original reads its own table from the exe;
+  ours receives the table pointer (RVAs in the header), so as not to embed game data.
+- Initializers and `888c70`: the original's 1st argument is not used and was omitted.
+- `8a43f0` reuses `triangulo_interseccao` (util_b, `8a3bb0`); `8885f0` reuses `rng_mwc` (rnd_b).
+- `8f4260` and `8f4340` (outside the range), used by `8a0c00`, came in as internal helpers (anonymous namespace).
+  If the `geom` front ports them, there will be a duplicate copy, without link conflict.
 
-## Sensibilidade (mutante no fonte, um por função)
-41 funções, todas acusadas. A 1ª rodada teve 38 de 41: os 3 mutantes restantes eram equivalentes ao original
-(escrita redundante após memset, `break`/`continue`, clamp já coberto) e foram trocados.
-- O mutante novo de `no_muda_pai` foi detectado por segfault (rc=-11), não por contagem de difs.
-- `raio_terreno`: trocar `>` por `>=` na escolha do eixo deu só 37 difs em 90000, e trocar a ordem dos vértices
-  de um triângulo deu 3. Empates e diagonais são pouco exercitados.
-- O script de mutação é descartável e não está no repo.
+## Sensitivity (mutant in the source, one per function)
+41 functions, all flagged. The 1st round had 38 of 41: the 3 remaining mutants were equivalent to the original
+(redundant write after memset, `break`/`continue`, already covered clamp) and were replaced.
+- The new mutant of `no_muda_pai` was detected by segfault (rc=-11), not by diff count.
+- `raio_terreno`: changing `>` to `>=` in the axis choice gave only 37 diffs in 90000, and swapping the vertex order
+  of a triangle gave 3. Ties and diagonals are little exercised.
+- The mutation script is throwaway and is not in the repo.
 
-## Puladas (não portadas)
-- **Gerado (protobuf)**: fechos que passam por `af83c0`/`af8400`/`af86f0`/`af8720`/`b01e10`/`b046f0`
-  (tamanho, escrita e leitura de mensagens), por exemplo `861930`-`86d670`, `8738c0`-`874280`, `88bcb0`-`88ca90`,
+## Skipped (not ported)
+- **Generated (protobuf)**: closures that go through `af83c0`/`af8400`/`af86f0`/`af8720`/`b01e10`/`b046f0`
+  (message size, write and read), for example `861930`-`86d670`, `8738c0`-`874280`, `88bcb0`-`88ca90`,
   `898730`-`899510`, `8a9100`, `8ab560`-`8abab0`.
-- **Construtores com vtable** (chamam `3ed140`): `8610e0`, `861190` e a família de `86xxxx`, `87xxxx`, `88xxxx`, `89c0xx`, `8aaxxx`.
-  A saída são endereços de vtable do exe.
-- **Sem efeito observável**: `8a5a70` (laço que chama função vazia).
-- **Já portadas antes (dedup)**: `888ce0`, `89fa80`, `8a3bb0`.
-- **Não avaliadas**: funções com menos de 12 instruções e impuras pelo fecho de chamadas diretas.
+- **Constructors with vtable** (call `3ed140`): `8610e0`, `861190` and the family of `86xxxx`, `87xxxx`, `88xxxx`, `89c0xx`, `8aaxxx`.
+  The output is exe vtable addresses.
+- **No observable effect**: `8a5a70` (loop that calls an empty function).
+- **Already ported before (dedup)**: `888ce0`, `89fa80`, `8a3bb0`.
+- **Not evaluated**: functions with fewer than 12 instructions and impure by the direct call closure.
 
-## Harness e limites
-- IAT de `memset` e `memmove` aponta para as do host.
-- `raio_terreno` só recebe x/y finitos: com NaN/inf em x/y o laço da original pode não terminar em tempo útil.
-  NaN e inf entram em z e nas alturas.
-- `caixa_mais_proxima`, árvore, mapa e grade usam estruturas sintéticas com só os campos lidos.
+## Harness and limits
+- The IAT of `memset` and `memmove` points to the host's.
+- `raio_terreno` only receives finite x/y: with NaN/inf in x/y the original's loop may not finish in useful time.
+  NaN and inf go into z and the heights.
+- `caixa_mais_proxima`, tree, map and grid use synthetic structures with only the fields read.
 
-## Reproduzir
+## Reproduce
 ```
 cmake -S . -B bld3b >/dev/null && cmake --build bld3b --target nav_b_runner
 ./bld3b/nav_b_runner D3_280_x64.exe --seed 1   # e 2, 0x5eed1234

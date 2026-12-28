@@ -1,26 +1,26 @@
-# TXT-3 — formatador / escritor / conversão de texto
+# TXT-3 — formatter / writer / text conversion
 
-Arquivos: `include/d3priv/txt_c.hpp`, `src/portable/txt_c.cpp`, `tools/txtc_runner.cpp`, `CMakeLists.txt`.
-Rascunho de trabalho, sem commit. `work/` está no `.gitignore`: este arquivo só existe no worktree.
+Files: `include/d3priv/txt_c.hpp`, `src/portable/txt_c.cpp`, `tools/txtc_runner.cpp`, `CMakeLists.txt`.
+Working draft, no commit. `work/` is in `.gitignore`: this file only exists in the worktree.
 
-## Resultado [PROVA]
-- 24 funções, 400.000 casos por função, seeds 1, 7 e 12345 (9,6M por seed): **0 diferenças** (retorno + arena de 4 KiB).
-- Sensibilidade: 8 defeitos injetados numa cópia foram todos acusados.
-- Build completo (Linux) sem erro; `ctest` 7 passaram, 3 pulados (`*_vs_original`). MSVC não compilado.
+## Result [PROOF]
+- 24 functions, 400.000 cases per function, seeds 1, 7 and 12345 (9,6M per seed): **0 differences** (return + 4 KiB arena).
+- Sensitivity: 8 defects injected into a copy were all flagged.
+- Full build (Linux) without error; `ctest` 7 passed, 3 skipped (`*_vs_original`). MSVC not compiled.
 
     cmake -S . -B <build> -DCMAKE_BUILD_TYPE=Release && cmake --build <build> --target txtc_runner -j8
     <build>/txtc_runner D3_280_x64.exe 400000 --seed 1     # idem 7 e 12345
 
-O runner preenche a IAT de `strchr`, `strstr`, `memmove` e `memcpy`.
+The runner fills in the IAT of `strchr`, `strstr`, `memmove` and `memcpy`.
 
-## Implementadas
-| endereço (0x140…) | função |
+## Implemented
+| address (0x140…) | function |
 |---|---|
 | b75280 / b75380 | fmt_copia_literal / escritor_anexa |
 | b753d0 / b754e0 | fmt_arg_int / fmt_arg_str |
 | b75f30 / b75f60 / b75ff0 | bytes_inverte / u64_para_dec / u64_para_hex |
 | c1b980 | escritor_int_zeros |
-| c1bfc0 / c1ba60 | tempo_epoch_para_calendario / fmt_data_hora (c1b940 vai dentro) |
+| c1bfc0 / c1ba60 | tempo_epoch_para_calendario / fmt_data_hora (c1b940 goes inside) |
 | 110720 | utf8_abrevia_meio |
 | 110b10 / 1101b0 / 110980 | fmt_troca_cifrao / fmt_ll_para_i64 / fmt_le_especificador |
 | 1892b0 | float_texto_apara_zeros |
@@ -30,35 +30,35 @@ O runner preenche a IAT de `strchr`, `strstr`, `memmove` e `memcpy`.
 | ca6d90 / ca6c30 / ca6bd0 / ca7050 | latin1_para_utf8 / utf8_copia_chars_inteiros / utf8_anexa / str_maiuscula_ascii |
 
 ## Dedup
-- Reusadas de txt_a: `str_len`, `str_copy_n`, `utf8_valida_conta`, `utf8_tam_char`, `hex_parse_u32`.
-- Já estavam em txt_a/b e não foram refeitas: LOTE1 (inclui `u32/u64/i32/i64_para_texto`, `hex_codifica`),
-  caminhos, variantes str/chr, `str_cat_cap(_n)`, `str_token`, parse de inteiro, `digito_base36`, `str_igual(_n)`.
+- Reused from txt_a: `str_len`, `str_copy_n`, `utf8_valida_conta`, `utf8_tam_char`, `hex_parse_u32`.
+- Already in txt_a/b and not redone: LOTE1 (includes `u32/u64/i32/i64_para_texto`, `hex_codifica`),
+  paths, str/chr variants, `str_cat_cap(_n)`, `str_token`, integer parse, `digito_base36`, `str_igual(_n)`.
 
-## Puladas
-- Parse de float (`b1c4f0` strtod, `c1c2e0` strtof, `189150` atof): CRT/locale.
-- `1102a0`, `110d60` (vsprintf / chamada indireta); família locale/Win32/malloc do CSV.
-- Fora do lote por tamanho (candidatas futuras): `ca6b80..ca6fa0` (restante), `view_*`, comparadores,
+## Skipped
+- Float parse (`b1c4f0` strtod, `c1c2e0` strtof, `189150` atof): CRT/locale.
+- `1102a0`, `110d60` (vsprintf / indirect call); locale/Win32/malloc family of the CSV.
+- Outside the batch due to size (future candidates): `ca6b80..ca6fa0` (remaining), `view_*`, comparators,
   `ipv4_parse`, `der_le_tlv`.
 
-## Correções ao CSV / peculiaridades reproduzidas
-- `str_copia_ou_null`: testa `cap == 0`, **não** `dst` nulo (dst nulo com cap>0 derruba). `b7b5f0` é
-  mempcpy (devolve o fim), por isso o NUL sai no lugar certo.
-- `fmt_copia_literal`: formato esgotado anexa `"; "`; especificadores aceitos `sdxf`.
-- `fmt_arg_int`: `%s` com `s` nulo cai no decimal; decide pelo byte antes de `fmt`.
-- `fmt_data_hora`: `%q` é microssegundos com 6 dígitos; especificador desconhecido some; devolve o
-  comprimento total; com truncamento o NUL vai em `cap-1`.
-- `tempo_epoch_para_calendario`: `dia_semana` pode sair negativo (datas antes de 1969-12-28).
-- `fmt_le_especificador`: `D O U` e `P` também são aceitos; `a/A` não são; o número acumulado não zera no `$`.
-- `escritor_int_zeros`: negativo sai com bytes abaixo de `'0'`.
-- `utf8_abrevia_meio`: no ramo longo `cap` é ignorado.
-- `oid_para_texto`: devolve 0 se um arco passa de 32 bits (sem NUL).
+## Corrections to the CSV / reproduced quirks
+- `str_copia_ou_null`: tests `cap == 0`, **not** null `dst` (null dst with cap>0 crashes). `b7b5f0` is
+  mempcpy (returns the end), so the NUL comes out in the right place.
+- `fmt_copia_literal`: exhausted format appends `"; "`; accepted specifiers `sdxf`.
+- `fmt_arg_int`: `%s` with null `s` falls to decimal; decides by the byte before `fmt`.
+- `fmt_data_hora`: `%q` is microseconds with 6 digits; unknown specifier disappears; returns the
+  total length; with truncation the NUL goes at `cap-1`.
+- `tempo_epoch_para_calendario`: `dia_semana` may come out negative (dates before 1969-12-28).
+- `fmt_le_especificador`: `D O U` and `P` are also accepted; `a/A` are not; the accumulated number does not reset at `$`.
+- `escritor_int_zeros`: negative comes out with bytes below `'0'`.
+- `utf8_abrevia_meio`: in the long branch `cap` is ignored.
+- `oid_para_texto`: returns 0 if an arc exceeds 32 bits (without NUL).
 
-## Divergência conhecida (fora do diferencial)
-- `fmt_data_hora` `%a %A %b %B` com `dia_semana`/`mes` **negativo**: a original lê um ponteiro antes da
-  tabela (lixo/crash); a portada escreve `XXX`. Os geradores só usam valores >= 0 nesses dois campos.
+## Known divergence (outside the differential)
+- `fmt_data_hora` `%a %A %b %B` with **negative** `dia_semana`/`mes`: the original reads a pointer before the
+  table (garbage/crash); the ported one writes `XXX`. The generators only use values >= 0 in these two fields.
 
-## Limites do teste
-- `fmt_data_hora`: formato até ~14 pedaços, cap < 900.
-- Strings até ~300 bytes; não testado: ponteiro nulo onde a original não checa, `str_copia_ou_null` com
-  sobreposição, `latin1_para_utf8` com aliasing.
-- [SUPOSIÇÃO] Nomes e semântica das funções.
+## Test limits
+- `fmt_data_hora`: format up to ~14 pieces, cap < 900.
+- Strings up to ~300 bytes; not tested: null pointer where the original does not check, `str_copia_ou_null` with
+  overlap, `latin1_para_utf8` with aliasing.
+- [ASSUMPTION] Names and semantics of the functions.

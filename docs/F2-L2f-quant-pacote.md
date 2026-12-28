@@ -1,35 +1,35 @@
-# Fase 2 L2f: escopo dos quantizadores e da camada de pacote (D3 2.8.0 x64)
+# Phase 2 L2f: scope of the quantizers and the packet layer (D3 2.8.0 x64)
 
-Só análise, nada decompilado. Exe `753d5f79…`. Fontes: análise estática (pseudo-código) e `objdump` do mesmo exe (assembly).
-**[PROVA]** = lido em pseudo-código, assembly, bytes ou RTTI. **[SUPOSIÇÃO]** = inferência. Tabela completa: `l2f.csv`.
+Analysis only, nothing decompiled. Exe `753d5f79…`. Sources: static analysis (pseudocode) and `objdump` of the same exe (assembly).
+**[PROOF]** = read in pseudocode, assembly, bytes or RTTI. **[ASSUMPTION]** = inference. Full table: `l2f.csv`.
 
-## Recomendação
+## Recommendation
 
-- **L2g (decompilar agora), 10 funções:** 8 métodos dos quantizadores + os 2 despachos de atributo (`8c00c0`, `8c0160`). São pequenas e as primitivas que usam já estão em `bits.cpp`.
-- **L2h (depois):** `8a6aa0` / `8a6c60` (mensagem). Dependem da tabela de 0x230 ids (`8a6e00`).
-- **Fronteira, não decompilar:** `8a6200`, `8a6940` + zlib, pool e buffers de pacote, fábricas e destrutores dos compressores.
+- **L2g (decompile now), 10 functions:** 8 quantizer methods + the 2 attribute dispatchers (`8c00c0`, `8c0160`). They are small and the primitives they use are already in `bits.cpp`.
+- **L2h (later):** `8a6aa0` / `8a6c60` (message). They depend on the table of 0x230 ids (`8a6e00`).
+- **Boundary, do not decompile:** `8a6200`, `8a6940` + zlib, packet pool and buffers, factories and destructors of the compressors.
 
-## 1. Quantizadores
+## 1. Quantizers
 
-São a hierarquia `AttributeCompressor` (RTTI) [PROVA]. Vtable: `+0x00` dtor, `+0x08` gravar, `+0x10` ler. Os 4 endereços do briefing são os `ler`; os vizinhos `0530..06c0` são os `gravar`.
+They are the `AttributeCompressor` hierarchy (RTTI) [PROOF]. Vtable: `+0x00` dtor, `+0x08` write, `+0x10` read. The 4 addresses of the briefing are the `ler` ones; the neighbors `0530..06c0` are the `gravar` ones.
 
-| classe (vtable) | tipo (`+8`) | params no objeto | ler | gravar |
+| class (vtable) | type (`+8`) | params in the object | read | write |
 |---|---|---|---|---|
 | Uncompressed (`1410df4c0`) | 0 | `+0x18` bits=32 | `8c0510` | `8c06c0` |
 | BoundedInt (`1410df4e0`) | 1 | `+0x18` min, `+0x1c` max, `+0x20` bits | `8c03a0` | `8c0530` |
 | Float16 (`1410df500`) | 3 | `+0x18` bits=16 | `8c0430` | `8c05a0` |
-| FloatVariable (`1410df520`) | 4 | nenhum | `8c0480` | `8c0600` |
+| FloatVariable (`1410df520`) | 4 | none | `8c0480` | `8c0600` |
 
-- Assinaturas [PROVA]: `ler(self, BitStream*, AttrVal*)` retorna 0 ok / 1 fim / 2 inválido; `gravar(...)` retorna 1 ok / 0 sem espaço. O valor fica em `AttrVal+0xC`.
-- Puras: só chamam `bits_ler`, `bits_ler_bool`, `bits_gravar`, `bits_gravar_bool`, `half_para_float`, `float_para_half` (todas já feitas) e o log/assert no erro.
-- `bits` do BoundedInt = `floor(log2(max-min)) + 1` (`8c01a0` + `17d940`) [PROVA]. Faixa 0 ou 1 dá 1 bit.
+- Signatures [PROOF]: `ler(self, BitStream*, AttrVal*)` returns 0 ok / 1 end / 2 invalid; `gravar(...)` returns 1 ok / 0 no space. The value is at `AttrVal+0xC`.
+- Pure: they only call `bits_ler`, `bits_ler_bool`, `bits_gravar`, `bits_gravar_bool`, `half_para_float`, `float_para_half` (all already done) and the log/assert on error.
+- `bits` of BoundedInt = `floor(log2(max-min)) + 1` (`8c01a0` + `17d940`) [PROOF]. Range 0 or 1 gives 1 bit.
 
-### De onde vêm os parâmetros [PROVA]
+### Where the parameters come from [PROOF]
 
-O inicializador estático `0x1400907f0` preenche uma tabela em `0x14176ac30`, passo `0x40`, compressor em `+0x30`, obtido das fábricas `8c01a0/0250/02c0/0330`. Os objetos são compartilhados (cache por tipo e faixa, lista `1417f0090`).
-Chamadas de fábrica no inicializador: BoundedInt 564, Uncompressed 579, Float16 219, FloatVariable 121. O limite de id é `0x5CD`.
+The static initializer `0x1400907f0` fills a table at `0x14176ac30`, stride `0x40`, compressor at `+0x30`, obtained from the factories `8c01a0/0250/02c0/0330`. The objects are shared (cache by type and range, list `1417f0090`).
+Factory calls in the initializer: BoundedInt 564, Uncompressed 579, Float16 219, FloatVariable 121. The id limit is `0x5CD`.
 
-Os 35 pares `(min,max)` do BoundedInt, `x` = número de atributos:
+The 35 `(min,max)` pairs of BoundedInt, `x` = number of attributes:
 
 ```
 (-4095,16383)x1 (-1,2)x1 (-1,3)x1 (-1,6)x4 (-1,7)x3 (-1,8)x2 (-1,9)x2 (-1,11)x2 (-1,23)x3
@@ -38,59 +38,59 @@ Os 35 pares `(min,max)` do BoundedInt, `x` = número de atributos:
 (0,128)x1 (0,255)x12 (0,511)x4 (0,910)x1 (0,4095)x3 (0,16777215)x50
 ```
 
-### Harness: dá, no molde do `desc_runner`
+### Harness: possible, following the `desc_runner` template
 
-- Objeto sintético `{vtbl original, tipo, next=0, min, max, bits}`; chamar original × nossa e comparar retorno, stream, buffer, `AttrVal` e contagem de log. Não precisa de alloc nem de rodar o inicializador.
-- Para `8c00c0` / `8c0160`: preencher a tabela da imagem (`14176ac30 + id*0x40 + 0x30`) com objetos sintéticos.
-- **[SUPOSIÇÃO]** que o objeto sintético basta; o código lido não acessa outros campos.
+- Synthetic object `{vtbl original, tipo, next=0, min, max, bits}`; call original × ours and compare return, stream, buffer, `AttrVal` and log count. No need for alloc nor to run the initializer.
+- For `8c00c0` / `8c0160`: fill the image table (`14176ac30 + id*0x40 + 0x30`) with synthetic objects.
+- **[ASSUMPTION]** that the synthetic object is enough; the code read does not access other fields.
 
-### Armadilhas para o L2g [PROVA]
+### Pitfalls for L2g [PROOF]
 
-- `8c0510` escreve em `v+0xC` mesmo com erro (`bits_ler` zera `*out` antes). Os outros três `ler` só escrevem se ok.
-- `8c03a0`: soma de 32 bits e comparação com sinal.
-- `8c0530`: testa o espaço **antes** da faixa; fora da faixa é assert `noreturn` (no runner, não gerar ou interceptar).
-- `8c0600`: `comiss` com NaN cai no ramo de 32 bits. Limiar 65536.0, estrito dos dois lados. Exige `bits+1` livres.
-- `half_para_float` / `float_para_half` não são IEEE: manter as já validadas.
-- `8c00c0` rejeita `id > 0x5CC` e compressor nulo; `8c0160` não testa nada.
+- `8c0510` writes to `v+0xC` even on error (`bits_ler` zeroes `*out` first). The other three `ler` only write if ok.
+- `8c03a0`: 32-bit sum and signed comparison.
+- `8c0530`: tests the space **before** the range; out of range is a `noreturn` assert (in the runner, do not generate or intercept).
+- `8c0600`: `comiss` with NaN falls into the 32-bit branch. Threshold 65536.0, strict on both sides. Requires `bits+1` free.
+- `half_para_float` / `float_para_half` are not IEEE: keep the already validated ones.
+- `8c00c0` rejects `id > 0x5CC` and a null compressor; `8c0160` tests nothing.
 
-## 2. Camada de pacote
+## 2. Packet layer
 
-### `0x1408a6200`: recepção e enquadramento (fronteira) [PROVA]
+### `0x1408a6200`: receive and framing (boundary) [PROOF]
 
-`int(void* ctx, RecvBuf{ptr, len@8, consumido@0xC}* b, cb(ctx, dados, n, int* continuar))`. Chamado só por `1404e5c80` (caso 2 do despacho), com `cb = 1404e5d10`.
+`int(void* ctx, RecvBuf{ptr, len@8, consumido@0xC}* b, cb(ctx, dados, n, int* continuar))`. Called only by `1404e5c80` (dispatch case 2), with `cb = 1404e5d10`.
 
-1. Enquanto `len >= 4` e `continuar`: lê 32 bits com `XDecoder` (vtable `14105af38`, a mesma dos harnesses).
-2. Cabeçalho: bits 0..23 = tamanho (inclui os 4); bit 31 = comprimido; bit 30 = modo de flush; bit 29 = reset do zlib.
-3. Tamanho `> 0x8000`: loga e retorna 0. Tamanho maior que o disponível: retorna 1 (pacote parcial).
-4. Se comprimido: `8a6940(flush = bit30 ? 2 : 3, reset = bit29, ...)` para um buffer TLS de 0x8000.
-5. Chama `cb` e soma o tamanho em `consumido`.
+1. While `len >= 4` and `continuar`: reads 32 bits with `XDecoder` (vtable `14105af38`, the same as in the harnesses).
+2. Header: bits 0..23 = size (includes the 4); bit 31 = compressed; bit 30 = flush mode; bit 29 = zlib reset.
+3. Size `> 0x8000`: logs and returns 0. Size larger than available: returns 1 (partial packet).
+4. If compressed: `8a6940(flush = bit30 ? 2 : 3, reset = bit29, ...)` into a TLS buffer of 0x8000.
+5. Calls `cb` and adds the size to `consumido`.
 
-- **Descompressão: sim.** `8a6940` é wrapper de **zlib 1.2.11** (string `"1.2.11"`, `z_stream` de 0x58 bytes em TLS `+0x80`). Biblioteca. O stream persiste entre pacotes, então a saída depende do histórico da conexão.
-- **Cifra: nenhuma em `8a6200`.** Se existe, está abaixo, na camada de socket **[SUPOSIÇÃO]** (não li).
-- Não achei classificação anterior do zlib no mapa (`mapa/funcoes.csv` tem as `8a6xxx` como "nao sei"). O RTTI mostra LZMA (`NCompress`), que não aparece neste caminho.
-- O corpo não rejeita tamanho `< 4`: tamanho 0 só sai do laço se `cb` mandar parar.
-- O parser do cabeçalho é puro, mas está inline. Dá para validar depois com `cb` falso e sem o bit 31; hoje não vale.
+- **Decompression: yes.** `8a6940` is a wrapper of **zlib 1.2.11** (string `"1.2.11"`, `z_stream` of 0x58 bytes in TLS `+0x80`). Library. The stream persists between packets, so the output depends on the connection history.
+- **Cipher: none in `8a6200`.** If it exists, it is below, in the socket layer **[ASSUMPTION]** (I did not read it).
+- I found no previous classification of zlib in the map (`mapa/funcoes.csv` has the `8a6xxx` as "nao sei"). RTTI shows LZMA (`NCompress`), which does not appear in this path.
+- The body does not reject size `< 4`: size 0 only leaves the loop if `cb` says to stop.
+- The header parser is pure, but it is inline. It can be validated later with a fake `cb` and without bit 31; it is not worth it today.
 
-### `0x1408a6aa0`: corpo da mensagem (serialização) [PROVA]
+### `0x1408a6aa0`: message body (serialization) [PROOF]
 
-`int(int id, Msg* out, int cap, BitStream* s)`; chamado só por `1404e5d10`.
+`int(int id, Msg* out, int cap, BitStream* s)`; called only by `1404e5d10`.
 
-1. `8a6e00(id)` devolve descritor de tipo e tamanho; descritor nulo retorna 2.
-2. Chama o `+0x108` do descritor (família já decompilada) e grava o tamanho em `out`.
-3. Casos especiais:
-   - `PTR 141405398` (40 ids, ex.: `0x23`, `0x24`, `0x30`): blob extra por `189ed0`, com limite `0x8000` e checagem do que resta no stream.
-   - `PTR 1414053a0` (id `0x22F`): o mesmo, com layout de 0x10 bytes.
-   - id `0x50`: um atributo (`8c00c0`); id `0x51`: `n` atributos.
+1. `8a6e00(id)` returns type descriptor and size; null descriptor returns 2.
+2. Calls the descriptor's `+0x108` (family already decompiled) and writes the size into `out`.
+3. Special cases:
+   - `PTR 141405398` (40 ids, e.g. `0x23`, `0x24`, `0x30`): extra blob via `189ed0`, with limit `0x8000` and a check of what remains in the stream.
+   - `PTR 1414053a0` (id `0x22F`): the same, with a 0x10-byte layout.
+   - id `0x50`: one attribute (`8c00c0`); id `0x51`: `n` attributes.
 
-O "chama `189ed0`" do briefing é só o blob (`bits_ler_blob`, já feito).
+The briefing's "calls `189ed0`" is only the blob (`bits_ler_blob`, already done).
 
-### Envio
+### Send
 
-`1408a6c60` é o espelho (`+0x100`, `bits_gravar_blob`, `8c0160`; em falha restaura a posição) [PROVA]. `1404e60f0` grava a mensagem a partir do bit 32, escreve o tamanho nos primeiros 32 bits e chama `1405d7850`; não vi deflate nem flags ali [PROVA para `60f0`]. `1404e54d0` segue o mesmo padrão (só olhei as chamadas); `1404e5740` não foi analisado.
+`1408a6c60` is the mirror (`+0x100`, `bits_gravar_blob`, `8c0160`; on failure restores the position) [PROOF]. `1404e60f0` writes the message starting at bit 32, writes the size in the first 32 bits and calls `1405d7850`; I saw no deflate or flags there [PROOF for `60f0`]. `1404e54d0` follows the same pattern (I only looked at the calls); `1404e5740` was not analyzed.
 
-## Limites desta análise
+## Limits of this analysis
 
-- `8a6e00`: li o começo do switch e extraí a tabela id → descritor por script (557 ids, 242 ponteiros distintos). Não li os 0x230 casos.
-- `1400907f0` foi analisado pelo assembly com script; os pares saíram de rastreio de `ecx/edx` (nenhum indeterminado), sem execução.
-- zlib e socket não foram lidos por dentro.
-- `1404e5d10` (callback) só em parte: decodifica um cabeçalho com o descritor `141405370`, chama `8a6aa0` e compara com o Protocol Hash (`8a6050`).
+- `8a6e00`: I read the beginning of the switch and extracted the id → descriptor table by script (557 ids, 242 distinct pointers). I did not read the 0x230 cases.
+- `1400907f0` was analyzed by assembly with a script; the pairs came from tracking `ecx/edx` (none undetermined), without execution.
+- zlib and socket were not read inside.
+- `1404e5d10` (callback) only in part: it decodes a header with the descriptor `141405370`, calls `8a6aa0` and compares with the Protocol Hash (`8a6050`).

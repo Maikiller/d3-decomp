@@ -1,35 +1,35 @@
-# Fase 3 — escopo das folhas puras de animação (só análise)
+# Phase 3 — scope of the pure animation leaves (analysis only)
 
-Data: 2026-12-24. Binário: `D3_280_x64.exe`, sha256 `753d5f79…3cc4` (confirmado em `/estado` da análise estática).
-Lista completa: `anim-puras.csv` (82 linhas). Endereços abaixo sem o prefixo `0x140`.
+Date: 2026-12-24. Binary: `D3_280_x64.exe`, sha256 `753d5f79…3cc4` (confirmed in the static analysis `/estado`).
+Full list: `anim-puras.csv` (82 rows). Addresses below without the `0x140` prefix.
 
-## Método
+## Method
 
-- **[PROVA]** O grupo `animacao-efeitos` de `f1-m4-grupos-jogo.csv` tem só 11 funções, todas destrutores ou
-  gravação de vtable. Não há o que portar dali.
-- Por isso varri o exe inteiro (`.pdata` + capstone): 58.209 funções alcançadas, 6.087 sem marca de impureza,
-  416 delas com 3 ou mais instruções de ponto flutuante e ainda não portadas.
-- Impura = fecho de chamadas diretas com chamada ou salto indireto, `gs:`, `lock`, `rdtsc`, `int` ou acesso
-  a `.data` (menos o cookie de segurança).
-- Os candidatos foram lidos no pseudo-código (análise estática, respondeu sem travar) e os do núcleo também em
+- **[PROOF]** The `animacao-efeitos` group of `f1-m4-grupos-jogo.csv` has only 11 functions, all destructors or
+  vtable writes. There is nothing to port from there.
+- So I swept the whole exe (`.pdata` + capstone): 58.209 functions reached, 6.087 without an impurity mark,
+  416 of them with 3 or more floating-point instructions and not yet ported.
+- Impure = closure of direct calls with an indirect call or jump, `gs:`, `lock`, `rdtsc`, `int` or access
+  to `.data` (except the security cookie).
+- The candidates were read in pseudocode (static analysis, answered without hanging) and the core ones also in
   assembly.
-- **Limite do filtro:** ele não vê ponteiro dentro de struct, e "pura" aqui não significa que a função
-  aceita qualquer entrada (ver cuidados). As 416 não foram todas lidas.
+- **Filter limit:** it does not see pointers inside structs, and "pure" here does not mean that the function
+  accepts any input (see cautions). Not all of the 416 were read.
 
-## Contagem (conjunto listado no CSV)
+## Count (set listed in the CSV)
 
-| Classe | Qtde |
+| Class | Count |
 |---|---|
-| puras, lote 1 (curvas/keyframes) | 22 |
-| puras, lote 2 (pose, transform, matriz) | 14 |
-| puras, outras (tempo, cor, decode, ângulo, geometria, ragdoll) | 22 |
-| estado | 24 (13 do avaliador de curva + 11 do grupo) |
+| pure, batch 1 (curves/keyframes) | 22 |
+| pure, batch 2 (pose, transform, matrix) | 14 |
+| pure, others (time, color, decode, angle, geometry, ragdoll) | 22 |
+| state | 24 (13 from the curve evaluator + 11 from the group) |
 
-## Achado principal
+## Main finding
 
-**[PROVA]** Em `57d4c0–57f8d0` há um avaliador de curvas com keyframes (f32, i32, cor RGBA, vec3; com e sem
-cache de índice; tempo em laço). As folhas são puras.
-**[SUPOSIÇÃO]** São as curvas de partículas/efeitos (efeito por instância com mistura e fase).
+**[PROOF]** In `57d4c0–57f8d0` there is a keyframe curve evaluator (f32, i32, RGBA color, vec3; with and without
+index cache; looping time). The leaves are pure.
+**[ASSUMPTION]** They are the particle/effect curves (per-instance effect with blend and phase).
 
 ```
 Curva  (rcx): +0x00 i32 n | +0x04 f32 inicio_laco | +0x08 f32 fim_laco | +0x10 i32 tipo_modificador | +0x20 Chave*
@@ -38,61 +38,61 @@ Cache       : +0x00 i32 idx | +0x04 f32 t
 Chaves (stride): f32 = {v, t} (8); cor = {rgba, t} (8); faixa = {min, max, t} (12); vec3 = {min[3], max[3], t} (28)
 ```
 
-## Lote 1 proposto (22)
+## Proposed batch 1 (22)
 
-| Família | Funções | Gerador |
+| Family | Functions | Generator |
 |---|---|---|
-| Base (3) | `1c4820` arredonda, `57d6c0` escala i32, `57d700` escala cor | f32 com fronteiras |
-| Busca de chave (4) | `57d9e0`, `57da10`, `57da40`, `57da70` (com cache) | curva + t |
-| Avaliação simples (5) | `57e260`, `57e2f0`, `57e380`, `57e470`, `57dda0` | curva + t (+ cache) |
-| Avaliação em faixa (6) | `57df60`, `57de60`, `57e020`, `57e570`, `57f8d0`, `57f450` | curva + frac + t |
-| Tempo/fase (4) | `57f650`, `57f770`, `57f750`, `1e2a10` | curva + tempo |
+| Base (3) | `1c4820` round, `57d6c0` scale i32, `57d700` scale color | f32 with boundaries |
+| Key search (4) | `57d9e0`, `57da10`, `57da40`, `57da70` (with cache) | curve + t |
+| Simple evaluation (5) | `57e260`, `57e2f0`, `57e380`, `57e470`, `57dda0` | curve + t (+ cache) |
+| Range evaluation (6) | `57df60`, `57de60`, `57e020`, `57e570`, `57f8d0`, `57f450` | curve + frac + t |
+| Time/phase (4) | `57f650`, `57f770`, `57f750`, `1e2a10` | curve + time |
 
-Ordem de porte: base → busca → `57f8d0` → avaliações → tempo. Dependências só dentro do lote.
-Todas têm no máximo 4 argumentos.
+Porting order: base → search → `57f8d0` → evaluations → time. Dependencies only within the batch.
+All have at most 4 arguments.
 
-### O que o runner precisa de novo
+### What the runner needs that is new
 
-Um domínio `curva`: montar a struct com `n` de 1 a ~16 e o ponteiro em +0x20 para um vetor de chaves no
-mesmo buffer. Os dois lados têm de receber o mesmo endereço (rodar o original, salvar, restaurar, rodar o
-porte) ou o ponteiro fica fora da comparação.
+A `curva` domain: build the struct with `n` from 1 to ~16 and the pointer at +0x20 to a key vector in the
+same buffer. Both sides must receive the same address (run the original, save, restore, run the
+port) or the pointer is left out of the comparison.
 
-## Cuidados
+## Cautions
 
-1. **Índice -1:** se `t` < tempo da 1ª chave (ou `n` = 0), a busca devolve -1 e o avaliador lê antes do vetor.
-   Deixar margem preenchida antes das chaves.
-2. **`idiv` em `57f650`:** 32 bits. `INT_MIN / -1` derruba o runner. Limitar `t` e `periodo`.
-3. **Retorno em `xmm0`:** `57f650` devolve float, embora o Ghidra mostre `ulonglong`. O pseudo-código também
-   omite argumentos em `xmm` (`57e2f0`, `57da70`); vale o assembly.
-4. **Cor em ponto fixo:** `(int)(x*256)`, produto e `>>8` por canal, truncando em 8 bits. Não "melhorar".
-5. **Tempos iguais** entre chaves dão divisão por zero (NaN/inf). Gerar o caso de propósito.
-6. **Cache:** em `57da70`, `h->idx` abaixo de -1 lê fora do vetor. Gerar só em `[-1, n-1]`.
-7. **Funções curtas** (`57f750`, 24 bytes) podem não aceitar gancho na DLL. **[SUPOSIÇÃO]**
+1. **Index -1:** if `t` < time of the 1st key (or `n` = 0), the search returns -1 and the evaluator reads before the vector.
+   Leave a filled margin before the keys.
+2. **`idiv` in `57f650`:** 32 bits. `INT_MIN / -1` crashes the runner. Limit `t` and `periodo`.
+3. **Return in `xmm0`:** `57f650` returns float, although Ghidra shows `ulonglong`. The pseudocode also
+   omits arguments in `xmm` (`57e2f0`, `57da70`); the assembly is what counts.
+4. **Fixed-point color:** `(int)(x*256)`, product and `>>8` per channel, truncating to 8 bits. Do not "improve".
+5. **Equal times** between keys give division by zero (NaN/inf). Generate the case on purpose.
+6. **Cache:** in `57da70`, `h->idx` below -1 reads outside the vector. Generate only in `[-1, n-1]`.
+7. **Short functions** (`57f750`, 24 bytes) may not accept a hook in the DLL. **[ASSUMPTION]**
 
-## Lote 2 (puras)
+## Batch 2 (pure)
 
-- Pose: `3a1c40`, `3a1e30`, `4d2140`, `eac920` (irmã de `eac880`, já portada).
+- Pose: `3a1c40`, `3a1e30`, `4d2140`, `eac920` (sister of `eac880`, already ported).
 - Transform/quat: `4a6e20`, `4ad7a0`, `4bf380`, `5ab8a0`, `eade80`.
-- Matriz: `18ad60`, `18bc40`, `18acb0` (9 argumentos), `18a990`, `18a420`.
+- Matrix: `18ad60`, `18bc40`, `18acb0` (9 arguments), `18a990`, `18a420`.
 
-## Outras puras (no CSV, sem lote)
+## Other pure ones (in the CSV, no batch)
 
-Curva de UI (`1e88e0`, lista ligada), lerp i32, timer, cor, decode de formato de vértice, ângulo, spline
-Catmull-Rom (`eb52c0`), geometria e duas funções grandes de ragdoll. Há muito mais geometria em `eab–eb6`
-que não é animação e não listei.
+UI curve (`1e88e0`, linked list), lerp i32, timer, color, vertex format decode, angle, spline
+Catmull-Rom (`eb52c0`), geometry and two large ragdoll functions. There is much more geometry in `eab–eb6`
+that is not animation and that I did not list.
 
-## Estado (fica para o harness no jogo)
+## State (left for the in-game harness)
 
-- `57d020`: **[PROVA]** modificador por instância que consulta ator, atributos e RNG; `57d450/600/640/680`
-  dependem dele.
-- Os 8 avaliadores completos (`57e670`, `57e780`, `57e930`, `57ea00`, `57ed20`, `57eea0`, `57f010`, `57f1c0`)
-  chegam ao modificador. **[SUPOSIÇÃO]** Com `Curva[+0x10] = 0` não tocam o jogo e poderiam entrar no
-  diferencial depois do lote 1; falta conferir o `case 0` em assembly.
-- Grupo `animacao-efeitos`: destrutores de `ManagedAnimation`, `AnimationController`, `BonePulse`.
+- `57d020`: **[PROOF]** per-instance modifier that queries actor, attributes and RNG; `57d450/600/640/680`
+  depend on it.
+- The 8 complete evaluators (`57e670`, `57e780`, `57e930`, `57ea00`, `57ed20`, `57eea0`, `57f010`, `57f1c0`)
+  reach the modifier. **[ASSUMPTION]** With `Curva[+0x10] = 0` they do not touch the game and could go into the
+  differential after batch 1; the `case 0` still needs checking in assembly.
+- `animacao-efeitos` group: destructors of `ManagedAnimation`, `AnimationController`, `BonePulse`.
 
-## Pendências
+## Pending items
 
-- Nomes são sugestões (**[SUPOSIÇÃO]**), assim como o significado dos campos das structs.
-- Assinaturas do lote 2 e das outras puras vêm quase todas só do pseudo-código. Confirmar no assembly.
-- Não levantei os prólogos para `funcoes.lista`.
-- `work/` está no `.gitignore`: as saídas só existem neste worktree.
+- Names are suggestions (**[ASSUMPTION]**), as is the meaning of the struct fields.
+- Signatures of batch 2 and of the other pure ones come almost entirely from the pseudocode only. Confirm in assembly.
+- I did not collect the prologues for `funcoes.lista`.
+- `work/` is in `.gitignore`: the outputs only exist in this worktree.

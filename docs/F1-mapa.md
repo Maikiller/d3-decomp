@@ -1,61 +1,61 @@
-# Fase 1: o mapa de bibliotecas (2ª passada)
+# Phase 1: the library map (2nd pass)
 
-22/12/2026. Fontes: REA (análise estática), o RTTI do `Diablo III64.exe` 2.8.0 x64 e o catálogo do Ghidra.
-Refazer: `python3 -I tools/f1_mapa.py` (segundos com o cache em `work/`; `--refresh` consulta o REA de novo).
+22/12/2026. Sources: REA (static analysis), the RTTI of `Diablo III64.exe` 2.8.0 x64 and the Ghidra catalog.
+Redo: `python3 -I tools/f1_mapa.py` (seconds with the cache in `work/`; `--refresh` queries REA again).
 
-## Resultado
+## Result
 
-| Grupo | Confirmado (funções / bytes) | Hipótese (funções / bytes) |
+| Group | Confirmed (functions / bytes) | Hypothesis (functions / bytes) |
 |---|---:|---:|
-| gerado (mensagens protobuf) | 8.313 / 2.251.971 | 3.042 / 400.339 |
-| biblioteca | 1.763 / 612.199 | 3.128 / 862.567 |
-| compartilhada | 63 / 2.970 | 222 / 24.113 |
-| jogo | 4 / 1.556 | 1.767 / 262.888 |
-| não sei | | 41.378 / 10.965.652 |
+| generated (protobuf messages) | 8.313 / 2.251.971 | 3.042 / 400.339 |
+| library | 1.763 / 612.199 | 3.128 / 862.567 |
+| shared | 63 / 2.970 | 222 / 24.113 |
+| game | 4 / 1.556 | 1.767 / 262.888 |
+| unknown | | 41.378 / 10.965.652 |
 
-Total: 59.680 funções, 15.384.255 bytes.
+Total: 59.680 functions, 15.384.255 bytes.
 
-- **27% dos bytes (4,15 MB, 16.531 funções) não são código a decompilar à mão**: 2,87 MB confirmados e 1,29 MB por hipótese.
-- **71% continua "não sei".** Não é tudo jogo: inclui runtime da Microsoft e bibliotecas em C, que não deixam RTTI nem caminho.
-- **O jogo quase não tem prova direta.** 1.767 funções estão em classes sem namespace (`GFXD3D11`, `CActorMovement`,
-  `UIDialogBox`): o nome sugere o jogo, mas não prova.
+- **27% of the bytes (4,15 MB, 16.531 functions) are not code to decompile by hand**: 2,87 MB confirmed and 1,29 MB by hypothesis.
+- **71% remains "unknown".** It is not all game: it includes the Microsoft runtime and C libraries, which leave neither RTTI nor a path.
+- **The game has almost no direct proof.** 1.767 functions are in classes without a namespace (`GFXD3D11`, `CActorMovement`,
+  `UIDialogBox`): the name suggests the game, but does not prove it.
 
-## Como cada grupo é provado
+## How each group is proven
 
-1. Caminho de arquivo `.c/.cpp/.cc` citado pela função. Cabeçalho não conta.
-2. Texto exclusivo da biblioteca (curl, zlib, CASC).
-3. RTTI: 1.796 vtables. O namespace da classe diz a biblioteca.
-4. **Herança no RTTI:** quem herda de `google::protobuf::Message` ou `MessageLite` foi gerado de um `.proto`,
-   qualquer que seja o namespace.
-5. Hipótese: função chamada só por um grupo já conhecido (grafo de chamadas diretas), ou prefixo do nome (`tact`, `cas`, `dm`).
+1. `.c/.cpp/.cc` file path cited by the function. Headers do not count.
+2. Text exclusive to the library (curl, zlib, CASC).
+3. RTTI: 1.796 vtables. The class namespace tells the library.
+4. **Inheritance in RTTI:** whatever inherits from `google::protobuf::Message` or `MessageLite` was generated from a `.proto`,
+   whatever the namespace.
+5. Hypothesis: function called only by an already known group (direct call graph), or name prefix (`tact`, `cas`, `dm`).
 
-**Erro corrigido na revisão:** a primeira versão desta passada tratava o namespace `D3` como prova de jogo e contava 2.704
-funções confirmadas. Pela herança, 2.700 delas são só de mensagens protobuf, isto é, código gerado.
+**Error fixed in review:** the first version of this pass treated the `D3` namespace as proof of game and counted 2.704
+confirmed functions. By inheritance, 2.700 of them are only protobuf messages, that is, generated code.
 
-## Erro medido
+## Measured error
 
-Escondendo metade das funções confirmadas e propagando a partir do resto:
+Hiding half of the confirmed functions and propagating from the rest:
 
-| Biblioteca | Escondidas | Acertou | Errou | Não alcançou |
+| Library | Hidden | Right | Wrong | Not reached |
 |---|---:|---:|---:|---:|
 | FMOD | 116 | 19 | 0 | 97 |
 | protobuf | 221 | 29 | 0 | 192 |
 
-Não errou, mas alcança só uns 15%, porque o grafo não tem chamadas por ponteiro nem por vtable. A medida vale para essas duas
-bibliotecas; as hipóteses por prefixo de nome não foram medidas.
+It made no mistakes, but reaches only about 15%, because the graph has no calls by pointer or by vtable. The measurement holds for these two
+libraries; the name-prefix hypotheses were not measured.
 
-## A hipótese "até 0x140722400 é só jogo" caiu
+## The hypothesis "up to 0x140722400 is only game" fell
 
-Há 886 funções confirmadas de biblioteca ou geradas nessa faixa (637 são protos do D3), além de 751 por hipótese. Mesmo assim, é
-onde o jogo se concentra: das 24.413 funções dali, 22.733 são "jogo" ou "não sei". O endereço serve para priorizar, não para classificar.
+There are 886 confirmed library or generated functions in that range (637 are D3 protos), plus 751 by hypothesis. Even so, it is
+where the game concentrates: of the 24.413 functions there, 22.733 are "game" or "unknown". The address serves to prioritize, not to classify.
 
-## O que falta
+## What is missing
 
-- Chamadas indiretas (vtable e ponteiro) no grafo.
-- Assinaturas do runtime da Microsoft, zlib e curl.
-- Agrupar o código do jogo por parte (câmera, gráficos, interface, arquivos), para a ordem da Fase 3.
+- Indirect calls (vtable and pointer) in the graph.
+- Signatures of the Microsoft runtime, zlib and curl.
+- Group the game code by part (camera, graphics, interface, files), for the Phase 3 order.
 
-## Arquivos
+## Files
 
 - `mapa/funcoes.csv`: endereco, tamanho, grupo, nome, evidencia, confianca.
 - `mapa/classes.csv`: classe, vtable, n_virtuais, grupo, rotulo, confianca.
