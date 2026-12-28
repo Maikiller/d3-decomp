@@ -1,37 +1,58 @@
 #!/usr/bin/env python3
-# Phase 1 builder: templates on the original and injects the bytes compiled by US (matched).
-# 0 overrides -> reproduces byte-identical. identical matched -> stays byte-identical.
-import hashlib,csv,struct,os,sys
-ORIG=os.environ.get('D3_ORIG','D3_280_x64.exe')
-REPO=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-base=bytearray(open(ORIG,'rb').read())
-orig=bytes(base); orig_sha=hashlib.sha256(orig).hexdigest()
-# PE parse for rva->file offset
-e=struct.unpack_from('<I',base,0x3c)[0]; nsec=struct.unpack_from('<H',base,e+6)[0]
-optsz=struct.unpack_from('<H',base,e+20)[0]; sb=e+24+optsz; IB=0x140000000
-secs=[]
-for i in range(nsec):
-    o=sb+i*40; vs,va,rs,rp=struct.unpack_from('<IIII',base,o+8); secs.append((va,vs,rp,rs))
-def rva2off(rva):
-    for va,vs,rp,rs in secs:
-        if va<=rva<va+max(vs,rs): return rp+(rva-va)
-    return None
-applied=[]; miss=[]
-mcsv=REPO+'/docs/data/matched.csv'
-if os.path.exists(mcsv):
-    for row in csv.DictReader(open(mcsv)):
-        if row.get('status')!='matched': continue
-        nome=row['nome']; va=int(row['va'],16); binf=REPO+'/src/matched/%s.bin'%nome
-        if not os.path.exists(binf): miss.append(nome); continue
-        code=open(binf,'rb').read(); off=rva2off(va-IB)
-        if off is None: miss.append(nome); continue
-        base[off:off+len(code)]=code; applied.append((nome,va,off,len(code)))
-os.makedirs(REPO+'/out',exist_ok=True)
-outp=REPO+'/out/D3_280_x64.exe'; open(outp,'wb').write(base)
-sha=hashlib.sha256(base).hexdigest()
-print("overrides aplicados: %d  (faltando .bin/offset: %d)"%(len(applied),len(miss)))
-for nome,va,off,n in applied: print("  %s @0x%x (file 0x%x) %d bytes"%(nome,va,off,n))
-print("sha256 nosso    : %s"%sha)
-print("sha256 original : %s"%orig_sha)
-print("BYTE-IDENTICO   : %s"%(sha==orig_sha))
-sys.exit(0 if sha==orig_sha else 2)
+"""Rebuild the executable, taking every `exact` function from OUR compiled code.
+
+Run `match.py verify` first: it writes the linked bytes of our objects to build/matched/.
+Those regions are blanked in a copy of the original before our bytes go in, so a missing or
+wrong function cannot go unnoticed. Everything else (data, resources and the functions not
+matched yet) still comes from the original.
+"""
+import hashlib
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ledger  # noqa: E402
+from binfmt import Image  # noqa: E402
+from match import OUT, SHA256, load_exe  # noqa: E402
+
+
+def rebuild(original, rows, read):
+    """Return (image, functions injected, bytes injected). `read(name)` gives our bytes."""
+    image, output = Image(original), bytearray(original)
+    owner, total = {}, 0
+    for r in rows:
+        size, start = int(r["size"]), image.offset(int(r["va"], 16), int(r["size"]))
+        if start is None:
+            raise ValueError(f"{r['name']}: outside the executable")
+        for i in range(start, start + size):
+            if owner.setdefault(i, r["name"]) != r["name"]:
+                raise ValueError(f"{r['name']} overlaps {owner[i]}")
+        output[start:start + size] = b"\xcc" * size
+    for r in rows:
+        code, start = read(r["name"]), image.offset(int(r["va"], 16), int(r["size"]))
+        if len(code) != int(r["size"]):
+            raise ValueError(f"{r['name']}: {len(code)} bytes, the ledger says {r['size']}")
+        output[start:start + len(code)] = code
+        total += len(code)
+    return bytes(output), len(rows), total
+
+
+def main():
+    rows = [r for r in ledger.load() if r["proof"] == "exact"]
+    missing = [r["name"] for r in rows if not (OUT / f"{r['name']}.bin").exists()]
+    if missing:
+        raise SystemExit(f"{len(missing)} functions missing from {OUT}: run tools/match.py verify first")
+    try:
+        output, count, size = rebuild(load_exe(), rows, lambda n: (OUT / f"{n}.bin").read_bytes())
+    except ValueError as e:
+        raise SystemExit(str(e))
+    target = ledger.ROOT / "build" / "D3_280_x64.exe"
+    target.write_bytes(output)
+    same = hashlib.sha256(output).hexdigest() == SHA256
+    print(f"{count} functions, {size} bytes from our code")
+    print("byte-identical" if same else "DIFFERENT from the original")
+    return 0 if same else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,4 +1,4 @@
-// sub_140903680 -- dtor com membro C dentro de B (sem cookie); o simbolo casado e ??1A@@ (dtor externo, B e C inlinados).
+// sub_140903680 -- dtor with member C inside B (no cookie); the matched symbol is ??1A@@ (outer dtor, B and C inlined).
 // flags: /O2 /TP /GS- /EHa
 typedef void (*FN)(void*,void*,void*);
 struct C { FN* vt; char obj[8]; ~C() { vt[0](obj,0,0); } };

@@ -3,8 +3,8 @@ typedef struct { int dx, dy, mx, my, ox, oy; } G;
 static __forceinline int ffloor(float f);
 void sub_1408cd940(const G *g, const float *p, int *ox, int *oy)
 {
-    int x = ffloor(p[0] * 0.03f);
-    int y = ffloor(p[1] * 0.03f);
+    int x = ffloor(p[0] * 0.4f);
+    int y = ffloor(p[1] * 0.4f);
     if (x >= 0) {
         *ox = x / g->dx - g->ox;
         if (*ox > g->mx) *ox = g->mx;

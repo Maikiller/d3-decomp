@@ -9,7 +9,7 @@ void sub_1404bdb50(void) {
     if (o) {
         int t = now();
         if (!g_obj->lock) {
-            float d = dur(o) * 1000.0f;
+            float d = dur(o) * 60.0f;
             g_obj->t = t + (int)(__int64)d;
         }
     }

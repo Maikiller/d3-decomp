@@ -1,3 +1,3 @@
-// sub_140fb36a0 (30 bytes) flags: /O2 /GS- /EHsc /TP; alvo = funclet catch$0 de f
+// sub_140fb36a0 (30 bytes) flags: /O2 /GS- /EHsc /TP; target = funclet catch$0 of f
 void h();
 void f(){ try { h(); } catch(...) { } }

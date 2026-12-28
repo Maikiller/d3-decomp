@@ -1,8 +1,0 @@
-va,frente,status,sig,tam,n_insn,n_chunks,xmm,derefo,nota
-0x14011bdf0,A-int-med,pendente,int,53,14,1,0,0,calls_tx=0 argptr=0 derefo=0 le_global=0 chunks=1
-0x140560380,A-int-med,feito,int,65,19,1,0,1,calls_tx=0 argptr=0 derefo=1 le_global=0 chunks=1
-0x140250b50,A-int-med,feito,int,74,23,1,0,0,calls_tx=0 argptr=0 derefo=0 le_global=0 chunks=1
-0x1409f0a10,A-int-med,pendente,int,73,24,1,0,3,calls_tx=0 argptr=0 derefo=3 le_global=0 chunks=1
-0x140a60300,A-int-med,pendente,int,79,25,1,0,2,calls_tx=0 argptr=0 derefo=2 le_global=0 chunks=1
-0x140d79120,A-int-med,pendente,int,78,25,1,0,4,calls_tx=0 argptr=0 derefo=4 le_global=0 chunks=1
-0x140e97260,A-int-med,pendente,int,94,28,1,0,2,calls_tx=0 argptr=0 derefo=2 le_global=0 chunks=1

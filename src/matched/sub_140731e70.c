@@ -4,7 +4,7 @@ struct R { char d[0x20]; R(const char*, float); R(const R&); ~R(); };
 struct C { virtual void v0(); virtual void v1(); virtual void v2(); virtual Str get(); R f(float *p); };
 R C::f(float *p)
 {
-    float v = *p * 0.017453292f;
+    float v = *p * 3600.0f;
     Str t = get();
     return R(t.c_str(), v);
 }

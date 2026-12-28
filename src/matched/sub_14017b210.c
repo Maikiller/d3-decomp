@@ -9,5 +9,5 @@ struct K { R f(); };
 R K::f()
 {
     void *a = this;
-    return R(sub_14017a420(a) ? "a" : "bb");
+    return R(sub_14017a420(a) ? "true" : "false");
 }

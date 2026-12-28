@@ -1,6 +1,0 @@
-crc32	0x140c24b70	NATIVO	bytes
-hash_nome	0x14017da10	NATIVO	nome
-hash_nome_minusculo	0x140189aa0	NATIVO	nome
-quat_dot_sinal	0x14018c1b0	NATIVO	quat
-quat_nlerp	0x14018c0d0	NATIVO	quat
-matriz_para_quaternion	0x14018ab00	NATIVO	rotmat

@@ -5,7 +5,7 @@ extern "C" void sub_14017dbf0(void *, const char *);
 static __forceinline const char *name(int id)
 {
     if (id != -1) return sub_140ebdd30(sub_140780fd0(id));
-    return "x";
+    return "";
 }
 #pragma code_seg()
 extern "C" void sub_140733400(void *a, void *b, int *c, void *out)

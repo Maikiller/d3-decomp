@@ -1,4 +1,4 @@
-/* 0x14087fa60: ctor com hierarquia de 3 vtables + membro em +8 */
+/* 0x14087fa60: ctor with a hierarchy of 3 vtables + member at +8 */
 #define X __declspec(code_seg(".x"))
 struct X B1 { __forceinline B1(){} virtual ~B1(); };
 struct X B2 : B1 { __forceinline B2(){} virtual ~B2(); };

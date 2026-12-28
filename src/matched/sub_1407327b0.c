@@ -6,6 +6,6 @@ extern "C" void *sub_14072f000(int);
 extern "C" void sub_1407327b0(void *a, O *o, void **out)
 {
     if (!o->f18) { *out = sub_14072f000(o->f54); return; }
-    sub_140171830(0, "x", 0xa64, 1);
+    sub_140171830(0, "", 0xa64, 1);
     sub_140176250(1);
 }

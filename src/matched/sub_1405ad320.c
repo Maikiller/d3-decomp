@@ -5,7 +5,7 @@ void sub_1405ad320(char* t, void* a, float f)
     float s;
     int i;
     if (*(int*)(t + 0x3080) == 3)
-        s = 0.5f;
+        s = 20.0f;
     else
         s = g_1413f7a68;
     for (i = 0; i < *(int*)(t + 0x306c); i++) {

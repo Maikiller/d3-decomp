@@ -1,20 +1,13 @@
+# Game files and anything extracted from them: never commit
 *.exe
 *.dll
-work/
+*.obj
+*.bin
+*.lib
+*.pdb
 
-# diretorios de build do cmake (artefatos locais)
-build*/
-bld*/
-
-# cache do Python dos testes
+# Local output and settings
+build/
+.env
 __pycache__/
 *.pyc
-out/
-.config/
-
-# bytes e dados extraidos do jogo: nunca versionar
-*.bin
-*.protobin
-*.rdc
-*.obj
-.env

@@ -5,6 +5,6 @@ struct O { char pad[0x48]; void (*fn)(void *, void *); };
 extern "C" void sub_140181e90(O *o, void *b, void *c)
 {
     if (o->fn) { o->fn(b, c); return; }
-    sub_140171830(0, "x", 0x336, 1);
+    sub_140171830(0, "", 0x336, 1);
     sub_140176250(1);
 }

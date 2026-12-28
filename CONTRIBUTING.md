@@ -1,55 +1,31 @@
 # Contributing
 
-Thanks for your interest! This is a non-commercial *matching* decompilation project.
-All help is welcome — from matching a single function to improving the tooling or the
-documentation.
+This is a non-commercial matching decompilation. Issues and pull requests in English or
+Portuguese are welcome.
 
-> The per-stage notes under `docs/` are written in Portuguese. Issues and PRs in
-> English are welcome.
+1. Set up the compiler as described in [docs/MATCHING.md](docs/MATCHING.md).
+2. Choose a function with `python tools/ledger.py todo` and
+   [open an issue](https://github.com/Maikiller/d3-decomp/issues/new/choose) with its address, so
+   that two people do not work on the same one.
+3. Match it, then save it with `python tools/match.py try 0x<address> --save`.
+4. Before the pull request, run:
 
-## Before you start
-
-1. Read the [README](README.md) and the method in [`docs/MATCHING.md`](docs/MATCHING.md).
-2. You need **your own copy** of the `Diablo III 2.8.0 x64` client (SHA-256 in the
-   README). **No game bytes go into the repository.**
-3. For real matching you need a Windows box with **MSVC 19.42.34435 (VS 2022 17.12)**,
-   reachable over SSH. The portable core and the tests, however, build on any Linux
-   x86_64 (see the CI).
-
-## Pick a function (avoid duplicate work)
-
-- The ledger is [`docs/data/matched.csv`](docs/data/matched.csv). Only what is listed
-  there with `exact` in the proof column counts.
-- Pick a function that is **not yet `exact`** (unlisted, or `struct`).
-- **Open an issue stating which address you will attack** before you start, so that
-  two people don't grind the same function. Comment on the issue when you are done.
-- Nearly all the small functions are already done; the ones left are, on average,
-  larger and harder.
-
-## The matching cycle
-
-1. Write the `.c` in `src/matched/sub_<VA>.c` (the virtual address goes in the name).
-2. Compile and compare byte for byte:
    ```sh
-   export D3_BUILD_HOST=user@host D3_BUILD_PASS=...
-   tools/match/try_match.sh mynick 0x140001000 6 src/matched/sub_140001000.c "/O2 /GS-"
+   python tools/ledger.py progress --write
+   python tools/ledger.py check
+   python -m unittest discover tests
    ```
-   The result is `EXACT`, `STRUCT` or `NOMATCH`.
-3. `STRUCT` (instructions match, references not proven yet) **does not count as done**.
-   To promote it to `exact`, prove the relink with
-   [`tools/match/relink_check.py`](tools/match/relink_check.py).
-4. Record the result in `docs/data/matched.csv`.
 
 ## Rules
 
-- **Nothing from the game in the repository:** no `.exe`, `.dll`, `.obj`, `.bin` or
-  assets. The `.gitignore` already blocks these; double-check before committing.
-- The portable reimplementations in `src/portable/` are compared against the original
-  with differential tests — keep the standard (seeds, zero differences).
-- One PR per track/topic, with a description of what was proven and how.
-- Before opening the PR, run `ctest` (everything that does not need the exe must pass).
+- **Nothing from the game goes into the repository:** no executables, objects, assets or dumps.
+- Write C or C++. No inline assembly and no byte arrays standing in for code.
+- Name external symbols after their addresses, and use the real constants.
+- Attempts that do not match are useful too: put them in `src/nonmatching/`, outside the ledger.
+- Keep each pull request to one subject.
 
-## License of your contribution
+CI cannot compile the functions, because it has neither the game nor the compiler. A maintainer
+runs `tools/match.py verify` on the new entries before merging.
 
-By contributing, you agree that your original work is licensed under the
-[MIT](LICENSE) license, with the limits in [NOTICE.md](NOTICE.md).
+By contributing, you agree that your original work is licensed under the [MIT](LICENSE) license,
+within the limits in [NOTICE.md](NOTICE.md).

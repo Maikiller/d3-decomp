@@ -1,4 +1,4 @@
-// sub_140f87b10 (29 bytes) flags: /O2 /GS- /EHsc /TP; alvo = funclet dtor$0 de f
+// sub_140f87b10 (29 bytes) flags: /O2 /GS- /EHsc /TP; target = funclet dtor$0 of f
 struct T { T(); char p[0x180]; };
 void h11(int,int,int,int,int,int,int,int,int,int,int);
 void f(){ h11(0,1,2,3,4,5,6,7,8,9,10); new T(); }

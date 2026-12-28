@@ -1,5 +1,5 @@
 // sub_140f59b30 (32 bytes) flags: /O2 /TP /GS- /EHsc
-// funclet de unwind EH (operator delete de `new S_140f59b30` quando o ctor lanca): [rbp+0x88], sizeof=0x11d8
+// EH unwind funclet (operator delete for `new S_140f59b30` when the ctor throws): [rbp+0x88], sizeof=0x11d8
 struct S_140f59b30 { char b[0x11d8]; S_140f59b30(); };
 void g(long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long);
 void u(long long);

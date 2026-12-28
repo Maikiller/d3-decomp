@@ -1,2 +1,0 @@
-va,frente,status,sig,tam,n_insn,n_chunks,xmm,derefo,nota
-0x140b19dd0,A-int-small,pendente,int,31,8,1,0,0,calls_tx=0 argptr=0 derefo=0 le_global=0 chunks=1

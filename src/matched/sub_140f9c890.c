@@ -1,5 +1,5 @@
-// funclet de unwind EH: destrutor condicional, flag [rbp+0x3c] bit 0x1, objeto via mov [rbp+0x58]
-// flags: /O2 /TP /GS- /EHsc ; casada = dtor$0 (.text$x) do pai sintetico abaixo
+// EH unwind funclet: conditional destructor, flag [rbp+0x3c] bit 0x1, object via mov [rbp+0x58]
+// flags: /O2 /TP /GS- /EHsc ; matched = dtor$0 (.text$x) of the synthetic parent below
 void use(int);
 void use();
 void sink(void*);

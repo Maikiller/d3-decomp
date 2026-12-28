@@ -1,5 +1,5 @@
-// funclet de unwind EH (destrutor condicional, flag [rbp+0x20], objeto [rbp+0x60])
-// flags: /O2 /TP /GS- /EHa ; casada = dtor$N (.text$x) dentro do pai sub_140f4df90, nao o pai
+// EH unwind funclet (conditional destructor, flag [rbp+0x20], object [rbp+0x60])
+// flags: /O2 /TP /GS- /EHa ; matched = dtor$N (.text$x) inside the parent sub_140f4df90, not the parent
 struct R{char b[8]; R(); ~R();};
 int use(const void*); void g(); void s4(int*); void sc(char*);
 void a0(); void a5(int,int,int,int,int); void a7(int,int,int,int,int,int,int); void a9(int,int,int,int,int,int,int,int,int); void a11(int,int,int,int,int,int,int,int,int,int,int);

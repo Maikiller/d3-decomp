@@ -1,5 +1,5 @@
-// funclet de unwind EH (operator delete de `new S_140f47230` quando o ctor lanca): [rbp+0x48], sizeof=0x28
-// flags: /O2 /TP /GS- /EHsc ; a funcao casada e o dtor$0 gerado dentro de sub_140f47230 (.text$x), nao o pai
+// EH unwind funclet (operator delete for `new S_140f47230` when the ctor throws): [rbp+0x48], sizeof=0x28
+// flags: /O2 /TP /GS- /EHsc ; the matched function is the dtor$0 generated inside sub_140f47230 (.text$x), not the parent
 struct S_140f47230 { char b[0x28]; S_140f47230(); };
 void g5(long long,long long,long long,long long,long long);
 void u(long long);

@@ -1,0 +1,16 @@
+name: Claim a function
+description: Say which function you are working on
+title: "Claim: 0x14"
+body:
+  - type: input
+    id: address
+    attributes:
+      label: Address
+      placeholder: "0x140001000"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything you already know about it (optional)

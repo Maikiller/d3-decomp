@@ -4,8 +4,8 @@ static __forceinline int ftoi(float f);
 int sub_140837a60(const G *g, const float *p)
 {
     if (p[0] >= 0.0f && p[1] >= 0.0f) {
-        int x = ftoi(p[0] * 0.03f);
-        int y = ftoi(p[1] * 0.03f);
+        int x = ftoi(p[0] * 0.4f);
+        int y = ftoi(p[1] * 0.4f);
         if (x < g->w && y < g->h) return g->w * y + x;
     }
     return -1;

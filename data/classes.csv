@@ -1,0 +1,1797 @@
+class,vtable,virtual_count,group,label,confidence
+.?AU?$HeaderParserTemplate@Umach_header@@@@,0x141203410,2,library,Mach-O reader,hypothesis
+.?AU?$HeaderParserTemplate@Umach_header_64@@@@,0x141203428,2,library,Mach-O reader,hypothesis
+.?AU?$SegmentParserTemplate@Usegment_command@@Usection@@@@,0x1412035f8,2,library,Mach-O reader,hypothesis
+.?AU?$SegmentParserTemplate@Usegment_command_64@@Usection_64@@@@,0x141203610,2,library,Mach-O reader,hypothesis
+.?AU?$_shared_ptr_emplace@UFlowControlOptions@Telemetry@Blizzard@@@blz@@,0x14115f648,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@UHttpResponse@Telemetry@Blizzard@@@blz@@,0x14115aba8,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@UOptions@Telemetry@Blizzard@@@blz@@,0x141159380,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@UProxyResolvingQueue@CURLTransferrer@url@bgs@@@blz@@,0x141124930,3,library,bgs-sdk,confirmed
+.?AU?$_shared_ptr_emplace@USChannelOptions@cssl@@@blz@@,0x1411424c0,4,library,cross-ssl (bgs),confirmed
+.?AU?$_shared_ptr_emplace@USSLHandshakeData@ssl@bgs@@@blz@@,0x141125fd0,3,library,bgs-sdk,confirmed
+.?AU?$_shared_ptr_emplace@UUIBnetStoreGlobals@@@blz@@,0x141045c68,4,game,UUIBnetStoreGlobals::?$_shared_ptr_emplace,hypothesis
+.?AU?$_shared_ptr_emplace@V?$basic_string@DU?$char_traits@D@blz@@V?$allocator@D@2@@blz@@@blz@@,0x141124950,3,library,blz,confirmed
+.?AU?$_shared_ptr_emplace@V?$basic_stringstream@DU?$char_traits@D@blz@@V?$allocator@D@2@@blz@@@blz@@,0x14120cf38,4,library,blz,confirmed
+.?AU?$_shared_ptr_emplace@V?$function@$$A6AXXZ@blz@@@blz@@,0x141124768,3,library,blz,confirmed
+.?AU?$_shared_ptr_emplace@VCache@FlowControl@Telemetry@Blizzard@@@blz@@,0x14115f668,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VConnectionState@network@bgs@@@blz@@,0x141125da8,3,library,bgs-sdk,confirmed
+.?AU?$_shared_ptr_emplace@VContext@Telemetry@Blizzard@@@blz@@,0x14115ab28,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VEnvelope@Telemetry@Blizzard@@@blz@@,0x14115aaa8,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VEnvelope_FlowInfo@Telemetry@Blizzard@@@blz@@,0x14115f7a0,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VExtendableMessage@Telemetry@Blizzard@@@blz@@,0x14115ec40,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VFinish@Process@Standard@Telemetry@Blizzard@@@blz@@,0x14115f808,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VHandleWrapper@Curl@Standard@Telemetry@Blizzard@@@blz@@,0x141160a00,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VHttpRequestHandler@Standard@Telemetry@Blizzard@@@blz@@,0x14115ab48,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VHttpResponseHandler@Telemetry@Blizzard@@@blz@@,0x14115abe8,4,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VIdentifierInfo@Extension@Telemetry@Blizzard@@@blz@@,0x14115edf8,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VLicensePurchaseDataResolver@?A0xe1aba651@@@blz@@,0x1410552d8,3,game,?A0xe1aba651::?$_shared_ptr_emplace,hypothesis
+.?AU?$_shared_ptr_emplace@VLogHandler@cssl@@@blz@@,0x1411420d8,3,library,cross-ssl (bgs),confirmed
+.?AU?$_shared_ptr_emplace@VManualController@FlowControl@Telemetry@Blizzard@@@blz@@,0x14115aa68,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VMessageItem@Standard@Telemetry@Blizzard@@@blz@@,0x14115b2e0,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VMetering@rpc@bgs@@@blz@@,0x141125008,4,library,bgs-sdk,confirmed
+.?AU?$_shared_ptr_emplace@VParticipation@FlowControl@Telemetry@Blizzard@@@blz@@,0x141161910,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VPendingMessage@Telemetry@Blizzard@@@blz@@,0x14115ab68,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VPendingMultiMessage@Telemetry@Blizzard@@@blz@@,0x14115abc8,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VRegEx@bgs@@@blz@@,0x14120d180,3,library,bgs-sdk,confirmed
+.?AU?$_shared_ptr_emplace@VResponseHandler@FlowControl@Telemetry@Blizzard@@@blz@@,0x14115f628,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VRetry@FlowControl@Telemetry@Blizzard@@@blz@@,0x14115f688,4,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VSampling@FlowControl@Telemetry@Blizzard@@@blz@@,0x1411618f0,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VServiceImpl@Telemetry@Blizzard@@@blz@@,0x14115aac8,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VSimpleLogger@Telemetry@Blizzard@@@blz@@,0x14115c9f0,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VStandardMessageFifo@Telemetry@Blizzard@@@blz@@,0x1411593c0,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VStandardPersistence@Telemetry@Blizzard@@@blz@@,0x1411593e0,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VStandardPlatform@Telemetry@Blizzard@@@blz@@,0x1411593a0,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VStandardRetryPolicy@Telemetry@Blizzard@@@blz@@,0x141159400,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VStart@Process@Standard@Telemetry@Blizzard@@@blz@@,0x14115f7e8,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VStatistics@Sdk@Telem@Telemetry@Blizzard@@@blz@@,0x14115ab88,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@VTelemetryLogger@?A0xc627869d@@@blz@@,0x1410ba930,3,game,?A0xc627869d::?$_shared_ptr_emplace,hypothesis
+.?AU?$_shared_ptr_emplace@VTooltipOtherGameAccountResolver@@@blz@@,0x141053de0,4,game,VTooltipOtherGameAccountResolver::?$_shared_ptr_emplace,hypothesis
+.?AU?$_shared_ptr_emplace@Vblz_Mutex@Telemetry@Blizzard@@@blz@@,0x14115aae8,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@Vdummy_Mutex@Telemetry@Blizzard@@@blz@@,0x14115ab08,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_emplace@Vthread@blz@@@blz@@,0x14106e510,3,library,blz,confirmed
+.?AU?$_shared_ptr_emplace@_K@blz@@,0x14106e4f0,3,library,blz,confirmed
+.?AU?$_shared_ptr_obj@PEAUBnetContentHandle@BnetCommon@@@blz@@,0x141074070,4,game,BnetCommon::?$_shared_ptr_obj,hypothesis
+.?AU?$_shared_ptr_obj@PEAUResolvingAddress@network@bgs@@@blz@@,0x141126448,3,library,bgs-sdk,confirmed
+.?AU?$_shared_ptr_obj@PEAVCheckoutClient@checkout@bnl@@@blz@@,0x14116a758,3,library,bgs-sdk,confirmed
+.?AU?$_shared_ptr_obj@PEAVController@FlowControl@Telemetry@Blizzard@@@blz@@,0x14115aa88,3,library,Blizzard,confirmed
+.?AU?$_shared_ptr_obj@PEAVLeaderBoardsListElementWrapper@@@blz@@,0x141054140,4,game,PEAVLeaderBoardsListElementWrapper::?$_shared_ptr_obj,hypothesis
+.?AU?$_shared_ptr_obj@PEAVWebSocket@websocket@bnet@@@blz@@,0x141126100,4,library,bgs-sdk,confirmed
+.?AU?$context_impl@V?$_bind_object@P8NetworkPump@Standard@Telemetry@Blizzard@@EAAXXZPEAV1234@@blz@@@thread@blz@@,0x14115b300,2,library,Blizzard,confirmed
+.?AU?$context_impl@V?$_bind_object@P8ServiceImpl@Telemetry@Blizzard@@EAAXXZPEAV123@@blz@@@thread@blz@@,0x14115ac38,3,library,Blizzard,confirmed
+.?AU?$context_impl@V?$_bind_object@V<lambda_84b147040ad6a2cd5ecc55074fb344f6>@@$$V@blz@@@thread@blz@@,0x14106e530,3,game,V<lambda_84b147040ad6a2cd5ecc55074fb344f6>::?$context_impl,hypothesis
+.?AU?$context_impl@V?$_bind_object@VGetProxyUrlThread@CURLTransferrer@url@bgs@@$$V@blz@@@thread@blz@@,0x141124970,2,library,bgs-sdk,confirmed
+.?AU?$context_impl@V?$_bind_object@VResolvingAddressThread@network@bgs@@$$V@blz@@@thread@blz@@,0x141126468,2,library,bgs-sdk,confirmed
+.?AUArchiveFile@cas@@,0x141180f20,2,library,CASC,confirmed
+.?AUBnetChatId@OnlineService@@,0x14106e658,1,game,OnlineService::BnetChatId,hypothesis
+.?AUBnetInvitedPartyMember@OnlineService@@,0x14106fbb0,1,game,OnlineService::BnetInvitedPartyMember,hypothesis
+.?AUBrowserCallbacks@browser@bnl@@,0x14116a858,1,library,bgs-sdk,confirmed
+.?AUBrowserRequest@browser@bnl@@,0x14116c818,1,library,bgs-sdk,confirmed
+.?AUBrowserResponse@browser@bnl@@,0x14116a7b0,1,library,bgs-sdk,confirmed
+.?AUBrowserState@browser@bnl@@,0x14116a7c0,1,library,bgs-sdk,confirmed
+.?AUChatId@OnlineService@@,0x140fd2448,1,game,OnlineService::ChatId,hypothesis
+.?AUDetailsDigest@OnlineService@@,0x14105f358,1,game,OnlineService::DetailsDigest,hypothesis
+.?AUEntry@tactEncodingHeaderCache@@,0x141170ab8,2,game,tactEncodingHeaderCache::Entry,hypothesis
+.?AUFanfareToast@FanfareManager@@,0x1410530f8,1,game,FanfareManager::FanfareToast,hypothesis
+.?AUHeaderParser@@,0x1412033f8,2,game,HeaderParser,hypothesis
+.?AUHeroBasics@OnlineService@@,0x140fe6110,1,game,OnlineService::HeroBasics,hypothesis
+.?AUICompressSetCoderProperties@@,0x140fccdd8,4,library,7-zip/lib,confirmed
+.?AUICompressSetOutStream@@,0x140fcce28,5,library,7-zip/lib,confirmed
+.?AUICompressWriteCoderProperties@@,0x140fcce00,4,library,7-zip/lib,confirmed
+.?AUInvitedPartyMember@OnlineService@@,0x14103dc88,1,game,OnlineService::InvitedPartyMember,hypothesis
+.?AULoadedData@LocalStorageHandler@BgsClient@@,0x141202678,1,library,bgs-sdk,confirmed
+.?AUPublicGamesQuestListElementData@@,0x141053ba0,1,game,PublicGamesQuestListElementData,hypothesis
+.?AUQuestListElementData@@,0x1410572b0,1,game,QuestListElementData,hypothesis
+.?AUSegmentParser@@,0x1412033e0,2,game,SegmentParser,hypothesis
+.?AUToast@ToastManagerBase@@,0x14104abd8,1,game,ToastManagerBase::Toast,hypothesis
+.?AUToastIcon@ToastManager@@,0x14104ac28,1,game,ToastManager::ToastIcon,hypothesis
+.?AUUIBnetStoreGlobals@@,0x1410453e0,1,game,UIBnetStoreGlobals,hypothesis
+.?AUUIControlDataExt@@,0x140fe86a8,1,game,UIControlDataExt,hypothesis
+.?AUUIHeroSelectData@@,0x1410414a0,1,game,UIHeroSelectData,hypothesis
+.?AUUILeaderBoardsGlobals@@,0x141044060,1,game,UILeaderBoardsGlobals,hypothesis
+.?AUUILoadingScreenData@@,0x140fd2458,1,game,UILoadingScreenData,hypothesis
+.?AUUILoginData@@,0x1410536b0,1,game,UILoginData,hypothesis
+.?AUUIProfileGlobals@@,0x141041130,1,game,UIProfileGlobals,hypothesis
+.?AUUIPublicGameListData@@,0x141053bb0,1,game,UIPublicGameListData,hypothesis
+.?AUUIQuestSelectorData@@,0x1410572c0,1,game,UIQuestSelectorData,hypothesis
+.?AUcontext@thread@blz@@,0x14106e418,2,library,blz,confirmed
+.?AV?$AsyncBatchResolver@UGameAccountHandle@OnlineService@@@OnlineService@@,0x1410740c0,1,game,OnlineService::?$AsyncBatchResolver,hypothesis
+.?AV?$AsyncBatchResolver@W4MatchmakingPartition@OnlineService@@@OnlineService@@,0x1410733a8,1,game,OnlineService::?$AsyncBatchResolver,hypothesis
+.?AV?$InboundBidirectionalParser@VGetVarRequest@v1@diag@protocol@bgs@@@bgs@@,0x14121a788,2,library,bgs-sdk,confirmed
+.?AV?$InboundBidirectionalParser@VQueryRequest@v1@diag@protocol@bgs@@@bgs@@,0x14121a7b8,2,library,bgs-sdk,confirmed
+.?AV?$InboundBidirectionalParser@VSetVarRequest@v1@diag@protocol@bgs@@@bgs@@,0x14121a7a0,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VBlockedPlayerAddedNotification@v1@user_manager@protocol@bgs@@@bgs@@,0x1412120d0,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VBlockedPlayerRemovedNotification@v1@user_manager@protocol@bgs@@@bgs@@,0x1412120e8,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VChallengeExternalRequest@v1@challenge@protocol@bgs@@@bgs@@,0x14121b5d8,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VFriendNotification@v1@friends@protocol@bgs@@@bgs@@,0x141219758,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VInvitationAddedNotification@v1@channel@protocol@bgs@@@bgs@@,0x141219fe0,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VInvitationNotification@v1@friends@protocol@bgs@@@bgs@@,0x141219770,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VInvitationRemovedNotification@v1@channel@protocol@bgs@@@bgs@@,0x141219ff8,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VJoinNotification@v1@channel@protocol@bgs@@@bgs@@,0x14120edb8,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VLeaveNotification@v1@channel@protocol@bgs@@@bgs@@,0x14120ede8,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VLogonQueueUpdateRequest@v1@authentication@protocol@bgs@@@bgs@@,0x14121b5b8,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VLogonResult@v1@authentication@protocol@bgs@@@bgs@@,0x14121b588,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VLogonUpdateRequest@v1@authentication@protocol@bgs@@@bgs@@,0x14121b5a0,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VMatchmakingResultNotification@v1@matchmaking@protocol@bgs@@@bgs@@,0x141219738,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VMemberAddedNotification@v1@channel@protocol@bgs@@@bgs@@,0x14120edd0,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VMemberRemovedNotification@v1@channel@protocol@bgs@@@bgs@@,0x14120ee00,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VNotification@v1@notification@protocol@bgs@@@bgs@@,0x141217e50,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VQueueEntryNotification@v1@matchmaking@protocol@bgs@@@bgs@@,0x1412196d8,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VQueueExitNotification@v1@matchmaking@protocol@bgs@@@bgs@@,0x1412196f0,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VQueueLeftNotification@v1@matchmaking@protocol@bgs@@@bgs@@,0x141219708,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VQueueUpdateNotification@v1@matchmaking@protocol@bgs@@@bgs@@,0x141219720,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VRecentPlayersAddedNotification@v1@user_manager@protocol@bgs@@@bgs@@,0x141212100,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VRecentPlayersRemovedNotification@v1@user_manager@protocol@bgs@@@bgs@@,0x141212118,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VSendMessageNotification@v1@channel@protocol@bgs@@@bgs@@,0x14120ee18,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VSessionCreatedNotification@v1@session@protocol@bgs@@@bgs@@,0x14120dd78,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VSessionDestroyedNotification@v1@session@protocol@bgs@@@bgs@@,0x14120dd90,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VSuggestionAddedNotification@v1@channel@protocol@bgs@@@bgs@@,0x14121a010,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VUpdateChannelStateNotification@v1@channel@protocol@bgs@@@bgs@@,0x14120ee30,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VUpdateFriendStateNotification@v1@friends@protocol@bgs@@@bgs@@,0x141219788,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalParser@VUpdateMemberStateNotification@v1@channel@protocol@bgs@@@bgs@@,0x14120ee48,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalWithClientIdParser@VExternalChallengeNotification@client@v2@authentication@protocol@bgs@@@bgs@@,0x14121adc0,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalWithClientIdParser@VLogonCompleteNotification@client@v2@authentication@protocol@bgs@@@bgs@@,0x14121ad90,2,library,bgs-sdk,confirmed
+.?AV?$InboundUnidirectionalWithClientIdParser@VLogonQueueUpdateNotification@client@v2@authentication@protocol@bgs@@@bgs@@,0x14121ada8,2,library,bgs-sdk,confirmed
+.?AV?$ManagedAnimation@H$0A@@@,0x140fe8f98,1,game,H$0A::?$ManagedAnimation,hypothesis
+.?AV?$ManagedAnimation@M$00@@,0x140fe8fb8,1,game,M$00::?$ManagedAnimation,hypothesis
+.?AV?$ManagedAnimation@UVector2D@@$01@@,0x140fe8fd8,1,game,UVector2D::?$ManagedAnimation,hypothesis
+.?AV?$OutboundBidirectionalParser@VAcceptInvitationResponse@v1@channel@protocol@bgs@@@bgs@@,0x1412195e8,2,library,bgs-sdk,confirmed
+.?AV?$OutboundBidirectionalParser@VContentHandle@protocol@bgs@@@bgs@@,0x141219fa0,2,library,bgs-sdk,confirmed
+.?AV?$OutboundBidirectionalParser@VCreateChannelResponse@v1@channel@protocol@bgs@@@bgs@@,0x1412194c8,2,library,bgs-sdk,confirmed
+.?AV?$OutboundBidirectionalParser@VCreateSessionResponse@v1@session@protocol@bgs@@@bgs@@,0x14120dd38,2,library,bgs-sdk,confirmed
+.?AV?$OutboundBidirectionalParser@VGenerateWebCredentialsResponse@v1@authentication@protocol@bgs@@@bgs@@,0x14121b548,2,library,bgs-sdk,confirmed
+.?AV?$OutboundBidirectionalParser@VGetAccountStateResponse@v1@account@protocol@bgs@@@bgs@@,0x141217608,2,library,bgs-sdk,confirmed
+.?AV?$OutboundBidirectionalParser@VGetChannelInfoResponse@v1@channel@protocol@bgs@@@bgs@@,0x141219510,2,library,bgs-sdk,confirmed
+.?AV?$OutboundBidirectionalParser@VJoinChannelResponse@v1@channel@protocol@bgs@@@bgs@@,0x1412194e0,2,library,bgs-sdk,confirmed
+.?AV?$OutboundBidirectionalParser@VJoinGameResponse@v1@matchmaking@protocol@bgs@@@bgs@@,0x141219678,2,library,bgs-sdk,confirmed
+.?AV?$OutboundBidirectionalParser@VListChannelCountResponse@v1@channel@protocol@bgs@@@bgs@@,0x141219600,2,library,bgs-sdk,confirmed
+.?AV?$OutboundBidirectionalParser@VListChannelsResponse@v1@channel@protocol@bgs@@@bgs@@,0x1412194f8,2,library,bgs-sdk,confirmed
+.?AV?$OutboundBidirectionalParser@VNoData@protocol@bgs@@@bgs@@,0x14120dd20,2,library,bgs-sdk,confirmed
+.?AV?$OutboundBidirectionalParser@VProcessTaskResponse@client@v2@game_utilities@protocol@bgs@@@bgs@@,0x141219f60,2,library,bgs-sdk,confirmed
+.?AV?$OutboundBidirectionalParser@VQueryResponse@v1@presence@protocol@bgs@@@bgs@@,0x14120ed78,2,library,bgs-sdk,confirmed
+.?AV?$OutboundBidirectionalParser@VQueueMatchmakingResponse@v1@matchmaking@protocol@bgs@@@bgs@@,0x141219660,2,library,bgs-sdk,confirmed
+.?AV?$OutboundBidirectionalParser@VSubscribeChannelResponse@v1@channel@protocol@bgs@@@bgs@@,0x141219528,2,library,bgs-sdk,confirmed
+.?AV?$OutboundBidirectionalParser@VSubscribeResponse@v1@friends@protocol@bgs@@@bgs@@,0x1412197a8,2,library,bgs-sdk,confirmed
+.?AV?$OutboundBidirectionalParser@VSubscribeResponse@v1@user_manager@protocol@bgs@@@bgs@@,0x141212138,2,library,bgs-sdk,confirmed
+.?AV?$OutboundBidirectionalParser@VViewFriendsResponse@v1@friends@protocol@bgs@@@bgs@@,0x1412197c0,2,library,bgs-sdk,confirmed
+.?AV?$ServiceMap@UInboundServiceInfo@rpc@bgs@@@rpc@bgs@@,0x141124ad8,2,library,bgs-sdk,confirmed
+.?AV?$ServiceMap@UOutboundServiceInfo@rpc@bgs@@@rpc@bgs@@,0x141124ac0,2,library,bgs-sdk,confirmed
+.?AV?$SprintfCountChar@D@@,0x1411415c0,2,game,D::?$SprintfCountChar,hypothesis
+.?AV?$ThreadSafeQueue@PEAVJob@Jobs@Blizzard@@@Util@Blizzard@@,0x140fc7468,5,library,Blizzard,confirmed
+.?AV?$ThreadSafeQueue@V?$RefPtr@VJob@Jobs@Blizzard@@@Jobs@Blizzard@@@Util@Blizzard@@,0x140fc7498,5,library,Blizzard,confirmed
+.?AV?$TypeDescriptorClass_DT_VECTOR_RANK2@UIVector2D@@@@,0x140fcfa90,40,game,UIVector2D::?$TypeDescriptorClass_DT_VECTOR_RANK2,hypothesis
+.?AV?$TypeDescriptorClass_DT_VECTOR_RANK2@UVector2D@@@@,0x140fcfd38,40,game,UVector2D::?$TypeDescriptorClass_DT_VECTOR_RANK2,hypothesis
+.?AV?$TypeDescriptorClass_DT_VECTOR_RANK3@UVector3D@@@@,0x140fcffe0,40,game,UVector3D::?$TypeDescriptorClass_DT_VECTOR_RANK3,hypothesis
+.?AV?$TypeDescriptorClass_DT_VECTOR_RANK4@UVector4D@@@@,0x140fd0290,40,game,UVector4D::?$TypeDescriptorClass_DT_VECTOR_RANK4,hypothesis
+.?AV?$UIAnimation@E@@,0x140fd2468,1,game,E::?$UIAnimation,hypothesis
+.?AV?$UIAnimation@H@@,0x140fe8f88,1,game,H::?$UIAnimation,hypothesis
+.?AV?$UIAnimation@M@@,0x140fe8fa8,1,game,M::?$UIAnimation,hypothesis
+.?AV?$UIAnimation@UVector2D@@@@,0x140fe8fc8,1,game,UVector2D::?$UIAnimation,hypothesis
+.?AV?$UISpritePool@VPieChartUISprite@@$0EA@@@,0x14105eda8,4,game,VPieChartUISprite::?$UISpritePool,hypothesis
+.?AV?$UISpritePool@VRechargeTimerUISprite@@$0IA@@@,0x14106c630,4,game,VRechargeTimerUISprite::?$UISpritePool,hypothesis
+.?AV?$UISpritePool@VTimerUISprite@@$0MA@@@,0x14105dfb8,4,game,VTimerUISprite::?$UISpritePool,hypothesis
+.?AV?$atomic_ref_count_base@ULoadedData@LocalStorageHandler@BgsClient@@@blz@@,0x141202668,1,library,bgs-sdk,confirmed
+.?AV?$basic_filebuf@DU?$char_traits@D@blz@@@blz@@,0x14120c488,12,library,blz,confirmed
+.?AV?$basic_ios@DU?$char_traits@D@blz@@@blz@@,0x140fe5c58,1,library,blz,confirmed
+.?AV?$basic_ios@_WU?$char_traits@_W@blz@@@blz@@,0x141142768,1,library,blz,confirmed
+.?AV?$basic_iostream@DU?$char_traits@D@blz@@@blz@@,0x141060ac8,1,library,blz,confirmed
+.?AV?$basic_iostream@_WU?$char_traits@_W@blz@@@blz@@,0x14115c4b8,1,library,blz,confirmed
+.?AV?$basic_istream@DU?$char_traits@D@blz@@@blz@@,0x141060ab8,1,library,blz,confirmed
+.?AV?$basic_istream@_WU?$char_traits@_W@blz@@@blz@@,0x14115c4a8,1,library,blz,confirmed
+.?AV?$basic_istringstream@DU?$char_traits@D@blz@@V?$allocator@D@2@@blz@@,0x1411617e0,1,library,blz,confirmed
+.?AV?$basic_ofstream@DU?$char_traits@D@blz@@@blz@@,0x14120c4f0,1,library,blz,confirmed
+.?AV?$basic_ostream@DU?$char_traits@D@blz@@@blz@@,0x140fe5c68,1,library,blz,confirmed
+.?AV?$basic_ostream@_WU?$char_traits@_W@blz@@@blz@@,0x141142778,1,library,blz,confirmed
+.?AV?$basic_ostringstream@DU?$char_traits@D@blz@@V?$allocator@D@2@@blz@@,0x140fe5d48,1,library,blz,confirmed
+.?AV?$basic_ostringstream@_WU?$char_traits@_W@blz@@V?$allocator@_W@2@@blz@@,0x141142858,1,library,blz,confirmed
+.?AV?$basic_streambuf@DU?$char_traits@D@blz@@@blz@@,0x140fe5c78,12,library,blz,confirmed
+.?AV?$basic_streambuf@_WU?$char_traits@_W@blz@@@blz@@,0x141142788,12,library,blz,confirmed
+.?AV?$basic_stringbuf@DU?$char_traits@D@blz@@V?$allocator@D@2@@blz@@,0x140fe5ce0,12,library,blz,confirmed
+.?AV?$basic_stringbuf@_WU?$char_traits@_W@blz@@V?$allocator@_W@2@@blz@@,0x1411427f0,12,library,blz,confirmed
+.?AV?$basic_stringstream@DU?$char_traits@D@blz@@V?$allocator@D@2@@blz@@,0x141060ad8,1,library,blz,confirmed
+.?AV?$basic_stringstream@_WU?$char_traits@_W@blz@@V?$allocator@_W@2@@blz@@,0x14115c4c8,1,library,blz,confirmed
+.?AV?$bcSNPrintfOutput@D@@,0x1411415a8,2,game,D::?$bcSNPrintfOutput,hypothesis
+.?AV?$bcSPrintfOutput@D@@,0x141141578,2,game,D::?$bcSPrintfOutput,hypothesis
+.?AV?$bcSPrintfOutput@_W@@,0x141141590,2,game,_W::?$bcSPrintfOutput,hypothesis
+.?AV?$ref_count_base@VChannelTracker@ChannelHandler@BgsClient@@@blz@@,0x1411ffa60,1,library,bgs-sdk,confirmed
+.?AV?$tactCodecStreamImpl@VtactFileStreamDecoder@@@@,0x1411752d8,3,library,CASC,hypothesis
+.?AV?$tactCodecStreamImpl@VtactFileStreamEncoder@@@@,0x1411752f8,3,library,CASC,hypothesis
+.?AV?$tactCodecStreamImpl@VtactZLibDecoder@@@@,0x14117aee0,3,library,CASC,hypothesis
+.?AV?$tactPsvManifestReader@U?$tactPsvManifest@UtactPsvBuildInfoEntry@@@@UtactPsvBuildInfoFieldsTraits@@@@,0x1411745a8,6,library,CASC,hypothesis
+.?AV?$tactPsvManifestReader@U?$tactPsvManifest@UtactPsvFlavorInfoEntry@@@@UtactPsvFlavorInfoFieldsTraits@@@@,0x1411747f0,6,library,CASC,hypothesis
+.?AVAcceptInvitationOptions@v1@friends@protocol@bgs@@,0x1411373a8,19,generated,bgs-sdk (generated),confirmed
+.?AVAcceptInvitationRequest@v1@channel@protocol@bgs@@,0x141217f10,19,generated,bgs-sdk (generated),confirmed
+.?AVAcceptInvitationRequest@v1@friends@protocol@bgs@@,0x141135040,19,generated,bgs-sdk (generated),confirmed
+.?AVAcceptInvitationResponse@v1@channel@protocol@bgs@@,0x141217fb0,19,generated,bgs-sdk (generated),confirmed
+.?AVAccoladeGroupDef@@,0x1410cfc40,30,game,AccoladeGroupDef,hypothesis
+.?AVAccountData@CS@D3@@,0x14111b970,19,generated,D3 protos (generated),confirmed
+.?AVAccountData@ChallengeRifts@D3@@,0x1410db4f0,19,generated,D3 protos (generated),confirmed
+.?AVAccountFieldOptions@v1@account@protocol@bgs@@,0x141127730,19,generated,bgs-sdk (generated),confirmed
+.?AVAccountFieldTags@v1@account@protocol@bgs@@,0x1411275f0,19,generated,bgs-sdk (generated),confirmed
+.?AVAccountGroupDef@@,0x1410dfbc0,30,game,AccountGroupDef,hypothesis
+.?AVAccountHandler@BgsClient@@,0x1411ff508,8,library,bgs-sdk,confirmed
+.?AVAccountId@v1@account@protocol@bgs@@,0x141127190,19,generated,bgs-sdk (generated),confirmed
+.?AVAccountInfo@v1@account@protocol@bgs@@,0x141128810,19,generated,bgs-sdk (generated),confirmed
+.?AVAccountLevelInfo@v1@account@protocol@bgs@@,0x1411279b0,19,generated,bgs-sdk (generated),confirmed
+.?AVAccountLicense@v1@account@protocol@bgs@@,0x141127230,19,generated,bgs-sdk (generated),confirmed
+.?AVAccountMigrationAltLevel@Notification@D3@@,0x1410cc360,19,generated,D3 protos (generated),confirmed
+.?AVAccountMigrationCompleted@Notification@D3@@,0x1410cc400,19,generated,D3 protos (generated),confirmed
+.?AVAccountPartition@Account@D3@@,0x1410d72f8,19,generated,D3 protos (generated),confirmed
+.?AVAccountPlatformRestrictionInfo@v1@account@protocol@bgs@@,0x141128950,19,generated,bgs-sdk (generated),confirmed
+.?AVAccountPrivacySetting@v1@account@protocol@bgs@@,0x141128770,19,generated,bgs-sdk (generated),confirmed
+.?AVAccountProfile@Profile@D3@@,0x1410c8320,19,generated,D3 protos (generated),confirmed
+.?AVAccountReference@v1@account@protocol@bgs@@,0x141127370,19,generated,bgs-sdk (generated),confirmed
+.?AVAccountState@v1@account@protocol@bgs@@,0x141128310,19,generated,bgs-sdk (generated),confirmed
+.?AVAccountStateNotification@v1@account@protocol@bgs@@,0x141214360,19,generated,bgs-sdk (generated),confirmed
+.?AVAccountStateTagged@v1@account@protocol@bgs@@,0x1411283b0,19,generated,bgs-sdk (generated),confirmed
+.?AVAccountVersionList@GameMessage@D3@@,0x1410aee90,19,generated,D3 protos (generated),confirmed
+.?AVAccountVersionSync@GameMessage@D3@@,0x1410aef30,19,generated,D3 protos (generated),confirmed
+.?AVAchievementAwardedNotification@Achievements@D3@@,0x1410ddd38,19,generated,D3 protos (generated),confirmed
+.?AVAchievementFile@AchievementsStaticData@D3@@,0x14111cb68,19,generated,D3 protos (generated),confirmed
+.?AVAchievementIconListElementWrapper@@,0x1410624b0,1,game,AchievementIconListElementWrapper,hypothesis
+.?AVAchievementListElementWrapper@@,0x141061ee0,1,game,AchievementListElementWrapper,hypothesis
+.?AVAchievementNews@Guild@D3@@,0x1410bc988,19,generated,D3 protos (generated),confirmed
+.?AVAchievementUIElements@@,0x140fea548,3,game,AchievementUIElements,hypothesis
+.?AVAchievementUpdateRecord@Achievements@D3@@,0x1410dda18,19,generated,D3 protos (generated),confirmed
+.?AVAchievements@OnlineService@@,0x1410bb3c8,9,game,OnlineService::Achievements,hypothesis
+.?AVAchievementsAwardedConsole@GameMessage@D3@@,0x1410b38f0,19,generated,D3 protos (generated),confirmed
+.?AVAchievementsCategoryListElementWrapper@@,0x1410624d8,1,game,AchievementsCategoryListElementWrapper,hypothesis
+.?AVAchievementsCriteriaUpdateConsole@GameMessage@D3@@,0x1410b3850,19,generated,D3 protos (generated),confirmed
+.?AVAchievementsCriteriaUpdateConsole_Criteria@GameMessage@D3@@,0x1410b37b0,19,generated,D3 protos (generated),confirmed
+.?AVAchievementsGetSnapshot@GameMessage@D3@@,0x1410b3670,19,generated,D3 protos (generated),confirmed
+.?AVAchievementsInterface@OnlineService@@,0x1410bb418,17,game,OnlineService::AchievementsInterface,hypothesis
+.?AVAchievementsResetAchievements@GameMessage@D3@@,0x1410b3710,19,generated,D3 protos (generated),confirmed
+.?AVAchievementsResetDate@Achievements@D3@@,0x1410ddc98,19,generated,D3 protos (generated),confirmed
+.?AVAchievementsSnapshot@GameMessage@D3@@,0x1410b3990,19,generated,D3 protos (generated),confirmed
+.?AVAchievementsStaticDataFileUpdated@Broadcast@D3@@,0x1410de598,19,generated,D3 protos (generated),confirmed
+.?AVAcknowledgeMissingLicenses@Store@D3@@,0x1410bffa8,19,generated,D3 protos (generated),confirmed
+.?AVAcknowledgeOrder@Store@D3@@,0x1410bff08,19,generated,D3 protos (generated),confirmed
+.?AVAcknowledgeOrderResponse@Store@D3@@,0x1410c0048,19,generated,D3 protos (generated),confirmed
+.?AVActGroupDef@@,0x1410ccce8,30,game,ActGroupDef,hypothesis
+.?AVActionBinding@Client@D3@@,0x141089458,19,generated,D3 protos (generated),confirmed
+.?AVActorGroupDef@@,0x1410a0f00,30,game,ActorGroupDef,hypothesis
+.?AVActorMarker@@,0x1410dce48,17,game,ActorMarker,hypothesis
+.?AVActorMovement@@,0x14105aa58,52,game,ActorMovement,hypothesis
+.?AVAddPlayersResultNotification@v1@matchmaking@protocol@bgs@@,0x141130438,19,generated,bgs-sdk (generated),confirmed
+.?AVAddRecentPlayersRequest@v1@user_manager@protocol@bgs@@,0x141210ec8,19,generated,bgs-sdk (generated),confirmed
+.?AVAddress@protocol@bgs@@,0x1411392e0,19,generated,bgs-sdk (generated),confirmed
+.?AVAdventureGroupDef@@,0x1410e07b8,30,game,AdventureGroupDef,hypothesis
+.?AVAdventureMarker@@,0x1410dd558,17,game,AdventureMarker,hypothesis
+.?AVAggregateErrorCollector@?A0x952f1b92@protobuf@google@@,0x141165770,3,library,protobuf,confirmed
+.?AVAggregateOptionFinder@OptionInterpreter@DescriptorBuilder@protobuf@google@@,0x141165758,2,library,protobuf,confirmed
+.?AVAlert@Standard@Telemetry@Blizzard@@,0x141161938,12,generated,bgs-sdk (generated),confirmed
+.?AVAmbientSoundGroupDef@@,0x14106bc20,30,game,AmbientSoundGroupDef,hypothesis
+.?AVAmbientSoundMarker@@,0x1410dd0a8,17,game,AmbientSoundMarker,hypothesis
+.?AVAnimSetGroupDef@@,0x1410c3d70,30,game,AnimSetGroupDef,hypothesis
+.?AVAnimTreeGroupDef@@,0x1410cf850,30,game,AnimTreeGroupDef,hypothesis
+.?AVAnimation2DGroupDef@@,0x14106c7a0,30,game,Animation2DGroupDef,hypothesis
+.?AVAnimationController@@,0x141069ff0,2,game,AnimationController,hypothesis
+.?AVAnimationGroupDef@@,0x1410cfa40,30,game,AnimationGroupDef,hypothesis
+.?AVAppearanceGroupDef@@,0x140fd7e80,30,game,AppearanceGroupDef,hypothesis
+.?AVArchiveFileCache@cas@@,0x14117f8f8,1,library,CASC,confirmed
+.?AVArchiveHardcore@GameMessage@D3@@,0x1410aecb0,19,generated,D3 protos (generated),confirmed
+.?AVArchiveHardcoreResponse@GameMessage@D3@@,0x1410aed50,19,generated,D3 protos (generated),confirmed
+.?AVArmorSetRewardUIElements@@,0x140fea628,3,game,ArmorSetRewardUIElements,hypothesis
+.?AVArrayInputStream@io@protobuf@google@@,0x141169638,5,library,protobuf,confirmed
+.?AVArrayOutputStream@io@protobuf@google@@,0x141169668,6,library,protobuf,confirmed
+.?AVAsynchRActorCreator@@,0x140fea770,3,game,AsynchRActorCreator,hypothesis
+.?AVAttachedRagdoll@@,0x141065688,6,game,AttachedRagdoll,hypothesis
+.?AVAttribute@AchievementsStaticData@D3@@,0x14111c7a8,19,generated,D3 protos (generated),confirmed
+.?AVAttribute@protocol@bgs@@,0x141126cf0,19,generated,bgs-sdk (generated),confirmed
+.?AVAttribute@v2@protocol@bgs@@,0x14112f6c0,19,generated,bgs-sdk (generated),confirmed
+.?AVAttributeAssignment@v2@channel@protocol@bgs@@,0x14113d718,19,generated,bgs-sdk (generated),confirmed
+.?AVAttributeCompressor@@,0x1410df4a0,3,game,AttributeCompressor,hypothesis
+.?AVAttributeCompressorBoundedInt@@,0x1410df4e0,3,game,AttributeCompressorBoundedInt,hypothesis
+.?AVAttributeCompressorFloat16@@,0x1410df500,3,game,AttributeCompressorFloat16,hypothesis
+.?AVAttributeCompressorFloatVariable@@,0x1410df520,3,game,AttributeCompressorFloatVariable,hypothesis
+.?AVAttributeCompressorUncompressed@@,0x1410df4c0,3,game,AttributeCompressorUncompressed,hypothesis
+.?AVAttributeFilter@protocol@bgs@@,0x141126d90,19,generated,bgs-sdk (generated),confirmed
+.?AVAttributeFilter@v2@protocol@bgs@@,0x14112f760,19,generated,bgs-sdk (generated),confirmed
+.?AVAudioVolumeMarker@@,0x1410dcf68,17,game,AudioVolumeMarker,hypothesis
+.?AVAuthorizedData@v1@account@protocol@bgs@@,0x141128590,19,generated,bgs-sdk (generated),confirmed
+.?AVAutoScrollingTextCreationParams@@,0x14105bed8,2,game,AutoScrollingTextCreationParams,hypothesis
+.?AVAvenger@Account@D3@@,0x1410d74d8,19,generated,D3 protos (generated),confirmed
+.?AVAvengerData@Account@D3@@,0x1410d7578,19,generated,D3 protos (generated),confirmed
+.?AVAvengerVictim@Account@D3@@,0x1410d7438,19,generated,D3 protos (generated),confirmed
+.?AVBGSFieldOptions@protocol@bgs@@,0x14113b858,19,generated,bgs-sdk (generated),confirmed
+.?AVBGSMessageOptions@protocol@bgs@@,0x14113c850,19,generated,bgs-sdk (generated),confirmed
+.?AVBGSMethodOptions@protocol@bgs@@,0x14113cb08,19,generated,bgs-sdk (generated),confirmed
+.?AVBGSServiceOptions@protocol@bgs@@,0x14113cfe8,19,generated,bgs-sdk (generated),confirmed
+.?AVBPayOrderStatus@Store@D3@@,0x1410c0728,19,generated,D3 protos (generated),confirmed
+.?AVBackingStore@Storage@Blizzard@@,0x140fc8e68,20,library,Blizzard,confirmed
+.?AVBannerConfiguration@Account@D3@@,0x1410d6f38,19,generated,D3 protos (generated),confirmed
+.?AVBannerSaveConfirm@GameMessage@D3@@,0x1410b0dd0,19,generated,D3 protos (generated),confirmed
+.?AVBannerUIElements@@,0x140fea488,3,game,BannerUIElements,hypothesis
+.?AVBasicAsynchRActorCreator@@,0x141054fe0,3,game,BasicAsynchRActorCreator,hypothesis
+.?AVBasicAttributeList@Hero@D3@@,0x1410c9b28,19,generated,D3 protos (generated),confirmed
+.?AVBasicQueue@Streaming@Blizzard@@,0x140fc9c90,9,library,Blizzard,confirmed
+.?AVBatchSubscribeRequest@v1@presence@protocol@bgs@@,0x14120e0d0,19,generated,bgs-sdk (generated),confirmed
+.?AVBatchSubscribeResponse@v1@presence@protocol@bgs@@,0x14120e210,19,generated,bgs-sdk (generated),confirmed
+.?AVBatchUnsubscribeRequest@v1@presence@protocol@bgs@@,0x14120e2b0,19,generated,bgs-sdk (generated),confirmed
+.?AVBenefactedLicenseUpdate@Broadcast@D3@@,0x1410de4f8,19,generated,D3 protos (generated),confirmed
+.?AVBenefactorId@client@v2@session@protocol@bgs@@,0x14121c168,19,generated,bgs-sdk (generated),confirmed
+.?AVBenefactorState@client@v2@session@protocol@bgs@@,0x14121c208,19,generated,bgs-sdk (generated),confirmed
+.?AVBillingState@client@v2@session@protocol@bgs@@,0x14121bf88,19,generated,bgs-sdk (generated),confirmed
+.?AVBindRequest@v1@connection@protocol@bgs@@,0x14113a268,19,generated,bgs-sdk (generated),confirmed
+.?AVBindResponse@v1@connection@protocol@bgs@@,0x14113a308,19,generated,bgs-sdk (generated),confirmed
+.?AVBitPackedGbidArray@GameBalance@D3@@,0x1410bbd70,19,generated,D3 protos (generated),confirmed
+.?AVBlinkerCreationParams@@,0x141059f88,2,game,BlinkerCreationParams,hypothesis
+.?AVBlockPlayerRequest@v1@user_manager@protocol@bgs@@,0x141211008,19,generated,bgs-sdk (generated),confirmed
+.?AVBlockedListElementWrapper@@,0x141060248,1,game,BlockedListElementWrapper,hypothesis
+.?AVBlockedPlayer@v1@user_manager@protocol@bgs@@,0x141137e68,19,generated,bgs-sdk (generated),confirmed
+.?AVBlockedPlayerAddedNotification@v1@user_manager@protocol@bgs@@,0x141211148,19,generated,bgs-sdk (generated),confirmed
+.?AVBlockedPlayerRemovedNotification@v1@user_manager@protocol@bgs@@,0x1412111e8,19,generated,bgs-sdk (generated),confirmed
+.?AVBnetChat@OnlineService@@,0x14106e668,49,game,OnlineService::BnetChat,hypothesis
+.?AVBnetGameAccount@OnlineService@@,0x14106f198,30,game,OnlineService::BnetGameAccount,hypothesis
+.?AVBnetGames@OnlineService@@,0x1410733b8,32,game,OnlineService::BnetGames,hypothesis
+.?AVBnetGroups@OnlineService@@,0x141075418,76,game,OnlineService::BnetGroups,hypothesis
+.?AVBnetGuild@OnlineService@@,0x1410740d0,63,game,OnlineService::BnetGuild,hypothesis
+.?AVBnetLocalStorage@OnlineService@@,0x141074010,11,game,OnlineService::BnetLocalStorage,hypothesis
+.?AVBnetParty@OnlineService@@,0x14106fbc0,108,game,OnlineService::BnetParty,hypothesis
+.?AVBnetPlayerUIElements@@,0x140fea5e8,3,game,BnetPlayerUIElements,hypothesis
+.?AVBnetPresence@OnlineService@@,0x141076490,21,game,OnlineService::BnetPresence,hypothesis
+.?AVBnetRID@OnlineService@@,0x141072650,3,game,OnlineService::BnetRID,hypothesis
+.?AVBnetService@OnlineService@@,0x141063918,54,game,OnlineService::BnetService,hypothesis
+.?AVBnetSettings@OnlineService@@,0x141073270,9,game,OnlineService::BnetSettings,hypothesis
+.?AVBnetSkillUIElements@@,0x140fea568,3,game,BnetSkillUIElements,hypothesis
+.?AVBnetSocial@OnlineService@@,0x141072a10,67,game,OnlineService::BnetSocial,hypothesis
+.?AVBnetStore@OnlineService@@,0x1410762c8,17,game,OnlineService::BnetStore,hypothesis
+.?AVBnetStoreAdventurePassWrapper@@,0x14106b190,1,game,BnetStoreAdventurePassWrapper,hypothesis
+.?AVBnetStoreBoostIconsWrapper@@,0x141062bc0,1,game,BnetStoreBoostIconsWrapper,hypothesis
+.?AVBnetStoreFeaturedListWrapper@@,0x14106b0b0,1,game,BnetStoreFeaturedListWrapper,hypothesis
+.?AVBnetStoreListElementWrapper@@,0x14106af70,1,game,BnetStoreListElementWrapper,hypothesis
+.?AVBonePulse@@,0x14106a008,2,game,BonePulse,hypothesis
+.?AVBossEncounterGroupDef@@,0x1410ce668,30,game,BossEncounterGroupDef,hypothesis
+.?AVBottingReport@v1@report@protocol@bgs@@,0x1412125d8,19,generated,bgs-sdk (generated),confirmed
+.?AVBoundService@v1@connection@protocol@bgs@@,0x14113a1c8,19,generated,bgs-sdk (generated),confirmed
+.?AVBreakableRagdoll@@,0x14106a080,6,game,BreakableRagdoll,hypothesis
+.?AVBrowserClient@browser@bnl@@,0x14116bb98,37,library,bgs-sdk,confirmed
+.?AVBrowserClientDesktopImpl@browser@bnl@@,0x14116bcc8,37,library,bgs-sdk,confirmed
+.?AVBrowserJsonWriter@MessageSerializer@browser@bnl@@,0x14116c828,1,library,bgs-sdk,confirmed
+.?AVBrowserWindowCreationParams@@,0x14105d610,2,game,BrowserWindowCreationParams,hypothesis
+.?AVBufferWriter@scene@bnl@@,0x14116e4b8,1,library,bgs-sdk,confirmed
+.?AVButtonCreationParams@@,0x140fee2d0,2,game,ButtonCreationParams,hypothesis
+.?AVCAIS@v1@account@protocol@bgs@@,0x141128130,19,generated,bgs-sdk (generated),confirmed
+.?AVCActorMovement@@,0x14105ac00,52,game,CActorMovement,hypothesis
+.?AVCAtlStringMgr@ATL@@,0x140fc6df8,6,library,ATL (MS),confirmed
+.?AVCAuthHandler@BgsClient@@,0x1411fdd40,8,library,bgs-sdk,confirmed
+.?AVCEncoder@NLZMA@NCompress@@,0x140fcce98,5,library,7-zip,confirmed
+.?AVCEncoder@NLZMA@NCompress@@,0x140fccec8,5,library,7-zip,confirmed
+.?AVCEncoder@NLZMA@NCompress@@,0x140fccef8,4,library,7-zip,confirmed
+.?AVCEncoder@NLZMA@NCompress@@,0x140fccf20,4,library,7-zip,confirmed
+.?AVCFriendsHandler@BgsClient@@,0x141201c40,8,library,bgs-sdk,confirmed
+.?AVCGameUtilitiesHandler@BgsClient@@,0x1412025b8,8,library,bgs-sdk,confirmed
+.?AVCGamesHandler@BgsClient@@,0x1412019a0,8,library,bgs-sdk,confirmed
+.?AVCInStreamMemory@@,0x140fccf48,4,library,7-zip/lib,confirmed
+.?AVCInterface@BGS@OnlineService@@,0x141076a38,5,game,OnlineService::CInterface,hypothesis
+.?AVCMimeAttachment@ATL@@,0x14120bca8,7,library,ATL (MS),confirmed
+.?AVCMimeBodyPart@ATL@@,0x14120bc00,6,library,ATL (MS),confirmed
+.?AVCMimeFileAttachment@ATL@@,0x14120bdb0,7,library,ATL (MS),confirmed
+.?AVCMimeHeader@ATL@@,0x14120bc38,6,library,ATL (MS),confirmed
+.?AVCMimeMessage@ATL@@,0x14120be80,6,library,ATL (MS),confirmed
+.?AVCMimeText@ATL@@,0x14120bdf0,6,library,ATL (MS),confirmed
+.?AVCOutStreamMemory@@,0x140fccf70,5,library,7-zip/lib,confirmed
+.?AVCPresenceHandler@BgsClient@@,0x1411fe758,8,library,bgs-sdk,confirmed
+.?AVCProfanityFilterHandler@BgsClient@@,0x1411fec50,8,library,bgs-sdk,confirmed
+.?AVCReportHandler@BgsClient@@,0x1411ff440,8,library,bgs-sdk,confirmed
+.?AVCSForceColdStorage@GameMessage@D3@@,0x1410b0a10,19,generated,D3 protos (generated),confirmed
+.?AVCSGetSnapshots@GameMessage@D3@@,0x1410b06f0,19,generated,D3 protos (generated),confirmed
+.?AVCSGiveCarePackage@GameMessage@D3@@,0x1410b0970,19,generated,D3 protos (generated),confirmed
+.?AVCSPullSnapshot@GameMessage@D3@@,0x1410b0790,19,generated,D3 protos (generated),confirmed
+.?AVCSPushSnapshot@GameMessage@D3@@,0x1410b0830,19,generated,D3 protos (generated),confirmed
+.?AVCSWriteSnapshot@GameMessage@D3@@,0x1410b08d0,19,generated,D3 protos (generated),confirmed
+.?AVCSessionHandler@BgsClient@@,0x1411fe240,8,library,bgs-sdk,confirmed
+.?AVCSocketAddr@ATL@@,0x14120ba30,1,library,ATL (MS),confirmed
+.?AVCTelemetry@OnlineService@@,0x1410ba828,3,game,OnlineService::CTelemetry,hypothesis
+.?AVCUIElementSink@CTsfUiLessMode@@,0x141065948,6,game,CTsfUiLessMode::CUIElementSink,hypothesis
+.?AVCUIElementSink@CTsfUiLessMode@@,0x141065980,4,game,CTsfUiLessMode::CUIElementSink,hypothesis
+.?AVCUIElementSink@CTsfUiLessMode@@,0x1410659a8,4,game,CTsfUiLessMode::CUIElementSink,hypothesis
+.?AVCURLTransferrer@url@bgs@@,0x1411248d8,7,library,bgs-sdk,confirmed
+.?AVCUserManagerHandler@BgsClient@@,0x1411fee30,8,library,bgs-sdk,confirmed
+.?AVCWin32Heap@ATL@@,0x140fc6e40,5,library,ATL (MS),confirmed
+.?AVCacheJob@BackgroundCache@@,0x1410b81d8,5,game,BackgroundCache::CacheJob,hypothesis
+.?AVCacheSource@Storage@Blizzard@@,0x140fc8e08,5,library,Blizzard,confirmed
+.?AVCachedRule@FlowControl@Internal@Telemetry@Blizzard@@,0x141162178,12,generated,bgs-sdk (generated),confirmed
+.?AVCachedSessionData@OnlineServiceServer@D3@@,0x14111d800,19,generated,D3 protos (generated),confirmed
+.?AVCachingAchievementsInterface@OnlineService@@,0x1410bb4a8,18,game,OnlineService::CachingAchievementsInterface,hypothesis
+.?AVCallToArmsWrapper@@,0x14106b690,1,game,CallToArmsWrapper,hypothesis
+.?AVCameraMarker@@,0x1410dced8,17,game,CameraMarker,hypothesis
+.?AVCampaignOrAdventureModeCreateParams@OnlineService@D3@@,0x1410dbc50,19,generated,D3 protos (generated),confirmed
+.?AVCancelLoginDataRequest@GameMessage@D3@@,0x1410afb10,19,generated,D3 protos (generated),confirmed
+.?AVCancelMatchmakingRequest@v1@matchmaking@protocol@bgs@@,0x141131558,19,generated,bgs-sdk (generated),confirmed
+.?AVChallengeCreateParams@OnlineService@D3@@,0x1410dbd90,19,generated,D3 protos (generated),confirmed
+.?AVChallengeData@ChallengeRifts@D3@@,0x1410db450,19,generated,D3 protos (generated),confirmed
+.?AVChallengeExternalRequest@v1@challenge@protocol@bgs@@,0x14121e268,19,generated,bgs-sdk (generated),confirmed
+.?AVChallengeExternalResult@v1@challenge@protocol@bgs@@,0x14121e308,19,generated,bgs-sdk (generated),confirmed
+.?AVChallengeRiftClearRewardRecord@GameMessage@D3@@,0x1410b3f30,19,generated,D3 protos (generated),confirmed
+.?AVChallengeRiftFetchHeroData@GameMessage@D3@@,0x1410b3df0,19,generated,D3 protos (generated),confirmed
+.?AVChallengeRiftFetchHeroDataResponse@GameMessage@D3@@,0x1410b3e90,19,generated,D3 protos (generated),confirmed
+.?AVChangeParty@PartyOperation@OnlineService@@,0x141076ed0,4,game,OnlineService::ChangeParty,hypothesis
+.?AVChannel@v2@channel@protocol@bgs@@,0x14113dd58,19,generated,bgs-sdk (generated),confirmed
+.?AVChannelColorSetting@Client@D3@@,0x1410894f8,19,generated,D3 protos (generated),confirmed
+.?AVChannelCount@v1@channel@protocol@bgs@@,0x14112edd0,19,generated,bgs-sdk (generated),confirmed
+.?AVChannelDescription@v1@channel@protocol@bgs@@,0x14112c838,19,generated,bgs-sdk (generated),confirmed
+.?AVChannelDescription@v2@channel@protocol@bgs@@,0x14113ddf8,19,generated,bgs-sdk (generated),confirmed
+.?AVChannelHandler@BgsClient@@,0x1411ffa88,11,library,bgs-sdk,confirmed
+.?AVChannelId@OnlineService@D3@@,0x1410dbbb0,19,generated,D3 protos (generated),confirmed
+.?AVChannelId@v1@channel@protocol@bgs@@,0x14112c498,19,generated,bgs-sdk (generated),confirmed
+.?AVChannelId@v2@channel@protocol@bgs@@,0x14113d538,19,generated,bgs-sdk (generated),confirmed
+.?AVChannelId_Host@OnlineService@D3@@,0x1410dbb10,19,generated,D3 protos (generated),confirmed
+.?AVChannelInfo@v1@channel@protocol@bgs@@,0x14112c8d8,19,generated,bgs-sdk (generated),confirmed
+.?AVChannelInvitation@v1@channel@protocol@bgs@@,0x14112ebf0,19,generated,bgs-sdk (generated),confirmed
+.?AVChannelInvitation@v2@channel@protocol@bgs@@,0x14113e118,19,generated,bgs-sdk (generated),confirmed
+.?AVChannelInvitationHandler@BgsClient@@,0x1412028e8,8,library,bgs-sdk,confirmed
+.?AVChannelInvitationParams@v1@channel@protocol@bgs@@,0x14112ec90,19,generated,bgs-sdk (generated),confirmed
+.?AVChannelMembershipState@v2@channel@protocol@bgs@@,0x14113de98,19,generated,bgs-sdk (generated),confirmed
+.?AVChannelMessage@v2@channel@protocol@bgs@@,0x14113dc18,19,generated,bgs-sdk (generated),confirmed
+.?AVChannelPrivilegeSet@channel@protocol@bgs@@,0x141140f78,19,generated,bgs-sdk (generated),confirmed
+.?AVChannelRole@channel@protocol@bgs@@,0x141141018,19,generated,bgs-sdk (generated),confirmed
+.?AVChannelRoleSet@channel@protocol@bgs@@,0x1411410b8,19,generated,bgs-sdk (generated),confirmed
+.?AVChannelSlot@v2@channel@protocol@bgs@@,0x14113df38,19,generated,bgs-sdk (generated),confirmed
+.?AVChannelState@v1@channel@protocol@bgs@@,0x14112c978,19,generated,bgs-sdk (generated),confirmed
+.?AVChannelState@v1@presence@protocol@bgs@@,0x14112ad88,19,generated,bgs-sdk (generated),confirmed
+.?AVChannelTracker@ChannelHandler@BgsClient@@,0x1411ffa70,2,library,bgs-sdk,confirmed
+.?AVChat@OnlineService@@,0x141076d50,46,game,OnlineService::Chat,hypothesis
+.?AVChatChannelState@v1@channel@protocol@bgs@@,0x14112f390,19,generated,bgs-sdk (generated),confirmed
+.?AVChatChannelTracker@ChatHandler@BgsClient@@,0x1412018a0,2,library,bgs-sdk,confirmed
+.?AVChatEditBoxCreationParams@@,0x140fee0f8,2,game,ChatEditBoxCreationParams,hypothesis
+.?AVChatHandler@BgsClient@@,0x1412018b8,11,library,bgs-sdk,confirmed
+.?AVChatListCreationParams@@,0x14105c300,2,game,ChatListCreationParams,hypothesis
+.?AVCheatModifyStoreState@GameMessage@D3@@,0x1410b3350,19,generated,D3 protos (generated),confirmed
+.?AVCheatRefetchProductCatalog@GameMessage@D3@@,0x1410b32b0,19,generated,D3 protos (generated),confirmed
+.?AVCheckBoxCreationParams@@,0x14105d760,2,game,CheckBoxCreationParams,hypothesis
+.?AVCheckGTAPPStatusResponse@Store@D3@@,0x1410c0cc8,19,generated,D3 protos (generated),confirmed
+.?AVCheckOrderStatus@Store@D3@@,0x1410c00e8,19,generated,D3 protos (generated),confirmed
+.?AVCheckOrderStatusResponse@Store@D3@@,0x1410c0188,19,generated,D3 protos (generated),confirmed
+.?AVCheckoutClient@checkout@bnl@@,0x14116a658,4,library,bgs-sdk,confirmed
+.?AVCheckoutClientImpl@checkout@bnl@@,0x14116a680,4,library,bgs-sdk,confirmed
+.?AVCheckoutClientImpl@checkout@bnl@@,0x14116a6a8,17,library,bgs-sdk,confirmed
+.?AVCheckoutJsonWriter@MessageSerializer@checkout@bnl@@,0x14116b6b8,1,library,bgs-sdk,confirmed
+.?AVCheckoutWindow@checkout@bnl@@,0x14116aa08,12,library,bgs-sdk,confirmed
+.?AVCheckoutWindow@checkout@bnl@@,0x14116aa70,10,library,bgs-sdk,confirmed
+.?AVCheckoutWindowImeListener@CheckoutWindow@checkout@bnl@@,0x14116a9d0,6,library,bgs-sdk,confirmed
+.?AVChromaCorsair@@,0x14106c048,2,game,ChromaCorsair,hypothesis
+.?AVChromaPlatformImpl@@,0x14106bf10,2,game,ChromaPlatformImpl,hypothesis
+.?AVChromaRazer@@,0x14106bf28,2,game,ChromaRazer,hypothesis
+.?AVClassInfo@Profile@D3@@,0x1410c7c40,19,generated,D3 protos (generated),confirmed
+.?AVClearRecentPlayersRequest@v1@user_manager@protocol@bgs@@,0x141210f68,19,generated,bgs-sdk (generated),confirmed
+.?AVClientAccountTransferRequest@GameMessage@D3@@,0x1410b0e70,19,generated,D3 protos (generated),confirmed
+.?AVClientAchievements@OnlineService@@,0x141076658,9,game,OnlineService::ClientAchievements,hypothesis
+.?AVClientAchievementsInterface@OnlineService@@,0x1410766a8,18,game,OnlineService::ClientAchievementsInterface,hypothesis
+.?AVClientDiagHandler@BgsClient@@,0x141202b68,9,library,bgs-sdk,confirmed
+.?AVClientError@D3@Telemetry@Blizzard@@,0x1410d9b40,19,generated,bgs-sdk (generated),confirmed
+.?AVClientLoginCallback@OnlineService@@,0x141063b18,8,game,OnlineService::ClientLoginCallback,hypothesis
+.?AVClientSdkVersionInfo@v1@connection@protocol@bgs@@,0x141139f48,19,generated,bgs-sdk (generated),confirmed
+.?AVClientService@OnlineService@@,0x1410587f0,52,game,OnlineService::ClientService,hypothesis
+.?AVClientToServerNotifyCheckoutPurchase@Store@D3@@,0x1410c0e08,19,generated,D3 protos (generated),confirmed
+.?AVClientToServerNotifyCheckoutResponse@Store@D3@@,0x1410c0f48,19,generated,D3 protos (generated),confirmed
+.?AVClientToonSettings@GameMessage@D3@@,0x1410ae2b0,19,generated,D3 protos (generated),confirmed
+.?AVClosure@protobuf@google@@,0x141089280,2,library,protobuf,confirmed
+.?AVClothGroupDef@@,0x14106be18,30,game,ClothGroupDef,hypothesis
+.?AVColorPickerCreationParams@@,0x14105ef08,2,game,ColorPickerCreationParams,hypothesis
+.?AVComboBoxCreationParams@@,0x14103be40,2,game,ComboBoxCreationParams,hypothesis
+.?AVCompletionCallback@Streaming@Blizzard@@,0x140fc8bb8,2,library,Blizzard,confirmed
+.?AVComplexTypeDescriptor@@,0x140fce978,40,game,ComplexTypeDescriptor,hypothesis
+.?AVComponentBlueprint@Version@@,0x1412033c0,1,game,Version::ComponentBlueprint,hypothesis
+.?AVComponentBlueprints@Version@@,0x1412033d0,1,game,Version::ComponentBlueprints,hypothesis
+.?AVComponentLocator@Version@@,0x141203360,5,game,Version::ComponentLocator,hypothesis
+.?AVCompressedMetadata@Leaderboard@D3@@,0x1410c6428,19,generated,D3 protos (generated),confirmed
+.?AVCompressedPostScore@Leaderboard@D3@@,0x1410c66a8,19,generated,D3 protos (generated),confirmed
+.?AVConditionGroupDef@@,0x1410e0478,30,game,ConditionGroupDef,hypothesis
+.?AVConductorMarker@@,0x1410dd688,17,game,ConductorMarker,hypothesis
+.?AVConnectFail@Network@Standard@Telemetry@Blizzard@@,0x1411587d8,12,generated,bgs-sdk (generated),confirmed
+.?AVConnectInfo@v1@matchmaking@protocol@bgs@@,0x141130258,19,generated,bgs-sdk (generated),confirmed
+.?AVConnectRequest@v1@connection@protocol@bgs@@,0x141139fe8,19,generated,bgs-sdk (generated),confirmed
+.?AVConnectResponse@v1@connection@protocol@bgs@@,0x14113a128,19,generated,bgs-sdk (generated),confirmed
+.?AVConnectSuccess@Network@Standard@Telemetry@Blizzard@@,0x1411583c8,12,generated,bgs-sdk (generated),confirmed
+.?AVConnection@rpc@bgs@@,0x141124af0,3,library,bgs-sdk,confirmed
+.?AVConnectionManager@rpc@bgs@@,0x141125050,11,library,bgs-sdk,confirmed
+.?AVConnectionMeteringContentHandles@v1@connection@protocol@bgs@@,0x14113a088,19,generated,bgs-sdk (generated),confirmed
+.?AVConnectionState@network@bgs@@,0x141126408,7,library,bgs-sdk,confirmed
+.?AVConsoleChallengeRiftPersonalBest@Account@D3@@,0x1410d76b8,19,generated,D3 protos (generated),confirmed
+.?AVConsoleChallengeRiftReward@Account@D3@@,0x1410d7618,19,generated,D3 protos (generated),confirmed
+.?AVConsoleData@Account@D3@@,0x1410d7758,19,generated,D3 protos (generated),confirmed
+.?AVConsoleData@Hero@D3@@,0x1410c9d08,19,generated,D3 protos (generated),confirmed
+.?AVConsolePartitionData@Account@D3@@,0x1410d7258,19,generated,D3 protos (generated),confirmed
+.?AVConsolePartitionData_SeasonalRolloverItem@Account@D3@@,0x1410d71b8,19,generated,D3 protos (generated),confirmed
+.?AVConsoleRandomTransmuteSeed@Account@D3@@,0x1410d7078,19,generated,D3 protos (generated),confirmed
+.?AVConsoleRandomTransmuteSeedList@Account@D3@@,0x1410d7118,19,generated,D3 protos (generated),confirmed
+.?AVConsoleRandomVendorSeed@Hero@D3@@,0x1410c9bc8,19,generated,D3 protos (generated),confirmed
+.?AVConsoleRandomVendorSeedList@Hero@D3@@,0x1410c9c68,19,generated,D3 protos (generated),confirmed
+.?AVConsoleScrollBoxCreationParams@@,0x14105c180,2,game,ConsoleScrollBoxCreationParams,hypothesis
+.?AVConsoleScrollIndicatorCreationParams@@,0x14106c4c0,2,game,ConsoleScrollIndicatorCreationParams,hypothesis
+.?AVConsoleSeasonData@OnlineServiceServer@D3@@,0x14111d8a0,19,generated,D3 protos (generated),confirmed
+.?AVConsumable@Account@D3@@,0x1410d7938,19,generated,D3 protos (generated),confirmed
+.?AVConsumableLicense@Store@D3@@,0x1410c0908,19,generated,D3 protos (generated),confirmed
+.?AVConsumables@Account@D3@@,0x1410d79d8,19,generated,D3 protos (generated),confirmed
+.?AVConsumedLicense_deprecated@CS@D3@@,0x14111b3d0,19,generated,D3 protos (generated),confirmed
+.?AVConsumedLicenses_deprecated@CS@D3@@,0x14111b470,19,generated,D3 protos (generated),confirmed
+.?AVContentHandle@OnlineService@D3@@,0x1410dbf70,19,generated,D3 protos (generated),confirmed
+.?AVContentHandle@protocol@bgs@@,0x1411381f0,19,generated,bgs-sdk (generated),confirmed
+.?AVContentHandleRequest@v1@resources@protocol@bgs@@,0x141138510,19,generated,bgs-sdk (generated),confirmed
+.?AVContentLicense@OnlineService@D3@@,0x1410dc010,19,generated,D3 protos (generated),confirmed
+.?AVContentLicenseList@Store@D3@@,0x1410c0ea8,19,generated,D3 protos (generated),confirmed
+.?AVContentLicenseRestriction@Store@D3@@,0x1410bef68,19,generated,D3 protos (generated),confirmed
+.?AVContentLicenses@OnlineService@D3@@,0x1410dc0b0,19,generated,D3 protos (generated),confirmed
+.?AVContext@Telemetry@Blizzard@@,0x141158b68,12,generated,bgs-sdk (generated),confirmed
+.?AVContextMenuCreationParams@@,0x140fee158,2,game,ContextMenuCreationParams,hypothesis
+.?AVContext_HostInfo@Telemetry@Blizzard@@,0x1411588f8,12,generated,bgs-sdk (generated),confirmed
+.?AVContext_LocationInfo@Telemetry@Blizzard@@,0x141158b00,12,generated,bgs-sdk (generated),confirmed
+.?AVContext_ProgramInfo@Telemetry@Blizzard@@,0x141158a30,12,generated,bgs-sdk (generated),confirmed
+.?AVContext_ProgramInfo_SdkInfo@Telemetry@Blizzard@@,0x141158960,12,generated,bgs-sdk (generated),confirmed
+.?AVContext_ProgramInfo_VersionInfo@Telemetry@Blizzard@@,0x1411589c8,12,generated,bgs-sdk (generated),confirmed
+.?AVContext_TraceInfo@Telemetry@Blizzard@@,0x141158a98,12,generated,bgs-sdk (generated),confirmed
+.?AVControlCreationParams@@,0x140fd2430,2,game,ControlCreationParams,hypothesis
+.?AVControlVisibilityManager@@,0x140fea7b0,2,game,ControlVisibilityManager,hypothesis
+.?AVController@FlowControl@Telemetry@Blizzard@@,0x14115ef10,5,library,Blizzard,confirmed
+.?AVConversationGroupDef@@,0x1410cdce0,30,game,ConversationGroupDef,hypothesis
+.?AVConversationListGroupDef@@,0x1410e08e0,30,game,ConversationListGroupDef,hypothesis
+.?AVCosmeticItem@CosmeticItems@D3@@,0x1410d9420,19,generated,D3 protos (generated),confirmed
+.?AVCosmeticItemSavedData@CosmeticItems@D3@@,0x1410d9560,19,generated,D3 protos (generated),confirmed
+.?AVCosmeticItems@0D3@@,0x1410d94c0,19,generated,D3 protos (generated),confirmed
+.?AVCountryConfig@Store@D3@@,0x1410c0c28,19,generated,D3 protos (generated),confirmed
+.?AVCountryInformation@Store@D3@@,0x1410c0b88,19,generated,D3 protos (generated),confirmed
+.?AVCrafterData@ItemCrafting@D3@@,0x1410def78,19,generated,D3 protos (generated),confirmed
+.?AVCrafterDevilsHandData@ItemCrafting@D3@@,0x1410df018,19,generated,D3 protos (generated),confirmed
+.?AVCrafterSavedData@ItemCrafting@D3@@,0x1410df0b8,19,generated,D3 protos (generated),confirmed
+.?AVCrashLogWriter@@,0x140fcdfb0,2,game,CrashLogWriter,hypothesis
+.?AVCreateChannelOptions@v2@channel@protocol@bgs@@,0x14113d8f8,19,generated,bgs-sdk (generated),confirmed
+.?AVCreateChannelRequest@v1@channel@protocol@bgs@@,0x14112d540,19,generated,bgs-sdk (generated),confirmed
+.?AVCreateChannelResponse@v1@channel@protocol@bgs@@,0x14112d5e0,19,generated,bgs-sdk (generated),confirmed
+.?AVCreateFriendshipRequest@v1@friends@protocol@bgs@@,0x141135680,19,generated,bgs-sdk (generated),confirmed
+.?AVCreateGame@PartyOperation@OnlineService@@,0x141077470,7,game,OnlineService::CreateGame,hypothesis
+.?AVCreateGameResultNotification@v1@matchmaking@protocol@bgs@@,0x141130398,19,generated,bgs-sdk (generated),confirmed
+.?AVCreateHeroResponse@GameMessage@D3@@,0x1410ae990,19,generated,D3 protos (generated),confirmed
+.?AVCreateMemberOptions@v2@channel@protocol@bgs@@,0x14113d7b8,19,generated,bgs-sdk (generated),confirmed
+.?AVCreateOptions@client@v2@session@protocol@bgs@@,0x14121bd08,19,generated,bgs-sdk (generated),confirmed
+.?AVCreateSessionRequest@v1@session@protocol@bgs@@,0x1411328d0,19,generated,bgs-sdk (generated),confirmed
+.?AVCreateSessionResponse@v1@session@protocol@bgs@@,0x141132970,19,generated,bgs-sdk (generated),confirmed
+.?AVCriteriaEvent@AchievementsStaticData@D3@@,0x14111c8e8,19,generated,D3 protos (generated),confirmed
+.?AVCriteriaModifier@AchievementsStaticData@D3@@,0x14111c848,19,generated,D3 protos (generated),confirmed
+.?AVCriteriaUpdateRecord@Achievements@D3@@,0x1410ddab8,19,generated,D3 protos (generated),confirmed
+.?AVCrmContextExtensions@Telemetry@Blizzard@@,0x141158d08,12,generated,bgs-sdk (generated),confirmed
+.?AVCrmContextExtensions_CrmInfo@Telemetry@Blizzard@@,0x141158ca0,12,generated,bgs-sdk (generated),confirmed
+.?AVCrossSSLFilter@ssl@bgs@@,0x141125398,9,library,bgs-sdk,confirmed
+.?AVCrossSSLFilterFactory@ssl@bgs@@,0x1411252f0,2,library,bgs-sdk,confirmed
+.?AVCurrency@Store@D3@@,0x1410bf008,19,generated,D3 protos (generated),confirmed
+.?AVCurrencyData@Items@D3@@,0x14109c948,19,generated,D3 protos (generated),confirmed
+.?AVCurrencySavedData@Items@D3@@,0x14109c9e8,19,generated,D3 protos (generated),confirmed
+.?AVCustomReport@v1@report@protocol@bgs@@,0x141212218,19,generated,bgs-sdk (generated),confirmed
+.?AVDBAchievement@Achievements@D3@@,0x1410dddd8,19,generated,D3 protos (generated),confirmed
+.?AVDBAchievements@Achievements@D3@@,0x1410dde78,19,generated,D3 protos (generated),confirmed
+.?AVDRLGGenerator@@,0x1410c4180,1,game,DRLGGenerator,hypothesis
+.?AVDRLGWorldGenerator@@,0x14111ad58,1,game,DRLGWorldGenerator,hypothesis
+.?AVDeclineInvitationRequest@v1@channel@protocol@bgs@@,0x141218050,19,generated,bgs-sdk (generated),confirmed
+.?AVDeclineInvitationRequest@v1@friends@protocol@bgs@@,0x1411350e0,19,generated,bgs-sdk (generated),confirmed
+.?AVDefaultNetworkInterface@?A0x3a8778ea@@,0x141126670,16,game,?A0x3a8778ea::DefaultNetworkInterface,hypothesis
+.?AVDefaultSSLInterface@?A0x3a8778ea@@,0x1411266f8,3,game,?A0x3a8778ea::DefaultSSLInterface,hypothesis
+.?AVDeleteFallenHero@GameMessage@D3@@,0x1410aedf0,19,generated,D3 protos (generated),confirmed
+.?AVDeleteHero@GameMessage@D3@@,0x1410aead0,19,generated,D3 protos (generated),confirmed
+.?AVDeliveredAchievementReward@Account@D3@@,0x1410d77f8,19,generated,D3 protos (generated),confirmed
+.?AVDeliveredRewards@Account@D3@@,0x1410d7898,19,generated,D3 protos (generated),confirmed
+.?AVDeltaCompletionCallback@@,0x140fc9f30,2,game,DeltaCompletionCallback,hypothesis
+.?AVDescriptorDatabase@protobuf@google@@,0x141169ea0,5,library,protobuf,confirmed
+.?AVDescriptorPoolExtensionFinder@internal@protobuf@google@@,0x1411673c0,2,library,protobuf,confirmed
+.?AVDescriptorProto@protobuf@google@@,0x1411676f0,19,library,protobuf,confirmed
+.?AVDescriptorProto_ExtensionRange@protobuf@google@@,0x141167650,19,library,protobuf,confirmed
+.?AVDestroyOptions@server@v2@session@protocol@bgs@@,0x14121d4d8,19,generated,bgs-sdk (generated),confirmed
+.?AVDestroySessionRequest@v1@session@protocol@bgs@@,0x141132ab0,19,generated,bgs-sdk (generated),confirmed
+.?AVDestroySessionsRequest@server@v2@session@protocol@bgs@@,0x1412166d8,19,generated,bgs-sdk (generated),confirmed
+.?AVDetermineRisk@Store@D3@@,0x1410bfa08,19,generated,D3 protos (generated),confirmed
+.?AVDetermineRiskResponse@Store@D3@@,0x1410bfaa8,19,generated,D3 protos (generated),confirmed
+.?AVDialogBoxCreationParams@@,0x14103bc90,2,game,DialogBoxCreationParams,hypothesis
+.?AVDialogEdgeCreationParams@@,0x14105d368,2,game,DialogEdgeCreationParams,hypothesis
+.?AVDigest@Account@D3@@,0x1410d6fd8,19,generated,D3 protos (generated),confirmed
+.?AVDigest@Hero@D3@@,0x1410c9808,19,generated,D3 protos (generated),confirmed
+.?AVDigestList@Hero@D3@@,0x1410c9a88,19,generated,D3 protos (generated),confirmed
+.?AVDigestUI@Hero@D3@@,0x1410c98a8,19,generated,D3 protos (generated),confirmed
+.?AVDisconnect@Network@Standard@Telemetry@Blizzard@@,0x1411584e8,12,generated,bgs-sdk (generated),confirmed
+.?AVDisconnectNotification@v1@connection@protocol@bgs@@,0x14113a588,19,generated,bgs-sdk (generated),confirmed
+.?AVDisconnectRequest@v1@connection@protocol@bgs@@,0x14113a4e8,19,generated,bgs-sdk (generated),confirmed
+.?AVDissolveRequest@v1@channel@protocol@bgs@@,0x14120f0e8,19,generated,bgs-sdk (generated),confirmed
+.?AVDominoDispatcher@@,0x14105a940,3,game,DominoDispatcher,hypothesis
+.?AVDominoListener@@,0x14105a960,2,game,DominoListener,hypothesis
+.?AVDownloadCallback@URL@Blizzard@@,0x140fc8c30,22,library,Blizzard,confirmed
+.?AVDrawHookCreationParams@@,0x14105da28,2,game,DrawHookCreationParams,hypothesis
+.?AVDynamicArchiveCache@cas@@,0x14117f9a8,1,library,CASC,confirmed
+.?AVDynamicMessage@protobuf@google@@,0x14116a148,19,library,protobuf,confirmed
+.?AVDynamicMessageFactory@protobuf@google@@,0x14116a0b0,2,library,protobuf,confirmed
+.?AVEchoRequest@v1@connection@protocol@bgs@@,0x14113a3a8,19,generated,bgs-sdk (generated),confirmed
+.?AVEchoResponse@v1@connection@protocol@bgs@@,0x14113a448,19,generated,bgs-sdk (generated),confirmed
+.?AVEditBoxCreationParams@@,0x14104e068,2,game,EditBoxCreationParams,hypothesis
+.?AVEffectGroupGroupDef@@,0x1410653e0,30,game,EffectGroupGroupDef,hypothesis
+.?AVEffectGroupMarker@@,0x1410dd268,17,game,EffectGroupMarker,hypothesis
+.?AVEmbeddedGenerator@Items@D3@@,0x14109c4e8,19,generated,D3 protos (generated),confirmed
+.?AVEnchantUIElements@@,0x140fea468,3,game,EnchantUIElements,hypothesis
+.?AVEncodedDescriptorDatabase@protobuf@google@@,0x141169ed0,5,library,protobuf,confirmed
+.?AVEncounterGroupDef@@,0x1410cf6e0,30,game,EncounterGroupDef,hypothesis
+.?AVEncounterMarker@@,0x1410dd1d8,17,game,EncounterMarker,hypothesis
+.?AVEncryptRequest@v1@connection@protocol@bgs@@,0x14113a628,19,generated,bgs-sdk (generated),confirmed
+.?AVEnterGameBase@PartyOperation@OnlineService@@,0x1410770c8,6,game,OnlineService::EnterGameBase,hypothesis
+.?AVEnterGamePartyMember@PartyMessage@D3@@,0x1410ce8a8,19,generated,D3 protos (generated),confirmed
+.?AVEnterGamePartyMemberList@PartyMessage@D3@@,0x1410ce948,19,generated,D3 protos (generated),confirmed
+.?AVEntitlementUpdate@Store@D3@@,0x1410bfc88,19,generated,D3 protos (generated),confirmed
+.?AVEntityId@OnlineService@D3@@,0x1410db7f0,19,generated,D3 protos (generated),confirmed
+.?AVEntityId@protocol@bgs@@,0x1411268d0,19,generated,bgs-sdk (generated),confirmed
+.?AVEntityIdRestriction@protocol@bgs@@,0x14113bcb8,19,generated,bgs-sdk (generated),confirmed
+.?AVEnumDescriptorProto@protobuf@google@@,0x1411678d0,19,library,protobuf,confirmed
+.?AVEnumOptions@protobuf@google@@,0x141167d30,19,library,protobuf,confirmed
+.?AVEnumValueDescriptorProto@protobuf@google@@,0x141167970,19,library,protobuf,confirmed
+.?AVEnumValueOptions@protobuf@google@@,0x141167dd0,19,library,protobuf,confirmed
+.?AVEnvelope@Telemetry@Blizzard@@,0x14115eb18,12,generated,bgs-sdk (generated),confirmed
+.?AVEnvelope_FlowInfo@Telemetry@Blizzard@@,0x14115eab0,12,generated,bgs-sdk (generated),confirmed
+.?AVEquipCosmeticItem@GameMessage@D3@@,0x1410b1550,19,generated,D3 protos (generated),confirmed
+.?AVEquipmentManagerData@Hero@D3@@,0x1410cb678,19,generated,D3 protos (generated),confirmed
+.?AVEraInfo@Notification@D3@@,0x1410cc040,19,generated,D3 protos (generated),confirmed
+.?AVErrorCollector@io@protobuf@google@@,0x141162a20,3,library,protobuf,confirmed
+.?AVErrorInfo@protocol@bgs@@,0x141139560,19,generated,bgs-sdk (generated),confirmed
+.?AVEventMarker@@,0x1410dd5f8,17,game,EventMarker,hypothesis
+.?AVExplosionGroupDef@@,0x14106bd18,30,game,ExplosionGroupDef,hypothesis
+.?AVExtendedInfo@Guild@D3@@,0x1410bd388,19,generated,D3 protos (generated),confirmed
+.?AVExtensionFinder@internal@protobuf@google@@,0x141162f28,2,library,protobuf,confirmed
+.?AVExternalChallengeNotification@client@v2@authentication@protocol@bgs@@,0x14121b738,19,generated,bgs-sdk (generated),confirmed
+.?AVFallenHero@CS@D3@@,0x14111b290,19,generated,D3 protos (generated),confirmed
+.?AVFallenHeroProfileDataResolver@@,0x14103e4a0,2,game,FallenHeroProfileDataResolver,hypothesis
+.?AVFanfareManager@@,0x141053108,7,game,FanfareManager,hypothesis
+.?AVFanoutTarget@protocol@bgs@@,0x141139600,19,generated,bgs-sdk (generated),confirmed
+.?AVFatalException@protobuf@google@@,0x1411622a8,2,library,protobuf,confirmed
+.?AVField@v1@presence@protocol@bgs@@,0x14112aba8,19,generated,bgs-sdk (generated),confirmed
+.?AVFieldDescriptorProto@protobuf@google@@,0x141167790,19,library,protobuf,confirmed
+.?AVFieldKey@v1@presence@protocol@bgs@@,0x14112ab08,19,generated,bgs-sdk (generated),confirmed
+.?AVFieldOperation@v1@presence@protocol@bgs@@,0x14112ac48,19,generated,bgs-sdk (generated),confirmed
+.?AVFieldOptions@Telemetry@Blizzard@@,0x14115b5b0,19,generated,bgs-sdk (generated),confirmed
+.?AVFieldOptions@protobuf@google@@,0x141167c90,19,library,protobuf,confirmed
+.?AVFieldRestriction@protocol@bgs@@,0x14113b8f8,19,generated,bgs-sdk (generated),confirmed
+.?AVFieldSkipper@internal@protobuf@google@@,0x141162f58,4,library,protobuf,confirmed
+.?AVFieldValuePrinter@TextFormat@protobuf@google@@,0x141162990,14,library,protobuf,confirmed
+.?AVFieldValuePrinterUtf8Escaping@?A0x8b7aea64@protobuf@google@@,0x141162e98,14,library,protobuf,confirmed
+.?AVFileDescriptorProto@protobuf@google@@,0x1411675b0,19,library,protobuf,confirmed
+.?AVFileDescriptorSet@protobuf@google@@,0x141167510,19,library,protobuf,confirmed
+.?AVFileItem@Manifests@Streaming@Blizzard@@,0x140fc9120,3,library,Blizzard,confirmed
+.?AVFileLogWriter@@,0x140fc8088,2,game,FileLogWriter,hypothesis
+.?AVFileOptions@Telemetry@Blizzard@@,0x14115b3d0,19,generated,bgs-sdk (generated),confirmed
+.?AVFileOptions@protobuf@google@@,0x141167b50,19,library,protobuf,confirmed
+.?AVFilter@ssl@bgs@@,0x141125308,7,library,bgs-sdk,confirmed
+.?AVFindChannelOptions@v2@channel@protocol@bgs@@,0x14113dad8,19,generated,bgs-sdk (generated),confirmed
+.?AVFindGame@PartyOperation@OnlineService@@,0x1410776e8,6,game,OnlineService::FindGame,hypothesis
+.?AVFinder@TextFormat@protobuf@google@@,0x141162a08,2,library,protobuf,confirmed
+.?AVFinish@Process@Standard@Telemetry@Blizzard@@,0x141161d18,12,generated,bgs-sdk (generated),confirmed
+.?AVFixedViewController@@,0x141069f20,5,game,FixedViewController,hypothesis
+.?AVFlagSetGroupDef@@,0x1410e0280,30,game,FlagSetGroupDef,hypothesis
+.?AVFloatFieldRestriction@protocol@bgs@@,0x14113bb78,19,generated,bgs-sdk (generated),confirmed
+.?AVFloatRange@protocol@bgs@@,0x141140690,19,generated,bgs-sdk (generated),confirmed
+.?AVFontGroupDef@@,0x14105b8a0,30,game,FontGroupDef,hypothesis
+.?AVForceAccountMigration@GameMessage@D3@@,0x1410b14b0,19,generated,D3 protos (generated),confirmed
+.?AVFriend@v1@friends@protocol@bgs@@,0x141136f48,19,generated,bgs-sdk (generated),confirmed
+.?AVFriendGiftInfo@Items@D3@@,0x14109c588,19,generated,D3 protos (generated),confirmed
+.?AVFriendInvitation@v1@friends@protocol@bgs@@,0x141137128,19,generated,bgs-sdk (generated),confirmed
+.?AVFriendInvitationParams@v1@friends@protocol@bgs@@,0x141137268,19,generated,bgs-sdk (generated),confirmed
+.?AVFriendInviteUIElements@@,0x140fea5c8,3,game,FriendInviteUIElements,hypothesis
+.?AVFriendNotification@v1@friends@protocol@bgs@@,0x141135720,19,generated,bgs-sdk (generated),confirmed
+.?AVFriendOfFriend@v1@friends@protocol@bgs@@,0x141136fe8,19,generated,bgs-sdk (generated),confirmed
+.?AVFriendPartyDisplayWrapper@@,0x141076d28,1,game,FriendPartyDisplayWrapper,hypothesis
+.?AVFriendUIElements@@,0x140fea608,3,game,FriendUIElements,hypothesis
+.?AVFriendsListElementWrapper@@,0x141061568,1,game,FriendsListElementWrapper,hypothesis
+.?AVFriendsOfFriendsElementWrapper@@,0x141061a28,1,game,FriendsOfFriendsElementWrapper,hypothesis
+.?AVFrontendScreenTransitionManager@@,0x14104a860,1,game,FrontendScreenTransitionManager,hypothesis
+.?AVFullRagdoll@@,0x141076b38,6,game,FullRagdoll,hypothesis
+.?AVFunctionClosure0@internal@protobuf@google@@,0x141089298,2,library,protobuf,confirmed
+.?AVFunctionSink@log@bgs@@,0x1411249a0,6,library,bgs-sdk,confirmed
+.?AVGFX@@,0x140fd6098,169,game,GFX,hypothesis
+.?AVGFXD3D11@@,0x140fd6b58,171,game,GFXD3D11,hypothesis
+.?AVGFXD3D@@,0x140fd65e8,169,game,GFXD3D,hypothesis
+.?AVGFXNullRender@@,0x140fd70b8,169,game,GFXNullRender,hypothesis
+.?AVGameAccount@OnlineService@@,0x14105b5d0,30,game,OnlineService::GameAccount,hypothesis
+.?AVGameAccountFieldOptions@v1@account@protocol@bgs@@,0x1411277d0,19,generated,bgs-sdk (generated),confirmed
+.?AVGameAccountFieldTags@v1@account@protocol@bgs@@,0x141127690,19,generated,bgs-sdk (generated),confirmed
+.?AVGameAccountFlagUpdateRequest@v1@account@protocol@bgs@@,0x141213500,19,generated,bgs-sdk (generated),confirmed
+.?AVGameAccountHandle@OnlineService@D3@@,0x1410db9d0,19,generated,D3 protos (generated),confirmed
+.?AVGameAccountHandle@v1@account@protocol@bgs@@,0x1411272d0,19,generated,bgs-sdk (generated),confirmed
+.?AVGameAccountHandle@v2@account@protocol@bgs@@,0x141215fe0,19,generated,bgs-sdk (generated),confirmed
+.?AVGameAccountList@v1@account@protocol@bgs@@,0x1411281d0,19,generated,bgs-sdk (generated),confirmed
+.?AVGameAccountNotification@v1@account@protocol@bgs@@,0x1412144a0,19,generated,bgs-sdk (generated),confirmed
+.?AVGameAccountSessionNotification@v1@account@protocol@bgs@@,0x141214540,19,generated,bgs-sdk (generated),confirmed
+.?AVGameAccountSettings@Client@D3@@,0x141089638,19,generated,D3 protos (generated),confirmed
+.?AVGameAccountState@v1@account@protocol@bgs@@,0x141128450,19,generated,bgs-sdk (generated),confirmed
+.?AVGameAccountStateNotification@v1@account@protocol@bgs@@,0x141214400,19,generated,bgs-sdk (generated),confirmed
+.?AVGameAccountStateTagged@v1@account@protocol@bgs@@,0x1411284f0,19,generated,bgs-sdk (generated),confirmed
+.?AVGameBalanceGroupDef@@,0x14109bdf8,30,game,GameBalanceGroupDef,hypothesis
+.?AVGameClientInterface@WardenClient@Warden3@@,0x14106e430,10,game,Warden3::GameClientInterface,hypothesis
+.?AVGameConvertedToPublic@D3@Telemetry@Blizzard@@,0x1410d9d28,19,generated,bgs-sdk (generated),confirmed
+.?AVGameCreateParams@OnlineService@D3@@,0x1410dbe30,19,generated,D3 protos (generated),confirmed
+.?AVGameCreationProperties@v1@matchmaking@protocol@bgs@@,0x141130078,19,generated,bgs-sdk (generated),confirmed
+.?AVGameCurrentPlayers@GameMessage@D3@@,0x1410ae670,19,generated,D3 protos (generated),confirmed
+.?AVGameHandle@v1@matchmaking@protocol@bgs@@,0x1411302f8,19,generated,bgs-sdk (generated),confirmed
+.?AVGameIconManager@@,0x14103bb70,1,game,GameIconManager,hypothesis
+.?AVGameId@OnlineService@D3@@,0x1410db890,19,generated,D3 protos (generated),confirmed
+.?AVGameLevelInfo@v1@account@protocol@bgs@@,0x141127c30,19,generated,bgs-sdk (generated),confirmed
+.?AVGameMatchmakerFilter@v1@matchmaking@protocol@bgs@@,0x14112fdf8,19,generated,bgs-sdk (generated),confirmed
+.?AVGameMatchmakingEntry@v1@matchmaking@protocol@bgs@@,0x1411301b8,19,generated,bgs-sdk (generated),confirmed
+.?AVGameMatchmakingOptions@v1@matchmaking@protocol@bgs@@,0x141130118,19,generated,bgs-sdk (generated),confirmed
+.?AVGameSession@OnlineService@@,0x1410607b0,1,game,OnlineService::GameSession,hypothesis
+.?AVGameSessionInfo@v1@account@protocol@bgs@@,0x141127f50,19,generated,bgs-sdk (generated),confirmed
+.?AVGameSessionInfo@v1@session@protocol@bgs@@,0x14113f7c0,19,generated,bgs-sdk (generated),confirmed
+.?AVGameSessionLocation@v1@account@protocol@bgs@@,0x141128090,19,generated,bgs-sdk (generated),confirmed
+.?AVGameSessionLocation@v1@session@protocol@bgs@@,0x14113f860,19,generated,bgs-sdk (generated),confirmed
+.?AVGameSessionUpdateInfo@v1@account@protocol@bgs@@,0x141127ff0,19,generated,bgs-sdk (generated),confirmed
+.?AVGameStatus@v1@account@protocol@bgs@@,0x141127e10,19,generated,bgs-sdk (generated),confirmed
+.?AVGameTimeInfo@v1@account@protocol@bgs@@,0x141127cd0,19,generated,bgs-sdk (generated),confirmed
+.?AVGameTimeRemainingInfo@v1@account@protocol@bgs@@,0x141127d70,19,generated,bgs-sdk (generated),confirmed
+.?AVGames@OnlineService@@,0x1410629b0,32,game,OnlineService::Games,hypothesis
+.?AVGenerateAuthTokenRequest@client@v2@authentication@protocol@bgs@@,0x14121af20,19,generated,bgs-sdk (generated),confirmed
+.?AVGenerateAuthTokenResponse@client@v2@authentication@protocol@bgs@@,0x14121afc0,19,generated,bgs-sdk (generated),confirmed
+.?AVGenerateWebCredentialsRequest@v1@authentication@protocol@bgs@@,0x14112b768,19,generated,bgs-sdk (generated),confirmed
+.?AVGenerateWebCredentialsResponse@v1@authentication@protocol@bgs@@,0x14112b808,19,generated,bgs-sdk (generated),confirmed
+.?AVGeneratedExtensionFinder@internal@protobuf@google@@,0x141162f40,2,library,protobuf,confirmed
+.?AVGeneratedMessageFactory@?A0xe2578863@protobuf@google@@,0x141165f10,2,library,protobuf,confirmed
+.?AVGeneratedMessageReflection@internal@protobuf@google@@,0x1411664e8,73,library,protobuf,confirmed
+.?AVGenerator@Items@D3@@,0x14109c3a8,19,generated,D3 protos (generated),confirmed
+.?AVGeneratorList@Items@D3@@,0x14109c448,19,generated,D3 protos (generated),confirmed
+.?AVGetAccountDigest@GameMessage@D3@@,0x1410aff70,19,generated,D3 protos (generated),confirmed
+.?AVGetAccountInfoRequest@v1@account@protocol@bgs@@,0x1412140e0,19,generated,bgs-sdk (generated),confirmed
+.?AVGetAccountInfoResponse@v1@account@protocol@bgs@@,0x141214180,19,generated,bgs-sdk (generated),confirmed
+.?AVGetAccountItems@GameMessage@D3@@,0x1410b00b0,19,generated,D3 protos (generated),confirmed
+.?AVGetAccountPlatformRestrictionsRequest@v1@account@protocol@bgs@@,0x141214220,19,generated,bgs-sdk (generated),confirmed
+.?AVGetAccountPlatformRestrictionsResponse@v1@account@protocol@bgs@@,0x1412142c0,19,generated,bgs-sdk (generated),confirmed
+.?AVGetAccountPrefs@GameMessage@D3@@,0x1410b0290,19,generated,D3 protos (generated),confirmed
+.?AVGetAccountProfile@GameMessage@D3@@,0x1410b0150,19,generated,D3 protos (generated),confirmed
+.?AVGetAccountStateRequest@v1@account@protocol@bgs@@,0x1412136e0,19,generated,bgs-sdk (generated),confirmed
+.?AVGetAccountStateResponse@v1@account@protocol@bgs@@,0x141213780,19,generated,bgs-sdk (generated),confirmed
+.?AVGetAllMatchmakersContinuation@v1@matchmaking@protocol@bgs@@,0x14112fd58,19,generated,bgs-sdk (generated),confirmed
+.?AVGetAllMatchmakersOptions@v1@matchmaking@protocol@bgs@@,0x14112fcb8,19,generated,bgs-sdk (generated),confirmed
+.?AVGetAllValuesForAttributeRequest@client@v2@game_utilities@protocol@bgs@@,0x141219960,19,generated,bgs-sdk (generated),confirmed
+.?AVGetAllValuesForAttributeResponse@client@v2@game_utilities@protocol@bgs@@,0x141219a00,19,generated,bgs-sdk (generated),confirmed
+.?AVGetAuthorizedDataRequest@v1@account@protocol@bgs@@,0x141213fa0,19,generated,bgs-sdk (generated),confirmed
+.?AVGetAuthorizedDataResponse@v1@account@protocol@bgs@@,0x141214040,19,generated,bgs-sdk (generated),confirmed
+.?AVGetBalance@Store@D3@@,0x1410c02c8,19,generated,D3 protos (generated),confirmed
+.?AVGetBalanceResponse@Store@D3@@,0x1410c0368,19,generated,D3 protos (generated),confirmed
+.?AVGetCAISInfoRequest@v1@account@protocol@bgs@@,0x141213e60,19,generated,bgs-sdk (generated),confirmed
+.?AVGetCAISInfoResponse@v1@account@protocol@bgs@@,0x141213f00,19,generated,bgs-sdk (generated),confirmed
+.?AVGetChannelInfoRequest@v1@channel@protocol@bgs@@,0x14112da40,19,generated,bgs-sdk (generated),confirmed
+.?AVGetChannelInfoResponse@v1@channel@protocol@bgs@@,0x14112dae0,19,generated,bgs-sdk (generated),confirmed
+.?AVGetCosmeticItems@GameMessage@D3@@,0x1410b03d0,19,generated,D3 protos (generated),confirmed
+.?AVGetCurrency@Store@D3@@,0x1410c07c8,19,generated,D3 protos (generated),confirmed
+.?AVGetCurrencyResponse@Store@D3@@,0x1410c0868,19,generated,D3 protos (generated),confirmed
+.?AVGetDeletedHero@GameMessage@D3@@,0x1410b0650,19,generated,D3 protos (generated),confirmed
+.?AVGetFallenHeros@GameMessage@D3@@,0x1410aec10,19,generated,D3 protos (generated),confirmed
+.?AVGetFriendListRequest@v1@friends@protocol@bgs@@,0x141135540,19,generated,bgs-sdk (generated),confirmed
+.?AVGetFriendListResponse@v1@friends@protocol@bgs@@,0x1411355e0,19,generated,bgs-sdk (generated),confirmed
+.?AVGetGTAPPBalance@Store@D3@@,0x1410c0d68,19,generated,D3 protos (generated),confirmed
+.?AVGetGameAccountStateRequest@v1@account@protocol@bgs@@,0x141213960,19,generated,bgs-sdk (generated),confirmed
+.?AVGetGameAccountStateResponse@v1@account@protocol@bgs@@,0x141213a00,19,generated,bgs-sdk (generated),confirmed
+.?AVGetGameSessionInfoRequest@v1@account@protocol@bgs@@,0x141213be0,19,generated,bgs-sdk (generated),confirmed
+.?AVGetGameSessionInfoRequest@v1@session@protocol@bgs@@,0x141133190,19,generated,bgs-sdk (generated),confirmed
+.?AVGetGameSessionInfoResponse@v1@account@protocol@bgs@@,0x141213c80,19,generated,bgs-sdk (generated),confirmed
+.?AVGetGameSessionInfoResponse@v1@session@protocol@bgs@@,0x141133230,19,generated,bgs-sdk (generated),confirmed
+.?AVGetGameTimeRemainingInfoRequest@v1@account@protocol@bgs@@,0x141213d20,19,generated,bgs-sdk (generated),confirmed
+.?AVGetGameTimeRemainingInfoResponse@v1@account@protocol@bgs@@,0x141213dc0,19,generated,bgs-sdk (generated),confirmed
+.?AVGetHeroAttributesRequest@GameMessage@D3@@,0x1410b1050,19,generated,D3 protos (generated),confirmed
+.?AVGetHeroDigest@GameMessage@D3@@,0x1410b0470,19,generated,D3 protos (generated),confirmed
+.?AVGetHeroIds@GameMessage@D3@@,0x1410b0510,19,generated,D3 protos (generated),confirmed
+.?AVGetHeroIdsResponse@GameMessage@D3@@,0x1410b05b0,19,generated,D3 protos (generated),confirmed
+.?AVGetHeroItems@GameMessage@D3@@,0x1410b0010,19,generated,D3 protos (generated),confirmed
+.?AVGetHeroProfiles@GameMessage@D3@@,0x1410b01f0,19,generated,D3 protos (generated),confirmed
+.?AVGetLicensesRequest@v1@account@protocol@bgs@@,0x141213aa0,19,generated,bgs-sdk (generated),confirmed
+.?AVGetLicensesResponse@v1@account@protocol@bgs@@,0x141213b40,19,generated,bgs-sdk (generated),confirmed
+.?AVGetPaymentMethods@Store@D3@@,0x1410bf8c8,19,generated,D3 protos (generated),confirmed
+.?AVGetPaymentMethodsResponse@Store@D3@@,0x1410bf968,19,generated,D3 protos (generated),confirmed
+.?AVGetPlayerGuilds@GameMessage@D3@@,0x1410b2b30,19,generated,D3 protos (generated),confirmed
+.?AVGetPrimaryCurrency@Store@D3@@,0x1410bf788,19,generated,D3 protos (generated),confirmed
+.?AVGetPrimaryCurrencyResponse@Store@D3@@,0x1410bf828,19,generated,D3 protos (generated),confirmed
+.?AVGetProduct@Store@D3@@,0x1410bf508,19,generated,D3 protos (generated),confirmed
+.?AVGetProductCategories@Store@D3@@,0x1410bf648,19,generated,D3 protos (generated),confirmed
+.?AVGetProductCategoriesResponse@Store@D3@@,0x1410bf6e8,19,generated,D3 protos (generated),confirmed
+.?AVGetProductList@Store@D3@@,0x1410bf3c8,19,generated,D3 protos (generated),confirmed
+.?AVGetProductListResponse@Store@D3@@,0x1410bf468,19,generated,D3 protos (generated),confirmed
+.?AVGetProductResponse@Store@D3@@,0x1410bf5a8,19,generated,D3 protos (generated),confirmed
+.?AVGetPublicChannelTypesOptions@v2@channel@protocol@bgs@@,0x14113da38,19,generated,bgs-sdk (generated),confirmed
+.?AVGetSessionOptions@server@v2@session@protocol@bgs@@,0x14121d578,19,generated,bgs-sdk (generated),confirmed
+.?AVGetSessionStateByBenefactorRequest@v1@session@protocol@bgs@@,0x141132b50,19,generated,bgs-sdk (generated),confirmed
+.?AVGetSessionStateByBenefactorResponse@v1@session@protocol@bgs@@,0x141132bf0,19,generated,bgs-sdk (generated),confirmed
+.?AVGetSessionStateRequest@server@v2@session@protocol@bgs@@,0x141216778,19,generated,bgs-sdk (generated),confirmed
+.?AVGetSessionStateRequest@v1@session@protocol@bgs@@,0x141132dd0,19,generated,bgs-sdk (generated),confirmed
+.?AVGetSessionStateResponse@server@v2@session@protocol@bgs@@,0x141216818,19,generated,bgs-sdk (generated),confirmed
+.?AVGetSessionStateResponse@v1@session@protocol@bgs@@,0x141132e70,19,generated,bgs-sdk (generated),confirmed
+.?AVGetSessionsByBenefactorRequest@server@v2@session@protocol@bgs@@,0x1412168b8,19,generated,bgs-sdk (generated),confirmed
+.?AVGetSessionsByBenefactorResponse@server@v2@session@protocol@bgs@@,0x141216958,19,generated,bgs-sdk (generated),confirmed
+.?AVGetSignedAccountStateRequest@v1@account@protocol@bgs@@,0x141213820,19,generated,bgs-sdk (generated),confirmed
+.?AVGetSignedAccountStateResponse@v1@account@protocol@bgs@@,0x1412138c0,19,generated,bgs-sdk (generated),confirmed
+.?AVGetSignedSessionStateRequest@v1@session@protocol@bgs@@,0x141132f10,19,generated,bgs-sdk (generated),confirmed
+.?AVGetSignedSessionStateResponse@v1@session@protocol@bgs@@,0x141132fb0,19,generated,bgs-sdk (generated),confirmed
+.?AVGetTitleIconsRequest@v1@resources@protocol@bgs@@,0x1411385b0,19,generated,bgs-sdk (generated),confirmed
+.?AVGetTitleIconsResponse@v1@resources@protocol@bgs@@,0x141138650,19,generated,bgs-sdk (generated),confirmed
+.?AVGetToonSettings@GameMessage@D3@@,0x1410afe30,19,generated,D3 protos (generated),confirmed
+.?AVGetVarRequest@v1@diag@protocol@bgs@@,0x14121a030,19,generated,bgs-sdk (generated),confirmed
+.?AVGetVarResponse@v1@diag@protocol@bgs@@,0x14121a0d0,19,generated,bgs-sdk (generated),confirmed
+.?AVGizmoLocationMarker@@,0x1410dd8e8,17,game,GizmoLocationMarker,hypothesis
+.?AVGlobalGroupDef@@,0x1410ae0e8,30,game,GlobalGroupDef,hypothesis
+.?AVGroupCreate@GameMessage@D3@@,0x1410b17d0,19,generated,D3 protos (generated),confirmed
+.?AVGroupDefinition@@,0x14107bc90,30,game,GroupDefinition,hypothesis
+.?AVGroupListElementWrapper@@,0x141061740,1,game,GroupListElementWrapper,hypothesis
+.?AVGroupMembership@Guild@D3@@,0x1410bd2e8,19,generated,D3 protos (generated),confirmed
+.?AVGroupRosterResponse@Guild@D3@@,0x1410bd1a8,19,generated,D3 protos (generated),confirmed
+.?AVGroupSetPrivacyLevel@GameMessage@D3@@,0x1410b2a90,19,generated,D3 protos (generated),confirmed
+.?AVGroups@OnlineService@@,0x14105fe58,76,game,OnlineService::Groups,hypothesis
+.?AVGuild@0D3@@,0x1410bcb68,19,generated,D3 protos (generated),confirmed
+.?AVGuild@OnlineService@@,0x14105fb08,63,game,OnlineService::Guild,hypothesis
+.?AVGuildAcceptGroupChat@GameMessage@D3@@,0x1410b2590,19,generated,D3 protos (generated),confirmed
+.?AVGuildAccountRestrictions@Guild@D3@@,0x1410bd428,19,generated,D3 protos (generated),confirmed
+.?AVGuildCancelInvite@GameMessage@D3@@,0x1410b26d0,19,generated,D3 protos (generated),confirmed
+.?AVGuildCreate@GameMessage@D3@@,0x1410b1730,19,generated,D3 protos (generated),confirmed
+.?AVGuildCreateRank@GameMessage@D3@@,0x1410b1e10,19,generated,D3 protos (generated),confirmed
+.?AVGuildDeleteAccountNews@GameMessage@D3@@,0x1410b1d70,19,generated,D3 protos (generated),confirmed
+.?AVGuildDeleteNews@GameMessage@D3@@,0x1410b1cd0,19,generated,D3 protos (generated),confirmed
+.?AVGuildDeleteRank@GameMessage@D3@@,0x1410b1eb0,19,generated,D3 protos (generated),confirmed
+.?AVGuildDemoteMember@GameMessage@D3@@,0x1410b2090,19,generated,D3 protos (generated),confirmed
+.?AVGuildEditNews@GameMessage@D3@@,0x1410b1c30,19,generated,D3 protos (generated),confirmed
+.?AVGuildFetchNews@GameMessage@D3@@,0x1410b28b0,19,generated,D3 protos (generated),confirmed
+.?AVGuildFetchPlayerNote@GameMessage@D3@@,0x1410b19b0,19,generated,D3 protos (generated),confirmed
+.?AVGuildFetchRoster@GameMessage@D3@@,0x1410b2310,19,generated,D3 protos (generated),confirmed
+.?AVGuildId@GameMessage@D3@@,0x1410b15f0,19,generated,D3 protos (generated),confirmed
+.?AVGuildIds@GameMessage@D3@@,0x1410b1690,19,generated,D3 protos (generated),confirmed
+.?AVGuildInfo@Guild@D3@@,0x1410bcde8,19,generated,D3 protos (generated),confirmed
+.?AVGuildInfoList@Guild@D3@@,0x1410bce88,19,generated,D3 protos (generated),confirmed
+.?AVGuildInvite@GameMessage@D3@@,0x1410b1870,19,generated,D3 protos (generated),confirmed
+.?AVGuildInviteGroupChat@GameMessage@D3@@,0x1410b24f0,19,generated,D3 protos (generated),confirmed
+.?AVGuildInviteListElementWrapper@@,0x1410618e8,1,game,GuildInviteListElementWrapper,hypothesis
+.?AVGuildInviteResponse@GameMessage@D3@@,0x1410b1910,19,generated,D3 protos (generated),confirmed
+.?AVGuildInvitesListUpdate@Notification@D3@@,0x1410cbfa0,19,generated,D3 protos (generated),confirmed
+.?AVGuildKickMember@GameMessage@D3@@,0x1410b2270,19,generated,D3 protos (generated),confirmed
+.?AVGuildList@Guild@D3@@,0x1410bcc08,19,generated,D3 protos (generated),confirmed
+.?AVGuildModifyRank@GameMessage@D3@@,0x1410b1f50,19,generated,D3 protos (generated),confirmed
+.?AVGuildMoveRank@GameMessage@D3@@,0x1410b23b0,19,generated,D3 protos (generated),confirmed
+.?AVGuildPromoteMember@GameMessage@D3@@,0x1410b1ff0,19,generated,D3 protos (generated),confirmed
+.?AVGuildRequestListElementWrapper@@,0x141061990,1,game,GuildRequestListElementWrapper,hypothesis
+.?AVGuildResponseGuilds@GameMessage@D3@@,0x1410b2d10,19,generated,D3 protos (generated),confirmed
+.?AVGuildResponseId@GameMessage@D3@@,0x1410b2bd0,19,generated,D3 protos (generated),confirmed
+.?AVGuildResponseString@GameMessage@D3@@,0x1410b2c70,19,generated,D3 protos (generated),confirmed
+.?AVGuildRosterListElementWrapper@@,0x14106b1c0,1,game,GuildRosterListElementWrapper,hypothesis
+.?AVGuildSearch@GameMessage@D3@@,0x1410b2450,19,generated,D3 protos (generated),confirmed
+.?AVGuildSearchResult@Guild@D3@@,0x1410bcf28,19,generated,D3 protos (generated),confirmed
+.?AVGuildSearchResultList@Guild@D3@@,0x1410bcfc8,19,generated,D3 protos (generated),confirmed
+.?AVGuildSetBanner@GameMessage@D3@@,0x1410b21d0,19,generated,D3 protos (generated),confirmed
+.?AVGuildSetDescription@GameMessage@D3@@,0x1410b1af0,19,generated,D3 protos (generated),confirmed
+.?AVGuildSetLFM@GameMessage@D3@@,0x1410b29f0,19,generated,D3 protos (generated),confirmed
+.?AVGuildSetLeader@GameMessage@D3@@,0x1410b2630,19,generated,D3 protos (generated),confirmed
+.?AVGuildSetMotd@GameMessage@D3@@,0x1410b1a50,19,generated,D3 protos (generated),confirmed
+.?AVGuildSetNews@GameMessage@D3@@,0x1410b1b90,19,generated,D3 protos (generated),confirmed
+.?AVGuildSetPlayerNote@GameMessage@D3@@,0x1410b2130,19,generated,D3 protos (generated),confirmed
+.?AVGuildSetSearchSettings@GameMessage@D3@@,0x1410b2950,19,generated,D3 protos (generated),confirmed
+.?AVGuildSuggest@GameMessage@D3@@,0x1410b2770,19,generated,D3 protos (generated),confirmed
+.?AVGuildSuggestionResponse@GameMessage@D3@@,0x1410b2810,19,generated,D3 protos (generated),confirmed
+.?AVGuildSummariesResponse@GameMessage@D3@@,0x1410b2e50,19,generated,D3 protos (generated),confirmed
+.?AVGuildSummary@Guild@D3@@,0x1410bd248,19,generated,D3 protos (generated),confirmed
+.?AVGuildSummaryResolution@GameMessage@D3@@,0x1410b2db0,19,generated,D3 protos (generated),confirmed
+.?AVHSFileSource@LocalityHelper@@,0x140fc9e10,8,game,LocalityHelper::HSFileSource,hypothesis
+.?AVHackingReport@v1@report@protocol@bgs@@,0x141212538,19,generated,bgs-sdk (generated),confirmed
+.?AVHandle@GameBalance@D3@@,0x1410bbcd0,19,generated,D3 protos (generated),confirmed
+.?AVHandler@BgsClient@@,0x141202be0,9,library,bgs-sdk,confirmed
+.?AVHarassmentReport@v1@report@protocol@bgs@@,0x141212358,19,generated,bgs-sdk (generated),confirmed
+.?AVHardcoreDeathNews@Guild@D3@@,0x1410bca28,19,generated,D3 protos (generated),confirmed
+.?AVHeader@protocol@bgs@@,0x1411396a0,19,generated,bgs-sdk (generated),confirmed
+.?AVHeroAsynchRActorCreator@@,0x140fea790,3,game,HeroAsynchRActorCreator,hypothesis
+.?AVHeroCosmeticItem@Leaderboard@D3@@,0x1410c61a8,19,generated,D3 protos (generated),confirmed
+.?AVHeroCreateParams@OnlineService@D3@@,0x1410dbed0,19,generated,D3 protos (generated),confirmed
+.?AVHeroDigestBanner@GameMessage@D3@@,0x1410ae5d0,19,generated,D3 protos (generated),confirmed
+.?AVHeroDigestList@GameMessage@D3@@,0x1410ae210,19,generated,D3 protos (generated),confirmed
+.?AVHeroDigestListRequest@GameMessage@D3@@,0x1410ae350,19,generated,D3 protos (generated),confirmed
+.?AVHeroDigestListResponse@GameMessage@D3@@,0x1410ae3f0,19,generated,D3 protos (generated),confirmed
+.?AVHeroEquippedItem@Leaderboard@D3@@,0x1410c6108,19,generated,D3 protos (generated),confirmed
+.?AVHeroGroupDef@@,0x1410dcd50,30,game,HeroGroupDef,hypothesis
+.?AVHeroId@OnlineService@D3@@,0x1410dba70,19,generated,D3 protos (generated),confirmed
+.?AVHeroListElementWrapper@@,0x141061410,1,game,HeroListElementWrapper,hypothesis
+.?AVHeroMiniProfile@Profile@D3@@,0x1410c8280,19,generated,D3 protos (generated),confirmed
+.?AVHeroProfile@Profile@D3@@,0x1410c8140,19,generated,D3 protos (generated),confirmed
+.?AVHeroProfileDataResolver@@,0x14103e488,2,game,HeroProfileDataResolver,hypothesis
+.?AVHeroProfileList@Profile@D3@@,0x1410c81e0,19,generated,D3 protos (generated),confirmed
+.?AVHeroSnapshot@Leaderboard@D3@@,0x1410c6248,19,generated,D3 protos (generated),confirmed
+.?AVHeroesList@CS@D3@@,0x14111b150,19,generated,D3 protos (generated),confirmed
+.?AVHotbarButtonCreationParams@@,0x14105ea98,2,game,HotbarButtonCreationParams,hypothesis
+.?AVHotkeyCreationParams@@,0x14105db00,2,game,HotkeyCreationParams,hypothesis
+.?AVHttpCallback@@,0x14111de90,22,game,HttpCallback,hypothesis
+.?AVHttpCallback@Impl@AsyncStatusCheck@Agent@@,0x141203060,22,game,Agent::HttpCallback,hypothesis
+.?AVHttpCallback@System_Streaming@@,0x140fc8d18,23,library,Blizzard,confirmed
+.?AVHttpCallbackDELETE@@,0x14111e000,22,game,HttpCallbackDELETE,hypothesis
+.?AVHttpCallbackPOST@@,0x14111df48,22,game,HttpCallbackPOST,hypothesis
+.?AVHttpHeader@GameMessage@D3@@,0x1410b41b0,19,generated,D3 protos (generated),confirmed
+.?AVHttpPostCallback@@,0x141203750,24,game,HttpPostCallback,hypothesis
+.?AVHttpProxyRequest@GameMessage@D3@@,0x1410b4250,19,generated,D3 protos (generated),confirmed
+.?AVHttpProxyResponse@GameMessage@D3@@,0x1410b42f0,19,generated,D3 protos (generated),confirmed
+.?AVHttpRequestHandler@Curl@Standard@Telemetry@Blizzard@@,0x14115f828,10,library,Blizzard,confirmed
+.?AVHttpRequestHandler@Standard@Telemetry@Blizzard@@,0x14115b370,10,library,Blizzard,confirmed
+.?AVHttpResponseHandler@Telemetry@Blizzard@@,0x14115d470,3,library,Blizzard,confirmed
+.?AVHttpSource@Storage@Blizzard@@,0x140fc8e38,5,library,Blizzard,confirmed
+.?AVIBitfieldFactory@Storage@Blizzard@@,0x140fc8f10,4,library,Blizzard,confirmed
+.?AVICheckoutListener@checkout@bnl@@,0x141064d90,17,library,bgs-sdk,confirmed
+.?AVIClientSideRuleController@FlowControl@Telemetry@Blizzard@@,0x14115ee18,7,library,Blizzard,confirmed
+.?AVIFlowController@FlowControl@Telemetry@Blizzard@@,0x14115eee0,5,library,Blizzard,confirmed
+.?AVIHttpRequestHandler@Telemetry@Blizzard@@,0x14115b318,10,library,Blizzard,confirmed
+.?AVILogWriter@Debug@Blizzard@@,0x140fc8060,2,library,Blizzard,confirmed
+.?AVILogger@Telemetry@Blizzard@@,0x1410ba848,7,library,Blizzard,confirmed
+.?AVILoggerEx@Telemetry@Blizzard@@,0x141160f60,7,library,Blizzard,confirmed
+.?AVIMEListener@scene@bnl@@,0x141064d58,6,library,bgs-sdk,confirmed
+.?AVIMEManager@@,0x14106c498,4,game,IMEManager,hypothesis
+.?AVIMessageDelegate@checkout@bnl@@,0x14116a7d0,12,library,bgs-sdk,confirmed
+.?AVIMessageStatsIncrementer@Telemetry@Blizzard@@,0x141159500,2,library,Blizzard,confirmed
+.?AVIMutex@Telemetry@Blizzard@@,0x14115cd00,5,library,Blizzard,confirmed
+.?AVINetworkInterface@network@bgs@@,0x1411265c8,16,library,bgs-sdk,confirmed
+.?AVIOHandler@System_Mopaq@@,0x140fca438,10,library,MPQ (Blizzard),confirmed
+.?AVIPendingMessage@Telemetry@Blizzard@@,0x14115f6e0,7,library,Blizzard,confirmed
+.?AVIQueue@Streaming@Blizzard@@,0x140fc8bd0,9,library,Blizzard,confirmed
+.?AVIRetryCounter@Telemetry@Blizzard@@,0x14115f720,3,library,Blizzard,confirmed
+.?AVIRetryPolicy@Telemetry@Blizzard@@,0x14115c4e8,8,library,Blizzard,confirmed
+.?AVISSLInterface@network@bgs@@,0x141126650,3,library,bgs-sdk,confirmed
+.?AVIStream@Patch@Blizzard@@,0x140fc7268,3,library,Blizzard,confirmed
+.?AVIWmiAccessor@Telemetry@Blizzard@@,0x141160b38,4,library,Blizzard,confirmed
+.?AVIdentifierInfo@Extension@Telemetry@Blizzard@@,0x1411613c8,19,generated,bgs-sdk (generated),confirmed
+.?AVIdentity@protocol@bgs@@,0x141126970,19,generated,bgs-sdk (generated),confirmed
+.?AVIdentity@v1@account@protocol@bgs@@,0x141127410,19,generated,bgs-sdk (generated),confirmed
+.?AVIdentity@v2@account@protocol@bgs@@,0x141216258,19,generated,bgs-sdk (generated),confirmed
+.?AVIdentityContextExtensions@Telemetry@Blizzard@@,0x141158c38,12,generated,bgs-sdk (generated),confirmed
+.?AVIdentityContextExtensions_IdentityInfo@Telemetry@Blizzard@@,0x141158bd0,12,generated,bgs-sdk (generated),confirmed
+.?AVIgnoreInvitationRequest@v1@friends@protocol@bgs@@,0x141135180,19,generated,bgs-sdk (generated),confirmed
+.?AVIgrAddress@v1@account@protocol@bgs@@,0x1411286d0,19,generated,bgs-sdk (generated),confirmed
+.?AVIgrId@v1@account@protocol@bgs@@,0x141128630,19,generated,bgs-sdk (generated),confirmed
+.?AVIgrId@v1@session@protocol@bgs@@,0x14113f900,19,generated,bgs-sdk (generated),confirmed
+.?AVImageCompressAPI@@,0x141064f90,4,game,ImageCompressAPI,hypothesis
+.?AVImageCompressStubAPI@@,0x141064fb8,4,game,ImageCompressStubAPI,hypothesis
+.?AVInGamePortraitUIElements@@,0x140fea588,3,game,InGamePortraitUIElements,hypothesis
+.?AVInappropriateBattleTagReport@v1@report@protocol@bgs@@,0x141212498,19,generated,bgs-sdk (generated),confirmed
+.?AVInfo@Hireling@D3@@,0x14111e0c0,19,generated,D3 protos (generated),confirmed
+.?AVInitialLoginData@Notification@D3@@,0x1410cc0e0,19,generated,D3 protos (generated),confirmed
+.?AVInitialLoginDataHeartbeat@Notification@D3@@,0x1410cc220,19,generated,D3 protos (generated),confirmed
+.?AVInitialLoginDataQueuedResponse@GameMessage@D3@@,0x1410afa70,19,generated,D3 protos (generated),confirmed
+.?AVInitialLoginDataRequest@GameMessage@D3@@,0x1410af9d0,19,generated,D3 protos (generated),confirmed
+.?AVInitialLoginDataResponse@Notification@D3@@,0x1410cc180,19,generated,D3 protos (generated),confirmed
+.?AVInstall@Attribution@Standard@Telemetry@Blizzard@@,0x141161a38,12,generated,bgs-sdk (generated),confirmed
+.?AVInterface@BgsClient@@,0x1411fdc60,5,library,bgs-sdk,confirmed
+.?AVInternalOrder@Store@D3@@,0x1410c0408,19,generated,D3 protos (generated),confirmed
+.?AVInternalPlaceOrderResponse@Store@D3@@,0x1410c0548,19,generated,D3 protos (generated),confirmed
+.?AVInternalProduct@Store@D3@@,0x1410c04a8,19,generated,D3 protos (generated),confirmed
+.?AVInvalidateCache@Leaderboard@D3@@,0x1410c69c8,19,generated,D3 protos (generated),confirmed
+.?AVInventoryItem@@,0x141060b10,5,game,InventoryItem,hypothesis
+.?AVInvitation@protocol@bgs@@,0x14112e5e8,19,generated,bgs-sdk (generated),confirmed
+.?AVInvitationAddedNotification@v1@channel@protocol@bgs@@,0x141218410,19,generated,bgs-sdk (generated),confirmed
+.?AVInvitationNotification@v1@friends@protocol@bgs@@,0x141135860,19,generated,bgs-sdk (generated),confirmed
+.?AVInvitationParams@protocol@bgs@@,0x14112e688,19,generated,bgs-sdk (generated),confirmed
+.?AVInvitationRemovedNotification@v1@channel@protocol@bgs@@,0x1412184b0,19,generated,bgs-sdk (generated),confirmed
+.?AVInvitationSuggestion@v1@channel@protocol@bgs@@,0x14112ed30,19,generated,bgs-sdk (generated),confirmed
+.?AVInvite@Guild@D3@@,0x1410bc848,19,generated,D3 protos (generated),confirmed
+.?AVInviteInfo@Guild@D3@@,0x1410bcca8,19,generated,D3 protos (generated),confirmed
+.?AVInviteInfoList@Guild@D3@@,0x1410bcd48,19,generated,D3 protos (generated),confirmed
+.?AVInviteList@Guild@D3@@,0x1410bc8e8,19,generated,D3 protos (generated),confirmed
+.?AVInviteListElementWrapper@@,0x141060cf0,1,game,InviteListElementWrapper,hypothesis
+.?AVInviteToChatElementWrapper@@,0x141061370,1,game,InviteToChatElementWrapper,hypothesis
+.?AVIsLogicalLocalHelper@@,0x140fc9e98,7,game,IsLogicalLocalHelper,hypothesis
+.?AVItemButtonCreationParams@@,0x14105e7c8,2,game,ItemButtonCreationParams,hypothesis
+.?AVItemId@OnlineService@D3@@,0x1410db930,19,generated,D3 protos (generated),confirmed
+.?AVItemList@Items@D3@@,0x14109c6c8,19,generated,D3 protos (generated),confirmed
+.?AVItemUIElements@@,0x140fea448,3,game,ItemUIElements,hypothesis
+.?AVJob@Jobs@Blizzard@@,0x140fc7298,4,library,Blizzard,confirmed
+.?AVJoinChannelRequest@v1@channel@protocol@bgs@@,0x14112d680,19,generated,bgs-sdk (generated),confirmed
+.?AVJoinChannelResponse@v1@channel@protocol@bgs@@,0x14112d720,19,generated,bgs-sdk (generated),confirmed
+.?AVJoinGame@PartyOperation@OnlineService@@,0x141077a60,6,game,OnlineService::JoinGame,hypothesis
+.?AVJoinGameRequest@v1@matchmaking@protocol@bgs@@,0x141131418,19,generated,bgs-sdk (generated),confirmed
+.?AVJoinGameResponse@v1@matchmaking@protocol@bgs@@,0x1411314b8,19,generated,bgs-sdk (generated),confirmed
+.?AVJoinNotification@v1@channel@protocol@bgs@@,0x14120f188,19,generated,bgs-sdk (generated),confirmed
+.?AVKeyMappingButtonCreationParams@@,0x14105dbd8,2,game,KeyMappingButtonCreationParams,hypothesis
+.?AVKickedNews@Guild@D3@@,0x1410bcac8,19,generated,D3 protos (generated),confirmed
+.?AVKillerInfo@Profile@D3@@,0x1410c80a0,19,generated,D3 protos (generated),confirmed
+.?AVLeaderBoardsListElementWrapper@@,0x141060830,1,game,LeaderBoardsListElementWrapper,hypothesis
+.?AVLeaderboardFetchScores@GameMessage@D3@@,0x1410b3030,19,generated,D3 protos (generated),confirmed
+.?AVLeaderboardFetchScoresResponse@GameMessage@D3@@,0x1410b30d0,19,generated,D3 protos (generated),confirmed
+.?AVLeaderboardGetHeroSnapshot@GameMessage@D3@@,0x1410b3170,19,generated,D3 protos (generated),confirmed
+.?AVLeaderboardGetHeroSnapshotResponse@GameMessage@D3@@,0x1410b3210,19,generated,D3 protos (generated),confirmed
+.?AVLeaderboardList@GameMessage@D3@@,0x1410b2ef0,19,generated,D3 protos (generated),confirmed
+.?AVLeaderboardListResponse@GameMessage@D3@@,0x1410b2f90,19,generated,D3 protos (generated),confirmed
+.?AVLeaderboardScores@Leaderboard@D3@@,0x1410c6748,19,generated,D3 protos (generated),confirmed
+.?AVLeaveNotification@v1@channel@protocol@bgs@@,0x14120f2c8,19,generated,bgs-sdk (generated),confirmed
+.?AVLegacyPatch@?A0xbfdb73df@@,0x140fc7560,9,game,?A0xbfdb73df::LegacyPatch,hypothesis
+.?AVLegendaryPowers@Profile@D3@@,0x1410c8000,19,generated,D3 protos (generated),confirmed
+.?AVLevelAreaGroupDef@@,0x141088ef0,30,game,LevelAreaGroupDef,hypothesis
+.?AVLicense@OnlineServiceServer@D3@@,0x14111d620,19,generated,D3 protos (generated),confirmed
+.?AVLicenseAttributes@Store@D3@@,0x1410c0a48,19,generated,D3 protos (generated),confirmed
+.?AVLicenseInstance@Store@D3@@,0x1410c09a8,19,generated,D3 protos (generated),confirmed
+.?AVLicenses@OnlineServiceServer@D3@@,0x14111d6c0,19,generated,D3 protos (generated),confirmed
+.?AVLightGroupDef@@,0x1410652d8,30,game,LightGroupDef,hypothesis
+.?AVLightMarker@@,0x1410dd148,17,game,LightMarker,hypothesis
+.?AVListBoxCreationParams@@,0x14105c5c8,2,game,ListBoxCreationParams,hypothesis
+.?AVListChannelCountRequest@v1@channel@protocol@bgs@@,0x1412182d0,19,generated,bgs-sdk (generated),confirmed
+.?AVListChannelCountResponse@v1@channel@protocol@bgs@@,0x141218370,19,generated,bgs-sdk (generated),confirmed
+.?AVListChannelsOptions@v1@channel@protocol@bgs@@,0x14112c798,19,generated,bgs-sdk (generated),confirmed
+.?AVListChannelsRequest@v1@channel@protocol@bgs@@,0x14112d900,19,generated,bgs-sdk (generated),confirmed
+.?AVListChannelsResponse@v1@channel@protocol@bgs@@,0x14112d9a0,19,generated,bgs-sdk (generated),confirmed
+.?AVListItemCreationParams@@,0x14105c018,2,game,ListItemCreationParams,hypothesis
+.?AVListboxScrollingAnimationWrapper@@,0x141061550,1,game,ListboxScrollingAnimationWrapper,hypothesis
+.?AVLiveInventoryItem@@,0x141060b70,5,game,LiveInventoryItem,hypothesis
+.?AVLoadout@Hero@D3@@,0x1410cb5d8,19,generated,D3 protos (generated),confirmed
+.?AVLoadoutItem@Hero@D3@@,0x1410cb498,19,generated,D3 protos (generated),confirmed
+.?AVLoadoutPotion@Hero@D3@@,0x1410cb538,19,generated,D3 protos (generated),confirmed
+.?AVLocalBitfieldFactory@@,0x140fc8b90,4,game,LocalBitfieldFactory,hypothesis
+.?AVLocalStorage@OnlineService@@,0x141078110,11,game,OnlineService::LocalStorage,hypothesis
+.?AVLocalStorageHandler@BgsClient@@,0x141202688,8,library,bgs-sdk,confirmed
+.?AVLocalityHelper@@,0x140fc9e58,7,game,LocalityHelper,hypothesis
+.?AVLogFieldOptions@Telemetry@Blizzard@@,0x14115b650,19,generated,bgs-sdk (generated),confirmed
+.?AVLogMessageOptions@Telemetry@Blizzard@@,0x14115b510,19,generated,bgs-sdk (generated),confirmed
+.?AVLogStream@OnlineService@@,0x140fe5d60,1,game,OnlineService::LogStream,hypothesis
+.?AVLoginCallback@BgsClient@@,0x141063ad0,8,library,bgs-sdk,confirmed
+.?AVLogonCompleteNotification@client@v2@authentication@protocol@bgs@@,0x14121b5f8,19,generated,bgs-sdk (generated),confirmed
+.?AVLogonOptions@client@v2@authentication@protocol@bgs@@,0x14121a7d8,19,generated,bgs-sdk (generated),confirmed
+.?AVLogonQueueState@client@v2@authentication@protocol@bgs@@,0x14121a918,19,generated,bgs-sdk (generated),confirmed
+.?AVLogonQueueUpdateNotification@client@v2@authentication@protocol@bgs@@,0x14121b698,19,generated,bgs-sdk (generated),confirmed
+.?AVLogonQueueUpdateRequest@v1@authentication@protocol@bgs@@,0x14112b4e8,19,generated,bgs-sdk (generated),confirmed
+.?AVLogonRecord@client@v2@authentication@protocol@bgs@@,0x14121a878,19,generated,bgs-sdk (generated),confirmed
+.?AVLogonRequest@client@v2@authentication@protocol@bgs@@,0x14121ade0,19,generated,bgs-sdk (generated),confirmed
+.?AVLogonRequest@v1@authentication@protocol@bgs@@,0x14112b308,19,generated,bgs-sdk (generated),confirmed
+.?AVLogonResult@v1@authentication@protocol@bgs@@,0x14112b3a8,19,generated,bgs-sdk (generated),confirmed
+.?AVLogonUpdateRequest@v1@authentication@protocol@bgs@@,0x14112b448,19,generated,bgs-sdk (generated),confirmed
+.?AVLookAt@@,0x14106a020,2,game,LookAt,hypothesis
+.?AVLoreGroupDef@@,0x1410cfb38,30,game,LoreGroupDef,hypothesis
+.?AVMail@Items@D3@@,0x14109c808,19,generated,D3 protos (generated),confirmed
+.?AVMailAttachments@Items@D3@@,0x14109c768,19,generated,D3 protos (generated),confirmed
+.?AVMailContents@GameMessage@D3@@,0x1410b10f0,19,generated,D3 protos (generated),confirmed
+.?AVMailListElementWrapper@@,0x14104edf0,1,game,MailListElementWrapper,hypothesis
+.?AVMailOperation@GameMessage@D3@@,0x1410b1190,19,generated,D3 protos (generated),confirmed
+.?AVMailOperationResponse@GameMessage@D3@@,0x1410b12d0,19,generated,D3 protos (generated),confirmed
+.?AVMailOperationResponseResult@GameMessage@D3@@,0x1410b1230,19,generated,D3 protos (generated),confirmed
+.?AVMails@Items@D3@@,0x14109c8a8,19,generated,D3 protos (generated),confirmed
+.?AVMainRWindow@@,0x14104d5b8,7,game,MainRWindow,hypothesis
+.?AVMakeLogicalLocalCallback@@,0x140fc9ed8,2,game,MakeLogicalLocalCallback,hypothesis
+.?AVMakeLogicalLocalHelper@@,0x140fc9ef0,7,game,MakeLogicalLocalHelper,hypothesis
+.?AVManifestItem@Manifests@Streaming@Blizzard@@,0x140fc9098,3,library,Blizzard,confirmed
+.?AVManifestRandomNumberGenerator@Streaming@Blizzard@@,0x140fc8d00,2,library,Blizzard,confirmed
+.?AVManualController@FlowControl@Telemetry@Blizzard@@,0x14115ef40,5,library,Blizzard,confirmed
+.?AVManualController@FlowControl@Telemetry@Blizzard@@,0x14115ef70,7,library,Blizzard,confirmed
+.?AVMarkSessionsAliveRequest@server@v2@session@protocol@bgs@@,0x1412164f8,19,generated,bgs-sdk (generated),confirmed
+.?AVMarkSessionsAliveRequest@v1@session@protocol@bgs@@,0x141132c90,19,generated,bgs-sdk (generated),confirmed
+.?AVMarkSessionsAliveResponse@server@v2@session@protocol@bgs@@,0x141216598,19,generated,bgs-sdk (generated),confirmed
+.?AVMarkSessionsAliveResponse@v1@session@protocol@bgs@@,0x141132d30,19,generated,bgs-sdk (generated),confirmed
+.?AVMarkerBase@@,0x1410dd858,17,game,MarkerBase,hypothesis
+.?AVMarkerSetGroupDef@@,0x1410c4450,30,game,MarkerSetGroupDef,hypothesis
+.?AVMatchmakerAttributeInfo@v1@matchmaking@protocol@bgs@@,0x14112fad8,19,generated,bgs-sdk (generated),confirmed
+.?AVMatchmakerControlProperties@v1@matchmaking@protocol@bgs@@,0x14112fb78,19,generated,bgs-sdk (generated),confirmed
+.?AVMatchmakerRegistration@v1@matchmaking@protocol@bgs@@,0x14112fc18,19,generated,bgs-sdk (generated),confirmed
+.?AVMatchmakingEventInfo@v1@matchmaking@protocol@bgs@@,0x14112ffd8,19,generated,bgs-sdk (generated),confirmed
+.?AVMatchmakingGetStats@GameMessage@D3@@,0x1410b3a30,19,generated,D3 protos (generated),confirmed
+.?AVMatchmakingGetStatsResponse@GameMessage@D3@@,0x1410b3b70,19,generated,D3 protos (generated),confirmed
+.?AVMatchmakingResultNotification@v1@matchmaking@protocol@bgs@@,0x141131918,19,generated,bgs-sdk (generated),confirmed
+.?AVMatchmakingStatsBucket@GameMessage@D3@@,0x1410b3ad0,19,generated,D3 protos (generated),confirmed
+.?AVMaterialGroupDef@@,0x14104d858,30,game,MaterialGroupDef,hypothesis
+.?AVMember@Guild@D3@@,0x1410bc528,19,generated,D3 protos (generated),confirmed
+.?AVMember@Leaderboard@D3@@,0x1410c62e8,19,generated,D3 protos (generated),confirmed
+.?AVMember@v1@channel@protocol@bgs@@,0x14112cb58,19,generated,bgs-sdk (generated),confirmed
+.?AVMember@v2@channel@protocol@bgs@@,0x14113d858,19,generated,bgs-sdk (generated),confirmed
+.?AVMemberAccountInfo@v1@channel@protocol@bgs@@,0x14112ca18,19,generated,bgs-sdk (generated),confirmed
+.?AVMemberAddedNotification@v1@channel@protocol@bgs@@,0x14120f228,19,generated,bgs-sdk (generated),confirmed
+.?AVMemberDescription@v2@channel@protocol@bgs@@,0x14113e078,19,generated,bgs-sdk (generated),confirmed
+.?AVMemberList@Guild@D3@@,0x1410bc5c8,19,generated,D3 protos (generated),confirmed
+.?AVMemberRemovedNotification@v1@channel@protocol@bgs@@,0x14120f368,19,generated,bgs-sdk (generated),confirmed
+.?AVMemberState@v1@channel@protocol@bgs@@,0x14112cab8,19,generated,bgs-sdk (generated),confirmed
+.?AVMenuItemCreationParams@@,0x14105d038,2,game,MenuItemCreationParams,hypothesis
+.?AVMessage@protobuf@google@@,0x141089318,19,library,protobuf,confirmed
+.?AVMessage@v1@channel@protocol@bgs@@,0x14112c6f8,19,generated,bgs-sdk (generated),confirmed
+.?AVMessageFactory@protobuf@google@@,0x141165d50,2,library,protobuf,confirmed
+.?AVMessageFieldRestriction@protocol@bgs@@,0x14113bd58,19,generated,bgs-sdk (generated),confirmed
+.?AVMessageLite@protobuf@google@@,0x1410892b0,12,library,protobuf,confirmed
+.?AVMessageOptions@Telemetry@Blizzard@@,0x14115b470,19,generated,bgs-sdk (generated),confirmed
+.?AVMessageOptions@protobuf@google@@,0x141167bf0,19,library,protobuf,confirmed
+.?AVMetadata@Leaderboard@D3@@,0x1410c6388,19,generated,D3 protos (generated),confirmed
+.?AVMethodDescriptorProto@protobuf@google@@,0x141167ab0,19,library,protobuf,confirmed
+.?AVMethodOptions@protobuf@google@@,0x141167f10,19,library,protobuf,confirmed
+.?AVMinimapMarker@@,0x1410dd728,17,game,MinimapMarker,hypothesis
+.?AVMissingEntitlement@Store@D3@@,0x1410bfdc8,19,generated,D3 protos (generated),confirmed
+.?AVMissingEntitlements@Store@D3@@,0x1410bfe68,19,generated,D3 protos (generated),confirmed
+.?AVModalNotificationManager@@,0x14104a818,5,game,ModalNotificationManager,hypothesis
+.?AVModalNotificationManagerBase@@,0x140fe5c28,5,game,ModalNotificationManagerBase,hypothesis
+.?AVModifyLicense@Store@D3@@,0x1410c05e8,19,generated,D3 protos (generated),confirmed
+.?AVModifyLicenseResponse@Store@D3@@,0x1410c0688,19,generated,D3 protos (generated),confirmed
+.?AVMonsterGroupDef@@,0x1410cdb28,30,game,MonsterGroupDef,hypothesis
+.?AVMopaqInPlaceReadWriteHandler@System_Mopaq@@,0x140fcc098,11,library,MPQ (Blizzard),confirmed
+.?AVMopaqReadHandler@System_Mopaq@@,0x140fcbef8,11,library,MPQ (Blizzard),confirmed
+.?AVMopaqReadWriteHandler@System_Mopaq@@,0x140fcc038,11,library,MPQ (Blizzard),confirmed
+.?AVMpqErrorHandler@Mopaq@Blizzard@@,0x140fca310,9,library,Blizzard,confirmed
+.?AVMpqRepairOnDemandErrorHandler@Mopaq@Blizzard@@,0x140fca3b0,9,library,Blizzard,confirmed
+.?AVMpqStandaloneRepairErrorHandler@Mopaq@Blizzard@@,0x140fca360,9,library,Blizzard,confirmed
+.?AVMultiServerCallback@URL@Blizzard@@,0x140fccce0,22,library,Blizzard,confirmed
+.?AVMusicGroupDef@@,0x141069218,30,game,MusicGroupDef,hypothesis
+.?AVNO_RESPONSE@protocol@bgs@@,0x141139240,19,generated,bgs-sdk (generated),confirmed
+.?AVNameText@Hero@D3@@,0x1410cb218,19,generated,D3 protos (generated),confirmed
+.?AVNavigationMenuElementWrapper@@,0x141060f78,1,game,NavigationMenuElementWrapper,hypothesis
+.?AVNetworkConnection@network@bgs@@,0x141125df0,9,library,bgs-sdk,confirmed
+.?AVNetworkPump@Standard@Telemetry@Blizzard@@,0x14115ac60,27,library,Blizzard,confirmed
+.?AVNewClientAvailable@Broadcast@D3@@,0x1410de638,19,generated,D3 protos (generated),confirmed
+.?AVNewPersonalBest@Notification@D3@@,0x1410cc2c0,19,generated,D3 protos (generated),confirmed
+.?AVNews@Guild@D3@@,0x1410bc668,19,generated,D3 protos (generated),confirmed
+.?AVNewsList@Guild@D3@@,0x1410bc708,19,generated,D3 protos (generated),confirmed
+.?AVNewsPost@Guild@D3@@,0x1410bc7a8,19,generated,D3 protos (generated),confirmed
+.?AVNoData@protocol@bgs@@,0x1411394c0,19,generated,bgs-sdk (generated),confirmed
+.?AVNormalHeroProfileDataResolver@@,0x14103e4b8,2,game,NormalHeroProfileDataResolver,hypothesis
+.?AVNotification@v1@notification@protocol@bgs@@,0x141138c98,19,generated,bgs-sdk (generated),confirmed
+.?AVNotificationHandler@BgsClient@@,0x1411ff640,8,library,bgs-sdk,confirmed
+.?AVNullStream@?A0xbfdb73df@@,0x140fc7238,3,game,?A0xbfdb73df::NullStream,hypothesis
+.?AVNumPlayersRequest@GameMessage@D3@@,0x1410b0f10,19,generated,D3 protos (generated),confirmed
+.?AVNumPlayersResponse@GameMessage@D3@@,0x1410b0fb0,19,generated,D3 protos (generated),confirmed
+.?AVObjectAddress@protocol@bgs@@,0x141139420,19,generated,bgs-sdk (generated),confirmed
+.?AVObjectWriter@json@bnl@@,0x14116dde8,1,library,bgs-sdk,confirmed
+.?AVObserverGroupDef@@,0x1410ba950,30,game,ObserverGroupDef,hypothesis
+.?AVOneofDescriptorProto@protobuf@google@@,0x141167830,19,library,protobuf,confirmed
+.?AVOptIns@v1@account@protocol@bgs@@,0x141127910,19,generated,bgs-sdk (generated),confirmed
+.?AVOrder@Store@D3@@,0x1410bf328,19,generated,D3 protos (generated),confirmed
+.?AVOrderStatus@Store@D3@@,0x1410bfd28,19,generated,D3 protos (generated),confirmed
+.?AVParagonPointAllocation@Profile@D3@@,0x1410c7ec0,19,generated,D3 protos (generated),confirmed
+.?AVParagonPointAllocations@Profile@D3@@,0x1410c7f60,19,generated,D3 protos (generated),confirmed
+.?AVParameterItem@Manifests@Streaming@Blizzard@@,0x140fc9140,3,library,Blizzard,confirmed
+.?AVParentalControlInfo@v1@account@protocol@bgs@@,0x141127af0,19,generated,bgs-sdk (generated),confirmed
+.?AVParseInterface@bgs@@,0x14120dd08,2,library,bgs-sdk,confirmed
+.?AVParserErrorCollector@ParserImpl@Parser@TextFormat@protobuf@google@@,0x141162ae0,3,library,protobuf,confirmed
+.?AVPartialFile@Storage@Blizzard@@,0x140fc8fe8,21,library,Blizzard,confirmed
+.?AVPartialFileBase@Storage@Blizzard@@,0x140fc8f38,21,library,Blizzard,confirmed
+.?AVPartialRagdoll@@,0x1410656c0,6,game,PartialRagdoll,hypothesis
+.?AVParticipation@FlowControl@Telemetry@Blizzard@@,0x14115ee98,3,library,Blizzard,confirmed
+.?AVParticleGroupDef@@,0x1410657f8,30,game,ParticleGroupDef,hypothesis
+.?AVParticleSystemMarker@@,0x1410dd2f8,17,game,ParticleSystemMarker,hypothesis
+.?AVPartitionSnapshot@Achievements@D3@@,0x1410ddbf8,19,generated,D3 protos (generated),confirmed
+.?AVPartitionedGBID@CS@D3@@,0x14111b6f0,19,generated,D3 protos (generated),confirmed
+.?AVPartitionedGBIDCapQuantity@CS@D3@@,0x14111b830,19,generated,D3 protos (generated),confirmed
+.?AVPartitionedGBIDCapQuantityList@CS@D3@@,0x14111b8d0,19,generated,D3 protos (generated),confirmed
+.?AVPartitionedGBIDList@CS@D3@@,0x14111b790,19,generated,D3 protos (generated),confirmed
+.?AVParty@OnlineService@@,0x141060278,104,game,OnlineService::Party,hypothesis
+.?AVPartyHandler@BgsClient@@,0x1411ff870,11,library,bgs-sdk,confirmed
+.?AVPartyInfoResolver@BnetClient@@,0x1410780c8,1,game,BnetClient::PartyInfoResolver,hypothesis
+.?AVPartyInviteDialogWrapper@@,0x141061a48,1,game,PartyInviteDialogWrapper,hypothesis
+.?AVPartyPanelWrapper@@,0x14106b510,1,game,PartyPanelWrapper,hypothesis
+.?AVPassiveSkills@Profile@D3@@,0x1410c7e20,19,generated,D3 protos (generated),confirmed
+.?AVPatch@0Blizzard@@,0x140fc74c8,9,game,0Blizzard::Patch,hypothesis
+.?AVPendingMessage@Telemetry@Blizzard@@,0x14115f740,7,library,Blizzard,confirmed
+.?AVPendingMessage@Telemetry@Blizzard@@,0x14115f780,3,library,Blizzard,confirmed
+.?AVPersonalBests@CS@D3@@,0x14111b330,19,generated,D3 protos (generated),confirmed
+.?AVPhysMeshGroupDef@@,0x1410cf0e8,30,game,PhysMeshGroupDef,hypothesis
+.?AVPhysicsGroupDef@@,0x1410694d8,30,game,PhysicsGroupDef,hypothesis
+.?AVPieChartUISprite@@,0x14105ed98,1,game,PieChartUISprite,hypothesis
+.?AVPlaceOrder@Store@D3@@,0x1410bfb48,19,generated,D3 protos (generated),confirmed
+.?AVPlaceOrderResponse@Store@D3@@,0x1410bfbe8,19,generated,D3 protos (generated),confirmed
+.?AVPlatinumRewardManager@@,0x141063060,1,game,PlatinumRewardManager,hypothesis
+.?AVPlayScheduleRestriction@v1@account@protocol@bgs@@,0x141127b90,19,generated,bgs-sdk (generated),confirmed
+.?AVPlayer@v1@matchmaking@protocol@bgs@@,0x14112fe98,19,generated,bgs-sdk (generated),confirmed
+.?AVPlayerBanner@GameMessage@D3@@,0x1410ae490,19,generated,D3 protos (generated),confirmed
+.?AVPlayerNameUIElements@@,0x140fea528,3,game,PlayerNameUIElements,hypothesis
+.?AVPoDWriteJob@PatchOnDemand@@,0x1410b8208,5,game,PatchOnDemand::PoDWriteJob,hypothesis
+.?AVPostScore@Leaderboard@D3@@,0x1410c6608,19,generated,D3 protos (generated),confirmed
+.?AVPowerGroupDef@@,0x1410bb2c0,30,game,PowerGroupDef,hypothesis
+.?AVPreferences@Client@D3@@,0x1410896d8,19,generated,D3 protos (generated),confirmed
+.?AVPresence@OnlineService@@,0x141061688,21,game,OnlineService::Presence,hypothesis
+.?AVPresenceHandler@BgsClient@@,0x1411fe608,8,library,bgs-sdk,confirmed
+.?AVPresenceState@v1@presence@protocol@bgs@@,0x14112ace8,19,generated,bgs-sdk (generated),confirmed
+.?AVPrivacyInfo@v1@account@protocol@bgs@@,0x141127a50,19,generated,bgs-sdk (generated),confirmed
+.?AVProcessId@protocol@bgs@@,0x141139380,19,generated,bgs-sdk (generated),confirmed
+.?AVProcessTaskRequest@client@v2@game_utilities@protocol@bgs@@,0x141219820,19,generated,bgs-sdk (generated),confirmed
+.?AVProcessTaskResponse@client@v2@game_utilities@protocol@bgs@@,0x1412198c0,19,generated,bgs-sdk (generated),confirmed
+.?AVProduct@Store@D3@@,0x1410bf0a8,19,generated,D3 protos (generated),confirmed
+.?AVProductCatalog@Store@D3@@,0x1410c0ae8,19,generated,D3 protos (generated),confirmed
+.?AVProductCatalogUpdate@Broadcast@D3@@,0x1410de458,19,generated,D3 protos (generated),confirmed
+.?AVProductCategory@Store@D3@@,0x1410bf148,19,generated,D3 protos (generated),confirmed
+.?AVProductEntitlement@Store@D3@@,0x1410beec8,19,generated,D3 protos (generated),confirmed
+.?AVProductPrice@Store@D3@@,0x1410bee28,19,generated,D3 protos (generated),confirmed
+.?AVProfileHeroInventoryWrapper@@,0x141060b00,1,game,ProfileHeroInventoryWrapper,hypothesis
+.?AVProfilePersonalBestListElementWrapper@@,0x14106abd8,1,game,ProfilePersonalBestListElementWrapper,hypothesis
+.?AVProgramTag@v1@account@protocol@bgs@@,0x1411274b0,19,generated,bgs-sdk (generated),confirmed
+.?AVProgressBarCreationParams@@,0x14105ca70,2,game,ProgressBarCreationParams,hypothesis
+.?AVPublicChannelState@v2@channel@protocol@bgs@@,0x14113dcb8,19,generated,bgs-sdk (generated),confirmed
+.?AVPublicChannelType@v2@channel@protocol@bgs@@,0x14113d998,19,generated,bgs-sdk (generated),confirmed
+.?AVPublishRequest@v1@notification@protocol@bgs@@,0x141217788,19,generated,bgs-sdk (generated),confirmed
+.?AVPurchase@Attribution@Standard@Telemetry@Blizzard@@,0x141161bc0,12,generated,bgs-sdk (generated),confirmed
+.?AVPurchase_PaymentInfo@Attribution@Standard@Telemetry@Blizzard@@,0x141161b58,12,generated,bgs-sdk (generated),confirmed
+.?AVPvPCreateParams@OnlineService@D3@@,0x1410dbcf0,19,generated,D3 protos (generated),confirmed
+.?AVPvpMatch@Profile@D3@@,0x1410c8500,19,generated,D3 protos (generated),confirmed
+.?AVPvpMatchList@Profile@D3@@,0x1410c85a0,19,generated,D3 protos (generated),confirmed
+.?AVPvpMatchPlayer@Profile@D3@@,0x1410c83c0,19,generated,D3 protos (generated),confirmed
+.?AVPvpMatchPlayers@Profile@D3@@,0x1410c8460,19,generated,D3 protos (generated),confirmed
+.?AVPvpTeam@Profile@D3@@,0x1410c8640,19,generated,D3 protos (generated),confirmed
+.?AVQueryRequest@v1@diag@protocol@bgs@@,0x14121a210,19,generated,bgs-sdk (generated),confirmed
+.?AVQueryRequest@v1@presence@protocol@bgs@@,0x14120df90,19,generated,bgs-sdk (generated),confirmed
+.?AVQueryResponse@v1@diag@protocol@bgs@@,0x14121a350,19,generated,bgs-sdk (generated),confirmed
+.?AVQueryResponse@v1@presence@protocol@bgs@@,0x14120e030,19,generated,bgs-sdk (generated),confirmed
+.?AVQuestGroupDef@@,0x1410cd778,30,game,QuestGroupDef,hypothesis
+.?AVQuestHistoryEntry@Hero@D3@@,0x1410cad18,19,generated,D3 protos (generated),confirmed
+.?AVQuestHistoryList@Hero@D3@@,0x1410cb2b8,19,generated,D3 protos (generated),confirmed
+.?AVQuestIconWrapper@@,0x141062b50,1,game,QuestIconWrapper,hypothesis
+.?AVQuestRangeGroupDef@@,0x1410ce4e8,30,game,QuestRangeGroupDef,hypothesis
+.?AVQuestReward@Quests@D3@@,0x1410cdf50,19,generated,D3 protos (generated),confirmed
+.?AVQuestRewardHistoryEntry@Hero@D3@@,0x1410cadb8,19,generated,D3 protos (generated),confirmed
+.?AVQuestRewardHistoryList@Hero@D3@@,0x1410cb3f8,19,generated,D3 protos (generated),confirmed
+.?AVQuestStepComplete@Quests@D3@@,0x1410cdff0,19,generated,D3 protos (generated),confirmed
+.?AVQuestTieredRiftComplete@Quests@D3@@,0x1410ce090,19,generated,D3 protos (generated),confirmed
+.?AVQueueEntryNotification@v1@matchmaking@protocol@bgs@@,0x141131698,19,generated,bgs-sdk (generated),confirmed
+.?AVQueueExitNotification@v1@matchmaking@protocol@bgs@@,0x141131738,19,generated,bgs-sdk (generated),confirmed
+.?AVQueueLeftNotification@v1@matchmaking@protocol@bgs@@,0x1411317d8,19,generated,bgs-sdk (generated),confirmed
+.?AVQueueMatchmakingRequest@v1@matchmaking@protocol@bgs@@,0x1411312d8,19,generated,bgs-sdk (generated),confirmed
+.?AVQueueMatchmakingResponse@v1@matchmaking@protocol@bgs@@,0x141131378,19,generated,bgs-sdk (generated),confirmed
+.?AVQueueUpdateNotification@v1@matchmaking@protocol@bgs@@,0x141131878,19,generated,bgs-sdk (generated),confirmed
+.?AVQueueWaitTimes@v1@matchmaking@protocol@bgs@@,0x1411315f8,19,generated,bgs-sdk (generated),confirmed
+.?AVRAFInfo@v1@account@protocol@bgs@@,0x141127eb0,19,generated,bgs-sdk (generated),confirmed
+.?AVRActorCreationParams@@,0x14104dee8,2,game,RActorCreationParams,hypothesis
+.?AVRID@OnlineService@@,0x141048360,3,game,OnlineService::RID,hypothesis
+.?AVRPCContextMap@rpc@bgs@@,0x141125ab8,4,library,bgs-sdk,confirmed
+.?AVRPCContextTimeoutMap@rpc@bgs@@,0x141125ae0,5,library,bgs-sdk,confirmed
+.?AVRPCFrameTransportDefault@rpc@bgs@@,0x141125680,15,library,bgs-sdk,confirmed
+.?AVRPCMeterConfig@config@protocol@bgs@@,0x14113b448,19,generated,bgs-sdk (generated),confirmed
+.?AVRPCMethodConfig@config@protocol@bgs@@,0x14113b3a8,19,generated,bgs-sdk (generated),confirmed
+.?AVRSAPublicKey@snowcrypt@@,0x14106e4e0,1,library,snowcrypt,hypothesis
+.?AVRWindow@@,0x14104d5f8,7,game,RWindow,hypothesis
+.?AVRWindowMgr@@,0x14104d638,1,game,RWindowMgr,hypothesis
+.?AVRadioButtonCreationParams@@,0x14105c900,2,game,RadioButtonCreationParams,hypothesis
+.?AVRadioButtonGroupCreationParams@@,0x14105dd48,2,game,RadioButtonGroupCreationParams,hypothesis
+.?AVRagdoll@@,0x14106a038,6,game,Ragdoll,hypothesis
+.?AVRank@Guild@D3@@,0x1410bc3e8,19,generated,D3 protos (generated),confirmed
+.?AVRankList@Guild@D3@@,0x1410bc488,19,generated,D3 protos (generated),confirmed
+.?AVRareItemName@Items@D3@@,0x14109c268,19,generated,D3 protos (generated),confirmed
+.?AVReadyCheckMemberStatus@PartyMessage@D3@@,0x1410ce9e8,19,generated,D3 protos (generated),confirmed
+.?AVReadyCheckStatus@PartyMessage@D3@@,0x1410cea88,19,generated,D3 protos (generated),confirmed
+.?AVRealLifeThreatReport@v1@report@protocol@bgs@@,0x1412123f8,19,generated,bgs-sdk (generated),confirmed
+.?AVRebirthHeroRequest@GameMessage@D3@@,0x1410afc50,19,generated,D3 protos (generated),confirmed
+.?AVRebirthHeroResponse@GameMessage@D3@@,0x1410afcf0,19,generated,D3 protos (generated),confirmed
+.?AVReceiveDataRequest@Notification@D3@@,0x1410cc4a0,19,generated,D3 protos (generated),confirmed
+.?AVReceivedInvitation@v1@friends@protocol@bgs@@,0x141137088,19,generated,bgs-sdk (generated),confirmed
+.?AVRecentPlayer@v1@user_manager@protocol@bgs@@,0x141137dc8,19,generated,bgs-sdk (generated),confirmed
+.?AVRecentPlayersAddedNotification@v1@user_manager@protocol@bgs@@,0x141211288,19,generated,bgs-sdk (generated),confirmed
+.?AVRecentPlayersRemovedNotification@v1@user_manager@protocol@bgs@@,0x141211328,19,generated,bgs-sdk (generated),confirmed
+.?AVRechargeTimerUISprite@@,0x14106c620,1,game,RechargeTimerUISprite,hypothesis
+.?AVRecipeGroupDef@@,0x1410bc2e8,30,game,RecipeGroupDef,hypothesis
+.?AVRecipeListRadioButtonCreationParams@@,0x14105cbc0,2,game,RecipeListRadioButtonCreationParams,hypothesis
+.?AVRecipeUIElements@@,0x140fea4a8,3,game,RecipeUIElements,hypothesis
+.?AVRefCounted@Lock@Blizzard@@,0x140fc7288,1,library,Blizzard,confirmed
+.?AVReflection@protobuf@google@@,0x141165b00,73,library,protobuf,confirmed
+.?AVRefreshSessionKeyRequest@v1@session@protocol@bgs@@,0x141133050,19,generated,bgs-sdk (generated),confirmed
+.?AVRefreshSessionKeyResponse@v1@session@protocol@bgs@@,0x1411330f0,19,generated,bgs-sdk (generated),confirmed
+.?AVRefreshSessionTokenRequest@server@v2@session@protocol@bgs@@,0x1412169f8,19,generated,bgs-sdk (generated),confirmed
+.?AVRefreshSessionTokenResponse@server@v2@session@protocol@bgs@@,0x141216a98,19,generated,bgs-sdk (generated),confirmed
+.?AVRegionTag@v1@account@protocol@bgs@@,0x141127550,19,generated,bgs-sdk (generated),confirmed
+.?AVRegistryPathLocator@Version@@,0x141203390,5,game,Version::RegistryPathLocator,hypothesis
+.?AVReloadScoreBands@Leaderboard@D3@@,0x1410c6888,19,generated,D3 protos (generated),confirmed
+.?AVRemoveAccount@Leaderboard@D3@@,0x1410c67e8,19,generated,D3 protos (generated),confirmed
+.?AVRemoveFriendRequest@v1@friends@protocol@bgs@@,0x141135220,19,generated,bgs-sdk (generated),confirmed
+.?AVRemoveGameOptions@v1@matchmaking@protocol@bgs@@,0x141130618,19,generated,bgs-sdk (generated),confirmed
+.?AVRemoveMemberRequest@v1@channel@protocol@bgs@@,0x14120ee68,19,generated,bgs-sdk (generated),confirmed
+.?AVRemovePlayerOptions@v1@matchmaking@protocol@bgs@@,0x141130578,19,generated,bgs-sdk (generated),confirmed
+.?AVRenameHero@GameMessage@D3@@,0x1410afbb0,19,generated,D3 protos (generated),confirmed
+.?AVRepeatedFieldRestriction@protocol@bgs@@,0x14113b998,19,generated,bgs-sdk (generated),confirmed
+.?AVReport@v1@report@protocol@bgs@@,0x141212678,19,generated,bgs-sdk (generated),confirmed
+.?AVReportType@v1@report@protocol@bgs@@,0x141212178,19,generated,bgs-sdk (generated),confirmed
+.?AVRequestId@v1@matchmaking@protocol@bgs@@,0x14112ff38,19,generated,bgs-sdk (generated),confirmed
+.?AVResetHeroStoryProgress@GameMessage@D3@@,0x1410b1410,19,generated,D3 protos (generated),confirmed
+.?AVResolveAccountRequest@v1@account@protocol@bgs@@,0x1412133c0,19,generated,bgs-sdk (generated),confirmed
+.?AVResolveAccountResponse@v1@account@protocol@bgs@@,0x141213460,19,generated,bgs-sdk (generated),confirmed
+.?AVResourcesHandler@BgsClient@@,0x141202828,8,library,bgs-sdk,confirmed
+.?AVResponseHandler@FlowControl@Telemetry@Blizzard@@,0x14115eeb8,2,library,Blizzard,confirmed
+.?AVRestoreOptions@client@v2@session@protocol@bgs@@,0x14121be48,19,generated,bgs-sdk (generated),confirmed
+.?AVRestrictionStatus@v1@account@protocol@bgs@@,0x1411288b0,19,generated,bgs-sdk (generated),confirmed
+.?AVReverbGroupDef@@,0x141069328,30,game,ReverbGroupDef,hypothesis
+.?AVRevokeAllInvitationsRequest@v1@friends@protocol@bgs@@,0x1411352c0,19,generated,bgs-sdk (generated),confirmed
+.?AVRevokeInvitationRequest@v1@channel@protocol@bgs@@,0x141218230,19,generated,bgs-sdk (generated),confirmed
+.?AVRevokeInvitationRequest@v1@friends@protocol@bgs@@,0x141134fa0,19,generated,bgs-sdk (generated),confirmed
+.?AVRewardUIElements@@,0x140fea5a8,3,game,RewardUIElements,hypothesis
+.?AVRichPresenceLocalizationKey@v1@presence@protocol@bgs@@,0x14112aa68,19,generated,bgs-sdk (generated),confirmed
+.?AVRiftEndScreenAddParticipants@GameMessage@D3@@,0x1410b33f0,19,generated,D3 protos (generated),confirmed
+.?AVRiftEndScreenConsolePlayerInfo@GameMessage@D3@@,0x1410b3490,19,generated,D3 protos (generated),confirmed
+.?AVRiftEndScreenInfo@GameMessage@D3@@,0x1410b3530,19,generated,D3 protos (generated),confirmed
+.?AVRiftFloor@Leaderboard@D3@@,0x1410c6a68,19,generated,D3 protos (generated),confirmed
+.?AVRiftPylon@Leaderboard@D3@@,0x1410c6b08,19,generated,D3 protos (generated),confirmed
+.?AVRiftSnapshot@Leaderboard@D3@@,0x1410c6ba8,19,generated,D3 protos (generated),confirmed
+.?AVRiftStartPreloadingLeaderBoardData@GameMessage@D3@@,0x1410b35d0,19,generated,D3 protos (generated),confirmed
+.?AVRisk@Store@D3@@,0x1410bf1e8,19,generated,D3 protos (generated),confirmed
+.?AVRole@protocol@bgs@@,0x141140158,19,generated,bgs-sdk (generated),confirmed
+.?AVRoleAssignment@v2@channel@protocol@bgs@@,0x14113d678,19,generated,bgs-sdk (generated),confirmed
+.?AVRoleState@protocol@bgs@@,0x1411401f8,19,generated,bgs-sdk (generated),confirmed
+.?AVRopeGroupDef@@,0x14106c200,30,game,RopeGroupDef,hypothesis
+.?AVRow@v1@diag@protocol@bgs@@,0x14121a2b0,19,generated,bgs-sdk (generated),confirmed
+.?AVRule@FlowControl@Telemetry@Blizzard@@,0x14115ee58,3,library,Blizzard,confirmed
+.?AVRuleFetcher@FlowControl@Telemetry@Blizzard@@,0x14115eed0,1,library,Blizzard,confirmed
+.?AVSChannelFactoryImpl@cssl@@,0x1411421f8,6,library,cross-ssl (bgs),confirmed
+.?AVSChannelFilter@cssl@@,0x141142188,13,library,cross-ssl (bgs),confirmed
+.?AVSDKFieldOptions@protocol@bgs@@,0x14113bdf8,19,generated,bgs-sdk (generated),confirmed
+.?AVSDKServiceOptions@protocol@bgs@@,0x14113d088,19,generated,bgs-sdk (generated),confirmed
+.?AVSSLFactory@cssl@@,0x141141fd8,7,library,cross-ssl (bgs),confirmed
+.?AVSSLFactoryBase@cssl@@,0x141142028,6,library,cross-ssl (bgs),confirmed
+.?AVSSLFactoryWrapper@?A0x6022bdc0@@,0x141142060,7,game,?A0x6022bdc0::SSLFactoryWrapper,hypothesis
+.?AVSSLFilter@cssl@@,0x1411424f0,16,library,cross-ssl (bgs),confirmed
+.?AVSSLFilter@ssl@bgs@@,0x141125348,9,library,bgs-sdk,confirmed
+.?AVSSLFilterExternal@cssl@@,0x141142578,16,library,cross-ssl (bgs),confirmed
+.?AVSSLFilterFactory@ssl@bgs@@,0x1411252d8,2,library,bgs-sdk,confirmed
+.?AVSSLFilterInternal@cssl@@,0x141142118,13,library,cross-ssl (bgs),confirmed
+.?AVSampling@FlowControl@Telemetry@Blizzard@@,0x14115ee78,3,library,Blizzard,confirmed
+.?AVSaveBannerConfiguration@GameMessage@D3@@,0x1410ae530,19,generated,D3 protos (generated),confirmed
+.?AVSavePointData_Proto@Hero@D3@@,0x1410caf98,19,generated,D3 protos (generated),confirmed
+.?AVSavedAttribute@AttributeSerializer@D3@@,0x14111d358,19,generated,D3 protos (generated),confirmed
+.?AVSavedAttributes@AttributeSerializer@D3@@,0x14111d3f8,19,generated,D3 protos (generated),confirmed
+.?AVSavedConversations@Hero@D3@@,0x1410caef8,19,generated,D3 protos (generated),confirmed
+.?AVSavedData@Hero@D3@@,0x1410c9948,19,generated,D3 protos (generated),confirmed
+.?AVSavedData@Hireling@D3@@,0x14111e160,19,generated,D3 protos (generated),confirmed
+.?AVSavedDefinition@Account@D3@@,0x1410d7398,19,generated,D3 protos (generated),confirmed
+.?AVSavedDefinition@Hero@D3@@,0x1410c99e8,19,generated,D3 protos (generated),confirmed
+.?AVSavedInventoryItem@@,0x141060b40,5,game,SavedInventoryItem,hypothesis
+.?AVSavedItem@Items@D3@@,0x14109c628,19,generated,D3 protos (generated),confirmed
+.?AVSavedItemLink@Hero@D3@@,0x1410cb0d8,19,generated,D3 protos (generated),confirmed
+.?AVSavedQuest@Hero@D3@@,0x1410cae58,19,generated,D3 protos (generated),confirmed
+.?AVSavedQuestList@Hero@D3@@,0x1410cb358,19,generated,D3 protos (generated),confirmed
+.?AVSavedSelectedPublicGameParams@Client@D3@@,0x141089598,19,generated,D3 protos (generated),confirmed
+.?AVSceneGroupDef@@,0x141098d00,30,game,SceneGroupDef,hypothesis
+.?AVSceneGroupGroupDef@@,0x1410c4348,30,game,SceneGroupGroupDef,hypothesis
+.?AVSceneGroupMarker@@,0x1410dd398,17,game,SceneGroupMarker,hypothesis
+.?AVSceneInputAPI@scene@bnl@@,0x14116a868,10,library,bgs-sdk,confirmed
+.?AVSceneLocationMarker@@,0x1410dd7b8,17,game,SceneLocationMarker,hypothesis
+.?AVSceneMarker@@,0x1410dd438,17,game,SceneMarker,hypothesis
+.?AVSceneWindow@scene@bnl@@,0x14116e038,8,library,bgs-sdk,confirmed
+.?AVSceneWindowOutImpl@scene@bnl@@,0x14116e080,8,library,bgs-sdk,confirmed
+.?AVSceneWindowOutImpl@scene@bnl@@,0x14116e0c8,10,library,bgs-sdk,confirmed
+.?AVScore@Leaderboard@D3@@,0x1410c6568,19,generated,D3 protos (generated),confirmed
+.?AVScreenStatus@PartyMessage@D3@@,0x1410ce768,19,generated,D3 protos (generated),confirmed
+.?AVScriptMarker@@,0x1410dd4c8,17,game,ScriptMarker,hypothesis
+.?AVScrollableTextCreationParams@@,0x14105de48,2,game,ScrollableTextCreationParams,hypothesis
+.?AVScrollbarCreationParams@@,0x141051a20,2,game,ScrollbarCreationParams,hypothesis
+.?AVSearchAttributes@Guild@D3@@,0x1410bd068,19,generated,D3 protos (generated),confirmed
+.?AVSearchAttributesList@Guild@D3@@,0x1410bd108,19,generated,D3 protos (generated),confirmed
+.?AVSearchForPublicGameParams@PartyMessage@D3@@,0x1410ce808,19,generated,D3 protos (generated),confirmed
+.?AVSeasonJourneyCriteriaListElementWrapper@@,0x1410627a8,1,game,SeasonJourneyCriteriaListElementWrapper,hypothesis
+.?AVSeasonJourneyWrapper@@,0x14106b930,1,game,SeasonJourneyWrapper,hypothesis
+.?AVSeasonRewardArmorSetWrapper@@,0x141062578,1,game,SeasonRewardArmorSetWrapper,hypothesis
+.?AVSeasonalFirst@Broadcast@D3@@,0x1410de3b8,19,generated,D3 protos (generated),confirmed
+.?AVSectorInPlaceReadWriteHandler@System_Mopaq@@,0x140fcc178,15,library,MPQ (Blizzard),confirmed
+.?AVSectorReadHandler@System_Mopaq@@,0x140fcbf58,11,library,MPQ (Blizzard),confirmed
+.?AVSectorReadWriteHandler@System_Mopaq@@,0x140fcc0f8,15,library,MPQ (Blizzard),confirmed
+.?AVSecurityStatus@v1@account@protocol@bgs@@,0x141128270,19,generated,bgs-sdk (generated),confirmed
+.?AVSelectHero@GameMessage@D3@@,0x1410aea30,19,generated,D3 protos (generated),confirmed
+.?AVSemanticVersion@protocol@bgs@@,0x141139d38,19,generated,bgs-sdk (generated),confirmed
+.?AVSendInvitationOptions@v2@channel@protocol@bgs@@,0x14113dfd8,19,generated,bgs-sdk (generated),confirmed
+.?AVSendInvitationRequest@v1@channel@protocol@bgs@@,0x141217e70,19,generated,bgs-sdk (generated),confirmed
+.?AVSendInvitationRequest@v1@friends@protocol@bgs@@,0x141134f00,19,generated,bgs-sdk (generated),confirmed
+.?AVSendMessageNotification@v1@channel@protocol@bgs@@,0x14120f408,19,generated,bgs-sdk (generated),confirmed
+.?AVSendMessageOptions@v2@channel@protocol@bgs@@,0x14113db78,19,generated,bgs-sdk (generated),confirmed
+.?AVSendMessageRequest@v1@channel@protocol@bgs@@,0x14120ef08,19,generated,bgs-sdk (generated),confirmed
+.?AVSendReportRequest@v1@report@protocol@bgs@@,0x141212f30,19,generated,bgs-sdk (generated),confirmed
+.?AVSendSuggestionOptions@v2@channel@protocol@bgs@@,0x14113e1b8,19,generated,bgs-sdk (generated),confirmed
+.?AVSentInvitation@v1@friends@protocol@bgs@@,0x1411371c8,19,generated,bgs-sdk (generated),confirmed
+.?AVSentInvitationAddedNotification@v1@friends@protocol@bgs@@,0x141135900,19,generated,bgs-sdk (generated),confirmed
+.?AVSentInvitationRemovedNotification@v1@friends@protocol@bgs@@,0x1411359a0,19,generated,bgs-sdk (generated),confirmed
+.?AVServerDeleteHero@GameMessage@D3@@,0x1410aefd0,19,generated,D3 protos (generated),confirmed
+.?AVServerFetchAccountData@GameMessage@D3@@,0x1410af930,19,generated,D3 protos (generated),confirmed
+.?AVServerFetchHeros@GameMessage@D3@@,0x1410af1b0,19,generated,D3 protos (generated),confirmed
+.?AVServerFetchInventory@GameMessage@D3@@,0x1410af250,19,generated,D3 protos (generated),confirmed
+.?AVServerFetchSnapshot@GameMessage@D3@@,0x1410af430,19,generated,D3 protos (generated),confirmed
+.?AVServerForceColdStorage@GameMessage@D3@@,0x1410af7f0,19,generated,D3 protos (generated),confirmed
+.?AVServerForceColdStorageResponse@GameMessage@D3@@,0x1410af890,19,generated,D3 protos (generated),confirmed
+.?AVServerForceRenameHero@GameMessage@D3@@,0x1410af110,19,generated,D3 protos (generated),confirmed
+.?AVServerGuildDescriptionClear@GameMessage@D3@@,0x1410af6b0,19,generated,D3 protos (generated),confirmed
+.?AVServerGuildFilterDef@GameMessage@D3@@,0x1410af570,19,generated,D3 protos (generated),confirmed
+.?AVServerGuildPlayerGroups@GameMessage@D3@@,0x1410af750,19,generated,D3 protos (generated),confirmed
+.?AVServerGuildRename@GameMessage@D3@@,0x1410af610,19,generated,D3 protos (generated),confirmed
+.?AVServerItem@Manifests@Streaming@Blizzard@@,0x140fc90d8,3,library,Blizzard,confirmed
+.?AVServerList@URL@Blizzard@@,0x140fc8c20,1,library,Blizzard,confirmed
+.?AVServerPathItem@Manifests@Streaming@Blizzard@@,0x140fc9160,3,library,Blizzard,confirmed
+.?AVServerRevokeItem@GameMessage@D3@@,0x1410af4d0,19,generated,D3 protos (generated),confirmed
+.?AVServerSnapshot@GameMessage@D3@@,0x1410af2f0,19,generated,D3 protos (generated),confirmed
+.?AVServerSnapshotResponse@GameMessage@D3@@,0x1410af390,19,generated,D3 protos (generated),confirmed
+.?AVServerStateChangeRequest@v1@authentication@protocol@bgs@@,0x14112b588,19,generated,bgs-sdk (generated),confirmed
+.?AVServerUndeleteHero@GameMessage@D3@@,0x1410af070,19,generated,D3 protos (generated),confirmed
+.?AVService@Telemetry@Blizzard@@,0x141159420,27,library,Blizzard,confirmed
+.?AVServiceDescriptorProto@protobuf@google@@,0x141167a10,19,library,protobuf,confirmed
+.?AVServiceImpl@Telemetry@Blizzard@@,0x141159518,32,library,Blizzard,confirmed
+.?AVServiceInitRequest@GameMessage@D3@@,0x1410b3fd0,19,generated,D3 protos (generated),confirmed
+.?AVServiceInitResponse@GameMessage@D3@@,0x1410b4070,19,generated,D3 protos (generated),confirmed
+.?AVServiceMapBase@rpc@bgs@@,0x141124aa8,2,library,bgs-sdk,confirmed
+.?AVServiceOptions@protobuf@google@@,0x141167e70,19,library,protobuf,confirmed
+.?AVServiceSendDataRequest@GameMessage@D3@@,0x1410b4110,19,generated,D3 protos (generated),confirmed
+.?AVSessionConstraint@client@v2@session@protocol@bgs@@,0x14121c028,19,generated,bgs-sdk (generated),confirmed
+.?AVSessionCreatedNotification@v1@session@protocol@bgs@@,0x1411332d0,19,generated,bgs-sdk (generated),confirmed
+.?AVSessionDestroyedNotification@v1@session@protocol@bgs@@,0x141133370,19,generated,bgs-sdk (generated),confirmed
+.?AVSessionGameTimeWarningNotification@v1@session@protocol@bgs@@,0x1411334b0,19,generated,bgs-sdk (generated),confirmed
+.?AVSessionId@client@v2@session@protocol@bgs@@,0x14121bee8,19,generated,bgs-sdk (generated),confirmed
+.?AVSessionIdentifier@v1@session@protocol@bgs@@,0x14113f720,19,generated,bgs-sdk (generated),confirmed
+.?AVSessionInfo@OnlineServiceServer@D3@@,0x14111d760,19,generated,D3 protos (generated),confirmed
+.?AVSessionKey@client@v2@session@protocol@bgs@@,0x14121c348,19,generated,bgs-sdk (generated),confirmed
+.?AVSessionOptions@v1@session@protocol@bgs@@,0x14113f5e0,19,generated,bgs-sdk (generated),confirmed
+.?AVSessionQueueEndNotification@v1@session@protocol@bgs@@,0x1411335f0,19,generated,bgs-sdk (generated),confirmed
+.?AVSessionQueueUpdatedNotification@v1@session@protocol@bgs@@,0x141133550,19,generated,bgs-sdk (generated),confirmed
+.?AVSessionState@client@v2@session@protocol@bgs@@,0x14121c0c8,19,generated,bgs-sdk (generated),confirmed
+.?AVSessionState@v1@session@protocol@bgs@@,0x14113f680,19,generated,bgs-sdk (generated),confirmed
+.?AVSessionUpdatedNotification@v1@session@protocol@bgs@@,0x141133410,19,generated,bgs-sdk (generated),confirmed
+.?AVSessionVariables@client@v2@session@protocol@bgs@@,0x14121c2a8,19,generated,bgs-sdk (generated),confirmed
+.?AVSetAccountPrefs@GameMessage@D3@@,0x1410b0330,19,generated,D3 protos (generated),confirmed
+.?AVSetGameAccountSettings@GameMessage@D3@@,0x1410afd90,19,generated,D3 protos (generated),confirmed
+.?AVSetToonSettings@GameMessage@D3@@,0x1410afed0,19,generated,D3 protos (generated),confirmed
+.?AVSetVarRequest@v1@diag@protocol@bgs@@,0x14121a170,19,generated,bgs-sdk (generated),confirmed
+.?AVSettings@OnlineService@@,0x14105f858,9,game,OnlineService::Settings,hypothesis
+.?AVShaderGroupDef@@,0x140fd8cf0,31,game,ShaderGroupDef,hypothesis
+.?AVShaderMapGroupDef@@,0x141063808,30,game,ShaderMapGroupDef,hypothesis
+.?AVShakeGroupDef@@,0x14106c300,30,game,ShakeGroupDef,hypothesis
+.?AVSharedLocalityFactory@Storage@Blizzard@@,0x140fc99d0,4,library,Blizzard,confirmed
+.?AVShopButtonCreationParams@@,0x14105cd50,2,game,ShopButtonCreationParams,hypothesis
+.?AVSigmaJPGFileStream@@,0x14106abb8,2,game,SigmaJPGFileStream,hypothesis
+.?AVSignedFieldRestriction@protocol@bgs@@,0x14113ba38,19,generated,bgs-sdk (generated),confirmed
+.?AVSignedIntRange@protocol@bgs@@,0x1411405f0,19,generated,bgs-sdk (generated),confirmed
+.?AVSimpleCheckoutNotification@@,0x141064e20,17,game,SimpleCheckoutNotification,hypothesis
+.?AVSimpleCheckoutNotification@@,0x141064eb0,6,game,SimpleCheckoutNotification,hypothesis
+.?AVSimpleLogger@Telemetry@Blizzard@@,0x141160fa0,7,library,Blizzard,confirmed
+.?AVSink@log@bgs@@,0x141125a18,6,library,bgs-sdk,confirmed
+.?AVSkillHeroWrapper@@,0x141060bb8,1,game,SkillHeroWrapper,hypothesis
+.?AVSkillKitGroupDef@@,0x1410c4570,30,game,SkillKitGroupDef,hypothesis
+.?AVSkillUIElements@@,0x140fea4c8,3,game,SkillUIElements,hypothesis
+.?AVSkillWithRune@Hero@D3@@,0x1410cb038,19,generated,D3 protos (generated),confirmed
+.?AVSkillWithRune@Profile@D3@@,0x1410c7ce0,19,generated,D3 protos (generated),confirmed
+.?AVSkillsWithRunes@Profile@D3@@,0x1410c7d80,19,generated,D3 protos (generated),confirmed
+.?AVSlot@Leaderboard@D3@@,0x1410c64c8,19,generated,D3 protos (generated),confirmed
+.?AVSnapshot@Achievements@D3@@,0x1410ddb58,19,generated,D3 protos (generated),confirmed
+.?AVSnapshot@CS@D3@@,0x14111b510,19,generated,D3 protos (generated),confirmed
+.?AVSnapshot@Leaderboard@D3@@,0x1410c6928,19,generated,D3 protos (generated),confirmed
+.?AVSnapshotVersion@CS@D3@@,0x14111b5b0,19,generated,D3 protos (generated),confirmed
+.?AVSnapshotVersions@CS@D3@@,0x14111b650,19,generated,D3 protos (generated),confirmed
+.?AVSocial@OnlineService@@,0x14105f0d0,66,game,OnlineService::Social,hypothesis
+.?AVSoundBankGroupDef@@,0x141063380,30,game,SoundBankGroupDef,hypothesis
+.?AVSoundGroupDef@@,0x1410636d0,30,game,SoundGroupDef,hypothesis
+.?AVSource@LocalityHelper@@,0x140fc9dc8,8,game,LocalityHelper::Source,hypothesis
+.?AVSourceCodeInfo@protobuf@google@@,0x141168190,19,library,protobuf,confirmed
+.?AVSourceCodeInfo_Location@protobuf@google@@,0x1411680f0,19,library,protobuf,confirmed
+.?AVSpamReport@v1@report@protocol@bgs@@,0x1412122b8,19,generated,bgs-sdk (generated),confirmed
+.?AVSsoLoginData@OnlineServiceServer@D3@@,0x14111d940,19,generated,D3 protos (generated),confirmed
+.?AVStackPanelCreationParams@@,0x14105cef0,2,game,StackPanelCreationParams,hypothesis
+.?AVStandardMessageFifo@Telemetry@Blizzard@@,0x14115bc08,9,library,Blizzard,confirmed
+.?AVStandardPersistence@Telemetry@Blizzard@@,0x14115bd70,4,library,Blizzard,confirmed
+.?AVStandardPlatform@Telemetry@Blizzard@@,0x14115bda0,14,library,Blizzard,confirmed
+.?AVStandardRetryPolicy@Telemetry@Blizzard@@,0x14115c530,8,library,Blizzard,confirmed
+.?AVStart@Process@Standard@Telemetry@Blizzard@@,0x141161e28,12,generated,bgs-sdk (generated),confirmed
+.?AVStateOptions@client@v2@session@protocol@bgs@@,0x14121bda8,19,generated,bgs-sdk (generated),confirmed
+.?AVStaticAchievementDefinition@AchievementsStaticData@D3@@,0x14111ca28,19,generated,D3 protos (generated),confirmed
+.?AVStaticArchiveCache@cas@@,0x14117f908,1,library,CASC,confirmed
+.?AVStaticCategoryDefinition@AchievementsStaticData@D3@@,0x14111c988,19,generated,D3 protos (generated),confirmed
+.?AVStaticCriteriaDefinition@AchievementsStaticData@D3@@,0x14111cac8,19,generated,D3 protos (generated),confirmed
+.?AVStatistics@Sdk@Telem@Telemetry@Blizzard@@,0x14115e968,12,generated,bgs-sdk (generated),confirmed
+.?AVStatisticsManager@Telemetry@Blizzard@@,0x14115e7d8,2,library,Blizzard,confirmed
+.?AVStatistics_SdkOptions@Sdk@Telem@Telemetry@Blizzard@@,0x14115e900,12,generated,bgs-sdk (generated),confirmed
+.?AVStorageSource@Storage@Blizzard@@,0x140fc8dd8,5,library,Blizzard,confirmed
+.?AVStore@OnlineService@@,0x1410600d8,17,game,OnlineService::Store,hypothesis
+.?AVStoreStatus@Store@D3@@,0x1410c0228,19,generated,D3 protos (generated),confirmed
+.?AVStoryboardCreationParams@@,0x140fe8eb0,2,game,StoryboardCreationParams,hypothesis
+.?AVStreamSink@log@bgs@@,0x141125a50,6,library,bgs-sdk,confirmed
+.?AVStringFieldRestriction@protocol@bgs@@,0x14113bc18,19,generated,bgs-sdk (generated),confirmed
+.?AVStringListGroupDef@@,0x14107c1f0,30,game,StringListGroupDef,hypothesis
+.?AVStringOutputStream@io@protobuf@google@@,0x1411696a0,6,library,protobuf,confirmed
+.?AVSubmitReportRequest@v1@report@protocol@bgs@@,0x141212fd0,19,generated,bgs-sdk (generated),confirmed
+.?AVSubscribeChannelRequest@v1@channel@protocol@bgs@@,0x14112d7c0,19,generated,bgs-sdk (generated),confirmed
+.?AVSubscribeChannelResponse@v1@channel@protocol@bgs@@,0x14112d860,19,generated,bgs-sdk (generated),confirmed
+.?AVSubscribeRequest@v1@channel@protocol@bgs@@,0x1412180f0,19,generated,bgs-sdk (generated),confirmed
+.?AVSubscribeRequest@v1@friends@protocol@bgs@@,0x141134dc0,19,generated,bgs-sdk (generated),confirmed
+.?AVSubscribeRequest@v1@notification@protocol@bgs@@,0x141217648,19,generated,bgs-sdk (generated),confirmed
+.?AVSubscribeRequest@v1@presence@protocol@bgs@@,0x14120ddb0,19,generated,bgs-sdk (generated),confirmed
+.?AVSubscribeRequest@v1@user_manager@protocol@bgs@@,0x141210ce8,19,generated,bgs-sdk (generated),confirmed
+.?AVSubscribeResponse@v1@friends@protocol@bgs@@,0x141137308,19,generated,bgs-sdk (generated),confirmed
+.?AVSubscribeResponse@v1@user_manager@protocol@bgs@@,0x141210d88,19,generated,bgs-sdk (generated),confirmed
+.?AVSubscribeResult@v1@presence@protocol@bgs@@,0x14120e170,19,generated,bgs-sdk (generated),confirmed
+.?AVSubscriberId@v1@channel@protocol@bgs@@,0x14112cbf8,19,generated,bgs-sdk (generated),confirmed
+.?AVSubscriberReference@v1@account@protocol@bgs@@,0x141127870,19,generated,bgs-sdk (generated),confirmed
+.?AVSubscription@v1@notification@protocol@bgs@@,0x141138bf8,19,generated,bgs-sdk (generated),confirmed
+.?AVSubscriptionUpdateRequest@v1@account@protocol@bgs@@,0x1412135a0,19,generated,bgs-sdk (generated),confirmed
+.?AVSubscriptionUpdateResponse@v1@account@protocol@bgs@@,0x141213640,19,generated,bgs-sdk (generated),confirmed
+.?AVSuggestInvitationRequest@v1@channel@protocol@bgs@@,0x141218190,19,generated,bgs-sdk (generated),confirmed
+.?AVSuggestion@v2@channel@protocol@bgs@@,0x14113e258,19,generated,bgs-sdk (generated),confirmed
+.?AVSuggestionAddedNotification@v1@channel@protocol@bgs@@,0x141218550,19,generated,bgs-sdk (generated),confirmed
+.?AVSurfaceGroupDef@@,0x14106b9f0,30,game,SurfaceGroupDef,hypothesis
+.?AVSyncedXVarUpdate@Broadcast@D3@@,0x1410de6d8,19,generated,D3 protos (generated),confirmed
+.?AVTarget@v1@notification@protocol@bgs@@,0x141138ab8,19,generated,bgs-sdk (generated),confirmed
+.?AVTargetIdentity@v1@notification@protocol@bgs@@,0x141138b58,19,generated,bgs-sdk (generated),confirmed
+.?AVTcpQualitySample@Network@Standard@Telemetry@Blizzard@@,0x141158670,12,generated,bgs-sdk (generated),confirmed
+.?AVTcpQualitySample_Metric@Network@Standard@Telemetry@Blizzard@@,0x141158608,12,generated,bgs-sdk (generated),confirmed
+.?AVTelemetry@OnlineService@@,0x1410ba808,3,game,OnlineService::Telemetry,hypothesis
+.?AVTelemetryLogger@?A0xc627869d@@,0x1410ba898,7,game,?A0xc627869d::TelemetryLogger,hypothesis
+.?AVTextCreationParams@@,0x140fea0a8,2,game,TextCreationParams,hypothesis
+.?AVTextureGroupDef@@,0x140fd7948,30,game,TextureGroupDef,hypothesis
+.?AVTileListBoxCreationParams@@,0x14105c778,2,game,TileListBoxCreationParams,hypothesis
+.?AVTimedEventGroupDef@@,0x1410e06c0,30,game,TimedEventGroupDef,hypothesis
+.?AVTimer@BgsClient@@,0x1411fec40,1,library,bgs-sdk,confirmed
+.?AVTimerCreationParams@@,0x14105dfe0,2,game,TimerCreationParams,hypothesis
+.?AVTimerUISprite@@,0x14105dfa8,1,game,TimerUISprite,hypothesis
+.?AVTimeslotItem@Manifests@Streaming@Blizzard@@,0x140fc90b8,3,library,Blizzard,confirmed
+.?AVTimestamps@Hero@D3@@,0x1410cb178,19,generated,D3 protos (generated),confirmed
+.?AVTitleBarCreationParams@@,0x14105d1f8,2,game,TitleBarCreationParams,hypothesis
+.?AVTitleIconContentHandle@protocol@bgs@@,0x141138290,19,generated,bgs-sdk (generated),confirmed
+.?AVTitledUIElements@@,0x140fea508,3,game,TitledUIElements,hypothesis
+.?AVToastManager@@,0x14104ac38,8,game,ToastManager,hypothesis
+.?AVToastManagerBase@@,0x14104abe8,7,game,ToastManagerBase,hypothesis
+.?AVToolTip@CS@D3@@,0x14111b0b0,19,generated,D3 protos (generated),confirmed
+.?AVTooltipGenerators@GameMessage@D3@@,0x1410ae7b0,19,generated,D3 protos (generated),confirmed
+.?AVTooltipIds@GameMessage@D3@@,0x1410ae710,19,generated,D3 protos (generated),confirmed
+.?AVTooltipList@CS@D3@@,0x14111b1f0,19,generated,D3 protos (generated),confirmed
+.?AVTooltipUIElements@@,0x140fea428,3,game,TooltipUIElements,hypothesis
+.?AVToonSettings@Client@D3@@,0x1410893b8,19,generated,D3 protos (generated),confirmed
+.?AVTrailGroupDef@@,0x14106c108,30,game,TrailGroupDef,hypothesis
+.?AVTraitUIElements@@,0x140fea4e8,3,game,TraitUIElements,hypothesis
+.?AVTransferAccountBegin@GameMessage@D3@@,0x1410b0bf0,19,generated,D3 protos (generated),confirmed
+.?AVTransferAccountCheck@GameMessage@D3@@,0x1410b0ab0,19,generated,D3 protos (generated),confirmed
+.?AVTransferAccountCheckResponse@GameMessage@D3@@,0x1410b0b50,19,generated,D3 protos (generated),confirmed
+.?AVTransferAccountGetStatus@GameMessage@D3@@,0x1410b0c90,19,generated,D3 protos (generated),confirmed
+.?AVTransferAccountResponse@GameMessage@D3@@,0x1410b0d30,19,generated,D3 protos (generated),confirmed
+.?AVTransportHttpCallback@Transport@Streaming@Blizzard@@,0x140fc91d0,25,library,Blizzard,confirmed
+.?AVTransportItem@Manifests@Streaming@Blizzard@@,0x140fc9100,3,library,Blizzard,confirmed
+.?AVTreasureClassGroupDef@@,0x1410e05b0,30,game,TreasureClassGroupDef,hypothesis
+.?AVTreeCreationParams@@,0x14104e1c0,2,game,TreeCreationParams,hypothesis
+.?AVTreeFolderCreationParams@@,0x14104e080,2,game,TreeFolderCreationParams,hypothesis
+.?AVTriggerNewClientAvailable@GameMessage@D3@@,0x1410b3c10,19,generated,D3 protos (generated),confirmed
+.?AVTutorialFlags@GameMessage@D3@@,0x1410b1370,19,generated,D3 protos (generated),confirmed
+.?AVTutorialGroupDef@@,0x1410ce3d0,30,game,TutorialGroupDef,hypothesis
+.?AVTutorialMessage@GameMessage@D3@@,0x1410ae850,19,generated,D3 protos (generated),confirmed
+.?AVTutorialState@GameMessage@D3@@,0x1410ae8f0,19,generated,D3 protos (generated),confirmed
+.?AVTypeDescriptorClass_DT_ACCEL@@,0x141099a90,40,game,TypeDescriptorClass_DT_ACCEL,hypothesis
+.?AVTypeDescriptorClass_DT_ACTOR_ATTRIBUTE@@,0x14109a6f8,40,game,TypeDescriptorClass_DT_ACTOR_ATTRIBUTE,hypothesis
+.?AVTypeDescriptorClass_DT_ACTOR_GROUP@@,0x14109a5a0,40,game,TypeDescriptorClass_DT_ACTOR_GROUP,hypothesis
+.?AVTypeDescriptorClass_DT_ANGLE@@,0x140fd0eb0,40,game,TypeDescriptorClass_DT_ANGLE,hypothesis
+.?AVTypeDescriptorClass_DT_ANGULARACCEL@@,0x141099d68,40,game,TypeDescriptorClass_DT_ANGULARACCEL,hypothesis
+.?AVTypeDescriptorClass_DT_ANGULARVELOCITY@@,0x141099bf8,40,game,TypeDescriptorClass_DT_ANGULARVELOCITY,hypothesis
+.?AVTypeDescriptorClass_DT_ANIM_TAG@@,0x14109a2e8,40,game,TypeDescriptorClass_DT_ANIM_TAG,hypothesis
+.?AVTypeDescriptorClass_DT_ATTRIBUTEPARAM@@,0x1410997c8,40,game,TypeDescriptorClass_DT_ATTRIBUTEPARAM,hypothesis
+.?AVTypeDescriptorClass_DT_BYTE@@,0x140fd0808,40,game,TypeDescriptorClass_DT_BYTE,hypothesis
+.?AVTypeDescriptorClass_DT_CHARARRAY@@,0x140fd0d58,40,game,TypeDescriptorClass_DT_CHARARRAY,hypothesis
+.?AVTypeDescriptorClass_DT_CSTRING@@,0x140fcf680,40,game,TypeDescriptorClass_DT_CSTRING,hypothesis
+.?AVTypeDescriptorClass_DT_DATAID@@,0x140fd0548,40,game,TypeDescriptorClass_DT_DATAID,hypothesis
+.?AVTypeDescriptorClass_DT_ENUM@@,0x140fd12d8,40,game,TypeDescriptorClass_DT_ENUM,hypothesis
+.?AVTypeDescriptorClass_DT_FIXEDARRAY@@,0x140fcf260,40,game,TypeDescriptorClass_DT_FIXEDARRAY,hypothesis
+.?AVTypeDescriptorClass_DT_FLAG@@,0x140fd1428,40,game,TypeDescriptorClass_DT_FLAG,hypothesis
+.?AVTypeDescriptorClass_DT_FLOAT@@,0x140fd0958,40,game,TypeDescriptorClass_DT_FLOAT,hypothesis
+.?AVTypeDescriptorClass_DT_FORMULA@@,0x1410994c0,40,game,TypeDescriptorClass_DT_FORMULA,hypothesis
+.?AVTypeDescriptorClass_DT_GBID@@,0x141099678,40,game,TypeDescriptorClass_DT_GBID,hypothesis
+.?AVTypeDescriptorClass_DT_HIGHPRECISIONPERCENT@@,0x140fd1170,40,game,TypeDescriptorClass_DT_HIGHPRECISIONPERCENT,hypothesis
+.?AVTypeDescriptorClass_DT_IMPULSE@@,0x14109a018,40,game,TypeDescriptorClass_DT_IMPULSE,hypothesis
+.?AVTypeDescriptorClass_DT_INT64@@,0x140fd06a8,40,game,TypeDescriptorClass_DT_INT64,hypothesis
+.?AVTypeDescriptorClass_DT_INT@@,0x140fd16c0,40,game,TypeDescriptorClass_DT_INT,hypothesis
+.?AVTypeDescriptorClass_DT_IVECTOR2D@@,0x140fcfbd8,40,game,TypeDescriptorClass_DT_IVECTOR2D,hypothesis
+.?AVTypeDescriptorClass_DT_MASS@@,0x141099ec0,40,game,TypeDescriptorClass_DT_MASS,hypothesis
+.?AVTypeDescriptorClass_DT_NULL@@,0x140fcf940,40,game,TypeDescriptorClass_DT_NULL,hypothesis
+.?AVTypeDescriptorClass_DT_OPTIONAL@@,0x140fcf7d8,40,game,TypeDescriptorClass_DT_OPTIONAL,hypothesis
+.?AVTypeDescriptorClass_DT_PERCENT@@,0x140fd1010,40,game,TypeDescriptorClass_DT_PERCENT,hypothesis
+.?AVTypeDescriptorClass_DT_RGBACOLOR@@,0x140fd1808,40,game,TypeDescriptorClass_DT_RGBACOLOR,hypothesis
+.?AVTypeDescriptorClass_DT_RGBACOLORVALUE@@,0x140fd1950,40,game,TypeDescriptorClass_DT_RGBACOLORVALUE,hypothesis
+.?AVTypeDescriptorClass_DT_SNO@@,0x141098df8,41,game,TypeDescriptorClass_DT_SNO,hypothesis
+.?AVTypeDescriptorClass_DT_SNONAME_HANDLE@@,0x141098f50,41,game,TypeDescriptorClass_DT_SNONAME_HANDLE,hypothesis
+.?AVTypeDescriptorClass_DT_SNO_GROUP@@,0x1410990b8,40,game,TypeDescriptorClass_DT_SNO_GROUP,hypothesis
+.?AVTypeDescriptorClass_DT_STARTLOC_NAME@@,0x14109a858,40,game,TypeDescriptorClass_DT_STARTLOC_NAME,hypothesis
+.?AVTypeDescriptorClass_DT_STRING@@,0x140fd0ab0,40,game,TypeDescriptorClass_DT_STRING,hypothesis
+.?AVTypeDescriptorClass_DT_STRING_FORMULA@@,0x14109a440,40,game,TypeDescriptorClass_DT_STRING_FORMULA,hypothesis
+.?AVTypeDescriptorClass_DT_TAGMAP@@,0x14109a180,40,game,TypeDescriptorClass_DT_TAGMAP,hypothesis
+.?AVTypeDescriptorClass_DT_TIME@@,0x141099210,40,game,TypeDescriptorClass_DT_TIME,hypothesis
+.?AVTypeDescriptorClass_DT_TIME_SHORT@@,0x141099370,40,game,TypeDescriptorClass_DT_TIME_SHORT,hypothesis
+.?AVTypeDescriptorClass_DT_TRANSLATEABLE@@,0x140fd1578,40,game,TypeDescriptorClass_DT_TRANSLATEABLE,hypothesis
+.?AVTypeDescriptorClass_DT_VARIABLEARRAY@@,0x140fcf3c0,40,game,TypeDescriptorClass_DT_VARIABLEARRAY,hypothesis
+.?AVTypeDescriptorClass_DT_VARIABLEARRAY_COUNT@@,0x140fcf530,40,game,TypeDescriptorClass_DT_VARIABLEARRAY_COUNT,hypothesis
+.?AVTypeDescriptorClass_DT_VECTOR2D@@,0x140fcfe80,40,game,TypeDescriptorClass_DT_VECTOR2D,hypothesis
+.?AVTypeDescriptorClass_DT_VECTOR3D@@,0x140fd0128,40,game,TypeDescriptorClass_DT_VECTOR3D,hypothesis
+.?AVTypeDescriptorClass_DT_VECTOR4D@@,0x140fd03d8,40,game,TypeDescriptorClass_DT_VECTOR4D,hypothesis
+.?AVTypeDescriptorClass_DT_VELOCITY@@,0x141099928,40,game,TypeDescriptorClass_DT_VELOCITY,hypothesis
+.?AVTypeDescriptorClass_DT_WORD@@,0x140fd0c08,40,game,TypeDescriptorClass_DT_WORD,hypothesis
+.?AVUIActorTag@@,0x14105e648,41,game,UIActorTag,hypothesis
+.?AVUIAutoScrollingText@@,0x14105bef0,36,game,UIAutoScrollingText,hypothesis
+.?AVUIBlinker@@,0x141059fa0,41,game,UIBlinker,hypothesis
+.?AVUIBrowserWindow@@,0x14105d628,36,game,UIBrowserWindow,hypothesis
+.?AVUIButton@@,0x140fee2e8,42,game,UIButton,hypothesis
+.?AVUIChatEdit@@,0x140fe8d00,41,game,UIChatEdit,hypothesis
+.?AVUIChatList@@,0x14105c318,36,game,UIChatList,hypothesis
+.?AVUICheckBox@@,0x14105d778,36,game,UICheckBox,hypothesis
+.?AVUICloneOnDragWindow@@,0x14105d4d8,36,game,UICloneOnDragWindow,hypothesis
+.?AVUIColorPicker@@,0x14105ef20,36,game,UIColorPicker,hypothesis
+.?AVUIComboBox@@,0x14103be58,37,game,UIComboBox,hypothesis
+.?AVUIConsoleEdit@@,0x140fe8bb0,41,game,UIConsoleEdit,hypothesis
+.?AVUIConsoleScrollBox@@,0x14105c198,37,game,UIConsoleScrollBox,hypothesis
+.?AVUIConsoleScrollIndicator@@,0x14106c4d8,36,game,UIConsoleScrollIndicator,hypothesis
+.?AVUIContextMenu@@,0x140fee170,36,game,UIContextMenu,hypothesis
+.?AVUIControl@@,0x140fe89a0,23,game,UIControl,hypothesis
+.?AVUIControlGroup@@,0x140fe90c8,28,game,UIControlGroup,hypothesis
+.?AVUICutscene@@,0x14105e520,36,game,UICutscene,hypothesis
+.?AVUIDialogBox@@,0x14103bca8,36,game,UIDialogBox,hypothesis
+.?AVUIDialogEdge@@,0x14105d380,42,game,UIDialogEdge,hypothesis
+.?AVUIDialogGroupDef@@,0x140fe86b8,30,game,UIDialogGroupDef,hypothesis
+.?AVUIDrawHook@@,0x14105da40,23,game,UIDrawHook,hypothesis
+.?AVUIEdit@@,0x140fe8a60,41,game,UIEdit,hypothesis
+.?AVUIFloatBubble@@,0x14105e3b8,41,game,UIFloatBubble,hypothesis
+.?AVUIHotbarButton@@,0x14105eab0,42,game,UIHotbarButton,hypothesis
+.?AVUIHotkey@@,0x14105db18,23,game,UIHotkey,hypothesis
+.?AVUIItemButton@@,0x14105e7e0,42,game,UIItemButton,hypothesis
+.?AVUIItemTag@@,0x14105a0f8,42,game,UIItemTag,hypothesis
+.?AVUIKeyMappingButton@@,0x14105dbf0,42,game,UIKeyMappingButton,hypothesis
+.?AVUIListBox@@,0x14105c5e0,43,game,UIListBox,hypothesis
+.?AVUIListItem@@,0x14105c030,41,game,UIListItem,hypothesis
+.?AVUIMenuItem@@,0x14105d050,42,game,UIMenuItem,hypothesis
+.?AVUIMinimap@@,0x141049740,36,game,UIMinimap,hypothesis
+.?AVUIPieChartControl@@,0x14105edd8,36,game,UIPieChartControl,hypothesis
+.?AVUIProgressBar@@,0x14105ca88,36,game,UIProgressBar,hypothesis
+.?AVUIRActor@@,0x14104df00,36,game,UIRActor,hypothesis
+.?AVUIRadioButton@@,0x14105c918,42,game,UIRadioButton,hypothesis
+.?AVUIRadioButtonGroup@@,0x14105dd60,28,game,UIRadioButtonGroup,hypothesis
+.?AVUIRechargeTimer@@,0x14106c658,36,game,UIRechargeTimer,hypothesis
+.?AVUIRecipeListRadioButton@@,0x14105cbd8,42,game,UIRecipeListRadioButton,hypothesis
+.?AVUIScrollableText@@,0x14105de60,36,game,UIScrollableText,hypothesis
+.?AVUIScrollbar@@,0x141051a38,37,game,UIScrollbar,hypothesis
+.?AVUIShopButton@@,0x14105cd68,42,game,UIShopButton,hypothesis
+.?AVUISpritePoolInterface@@,0x14104aa70,4,game,UISpritePoolInterface,hypothesis
+.?AVUIStackPanel@@,0x14105cf08,36,game,UIStackPanel,hypothesis
+.?AVUIStoryboard@@,0x140fe8ec8,23,game,UIStoryboard,hypothesis
+.?AVUIText@@,0x140fea0c0,41,game,UIText,hypothesis
+.?AVUIThumbButton@@,0x14105e938,42,game,UIThumbButton,hypothesis
+.?AVUITileListboxControl@@,0x14105c790,43,game,UITileListboxControl,hypothesis
+.?AVUITimer@@,0x14105dff8,36,game,UITimer,hypothesis
+.?AVUITitleBar@@,0x14105d210,42,game,UITitleBar,hypothesis
+.?AVUIToolTip@@,0x140fea648,36,game,UIToolTip,hypothesis
+.?AVUITree@@,0x14104e1d8,36,game,UITree,hypothesis
+.?AVUITreeFolder@@,0x14104e098,36,game,UITreeFolder,hypothesis
+.?AVUITutorial@@,0x14105e148,36,game,UITutorial,hypothesis
+.?AVUIWindow@@,0x140fe9df0,36,game,UIWindow,hypothesis
+.?AVUIWrapPanel@@,0x14105ec70,36,game,UIWrapPanel,hypothesis
+.?AVURLTransferrer@url@bgs@@,0x141124898,7,library,bgs-sdk,confirmed
+.?AVUdpQualitySample@Network@Standard@Telemetry@Blizzard@@,0x141161fa0,12,generated,bgs-sdk (generated),confirmed
+.?AVUdpQualitySample_Metric@Network@Standard@Telemetry@Blizzard@@,0x141161f38,12,generated,bgs-sdk (generated),confirmed
+.?AVUnblockPlayerRequest@v1@user_manager@protocol@bgs@@,0x1412110a8,19,generated,bgs-sdk (generated),confirmed
+.?AVUndeleteHero@GameMessage@D3@@,0x1410aeb70,19,generated,D3 protos (generated),confirmed
+.?AVUnicodeString@icu_57@@,0x140fce598,10,library,ICU,confirmed
+.?AVUninterpretedOption@protobuf@google@@,0x141168050,19,library,protobuf,confirmed
+.?AVUninterpretedOption_NamePart@protobuf@google@@,0x141167fb0,19,library,protobuf,confirmed
+.?AVUniqueChannelType@v2@channel@protocol@bgs@@,0x14113d5d8,19,generated,bgs-sdk (generated),confirmed
+.?AVUnknown@Extension@Telemetry@Blizzard@@,0x141161158,19,generated,bgs-sdk (generated),confirmed
+.?AVUnknownFieldSetFieldSkipper@internal@protobuf@google@@,0x141167398,4,library,protobuf,confirmed
+.?AVUnlockableRandomAffixProperties@Items@D3@@,0x14109c308,19,generated,D3 protos (generated),confirmed
+.?AVUnlockedDyesData@GameMessage@D3@@,0x1410b3d50,19,generated,D3 protos (generated),confirmed
+.?AVUnlockedDyesRequest@GameMessage@D3@@,0x1410b3cb0,19,generated,D3 protos (generated),confirmed
+.?AVUnsignedFieldRestriction@protocol@bgs@@,0x14113bad8,19,generated,bgs-sdk (generated),confirmed
+.?AVUnsignedIntRange@protocol@bgs@@,0x141140550,19,generated,bgs-sdk (generated),confirmed
+.?AVUnsubscribeRequest@v1@friends@protocol@bgs@@,0x141134e60,19,generated,bgs-sdk (generated),confirmed
+.?AVUnsubscribeRequest@v1@notification@protocol@bgs@@,0x1412176e8,19,generated,bgs-sdk (generated),confirmed
+.?AVUnsubscribeRequest@v1@presence@protocol@bgs@@,0x14120de50,19,generated,bgs-sdk (generated),confirmed
+.?AVUnsubscribeRequest@v1@user_manager@protocol@bgs@@,0x141210e28,19,generated,bgs-sdk (generated),confirmed
+.?AVUpdateChannelStateNotification@v1@channel@protocol@bgs@@,0x14120f4a8,19,generated,bgs-sdk (generated),confirmed
+.?AVUpdateChannelStateRequest@v1@channel@protocol@bgs@@,0x14120efa8,19,generated,bgs-sdk (generated),confirmed
+.?AVUpdateFriendStateNotification@v1@friends@protocol@bgs@@,0x1411357c0,19,generated,bgs-sdk (generated),confirmed
+.?AVUpdateFriendStateRequest@v1@friends@protocol@bgs@@,0x1411354a0,19,generated,bgs-sdk (generated),confirmed
+.?AVUpdateGameOptions@v1@matchmaking@protocol@bgs@@,0x1411304d8,19,generated,bgs-sdk (generated),confirmed
+.?AVUpdateMemberStateNotification@v1@channel@protocol@bgs@@,0x14120f548,19,generated,bgs-sdk (generated),confirmed
+.?AVUpdateMemberStateRequest@v1@channel@protocol@bgs@@,0x14120f048,19,generated,bgs-sdk (generated),confirmed
+.?AVUpdateRequest@v1@presence@protocol@bgs@@,0x14120def0,19,generated,bgs-sdk (generated),confirmed
+.?AVUpdateSessionRequest@server@v2@session@protocol@bgs@@,0x141216638,19,generated,bgs-sdk (generated),confirmed
+.?AVUpdateSessionRequest@v1@session@protocol@bgs@@,0x141132a10,19,generated,bgs-sdk (generated),confirmed
+.?AVV2Patch@?A0xbfdb73df@@,0x140fc76a0,9,game,?A0xbfdb73df::V2Patch,hypothesis
+.?AVVariant@protocol@bgs@@,0x141126c50,19,generated,bgs-sdk (generated),confirmed
+.?AVVariant@v2@protocol@bgs@@,0x14112f620,19,generated,bgs-sdk (generated),confirmed
+.?AVVariantTypeDescriptor@@,0x141063588,40,game,VariantTypeDescriptor,hypothesis
+.?AVVerifyAuthTokenRequest@client@v2@authentication@protocol@bgs@@,0x14121ae80,19,generated,bgs-sdk (generated),confirmed
+.?AVVerifyWebCredentialsRequest@v1@authentication@protocol@bgs@@,0x14112b8a8,19,generated,bgs-sdk (generated),confirmed
+.?AVVersionInfo@v1@authentication@protocol@bgs@@,0x14112b628,19,generated,bgs-sdk (generated),confirmed
+.?AVVersionInfoNotification@v1@authentication@protocol@bgs@@,0x14112b6c8,19,generated,bgs-sdk (generated),confirmed
+.?AVVibrationGroupDef@@,0x14120c158,30,game,VibrationGroupDef,hypothesis
+.?AVViewFriendsRequest@v1@friends@protocol@bgs@@,0x141135360,19,generated,bgs-sdk (generated),confirmed
+.?AVViewFriendsResponse@v1@friends@protocol@bgs@@,0x141135400,19,generated,bgs-sdk (generated),confirmed
+.?AVVisualCosmeticItem@Hero@D3@@,0x1410cabd8,19,generated,D3 protos (generated),confirmed
+.?AVVisualEquipment@Hero@D3@@,0x1410cac78,19,generated,D3 protos (generated),confirmed
+.?AVVisualItem@Hero@D3@@,0x1410cab38,19,generated,D3 protos (generated),confirmed
+.?AVWallet@Store@D3@@,0x1410bf288,19,generated,D3 protos (generated),confirmed
+.?AVWarden3ClientImpl@OnlineService@@,0x14106e488,10,game,OnlineService::Warden3ClientImpl,hypothesis
+.?AVWeatherGroupDef@@,0x1410651c0,30,game,WeatherGroupDef,hypothesis
+.?AVWeatherVolumeMarker@@,0x1410dd008,17,game,WeatherVolumeMarker,hypothesis
+.?AVWebSocket@websocket@bnet@@,0x141143220,14,library,bgs-sdk,confirmed
+.?AVWebSocketImpl@websocket@bnet@@,0x141143298,15,library,bgs-sdk,confirmed
+.?AVWebsocketFrameDesktop@websocket@bgs@@,0x141125ff0,10,library,bgs-sdk,confirmed
+.?AVWebsocketRPCFrameTransport@rpc@bgs@@,0x1411258d0,15,library,bgs-sdk,confirmed
+.?AVWeeklyChallengeData@Leaderboard@D3@@,0x1410c6c48,19,generated,D3 protos (generated),confirmed
+.?AVWindowCreationParams@@,0x140fe9dd8,2,game,WindowCreationParams,hypothesis
+.?AVWmiAccessor@Telemetry@Blizzard@@,0x141160b60,4,library,Blizzard,confirmed
+.?AVWordFilter@v1@profanity@protocol@bgs@@,0x14121cda0,19,generated,bgs-sdk (generated),confirmed
+.?AVWordFilters@v1@profanity@protocol@bgs@@,0x14121ce40,19,generated,bgs-sdk (generated),confirmed
+.?AVWorkerPool@Jobs@Blizzard@@,0x140fc72c0,2,library,Blizzard,confirmed
+.?AVWorldGroupDef@@,0x1410ba6c0,30,game,WorldGroupDef,hypothesis
+.?AVWrapPanelCreationParams@@,0x14105ec58,2,game,WrapPanelCreationParams,hypothesis
+.?AVXBaseHeap@@,0x140fce668,13,game,XBaseHeap,hypothesis
+.?AVXDecoder@@,0x14105af38,2,game,XDecoder,hypothesis
+.?AVXEncoder@@,0x14105af50,2,game,XEncoder,hypothesis
+.?AVXLocalHeap@@,0x140fce6d8,14,game,XLocalHeap,hypothesis
+.?AVXMemoryAllocatorInterface@@,0x140fce620,8,game,XMemoryAllocatorInterface,hypothesis
+.?AVXOSMemoryAllocator@@,0x1410675e8,8,game,XOSMemoryAllocator,hypothesis
+.?AVXSocketBase@@,0x14120b400,1,game,XSocketBase,hypothesis
+.?AVXTypeDescriptor@@,0x140fce828,40,game,XTypeDescriptor,hypothesis
+.?AVXVarBase@@,0x140fce140,6,game,XVarBase,hypothesis
+.?AVXVarBool@@,0x140fce178,6,game,XVarBool,hypothesis
+.?AVXVarInt32@@,0x140fce1b0,6,game,XVarInt32,hypothesis
+.?AVXVarInt64@@,0x140fce220,6,game,XVarInt64,hypothesis
+.?AVXVarString@@,0x140fce290,6,game,XVarString,hypothesis
+.?AVXVarUint32@@,0x140fce1e8,6,game,XVarUint32,hypothesis
+.?AVXVarUint64@@,0x140fce258,6,game,XVarUint64,hypothesis
+.?AVZeroCopyInputStream@io@protobuf@google@@,0x1411695d0,5,library,protobuf,confirmed
+.?AVZeroCopyOutputStream@io@protobuf@google@@,0x141169600,6,library,protobuf,confirmed
+.?AV_bcAllocFreeMacroAllocator@@,0x141181a20,8,game,_bcAllocFreeMacroAllocator,hypothesis
+.?AVbad_alloc@std@@,0x140fc7090,2,library,runtime C++ (MS),confirmed
+.?AVbad_array_new_length@std@@,0x140fc70a8,2,library,runtime C++ (MS),confirmed
+.?AVblz_Mutex@Telemetry@Blizzard@@,0x14115cd30,5,library,Blizzard,confirmed
+.?AVcasCompactionAlgorithm@@,0x141180dc8,3,library,CASC,hypothesis
+.?AVcasDefrag@@,0x141180de8,3,library,CASC,hypothesis
+.?AVcasFillHoles@@,0x141180e30,3,library,CASC,hypothesis
+.?AVcfile_stream@jpge@@,0x14120ad50,2,library,jpeg,confirmed
+.?AVdmCapsule@@,0x1412053f8,12,library,Domino,hypothesis
+.?AVdmContactListener@@,0x14105a908,2,library,Domino,hypothesis
+.?AVdmDefaultJobDispatcher@@,0x141204700,3,library,Domino,hypothesis
+.?AVdmHeightField@@,0x141207508,17,library,Domino,hypothesis
+.?AVdmJobDispatcher@@,0x14105a920,3,library,Domino,hypothesis
+.?AVdmMesh@@,0x141207478,17,library,Domino,hypothesis
+.?AVdmPolytope@@,0x1412071b8,12,library,Domino,hypothesis
+.?AVdmShape@@,0x141204738,12,library,Domino,hypothesis
+.?AVdmSphere@@,0x141205390,12,library,Domino,hypothesis
+.?AVdmTreeMesh@@,0x1412076c8,17,library,Domino,hypothesis
+.?AVdmTriangle@@,0x141204800,12,library,Domino,hypothesis
+.?AVdummy_Mutex@Telemetry@Blizzard@@,0x14115cd60,5,library,Blizzard,confirmed
+.?AVexception@std@@,0x140fc7078,2,library,runtime C++ (MS),confirmed
+.?AVios_base@blz@@,0x140fe5c18,1,library,blz,confirmed
+.?AVjpeg_decoder_stream@jpgd@@,0x14106aba0,2,library,jpeg,hypothesis
+.?AVoutput_stream@jpge@@,0x14120ad38,2,library,jpeg,confirmed
+.?AVtactAsyncBatchDownloadContainerState@@,0x141177718,9,library,CASC,hypothesis
+.?AVtactAsyncCdnIndexGroupReadState@@,0x14117bcd8,9,library,CASC,hypothesis
+.?AVtactAsyncCdnIndexInitializeState@@,0x141178b90,9,library,CASC,hypothesis
+.?AVtactAsyncCdnIndexReadState@@,0x14117bef0,9,library,CASC,hypothesis
+.?AVtactAsyncCdnIndexReadState@@,0x14117bf40,2,library,CASC,hypothesis
+.?AVtactAsyncConfigReadState@@,0x141171d50,7,library,CASC,hypothesis
+.?AVtactAsyncETableInitState@@,0x141178d40,7,library,CASC,hypothesis
+.?AVtactAsyncFileBlockPatchState@@,0x141174a18,9,library,CASC,hypothesis
+.?AVtactAsyncFileBsDiffPatchState@@,0x141175298,7,library,CASC,hypothesis
+.?AVtactAsyncFileDownloadState@@,0x141171d90,7,library,CASC,hypothesis
+.?AVtactAsyncFileDownloadState@@,0x141171dd0,3,library,CASC,hypothesis
+.?AVtactAsyncFileHeaderFetchState@@,0x141175040,9,library,CASC,hypothesis
+.?AVtactAsyncFileHeaderFetchState@@,0x141175090,3,library,CASC,hypothesis
+.?AVtactAsyncFileMakeResidentState@@,0x1411722c8,7,library,CASC,hypothesis
+.?AVtactAsyncFileReadState@@,0x141170d40,7,library,CASC,hypothesis
+.?AVtactAsyncFileSpanMakeResidentState@@,0x141172600,7,library,CASC,hypothesis
+.?AVtactAsyncInstanceInitializeState@@,0x1411727c8,9,library,CASC,hypothesis
+.?AVtactAsyncLooseFileMakeResidentState@@,0x14117b7d0,9,library,CASC,hypothesis
+.?AVtactAsyncPatchIndexReadState@@,0x141178e88,9,library,CASC,hypothesis
+.?AVtactAsyncPatchIndexReadState@@,0x141178ed8,3,library,CASC,hypothesis
+.?AVtactAsyncReadCompletionState@@,0x141172ba8,7,library,CASC,hypothesis
+.?AVtactAsyncSpanDownloadState@@,0x14117a810,9,library,CASC,hypothesis
+.?AVtactAsyncSpanDownloadState@@,0x14117a860,3,library,CASC,hypothesis
+.?AVtactAsyncSpanStreamState@@,0x141175978,9,library,CASC,hypothesis
+.?AVtactAsyncSpanStreamState@@,0x1411759c8,3,library,CASC,hypothesis
+.?AVtactAsyncStagedState@@,0x141171c00,9,library,CASC,hypothesis
+.?AVtactAsyncState@@,0x1411701b8,7,library,CASC,hypothesis
+.?AVtactBCPackDecoder@@,0x14117acc0,2,library,CASC,hypothesis
+.?AVtactBCPackEncoder@@,0x14117acd8,2,library,CASC,hypothesis
+.?AVtactBatchDownload@@,0x14117b670,3,library,CASC,hypothesis
+.?AVtactBlockStreamDecoder@@,0x14117acf0,2,library,CASC,hypothesis
+.?AVtactBlockStreamEncoder@@,0x14117ad08,2,library,CASC,hypothesis
+.?AVtactBuildConfigReader@@,0x141171e10,3,library,CASC,hypothesis
+.?AVtactCdnConfigReader@@,0x141171e30,3,library,CASC,hypothesis
+.?AVtactCdnKeyResolver@@,0x1411748a8,6,library,CASC,hypothesis
+.?AVtactConfigReader@@,0x141171df0,3,library,CASC,hypothesis
+.?AVtactContainer@@,0x1411794a8,44,library,CASC,hypothesis
+.?AVtactContainerFileStreamer@@,0x14117b0b8,8,library,CASC,hypothesis
+.?AVtactCurlDownloader@@,0x141175fd0,12,library,CASC,hypothesis
+.?AVtactDefaultTaskScheduler@@,0x141170c70,2,library,CASC,hypothesis
+.?AVtactDownloadServerSet@@,0x141175a80,1,library,CASC,hypothesis
+.?AVtactDownloader@@,0x141175f68,12,library,CASC,hypothesis
+.?AVtactDynamicContainer@@,0x141172c70,44,library,CASC,hypothesis
+.?AVtactEncryptionDecoder@@,0x141179798,2,library,CASC,hypothesis
+.?AVtactEncryptionEncoder@@,0x1411797b0,2,library,CASC,hypothesis
+.?AVtactFileManifestReader@@,0x1411770f8,2,library,CASC,hypothesis
+.?AVtactFileStreamDecoder@@,0x141175268,2,library,CASC,hypothesis
+.?AVtactFileStreamEncoder@@,0x141175280,2,library,CASC,hypothesis
+.?AVtactFileStreamerBase@@,0x14117b070,8,library,CASC,hypothesis
+.?AVtactKeyringConfigReader@@,0x141171e70,3,library,CASC,hypothesis
+.?AVtactLZ4HCDecoder@@,0x1411797c8,2,library,CASC,hypothesis
+.?AVtactLZ4HCEncoder@@,0x141179b58,2,library,CASC,hypothesis
+.?AVtactLooseFileContainerlessHandle@@,0x14117c118,4,library,CASC,hypothesis
+.?AVtactLooseFileHandleBase@@,0x14117a8b0,4,library,CASC,hypothesis
+.?AVtactLooseFileHardlinkHandle@@,0x14117a8d8,4,library,CASC,hypothesis
+.?AVtactLooseFileResidencyHandle@@,0x14117a900,4,library,CASC,hypothesis
+.?AVtactLooseFileStreamer@@,0x14117b100,8,library,CASC,hypothesis
+.?AVtactMemoryContainer@@,0x141179078,44,library,CASC,hypothesis
+.?AVtactPatchConfigReader@@,0x141171e50,3,library,CASC,hypothesis
+.?AVtactPersistentMemoryAllocator@@,0x141170158,8,library,CASC,hypothesis
+.?AVtactProxyDownloader@@,0x141176f00,12,library,CASC,hypothesis
+.?AVtactPsvReader@@,0x141174570,6,library,CASC,hypothesis
+.?AVtactPsvRepairMarkerStackAllocator@@,0x141179720,8,library,CASC,hypothesis
+.?AVtactPsvRepairMarkerWriter@@,0x141179768,1,library,CASC,hypothesis
+.?AVtactPsvWriter@@,0x141179710,1,library,CASC,hypothesis
+.?AVtactStaticContainer@@,0x1411791f8,44,library,CASC,hypothesis
+.?AVtactTaskScheduler@@,0x141170c40,2,library,CASC,hypothesis
+.?AVtactTemporaryMemoryAllocator@@,0x141170110,8,library,CASC,hypothesis
+.?AVtactUncompressedDecoder@@,0x1411797e0,2,library,CASC,hypothesis
+.?AVtactUncompressedEncoder@@,0x14117ad20,2,library,CASC,hypothesis
+.?AVtactUserTaskScheduler@@,0x141170c58,2,library,CASC,hypothesis
+.?AVtactZLibDecoder@@,0x1411797f8,2,library,CASC,hypothesis
+.?AVtactZLibEncoder@@,0x141179bf8,2,library,CASC,hypothesis
+.?AVtype_info@@,0x141193e60,1,game,type_info,hypothesis

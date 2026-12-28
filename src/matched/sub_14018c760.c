@@ -1,8 +1,8 @@
 float f(float x)
 {
-    float v = -3600.f;
-    if (x >= -3600.f) v = x < 3600.f ? x : 3600.f;
-    if (!(v >= 0.f)) do { v += 360.f; } while (!(v >= 0.f));
-    while (v > 360.f) v += -360.f;
+    float v = -50.265484f;
+    if (x >= -50.265484f) v = x < 50.265484f ? x : 50.265484f;
+    if (!(v >= 0.f)) do { v += 6.2831855f; } while (!(v >= 0.f));
+    while (v > 6.2831855f) v += -6.2831855f;
     return v;
 }

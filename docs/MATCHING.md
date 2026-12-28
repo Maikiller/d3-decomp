@@ -1,38 +1,77 @@
-# D3 decomp — MATCHING architecture (wowdecomp style)
+# Matching
 
-**Purpose:** build OUR `D3_280_x64.exe` **byte-identical** to the original from
-our source. The "done" criterion for a function = our C++ compiled with the
-**original toolchain** produces **the same bytes**. Progress = **% of functions matched**.
+A function is done when our source, compiled with the original compiler, gives the same bytes as
+the game. Equivalent behaviour is not enough.
 
-## Target / toolchain
-- Original: PE32+ x64, ImageBase `0x140000000`, entry `0x140c713e4`, sha256 `753d5f79…`.
-- Compiler: **MSVC 19.42.34435 / VS 2022 17.12 / toolset v143**, linker 14.42 (from the Rich header).
-- Exact flags (/O2 /Ob? /GS- etc.): infer by asm-diff. Build on Windows/Windows build host on `H:\`.
+## Target
 
-## Phases
-- **Phase 0 — lossless splat (DONE):**
-  - `tools/splat/manifest.json`: sections, data dirs, base, entry, sha256.
-  - `tools/splat/functions_pdata.csv`: **70.063 functions** (RUNTIME_FUNCTION of `.pdata`),
-    covering 14,5 MB of 15,7 MB of `.text`.
-  - **Proof:** carving the file into [headers | sections | gaps | overlay] reassembles
-    **byte-identical** (sha256 matches). Our offset map is exact.
-  - `tools/splat/slots_text.csv`: function slots joining `.pdata` + F1 map →
-    **94,3% of `.text` covered** (14,85/15,75 MB). The ~0,9 MB remaining are almost
-    all `int3` padding between functions; a few blocks of 3–17 KB are left to investigate
-    (e.g. `0x14000f8bc` 17 KB — probably data-in-text / jump tables).
-- **Phase 1 — byte-identical baseline (DONE, incremental):** `tools/build_exe.py` templates
-  on the original and **injects the bytes that WE compiled** (matched) per function; the non-matched
-  ones use the original bytes. With 1 matched function injected (`sub_140001000`, offset 0x400),
-  `sha256(out/D3_280_x64.exe) == original` → **byte-identical**. With each matched function, more
-  of the image comes from our source; the build **always** produces the byte-identical exe as long as the
-  matched ones match. Ledger in `docs/data/matched.csv`, bytes in `src/matched/*.bin`.
-  - **Stretch (future):** pure relink via `link.exe` + data defined in the source (today the
-    data/`.rsrc`/headers/cert come from the original as a template — ongoing decomp standard).
-  - Note: the generated image (`out/`) is Blizzard's own as long as it matches 100% — NOT versioned.
-- **Phase 2 — asm-diff:** compare the bytes of OUR compiled function × original.
-- **Phase 3 — match function by function:** write C++ → compile → asm-diff → iterate until
-  0 byte diff, replacing the raw one. **Seeds:** the ~1.720 behavior reimpls
-  (they are not matching, but speed up writing).
+| | |
+|---|---|
+| Executable | Diablo III 2.8.0, PE32+ x64, image base `0x140000000` |
+| SHA-256 | `753d5f79d12b035b7268fdb255b5b2502ec858d149b6ebb62969a6e92dd23cc4` |
+| Compiler | MSVC 19.42.34435 (Visual Studio 2022 17.12, toolset 14.42), from the Rich header |
+| Usual flags | `/O2 /GS-`; C++ sources add `/TP`, and `/EHsc` or `/EHa` when there is unwinding |
 
-## What does NOT count
-0-diff behavior (differential harness) **is not matching**. Only identical bytes count.
+## Levels of proof
+
+`tools/match.py` compiles the source, applies the relocations of the object file and compares
+every byte with the original.
+
+| `proof` | `refs` | Meaning |
+|---|---|---|
+| `exact` | `none` | Same bytes, and the function refers to nothing outside itself |
+| `exact` | `proven` | Same bytes, and every target is known from our side: the symbol name carries its address, or it is a constant whose contents were compared |
+| `exact` | `derived` | Same code, but the address of at least one symbol was read from the original, because its name does not carry one |
+| `struct` | | Same code, but a reference is wrong: another address, another constant, or one symbol used for two addresses. Not counted as done |
+
+To turn `derived` into `proven`, name the symbols after their addresses: `sub_140176250` for
+functions, `g_14146dcf0` for data. Do not use placeholder strings or numbers: constants are
+compared too.
+
+## Setup
+
+The tools are configured through environment variables:
+
+| Variable | Value |
+|---|---|
+| `D3_EXE` | Path of the game executable (default: `D3_280_x64.exe` at the repository root) |
+| `D3_MSVC` | Toolset folder, such as `C:\...\VC\Tools\MSVC\14.42.34433` |
+| `D3_WINSDK` | SDK include folder, such as `C:\Program Files (x86)\Windows Kits\10\Include\10.0.22621.0` |
+| `D3_JOBS` | Parallel compiler processes (default: 4) |
+
+The toolset folder is named `14.42.34433`, but its `cl.exe` must report 19.42.34435. The tools
+stop if it reports anything else.
+
+To compile on another machine, also set:
+
+| Variable | Value |
+|---|---|
+| `D3_BUILD_HOST` | `user@host` of a Windows machine with OpenSSH |
+| `D3_BUILD_DIR` | An existing scratch folder on that machine, without spaces, such as `C:\d3build` |
+| `D3_SSH`, `D3_SCP` | Commands to use instead of `ssh` and `scp` (optional) |
+
+Use an SSH key. Each run creates its own subfolder and removes it at the end.
+
+## Working on a function
+
+1. Pick one with `tools/ledger.py todo` and disassemble it from your copy of the game.
+2. Write `src/nonmatching/sub_<address>.c`.
+3. Run `tools/match.py try 0x<address> --flags "/O2 /GS-"`. It prints the first difference.
+4. When it matches, repeat with `--save`: the source moves to `src/matched/` and the ledger is
+   updated.
+
+Hints:
+
+- Local arrays need `/GS-`: the game was built without stack cookies.
+- Exception funclets and generated destructors come out of the parent that makes the compiler
+  emit them. The tool tries every function in the object file.
+- A function that relies on a callee preserving volatile registers cannot match alone: both have
+  to be in the same source file.
+- `data/functions.csv` comes from `.pdata` and static analysis. Origins marked `hypothesis` can be
+  wrong, and a few sizes include the function that follows. Use `--size` to override them.
+
+## Rebuilding the executable
+
+`tools/match.py verify` writes our linked bytes to `build/matched/`. `tools/build_exe.py` takes a
+copy of the original, blanks the region of every `exact` function, writes our bytes there and
+compares the SHA-256.

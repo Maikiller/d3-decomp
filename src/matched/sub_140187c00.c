@@ -5,5 +5,5 @@ extern "C" int sub_140187c00(void *a, O *o, void *c, int *out, void *s)
 {
     int (*f)(char *) = o->fn;
     *out = f(sub_14017dce0(s));
-    return sub_14017dcd0(s, "x") == 0;
+    return sub_14017dcd0(s, "") == 0;
 }

@@ -6,6 +6,6 @@ void sub_1407321e0(void *u, float *out, P *p, void *r)
         float lo = p->lo, hi = p->hi;
         *out = (float)sub_140189c10(r) * 2.3283064e-10f * (hi - lo) + lo;
     } else {
-        *out = (float)sub_140189c10(r) * 1.4629181e-09f;
+        *out = (float)sub_140189c10(r) * 1.4629179e-09f;
     }
 }
