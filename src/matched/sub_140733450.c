@@ -1,0 +1,1 @@
+extern "C" char *sub_14017dce0(void *); extern "C" int sub_140781080(char *); extern "C" int sub_140780f20(int); static inline bool ok(int v){ return v==-1 || sub_140780f20(v)!=-1; } extern "C" int sub_140733450(void*a,void*b,void*c,int*d){ *d=sub_140781080(sub_14017dce0(c)); if(*d!=-1) { int r=sub_140780f20(*d); if (r==-1) return 0; return 1; } return 1; }

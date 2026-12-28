@@ -1,0 +1,12 @@
+// funclet de unwind EH de 38B: a funcao casada e o dtor$1 gerado dentro de u140fa7ef0::f (.text$x), nao o pai
+// flags: /O2 /TP /GS- /EHsc
+void g0(); void esc(void*); void use(int); void v0(const void*); void a1(long long); void a2(long long,long long); void a3(long long,long long,long long); void a4(long long,long long,long long,long long); void a5(long long,long long,long long,long long,long long); void a6(long long,long long,long long,long long,long long,long long); void a7(long long,long long,long long,long long,long long,long long,long long); void a8(long long,long long,long long,long long,long long,long long,long long,long long); void a9(long long,long long,long long,long long,long long,long long,long long,long long,long long); void a10(long long,long long,long long,long long,long long,long long,long long,long long,long long,long long); void a11(long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long); void a12(long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long); void a13(long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long); void a14(long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long); void a15(long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long); void a16(long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long,long long); 
+namespace u140fa7ef0 {
+struct V { long long a[2]; };
+struct R { V v; bool c; R(const V& x) : v(x), c(true) {} R():c(false){} ~R(); };
+struct S { char b[8]; S(); ~S(); };
+struct P2 { int i; P2():i(0){} ~P2() noexcept(false) { if(i) g0(); } };
+struct T { char b[8]; T(){} ~T(); };
+int gi(const S&); int gt(const T&);
+R f(const V& y) { P2 p0; R r(y); return r; }
+}

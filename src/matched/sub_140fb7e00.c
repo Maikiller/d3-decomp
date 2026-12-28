@@ -1,0 +1,4 @@
+// sub_140fb7e00 (29 bytes) flags: /O2 /GS- /EHsc /TP; alvo = funclet dtor$0 de f
+struct T;
+struct T4 { T4(const int&,const int&); char p[0xb0]; };
+T4* f(int a){ return new T4(1,2); }

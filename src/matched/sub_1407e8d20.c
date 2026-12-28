@@ -1,0 +1,1 @@
+struct S{void**vt;}; typedef void(*FN)(struct S*,int); typedef struct{FN*vt;char p[0x30];int s;char q[0x108-0x3c];int t;}T; void f(T*s){if(s->s){s->s=s->t?2:3; s->vt[0x110/8]((struct S*)s,1);}} /* sub_1407e8d20 */

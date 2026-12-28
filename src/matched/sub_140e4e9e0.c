@@ -1,0 +1,2 @@
+typedef unsigned char u8;typedef unsigned short u16;typedef unsigned int u32;typedef unsigned long long u64;typedef long long s64;
+typedef struct N N; struct N{u8 p[0x18]; N*prev; N*next; void*own;}; typedef struct{u8 p[8]; N*last;}L; typedef struct{u8 p[0xc38]; N*tail;}S; void sub_140e4e9e0(S*s,N*n,L*l){ N*o; n->own=l; o=l->last; if(!o){ n->prev=o; n->next=s->tail; if(s->tail) s->tail->prev=n; s->tail=n; l->last=n; return; } n->prev=o->prev; if(!o->prev) s->tail=n; else o->prev->next=n; n->next=o; o->prev=n; l->last=n; }

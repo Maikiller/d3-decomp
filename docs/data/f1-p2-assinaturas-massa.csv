@@ -1,0 +1,1686 @@
+endereco,biblioteca,confianca,evidencia
+0x140a077a0,PCRE,alta,cita 0x141143830 '\b(?=\w)'
+0x140a0e280,PCRE,alta,cita 0x141144c6c 'UTF8)'
+0x140a5a550,telemetria (SDK),alta,cita 0x141158fc8 'Options.m_logger: null; this session will not do much logging.'
+0x140a606d0,telemetria (SDK),alta,"cita 0x1411599e0 'no IHttpRequestHandler specified, using standard implementation'"
+0x140a63d20,telemetria (SDK),alta,cita 0x141159630 'Options are not valid!'
+0x140a68d70,telemetria (SDK),alta,"cita 0x14115a3e0 'Default context should not set source_time, since it is a per message '"
+0x140a6e900,telemetria (SDK),alta,cita 0x14115a508 'PushPendingResponse(response.StatusCode='
+0x140a6f2c0,telemetria (SDK),alta,cita 0x14115a890 'ShouldNotRetry'
+0x140a6fc60,telemetria (SDK),alta,cita 0x14115a8d8 'StartInternalThread()'
+0x140a717d0,telemetria (SDK),alta,cita 0x14115a910 'sdkThread: enter main Process loop'
+0x140a73bf0,telemetria (SDK),alta,cita 0x141159c88 ' messages from file cache'
+0x140a744e0,telemetria (SDK),alta,cita 0x14115a8c0 'end_failed_state : '
+0x140a75b70,telemetria (SDK),alta,cita 0x14115a8a8 'start_failed_state : '
+0x140a78ee0,telemetria (SDK),alta,cita 0x14115ad98 'StartNetworkPumpThread( standard process start message )'
+0x140a790b0,telemetria (SDK),media,entre ancoras 0x140a78ee0 e 0x140a79380 (telemetria (SDK)); vao de 1
+0x140a79380,telemetria (SDK),alta,cita 0x14115add8 'pumpThread: enter main Process loop'
+0x140a81b40,telemetria (SDK),alta,cita 0x14115c3f0 'StandardPlatform: WmiAccessor failed to initialize.'
+0x140a89380,telemetria (SDK),alta,cita 0x14115c820 'CreateDefaultContext failed in call to CheckContextProgram'
+0x140a906a0,telemetria (SDK),alta,cita 0x14115cda8 'telem-boundary'
+0x140a97770,telemetria (SDK),alta,cita 0x14115ded8 'compiling standard implementation of IHttpRequestHandler'
+0x140a98aa0,telemetria (SDK),media,entre ancoras 0x140a97770 e 0x140a991d0 (telemetria (SDK)); vao de 2
+0x140a98ab0,telemetria (SDK),media,entre ancoras 0x140a97770 e 0x140a991d0 (telemetria (SDK)); vao de 2
+0x140a991d0,telemetria (SDK),alta,cita 0x14115da98 'round_trip min/avg/max = '
+0x140a9acb0,telemetria (SDK),alta,cita 0x14115db40 'HTTP layer returned status: '
+0x140aa64e0,telemetria (SDK),alta,cita 0x14115f080 'Options.flowControl.fetchInterval too small: '
+0x140abde40,telemetria (SDK),alta,cita 0x141160ec8 'error: MacAddresses: ExecQuery(''
+0x140acfcd0,telemetria (SDK),alta,cita 0x141162128 'Curl error buffer contents: '
+0x140ad0f90,protobuf,alta,cita 0x141162630 '[libprotobuf %s %s:%d] %s '
+0x140ad1010,protobuf,media,entre ancoras 0x140ad0f90 e 0x140ad13b0 (protobuf); vao de 14
+0x140ad1030,protobuf,media,entre ancoras 0x140ad0f90 e 0x140ad13b0 (protobuf); vao de 14
+0x140ad10a0,protobuf,media,entre ancoras 0x140ad0f90 e 0x140ad13b0 (protobuf); vao de 14
+0x140ad10f0,protobuf,media,entre ancoras 0x140ad0f90 e 0x140ad13b0 (protobuf); vao de 14
+0x140ad1130,protobuf,media,entre ancoras 0x140ad0f90 e 0x140ad13b0 (protobuf); vao de 14
+0x140ad1160,protobuf,media,entre ancoras 0x140ad0f90 e 0x140ad13b0 (protobuf); vao de 14
+0x140ad11c0,protobuf,media,entre ancoras 0x140ad0f90 e 0x140ad13b0 (protobuf); vao de 14
+0x140ad11e0,protobuf,media,entre ancoras 0x140ad0f90 e 0x140ad13b0 (protobuf); vao de 14
+0x140ad1210,protobuf,media,entre ancoras 0x140ad0f90 e 0x140ad13b0 (protobuf); vao de 14
+0x140ad1230,protobuf,media,entre ancoras 0x140ad0f90 e 0x140ad13b0 (protobuf); vao de 14
+0x140ad1360,protobuf,media,entre ancoras 0x140ad0f90 e 0x140ad13b0 (protobuf); vao de 14
+0x140ad1da0,protobuf,media,entre ancoras 0x140ad19e0 e 0x140ad1ea0 (protobuf); vao de 5
+0x140ad1db0,protobuf,media,entre ancoras 0x140ad19e0 e 0x140ad1ea0 (protobuf); vao de 5
+0x140ad1e90,protobuf,media,entre ancoras 0x140ad19e0 e 0x140ad1ea0 (protobuf); vao de 5
+0x140ad22f0,protobuf,media,entre ancoras 0x140ad2210 e 0x140ad25d0 (protobuf); vao de 9
+0x140ad2390,protobuf,media,entre ancoras 0x140ad2210 e 0x140ad25d0 (protobuf); vao de 9
+0x140ad2430,protobuf,media,entre ancoras 0x140ad2210 e 0x140ad25d0 (protobuf); vao de 9
+0x140ad2450,protobuf,media,entre ancoras 0x140ad2210 e 0x140ad25d0 (protobuf); vao de 9
+0x140ad2470,protobuf,media,entre ancoras 0x140ad2210 e 0x140ad25d0 (protobuf); vao de 9
+0x140ad2490,protobuf,media,entre ancoras 0x140ad2210 e 0x140ad25d0 (protobuf); vao de 9
+0x140ad24b0,protobuf,media,entre ancoras 0x140ad2210 e 0x140ad25d0 (protobuf); vao de 9
+0x140ad2530,protobuf,media,entre ancoras 0x140ad2210 e 0x140ad25d0 (protobuf); vao de 9
+0x140ad25b0,protobuf,media,entre ancoras 0x140ad2210 e 0x140ad25d0 (protobuf); vao de 9
+0x140ad3fd0,protobuf,media,entre ancoras 0x140ad3fc0 e 0x140ad4440 (protobuf); vao de 2
+0x140ad62e0,protobuf,alta,cita 0x141162d80 'Expected identifier.'
+0x140ad6cb0,protobuf,media,entre ancoras 0x140ad6af0 e 0x140ad6e60 (protobuf); vao de 2
+0x140ad70d0,protobuf,media,entre ancoras 0x140ad6e60 e 0x140ad7480 (protobuf); vao de 5
+0x140ad7200,protobuf,media,entre ancoras 0x140ad6e60 e 0x140ad7480 (protobuf); vao de 5
+0x140ad7310,protobuf,media,entre ancoras 0x140ad6e60 e 0x140ad7480 (protobuf); vao de 5
+0x140ad7a80,protobuf,media,entre ancoras 0x140ad7900 e 0x140ad80b0 (protobuf); vao de 4
+0x140ad7ef0,protobuf,media,entre ancoras 0x140ad7900 e 0x140ad80b0 (protobuf); vao de 4
+0x140ad8040,protobuf,media,entre ancoras 0x140ad7900 e 0x140ad80b0 (protobuf); vao de 4
+0x140ad8460,protobuf,media,entre ancoras 0x140ad83d0 e 0x140ad8510 (protobuf); vao de 2
+0x140ad84c0,protobuf,media,entre ancoras 0x140ad83d0 e 0x140ad8510 (protobuf); vao de 2
+0x140ad8590,protobuf,media,entre ancoras 0x140ad8550 e 0x140ad8a80 (protobuf); vao de 2
+0x140ad8d60,protobuf,media,entre ancoras 0x140ad8bf0 e 0x140ad8ee0 (protobuf); vao de 3
+0x140ad8da0,protobuf,media,entre ancoras 0x140ad8bf0 e 0x140ad8ee0 (protobuf); vao de 3
+0x140ad8e20,protobuf,media,entre ancoras 0x140ad8bf0 e 0x140ad8ee0 (protobuf); vao de 3
+0x140ad8ee0,protobuf,alta,cita 0x141162d80 'Expected identifier.'
+0x140ad9600,protobuf,media,entre ancoras 0x140ad8ee0 e 0x140ad9960 (protobuf); vao de 1
+0x140ad9960,protobuf,alta,cita 0x141162d68 'Invalid float number: '
+0x140adb770,protobuf,media,entre ancoras 0x140adb730 e 0x140adbca0 (protobuf); vao de 10
+0x140adb830,protobuf,media,entre ancoras 0x140adb730 e 0x140adbca0 (protobuf); vao de 10
+0x140adb890,protobuf,media,entre ancoras 0x140adb730 e 0x140adbca0 (protobuf); vao de 10
+0x140adbc40,protobuf,media,entre ancoras 0x140adb730 e 0x140adbca0 (protobuf); vao de 10
+0x140add990,protobuf,media,entre ancoras 0x140add8a0 e 0x140addac0 (protobuf); vao de 2
+0x140adda20,protobuf,media,entre ancoras 0x140add8a0 e 0x140addac0 (protobuf); vao de 2
+0x140adef30,protobuf,media,entre ancoras 0x140adede0 e 0x140adefb0 (protobuf); vao de 1
+0x140ae4310,protobuf,media,entre ancoras 0x140ae42d0 e 0x140ae4510 (protobuf); vao de 3
+0x140ae4340,protobuf,media,entre ancoras 0x140ae42d0 e 0x140ae4510 (protobuf); vao de 3
+0x140ae44d0,protobuf,media,entre ancoras 0x140ae42d0 e 0x140ae4510 (protobuf); vao de 3
+0x140ae46a0,protobuf,media,entre ancoras 0x140ae4560 e 0x140ae4bb0 (protobuf); vao de 6
+0x140ae47b0,protobuf,media,entre ancoras 0x140ae4560 e 0x140ae4bb0 (protobuf); vao de 6
+0x140ae48b0,protobuf,media,entre ancoras 0x140ae4560 e 0x140ae4bb0 (protobuf); vao de 6
+0x140ae48f0,protobuf,media,entre ancoras 0x140ae4560 e 0x140ae4bb0 (protobuf); vao de 6
+0x140ae4980,protobuf,media,entre ancoras 0x140ae4560 e 0x140ae4bb0 (protobuf); vao de 6
+0x140ae4a60,protobuf,media,entre ancoras 0x140ae4560 e 0x140ae4bb0 (protobuf); vao de 6
+0x140ae4bb0,protobuf,alta,cita 0x141164060 '' is not defined.'
+0x140ae4d80,protobuf,media,entre ancoras 0x140ae4bb0 e 0x140ae50e0 (protobuf); vao de 1
+0x140ae50e0,protobuf,alta,cita 0x141164350 'File recursively imports itself: '
+0x140ae56f0,protobuf,media,entre ancoras 0x140ae5340 e 0x140ae5870 (protobuf); vao de 2
+0x140ae57d0,protobuf,media,entre ancoras 0x140ae5340 e 0x140ae5870 (protobuf); vao de 2
+0x140ae5bd0,protobuf,media,entre ancoras 0x140ae5b00 e 0x140ae5fc0 (protobuf); vao de 4
+0x140ae5ca0,protobuf,media,entre ancoras 0x140ae5b00 e 0x140ae5fc0 (protobuf); vao de 4
+0x140ae5d30,protobuf,media,entre ancoras 0x140ae5b00 e 0x140ae5fc0 (protobuf); vao de 4
+0x140ae5e00,protobuf,media,entre ancoras 0x140ae5b00 e 0x140ae5fc0 (protobuf); vao de 4
+0x140ae5fc0,protobuf,alta,cita 0x141164880 '' must be unique within '
+0x140ae6310,protobuf,alta,cita 0x1411647b8 'Extension numbers must be positive integers.'
+0x140ae63a0,protobuf,alta,cita 0x141164508 'Message extensions cannot have required fields.'
+0x140ae6f40,protobuf,media,entre ancoras 0x140ae63a0 e 0x140ae7e80 (protobuf); vao de 2
+0x140ae7dc0,protobuf,media,entre ancoras 0x140ae63a0 e 0x140ae7e80 (protobuf); vao de 2
+0x140ae7e80,protobuf,alta,cita 0x141164480 'Extension range $0 to $1 includes field '$2' ($3).'
+0x140ae86c0,protobuf,media,entre ancoras 0x140ae7e80 e 0x140ae9c70 (protobuf); vao de 14
+0x140ae87f0,protobuf,media,entre ancoras 0x140ae7e80 e 0x140ae9c70 (protobuf); vao de 14
+0x140ae88f0,protobuf,media,entre ancoras 0x140ae7e80 e 0x140ae9c70 (protobuf); vao de 14
+0x140ae8a70,protobuf,media,entre ancoras 0x140ae7e80 e 0x140ae9c70 (protobuf); vao de 14
+0x140ae8aa0,protobuf,media,entre ancoras 0x140ae7e80 e 0x140ae9c70 (protobuf); vao de 14
+0x140ae8cf0,protobuf,media,entre ancoras 0x140ae7e80 e 0x140ae9c70 (protobuf); vao de 14
+0x140ae8e20,protobuf,media,entre ancoras 0x140ae7e80 e 0x140ae9c70 (protobuf); vao de 14
+0x140ae8f20,protobuf,media,entre ancoras 0x140ae7e80 e 0x140ae9c70 (protobuf); vao de 14
+0x140ae93d0,protobuf,media,entre ancoras 0x140ae7e80 e 0x140ae9c70 (protobuf); vao de 14
+0x140ae96f0,protobuf,media,entre ancoras 0x140ae7e80 e 0x140ae9c70 (protobuf); vao de 14
+0x140ae9a00,protobuf,media,entre ancoras 0x140ae7e80 e 0x140ae9c70 (protobuf); vao de 14
+0x140ae9aa0,protobuf,media,entre ancoras 0x140ae7e80 e 0x140ae9c70 (protobuf); vao de 14
+0x140ae9bd0,protobuf,media,entre ancoras 0x140ae7e80 e 0x140ae9c70 (protobuf); vao de 14
+0x140ae9c50,protobuf,media,entre ancoras 0x140ae7e80 e 0x140ae9c70 (protobuf); vao de 14
+0x140ae9c70,protobuf,alta,cita 0x141164ae0 'Extension number $0 has already been used in '$1' by extension '$2'.'
+0x140aea720,protobuf,media,entre ancoras 0x140ae9c70 e 0x140aea850 (protobuf); vao de 1
+0x140aea850,protobuf,alta,cita 0x141164928 'Oneof must have at least one field.'
+0x140aeab40,protobuf,media,entre ancoras 0x140aea850 e 0x140aead70 (protobuf); vao de 2
+0x140aeacf0,protobuf,media,entre ancoras 0x140aea850 e 0x140aead70 (protobuf); vao de 2
+0x140aead70,protobuf,alta,cita 0x141163f80 '$0 message $1'
+0x140aeb920,protobuf,alta,cita 0x141163fcc '$0} '
+0x140aebc40,protobuf,alta,cita 0x141164020 '$0$1 = $2'
+0x140aebfc0,protobuf,alta,cita 0x141163fd8 '$0$1$2 $3 = $4'
+0x140aec870,protobuf,alta,cita 0x141163fcc '$0} '
+0x140aecee0,protobuf,media,entre ancoras 0x140aecb90 e 0x140aecf80 (protobuf); vao de 2
+0x140aecf40,protobuf,media,entre ancoras 0x140aecb90 e 0x140aecf80 (protobuf); vao de 2
+0x140aed210,protobuf,media,entre ancoras 0x140aecf80 e 0x140aed3e0 (protobuf); vao de 2
+0x140aef1a0,protobuf,media,entre ancoras 0x140aee650 e 0x140aef570 (protobuf); vao de 3
+0x140aef220,protobuf,media,entre ancoras 0x140aee650 e 0x140aef570 (protobuf); vao de 3
+0x140aef260,protobuf,media,entre ancoras 0x140aee650 e 0x140aef570 (protobuf); vao de 3
+0x140af0bb0,protobuf,media,entre ancoras 0x140aef570 e 0x140af1200 (protobuf); vao de 2
+0x140af0c20,protobuf,media,entre ancoras 0x140aef570 e 0x140af1200 (protobuf); vao de 2
+0x140af1200,protobuf,alta,cita 0x1411641b8 '.placeholder.proto'
+0x140af17e0,protobuf,media,entre ancoras 0x140af1200 e 0x140af26a0 (protobuf); vao de 4
+0x140af1870,protobuf,media,entre ancoras 0x140af1200 e 0x140af26a0 (protobuf); vao de 4
+0x140af18f0,protobuf,media,entre ancoras 0x140af1200 e 0x140af26a0 (protobuf); vao de 4
+0x140af1fe0,protobuf,media,entre ancoras 0x140af1200 e 0x140af26a0 (protobuf); vao de 4
+0x140af3980,protobuf,media,entre ancoras 0x140af38e0 e 0x140af3d50 (protobuf); vao de 4
+0x140af3b90,protobuf,media,entre ancoras 0x140af38e0 e 0x140af3d50 (protobuf); vao de 4
+0x140af3c50,protobuf,media,entre ancoras 0x140af38e0 e 0x140af3d50 (protobuf); vao de 4
+0x140af42e0,protobuf,media,entre ancoras 0x140af3d50 e 0x140af4440 (protobuf); vao de 1
+0x140af4440,protobuf,alta,cita 0x141164be0 'Files that do not use optimize_for = LITE_RUNTIME cannot import files '
+0x140af4610,protobuf,media,entre ancoras 0x140af4440 e 0x140af4800 (protobuf); vao de 1
+0x140af4800,protobuf,alta,cita 0x141164c70 'Extension numbers cannot be greater than $0.'
+0x140af4b20,protobuf,media,entre ancoras 0x140af4800 e 0x140af4b90 (protobuf); vao de 1
+0x140af4b90,protobuf,alta,cita 0x141164ed0 'Files with optimize_for = LITE_RUNTIME cannot define services unless y'
+0x140af4c20,protobuf,alta,cita 0x141164318 'Missing name.'
+0x140af8bb0,protobuf,media,entre ancoras 0x140af8ba0 e 0x140af8f30 (protobuf); vao de 2
+0x140af8cf0,protobuf,media,entre ancoras 0x140af8ba0 e 0x140af8f30 (protobuf); vao de 2
+0x140aff460,protobuf,media,entre ancoras 0x140aff1d0 e 0x140aff480 (protobuf); vao de 1
+0x140b00c80,protobuf,media,entre ancoras 0x140b00210 e 0x140b013c0 (protobuf); vao de 6
+0x140b00df0,protobuf,media,entre ancoras 0x140b00210 e 0x140b013c0 (protobuf); vao de 6
+0x140b01bc0,protobuf,media,entre ancoras 0x140b013c0 e 0x140b036a0 (protobuf); vao de 8
+0x140b01e10,protobuf,media,entre ancoras 0x140b013c0 e 0x140b036a0 (protobuf); vao de 8
+0x140b04570,protobuf,media,entre ancoras 0x140b036a0 e 0x140b04aa0 (protobuf); vao de 8
+0x140b046f0,protobuf,media,entre ancoras 0x140b036a0 e 0x140b04aa0 (protobuf); vao de 8
+0x140b04c80,protobuf,media,entre ancoras 0x140b04c60 e 0x140b04e90 (protobuf); vao de 1
+0x140b04ea0,protobuf,media,entre ancoras 0x140b04e90 e 0x140b04f90 (protobuf); vao de 2
+0x140b04fa0,protobuf,media,entre ancoras 0x140b04f90 e 0x140b04fe0 (protobuf); vao de 2
+0x140b04fc0,protobuf,media,entre ancoras 0x140b04f90 e 0x140b04fe0 (protobuf); vao de 2
+0x140b0ae60,protobuf,media,entre ancoras 0x140b0adb0 e 0x140b0b0d0 (protobuf); vao de 10
+0x140b0aea0,protobuf,media,entre ancoras 0x140b0adb0 e 0x140b0b0d0 (protobuf); vao de 10
+0x140b0aee0,protobuf,media,entre ancoras 0x140b0adb0 e 0x140b0b0d0 (protobuf); vao de 10
+0x140b0af20,protobuf,media,entre ancoras 0x140b0adb0 e 0x140b0b0d0 (protobuf); vao de 10
+0x140b0af60,protobuf,media,entre ancoras 0x140b0adb0 e 0x140b0b0d0 (protobuf); vao de 10
+0x140b0afa0,protobuf,media,entre ancoras 0x140b0adb0 e 0x140b0b0d0 (protobuf); vao de 10
+0x140b0afe0,protobuf,media,entre ancoras 0x140b0adb0 e 0x140b0b0d0 (protobuf); vao de 10
+0x140b0b020,protobuf,media,entre ancoras 0x140b0adb0 e 0x140b0b0d0 (protobuf); vao de 10
+0x140b19290,protobuf,media,entre ancoras 0x140b180c0 e 0x140b193a0 (protobuf); vao de 8
+0x140b19310,protobuf,media,entre ancoras 0x140b180c0 e 0x140b193a0 (protobuf); vao de 8
+0x140b19340,protobuf,media,entre ancoras 0x140b180c0 e 0x140b193a0 (protobuf); vao de 8
+0x140b19380,protobuf,media,entre ancoras 0x140b180c0 e 0x140b193a0 (protobuf); vao de 8
+0x140b19b20,protobuf,media,entre ancoras 0x140b19a50 e 0x140b19df0 (protobuf); vao de 7
+0x140b19b70,protobuf,media,entre ancoras 0x140b19a50 e 0x140b19df0 (protobuf); vao de 7
+0x140b19c60,protobuf,media,entre ancoras 0x140b19a50 e 0x140b19df0 (protobuf); vao de 7
+0x140b19c70,protobuf,media,entre ancoras 0x140b19a50 e 0x140b19df0 (protobuf); vao de 7
+0x140b19df0,protobuf,alta,cita 0x141169ae8 ''/*' inside block comment. Block comments cannot be nested.'
+0x140b1a210,protobuf,media,entre ancoras 0x140b19df0 e 0x140b1a2d0 (protobuf); vao de 1
+0x140b1a2d0,protobuf,alta,cita 0x1411699c8 ''0x' must be followed by hex digits.'
+0x140b1a8e0,protobuf,alta,cita 0x1411698f0 'Expected hex digits for escape sequence.'
+0x140b1b070,protobuf,media,entre ancoras 0x140b1a8e0 e 0x140b1b1a0 (protobuf); vao de 2
+0x140b1b1a0,protobuf,alta,cita 0x141169b68 'Invalid control characters encountered in text.'
+0x140b1b6a0,protobuf,media,entre ancoras 0x140b1b1a0 e 0x140b1b730 (protobuf); vao de 1
+0x140b1f030,protobuf,media,entre ancoras 0x140b1edd0 e 0x140b1fb40 (protobuf); vao de 13
+0x140b1f770,protobuf,media,entre ancoras 0x140b1edd0 e 0x140b1fb40 (protobuf); vao de 13
+0x140b1fa00,protobuf,media,entre ancoras 0x140b1edd0 e 0x140b1fb40 (protobuf); vao de 13
+0x140b20a60,protobuf,media,entre ancoras 0x140b20810 e 0x140b20c60 (protobuf); vao de 3
+0x140b20b90,protobuf,media,entre ancoras 0x140b20810 e 0x140b20c60 (protobuf); vao de 3
+0x140b21110,protobuf,media,entre ancoras 0x140b20c60 e 0x140b212e0 (protobuf); vao de 5
+0x140b21240,protobuf,media,entre ancoras 0x140b20c60 e 0x140b212e0 (protobuf); vao de 5
+0x140b212c0,protobuf,media,entre ancoras 0x140b20c60 e 0x140b212e0 (protobuf); vao de 5
+0x140b212d0,protobuf,media,entre ancoras 0x140b20c60 e 0x140b212e0 (protobuf); vao de 5
+0x140b21e80,bnl::checkout (Blizzard),alta,cita 0x14116a770 'PROD_CHECKOUT_URL'
+0x140b27f20,bnl::checkout (Blizzard),alta,cita 0x14116b080 'https://checkout-qa-cn.commerce.blzdev.cn/shop/blizzard-checkout/NavBa'
+0x140b28090,bnl::checkout (Blizzard),alta,cita 0x14116aee0 'https://checkout-qa-eu.commerce.blz.dev/shop/blizzard-checkout/NavBar'
+0x140b28200,bnl::checkout (Blizzard),alta,cita 0x14116afb0 'https://checkout-qa-kr.commerce.blz.dev/shop/blizzard-checkout/NavBar'
+0x140b28370,bnl::checkout (Blizzard),media,entre ancoras 0x140b28200 e 0x140b28630 (bnl::checkout (Blizzard)); vao de 3
+0x140b28490,bnl::checkout (Blizzard),media,entre ancoras 0x140b28200 e 0x140b28630 (bnl::checkout (Blizzard)); vao de 3
+0x140b285b0,bnl::checkout (Blizzard),media,entre ancoras 0x140b28200 e 0x140b28630 (bnl::checkout (Blizzard)); vao de 3
+0x140b28630,bnl::checkout (Blizzard),alta,cita 0x14116b150 'https://checkout-us.integration.blizzard.com/shop/blizzard-checkout/Na'
+0x140b287b0,bnl::checkout (Blizzard),alta,cita 0x14116b3e8 'https://us.checkout.battle.net/shop/blizzard-checkout/NavBar'
+0x140b28900,bnl::checkout (Blizzard),alta,cita 0x14116ae10 'https://checkout-qa-us.commerce.blz.dev/shop/blizzard-checkout/NavBar'
+0x140b28a70,bnl::checkout (Blizzard),media,entre ancoras 0x140b28900 e 0x140b28ae0 (bnl::checkout (Blizzard)); vao de 2
+0x140b28ab0,bnl::checkout (Blizzard),media,entre ancoras 0x140b28900 e 0x140b28ae0 (bnl::checkout (Blizzard)); vao de 2
+0x140b28ae0,bnl::checkout (Blizzard),alta,cita 0x14116b080 'https://checkout-qa-cn.commerce.blzdev.cn/shop/blizzard-checkout/NavBa'
+0x140b31480,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b40070,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b40f00,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b41610,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b41840,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b41f70,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b42400,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b42720,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b42950,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b42b10,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b42cd0,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b43030,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b434a0,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b438b0,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b43d40,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b440f0,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b44510,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b44850,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b44a80,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b45820,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b45fe0,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b460b0,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b46180,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b46940,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b46d10,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b47320,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b47ad0,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b47ba0,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b47c70,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b47f50,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b48500,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b48770,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b48b80,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b49070,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b49660,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b49a70,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b49f40,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b4a1b0,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b4a6f0,bnl::checkout (Blizzard),media,entre ancoras 0x140b4a1b0 e 0x140b4a730 (bnl::checkout (Blizzard)); vao de 2
+0x140b4a710,bnl::checkout (Blizzard),media,entre ancoras 0x140b4a1b0 e 0x140b4a730 (bnl::checkout (Blizzard)); vao de 2
+0x140b4a730,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b4aa10,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b4ad10,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b4b010,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b4b2c0,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b4b650,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b4b810,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b4bb60,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b4bdf0,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b4bfb0,bnl::checkout (Blizzard),alta,cita 0x14104aa10 'BNL_Browser'
+0x140b58070,bnl::checkout (Blizzard),alta,cita 0x14104aa20 'BNL_Scene'
+0x140b58120,bnl::checkout (Blizzard),alta,cita 0x14104aa20 'BNL_Scene'
+0x140b5b580,bnl::checkout (Blizzard),alta,cita 0x14104aa20 'BNL_Scene'
+0x140b72a00,bc (Blizzard),alta,cita 0x14116fe88 'process block for PID %d too large (%d bytes)'
+0x140b73380,bc (Blizzard),alta,cita 0x14116fb70 'shmem file not bound'
+0x140b7a1a0,CASC,media,entre ancoras 0x140b79de0 e 0x140b7a320 (CASC); vao de 10
+0x140b7a1f0,CASC,media,entre ancoras 0x140b79de0 e 0x140b7a320 (CASC); vao de 10
+0x140b7a240,CASC,media,entre ancoras 0x140b79de0 e 0x140b7a320 (CASC); vao de 10
+0x140b7a270,CASC,media,entre ancoras 0x140b79de0 e 0x140b7a320 (CASC); vao de 10
+0x140b7a2a0,CASC,media,entre ancoras 0x140b79de0 e 0x140b7a320 (CASC); vao de 10
+0x140b7a2b0,CASC,media,entre ancoras 0x140b79de0 e 0x140b7a320 (CASC); vao de 10
+0x140b7a2e0,CASC,media,entre ancoras 0x140b79de0 e 0x140b7a320 (CASC); vao de 10
+0x140b7a300,CASC,media,entre ancoras 0x140b79de0 e 0x140b7a320 (CASC); vao de 10
+0x140b7a320,CASC,alta,cita 0x141170230 'tact'
+0x140b7a3d0,CASC,alta,cita 0x141170230 'tact'
+0x140b7a700,CASC,alta,cita 0x141170230 'tact'
+0x140b7a8d0,CASC,alta,cita 0x141170230 'tact'
+0x140b7adb0,CASC,alta,cita 0x141170230 'tact'
+0x140b7b0d0,CASC,alta,cita 0x141170230 'tact'
+0x140b7b270,CASC,media,entre ancoras 0x140b7b0d0 e 0x140b7b320 (CASC); vao de 1
+0x140b7b320,CASC,alta,cita 0x141170230 'tact'
+0x140b7b420,CASC,alta,cita 0x141170230 'tact'
+0x140b7f910,CASC,alta,cita 0x141170230 'tact'
+0x140b81eb0,CASC,alta,cita 0x141170230 'tact'
+0x140b82240,CASC,alta,cita 0x141170230 'tact'
+0x140b82430,CASC,alta,cita 0x141170230 'tact'
+0x140b82680,CASC,media,entre ancoras 0x140b82430 e 0x140b829d0 (CASC); vao de 5
+0x140b82690,CASC,media,entre ancoras 0x140b82430 e 0x140b829d0 (CASC); vao de 5
+0x140b84620,CASC,media,entre ancoras 0x140b83e40 e 0x140b84660 (CASC); vao de 7
+0x140b856f0,CASC,media,entre ancoras 0x140b854a0 e 0x140b858e0 (CASC); vao de 3
+0x140b857f0,CASC,media,entre ancoras 0x140b854a0 e 0x140b858e0 (CASC); vao de 3
+0x140b858e0,CASC,alta,cita 0x141170230 'tact'
+0x140b86400,CASC,alta,cita 0x141170230 'tact'
+0x140b865e0,CASC,media,entre ancoras 0x140b86400 e 0x140b86640 (CASC); vao de 3
+0x140b865f0,CASC,media,entre ancoras 0x140b86400 e 0x140b86640 (CASC); vao de 3
+0x140b86600,CASC,media,entre ancoras 0x140b86400 e 0x140b86640 (CASC); vao de 3
+0x140b87d70,CASC,alta,cita 0x141170230 'tact'
+0x140b894c0,CASC,alta,cita 0x141170230 'tact'
+0x140b89700,CASC,media,entre ancoras 0x140b894c0 e 0x140b89910 (CASC); vao de 1
+0x140b89910,CASC,alta,cita 0x141170230 'tact'
+0x140b89c20,CASC,alta,cita 0x141170230 'tact'
+0x140b89f80,CASC,media,entre ancoras 0x140b89c20 e 0x140b8a590 (CASC); vao de 4
+0x140b8a130,CASC,media,entre ancoras 0x140b89c20 e 0x140b8a590 (CASC); vao de 4
+0x140b8a310,CASC,media,entre ancoras 0x140b89c20 e 0x140b8a590 (CASC); vao de 4
+0x140b8a530,CASC,media,entre ancoras 0x140b89c20 e 0x140b8a590 (CASC); vao de 4
+0x140b8a590,CASC,alta,cita 0x141170230 'tact'
+0x140b8c3c0,CASC,media,entre ancoras 0x140b8bf20 e 0x140b8c450 (CASC); vao de 6
+0x140b8c780,CASC,alta,cita 0x141170230 'tact'
+0x140b8cd70,CASC,media,entre ancoras 0x140b8c780 e 0x140b8cdb0 (CASC); vao de 1
+0x140b8ee20,CASC,alta,cita 0x141170230 'tact'
+0x140b8f020,CASC,media,entre ancoras 0x140b8ee20 e 0x140b8f110 (CASC); vao de 2
+0x140b8f040,CASC,media,entre ancoras 0x140b8ee20 e 0x140b8f110 (CASC); vao de 2
+0x140b8f110,CASC,alta,cita 0x141170230 'tact'
+0x140b8f240,CASC,media,entre ancoras 0x140b8f110 e 0x140b8f2c0 (CASC); vao de 2
+0x140b8f250,CASC,media,entre ancoras 0x140b8f110 e 0x140b8f2c0 (CASC); vao de 2
+0x140b8f640,CASC,alta,cita 0x141170230 'tact'
+0x140b8fa70,CASC,alta,cita 0x141170230 'tact'
+0x140b8fc50,CASC,media,entre ancoras 0x140b8fa70 e 0x140b90300 (CASC); vao de 16
+0x140b8fdb0,CASC,media,entre ancoras 0x140b8fa70 e 0x140b90300 (CASC); vao de 16
+0x140b8fe00,CASC,media,entre ancoras 0x140b8fa70 e 0x140b90300 (CASC); vao de 16
+0x140b8fe50,CASC,media,entre ancoras 0x140b8fa70 e 0x140b90300 (CASC); vao de 16
+0x140b8fe70,CASC,media,entre ancoras 0x140b8fa70 e 0x140b90300 (CASC); vao de 16
+0x140b8feb0,CASC,media,entre ancoras 0x140b8fa70 e 0x140b90300 (CASC); vao de 16
+0x140b8ff90,CASC,media,entre ancoras 0x140b8fa70 e 0x140b90300 (CASC); vao de 16
+0x140b90050,CASC,media,entre ancoras 0x140b8fa70 e 0x140b90300 (CASC); vao de 16
+0x140b90060,CASC,media,entre ancoras 0x140b8fa70 e 0x140b90300 (CASC); vao de 16
+0x140b90130,CASC,media,entre ancoras 0x140b8fa70 e 0x140b90300 (CASC); vao de 16
+0x140b90180,CASC,media,entre ancoras 0x140b8fa70 e 0x140b90300 (CASC); vao de 16
+0x140b90240,CASC,media,entre ancoras 0x140b8fa70 e 0x140b90300 (CASC); vao de 16
+0x140b910e0,CASC,media,entre ancoras 0x140b90ec0 e 0x140b914a0 (CASC); vao de 8
+0x140b911e0,CASC,media,entre ancoras 0x140b90ec0 e 0x140b914a0 (CASC); vao de 8
+0x140b91260,CASC,media,entre ancoras 0x140b90ec0 e 0x140b914a0 (CASC); vao de 8
+0x140b912a0,CASC,media,entre ancoras 0x140b90ec0 e 0x140b914a0 (CASC); vao de 8
+0x140b91340,CASC,media,entre ancoras 0x140b90ec0 e 0x140b914a0 (CASC); vao de 8
+0x140b913d0,CASC,media,entre ancoras 0x140b90ec0 e 0x140b914a0 (CASC); vao de 8
+0x140b913e0,CASC,media,entre ancoras 0x140b90ec0 e 0x140b914a0 (CASC); vao de 8
+0x140b914a0,CASC,alta,cita 0x141170230 'tact'
+0x140b916a0,CASC,media,entre ancoras 0x140b914a0 e 0x140b91f00 (CASC); vao de 14
+0x140b91740,CASC,media,entre ancoras 0x140b914a0 e 0x140b91f00 (CASC); vao de 14
+0x140b91900,CASC,media,entre ancoras 0x140b914a0 e 0x140b91f00 (CASC); vao de 14
+0x140b91990,CASC,media,entre ancoras 0x140b914a0 e 0x140b91f00 (CASC); vao de 14
+0x140b91b50,CASC,media,entre ancoras 0x140b914a0 e 0x140b91f00 (CASC); vao de 14
+0x140b91b60,CASC,media,entre ancoras 0x140b914a0 e 0x140b91f00 (CASC); vao de 14
+0x140b91c00,CASC,media,entre ancoras 0x140b914a0 e 0x140b91f00 (CASC); vao de 14
+0x140b91cc0,CASC,media,entre ancoras 0x140b914a0 e 0x140b91f00 (CASC); vao de 14
+0x140b91dc0,CASC,media,entre ancoras 0x140b914a0 e 0x140b91f00 (CASC); vao de 14
+0x140b921a0,CASC,alta,cita 0x141170230 'tact'
+0x140b922c0,CASC,media,entre ancoras 0x140b921a0 e 0x140b92390 (CASC); vao de 1
+0x140b92390,CASC,alta,cita 0x141170230 'tact'
+0x140b941b0,CASC,media,entre ancoras 0x140b94120 e 0x140b94230 (CASC); vao de 1
+0x140b94230,CASC,alta,cita 0x141170230 'tact'
+0x140b944c0,CASC,alta,cita 0x141170230 'tact'
+0x140b945a0,CASC,media,entre ancoras 0x140b944c0 e 0x140b94710 (CASC); vao de 2
+0x140b94710,CASC,alta,cita 0x141170230 'tact'
+0x140b94830,CASC,media,entre ancoras 0x140b94710 e 0x140b949f0 (CASC); vao de 2
+0x140b94910,CASC,media,entre ancoras 0x140b94710 e 0x140b949f0 (CASC); vao de 2
+0x140b949f0,CASC,alta,cita 0x141170230 'tact'
+0x140b94b60,CASC,media,entre ancoras 0x140b949f0 e 0x140b94c60 (CASC); vao de 2
+0x140b94c40,CASC,media,entre ancoras 0x140b949f0 e 0x140b94c60 (CASC); vao de 2
+0x140b94c60,CASC,alta,cita 0x141170230 'tact'
+0x140b94ed0,CASC,alta,cita 0x141170230 'tact'
+0x140b950a0,CASC,alta,cita 0x141170230 'tact'
+0x140b95140,CASC,alta,cita 0x141170230 'tact'
+0x140b961f0,CASC,media,entre ancoras 0x140b960e0 e 0x140b96460 (CASC); vao de 13
+0x140b96230,CASC,media,entre ancoras 0x140b960e0 e 0x140b96460 (CASC); vao de 13
+0x140b96280,CASC,media,entre ancoras 0x140b960e0 e 0x140b96460 (CASC); vao de 13
+0x140b962d0,CASC,media,entre ancoras 0x140b960e0 e 0x140b96460 (CASC); vao de 13
+0x140b96420,CASC,media,entre ancoras 0x140b960e0 e 0x140b96460 (CASC); vao de 13
+0x140b96fc0,CASC,media,entre ancoras 0x140b96f00 e 0x140b970e0 (CASC); vao de 4
+0x140b97030,CASC,media,entre ancoras 0x140b96f00 e 0x140b970e0 (CASC); vao de 4
+0x140b970d0,CASC,media,entre ancoras 0x140b96f00 e 0x140b970e0 (CASC); vao de 4
+0x140b97360,CASC,media,entre ancoras 0x140b970e0 e 0x140b97380 (CASC); vao de 3
+0x140b991d0,CASC,alta,cita 0x141170230 'tact'
+0x140b99510,CASC,alta,cita 0x141170230 'tact'
+0x140b999e0,CASC,media,entre ancoras 0x140b99510 e 0x140b99a60 (CASC); vao de 1
+0x140b99a60,CASC,alta,cita 0x141170230 'tact'
+0x140b99de0,CASC,media,entre ancoras 0x140b99a60 e 0x140b9a2a0 (CASC); vao de 9
+0x140b9a030,CASC,media,entre ancoras 0x140b99a60 e 0x140b9a2a0 (CASC); vao de 9
+0x140b9a120,CASC,media,entre ancoras 0x140b99a60 e 0x140b9a2a0 (CASC); vao de 9
+0x140b9a180,CASC,media,entre ancoras 0x140b99a60 e 0x140b9a2a0 (CASC); vao de 9
+0x140b9a1d0,CASC,media,entre ancoras 0x140b99a60 e 0x140b9a2a0 (CASC); vao de 9
+0x140b9a260,CASC,media,entre ancoras 0x140b99a60 e 0x140b9a2a0 (CASC); vao de 9
+0x140b9a390,CASC,alta,cita 0x141170230 'tact'
+0x140b9aac0,CASC,media,entre ancoras 0x140b9a8a0 e 0x140b9ae20 (CASC); vao de 7
+0x140b9ac20,CASC,media,entre ancoras 0x140b9a8a0 e 0x140b9ae20 (CASC); vao de 7
+0x140b9acd0,CASC,media,entre ancoras 0x140b9a8a0 e 0x140b9ae20 (CASC); vao de 7
+0x140b9adb0,CASC,media,entre ancoras 0x140b9a8a0 e 0x140b9ae20 (CASC); vao de 7
+0x140b9ade0,CASC,media,entre ancoras 0x140b9a8a0 e 0x140b9ae20 (CASC); vao de 7
+0x140b9ae20,CASC,alta,cita 0x141170230 'tact'
+0x140b9d9a0,CASC,media,entre ancoras 0x140b9d710 e 0x140b9d9b0 (CASC); vao de 5
+0x140b9dbe0,CASC,media,entre ancoras 0x140b9d9b0 e 0x140b9e0e0 (CASC); vao de 8
+0x140b9dff0,CASC,media,entre ancoras 0x140b9d9b0 e 0x140b9e0e0 (CASC); vao de 8
+0x140b9f7b0,CASC,alta,cita 0x141170230 'tact'
+0x140b9f890,CASC,alta,cita 0x141170230 'tact'
+0x140ba0c70,CASC,alta,cita 0x141170230 'tact'
+0x140ba0e00,CASC,media,entre ancoras 0x140ba0c70 e 0x140ba0f40 (CASC); vao de 2
+0x140ba0f40,CASC,alta,cita 0x141170230 'tact'
+0x140ba10d0,CASC,alta,cita 0x141170230 'tact'
+0x140ba1220,CASC,alta,cita 0x141170230 'tact'
+0x140ba13f0,CASC,media,entre ancoras 0x140ba1220 e 0x140ba14e0 (CASC); vao de 1
+0x140ba14e0,CASC,alta,cita 0x141170230 'tact'
+0x140ba1640,CASC,alta,cita 0x141170230 'tact'
+0x140ba1770,CASC,alta,cita 0x141170230 'tact'
+0x140ba19b0,CASC,alta,cita 0x141170230 'tact'
+0x140ba1bd0,CASC,alta,cita 0x141170230 'tact'
+0x140ba2140,CASC,media,entre ancoras 0x140ba1de0 e 0x140ba21a0 (CASC); vao de 3
+0x140ba3920,CASC,media,entre ancoras 0x140ba37f0 e 0x140ba3e80 (CASC); vao de 9
+0x140ba3960,CASC,media,entre ancoras 0x140ba37f0 e 0x140ba3e80 (CASC); vao de 9
+0x140ba3d40,CASC,media,entre ancoras 0x140ba37f0 e 0x140ba3e80 (CASC); vao de 9
+0x140ba46d0,CASC,media,entre ancoras 0x140ba4430 e 0x140ba4c60 (CASC); vao de 7
+0x140ba49a0,CASC,media,entre ancoras 0x140ba4430 e 0x140ba4c60 (CASC); vao de 7
+0x140ba5d20,CASC,alta,cita 0x141170230 'tact'
+0x140ba6120,CASC,alta,cita 0x141170230 'tact'
+0x140ba62f0,CASC,alta,cita 0x141170230 'tact'
+0x140ba6570,CASC,media,entre ancoras 0x140ba62f0 e 0x140ba69b0 (CASC); vao de 5
+0x140ba6680,CASC,media,entre ancoras 0x140ba62f0 e 0x140ba69b0 (CASC); vao de 5
+0x140ba6820,CASC,media,entre ancoras 0x140ba62f0 e 0x140ba69b0 (CASC); vao de 5
+0x140ba6920,CASC,media,entre ancoras 0x140ba62f0 e 0x140ba69b0 (CASC); vao de 5
+0x140ba69b0,CASC,alta,cita 0x141170230 'tact'
+0x140ba6b80,CASC,media,entre ancoras 0x140ba69b0 e 0x140ba7260 (CASC); vao de 8
+0x140ba6c90,CASC,media,entre ancoras 0x140ba69b0 e 0x140ba7260 (CASC); vao de 8
+0x140ba6dc0,CASC,media,entre ancoras 0x140ba69b0 e 0x140ba7260 (CASC); vao de 8
+0x140ba6e00,CASC,media,entre ancoras 0x140ba69b0 e 0x140ba7260 (CASC); vao de 8
+0x140ba6f40,CASC,media,entre ancoras 0x140ba69b0 e 0x140ba7260 (CASC); vao de 8
+0x140ba7260,CASC,alta,cita 0x141170230 'tact'
+0x140ba7570,CASC,media,entre ancoras 0x140ba7260 e 0x140ba76d0 (CASC); vao de 5
+0x140ba76d0,CASC,alta,cita 0x141170230 'tact'
+0x140ba7840,CASC,alta,cita 0x141170230 'tact'
+0x140ba7990,CASC,alta,cita 0x141170230 'tact'
+0x140ba7ab0,CASC,alta,cita 0x141170230 'tact'
+0x140ba7ca0,CASC,alta,cita 0x141170230 'tact'
+0x140ba7e80,CASC,alta,cita 0x141170230 'tact'
+0x140ba7fb0,CASC,alta,cita 0x141170230 'tact'
+0x140ba80b0,CASC,media,entre ancoras 0x140ba7fb0 e 0x140ba80d0 (CASC); vao de 1
+0x140ba80d0,CASC,alta,cita 0x141170230 'tact'
+0x140ba8380,CASC,alta,cita 0x141170230 'tact'
+0x140ba8460,CASC,alta,cita 0x141170230 'tact'
+0x140ba8560,CASC,media,entre ancoras 0x140ba8460 e 0x140ba86f0 (CASC); vao de 2
+0x140ba8590,CASC,media,entre ancoras 0x140ba8460 e 0x140ba86f0 (CASC); vao de 2
+0x140ba86f0,CASC,alta,cita 0x141170230 'tact'
+0x140ba8890,CASC,alta,cita 0x141170230 'tact'
+0x140ba8a90,CASC,alta,cita 0x141170230 'tact'
+0x140ba8c30,CASC,media,entre ancoras 0x140ba8a90 e 0x140ba9650 (CASC); vao de 8
+0x140ba8ce0,CASC,media,entre ancoras 0x140ba8a90 e 0x140ba9650 (CASC); vao de 8
+0x140ba8fc0,CASC,media,entre ancoras 0x140ba8a90 e 0x140ba9650 (CASC); vao de 8
+0x140ba92a0,CASC,media,entre ancoras 0x140ba8a90 e 0x140ba9650 (CASC); vao de 8
+0x140ba92b0,CASC,media,entre ancoras 0x140ba8a90 e 0x140ba9650 (CASC); vao de 8
+0x140ba9330,CASC,media,entre ancoras 0x140ba8a90 e 0x140ba9650 (CASC); vao de 8
+0x140ba9640,CASC,media,entre ancoras 0x140ba8a90 e 0x140ba9650 (CASC); vao de 8
+0x140ba9650,CASC,alta,cita 0x141170230 'tact'
+0x140ba98b0,CASC,media,entre ancoras 0x140ba9650 e 0x140ba9c00 (CASC); vao de 12
+0x140ba9940,CASC,media,entre ancoras 0x140ba9650 e 0x140ba9c00 (CASC); vao de 12
+0x140ba9990,CASC,media,entre ancoras 0x140ba9650 e 0x140ba9c00 (CASC); vao de 12
+0x140baa020,CASC,media,entre ancoras 0x140ba9c00 e 0x140baa130 (CASC); vao de 4
+0x140baa110,CASC,media,entre ancoras 0x140ba9c00 e 0x140baa130 (CASC); vao de 4
+0x140baa120,CASC,media,entre ancoras 0x140ba9c00 e 0x140baa130 (CASC); vao de 4
+0x140babcb0,CASC,alta,cita 0x141170230 'tact'
+0x140babd90,CASC,alta,cita 0x141170230 'tact'
+0x140babf00,CASC,media,entre ancoras 0x140babd90 e 0x140babfa0 (CASC); vao de 1
+0x140bac240,CASC,media,entre ancoras 0x140bac010 e 0x140bac2b0 (CASC); vao de 2
+0x140bac2b0,CASC,alta,cita 0x141170230 'tact'
+0x140bac4b0,CASC,media,entre ancoras 0x140bac2b0 e 0x140bac560 (CASC); vao de 1
+0x140bac560,CASC,alta,cita 0x141170230 'tact'
+0x140baca40,CASC,alta,cita 0x141170230 'tact'
+0x140bb18a0,CASC,media,entre ancoras 0x140bb1750 e 0x140bb19f0 (CASC); vao de 3
+0x140bb2760,CASC,alta,cita 0x141170230 'tact'
+0x140bb3650,CASC,media,entre ancoras 0x140bb3010 e 0x140bb3660 (CASC); vao de 1
+0x140bb4db0,CASC,media,entre ancoras 0x140bb49f0 e 0x140bb50d0 (CASC); vao de 7
+0x140bb4de0,CASC,media,entre ancoras 0x140bb49f0 e 0x140bb50d0 (CASC); vao de 7
+0x140bb50d0,CASC,alta,cita 0x141170230 'tact'
+0x140bb5a50,CASC,media,entre ancoras 0x140bb5880 e 0x140bb5b80 (CASC); vao de 1
+0x140bb5b80,CASC,alta,cita 0x141170230 'tact'
+0x140bb5c80,CASC,alta,cita 0x141170230 'tact'
+0x140bb9ea0,CASC,alta,cita 0x141170230 'tact'
+0x140bba060,CASC,media,entre ancoras 0x140bb9ea0 e 0x140bba230 (CASC); vao de 3
+0x140bba230,CASC,alta,cita 0x141170230 'tact'
+0x140bba420,CASC,media,entre ancoras 0x140bba230 e 0x140bba720 (CASC); vao de 10
+0x140bba6d0,CASC,media,entre ancoras 0x140bba230 e 0x140bba720 (CASC); vao de 10
+0x140bba6f0,CASC,media,entre ancoras 0x140bba230 e 0x140bba720 (CASC); vao de 10
+0x140bba700,CASC,media,entre ancoras 0x140bba230 e 0x140bba720 (CASC); vao de 10
+0x140bba930,CASC,media,entre ancoras 0x140bba720 e 0x140bba980 (CASC); vao de 3
+0x140bbd200,CASC,media,entre ancoras 0x140bbcd50 e 0x140bbd820 (CASC); vao de 15
+0x140bbd2a0,CASC,media,entre ancoras 0x140bbcd50 e 0x140bbd820 (CASC); vao de 15
+0x140bbd360,CASC,media,entre ancoras 0x140bbcd50 e 0x140bbd820 (CASC); vao de 15
+0x140bbd700,CASC,media,entre ancoras 0x140bbcd50 e 0x140bbd820 (CASC); vao de 15
+0x140bc1200,CASC,alta,cita 0x141170230 'tact'
+0x140bc1640,CASC,alta,cita 0x141170230 'tact'
+0x140bc18d0,CASC,alta,cita 0x141170230 'tact'
+0x140bc1a00,CASC,alta,cita 0x141170230 'tact'
+0x140bc1b80,CASC,media,entre ancoras 0x140bc1a00 e 0x140bc1f70 (CASC); vao de 3
+0x140bc2180,CASC,media,entre ancoras 0x140bc1f70 e 0x140bc21b0 (CASC); vao de 1
+0x140bc2350,CASC,media,entre ancoras 0x140bc21b0 e 0x140bc28a0 (CASC); vao de 13
+0x140bc24a0,CASC,media,entre ancoras 0x140bc21b0 e 0x140bc28a0 (CASC); vao de 13
+0x140bc2590,CASC,media,entre ancoras 0x140bc21b0 e 0x140bc28a0 (CASC); vao de 13
+0x140bc25d0,CASC,media,entre ancoras 0x140bc21b0 e 0x140bc28a0 (CASC); vao de 13
+0x140bc2600,CASC,media,entre ancoras 0x140bc21b0 e 0x140bc28a0 (CASC); vao de 13
+0x140bc26b0,CASC,media,entre ancoras 0x140bc21b0 e 0x140bc28a0 (CASC); vao de 13
+0x140bc2770,CASC,media,entre ancoras 0x140bc21b0 e 0x140bc28a0 (CASC); vao de 13
+0x140bc28a0,CASC,alta,cita 0x141170230 'tact'
+0x140bc29b0,CASC,alta,cita 0x141170230 'tact'
+0x140bc2b80,CASC,media,entre ancoras 0x140bc29b0 e 0x140bc3100 (CASC); vao de 8
+0x140bc2e00,CASC,media,entre ancoras 0x140bc29b0 e 0x140bc3100 (CASC); vao de 8
+0x140bc2f00,CASC,media,entre ancoras 0x140bc29b0 e 0x140bc3100 (CASC); vao de 8
+0x140bc3100,CASC,alta,cita 0x141170230 'tact'
+0x140bc33d0,CASC,media,entre ancoras 0x140bc3100 e 0x140bc3510 (CASC); vao de 6
+0x140bc3a10,CASC,media,entre ancoras 0x140bc3510 e 0x140bc3b10 (CASC); vao de 2
+0x140bc3b10,CASC,alta,cita 0x141170230 'tact'
+0x140bc5780,CASC,media,entre ancoras 0x140bc55d0 e 0x140bc57f0 (CASC); vao de 5
+0x140bc70a0,CASC,alta,cita 0x141170230 'tact'
+0x140bc7110,CASC,alta,cita 0x141170230 'tact'
+0x140bc7200,CASC,media,entre ancoras 0x140bc7110 e 0x140bc72c0 (CASC); vao de 2
+0x140bc72c0,CASC,alta,cita 0x141170230 'tact'
+0x140bc7720,CASC,media,entre ancoras 0x140bc76e0 e 0x140bc7730 (CASC); vao de 1
+0x140bc78d0,CASC,alta,cita 0x141170230 'tact'
+0x140bc7950,CASC,media,entre ancoras 0x140bc78d0 e 0x140bc7a60 (CASC); vao de 6
+0x140bc7980,CASC,media,entre ancoras 0x140bc78d0 e 0x140bc7a60 (CASC); vao de 6
+0x140bc79c0,CASC,media,entre ancoras 0x140bc78d0 e 0x140bc7a60 (CASC); vao de 6
+0x140bc7a20,CASC,media,entre ancoras 0x140bc78d0 e 0x140bc7a60 (CASC); vao de 6
+0x140bc7a40,CASC,media,entre ancoras 0x140bc78d0 e 0x140bc7a60 (CASC); vao de 6
+0x140bc7a60,CASC,alta,cita 0x141170230 'tact'
+0x140bc7ba0,CASC,media,entre ancoras 0x140bc7ae0 e 0x140bc7cb0 (CASC); vao de 3
+0x140bc7c00,CASC,media,entre ancoras 0x140bc7ae0 e 0x140bc7cb0 (CASC); vao de 3
+0x140bc8010,CASC,media,entre ancoras 0x140bc7e30 e 0x140bc8080 (CASC); vao de 1
+0x140bc8080,CASC,alta,cita 0x141170230 'tact'
+0x140bc8170,CASC,alta,cita 0x141170230 'tact'
+0x140bc8220,CASC,media,entre ancoras 0x140bc8170 e 0x140bc8240 (CASC); vao de 1
+0x140bc8240,CASC,alta,cita 0x141170230 'tact'
+0x140bc8750,CASC,media,entre ancoras 0x140bc8530 e 0x140bc8cf0 (CASC); vao de 14
+0x140bc8870,CASC,media,entre ancoras 0x140bc8530 e 0x140bc8cf0 (CASC); vao de 14
+0x140bc8910,CASC,media,entre ancoras 0x140bc8530 e 0x140bc8cf0 (CASC); vao de 14
+0x140bc8a30,CASC,media,entre ancoras 0x140bc8530 e 0x140bc8cf0 (CASC); vao de 14
+0x140bc8aa0,CASC,media,entre ancoras 0x140bc8530 e 0x140bc8cf0 (CASC); vao de 14
+0x140bc9760,CASC,media,entre ancoras 0x140bc9470 e 0x140bc9930 (CASC); vao de 10
+0x140bc9830,CASC,media,entre ancoras 0x140bc9470 e 0x140bc9930 (CASC); vao de 10
+0x140bc9850,CASC,media,entre ancoras 0x140bc9470 e 0x140bc9930 (CASC); vao de 10
+0x140bc9930,CASC,alta,cita 0x141170230 'tact'
+0x140bc9e00,CASC,media,entre ancoras 0x140bc9a70 e 0x140bc9f10 (CASC); vao de 8
+0x140bc9e20,CASC,media,entre ancoras 0x140bc9a70 e 0x140bc9f10 (CASC); vao de 8
+0x140bc9e50,CASC,media,entre ancoras 0x140bc9a70 e 0x140bc9f10 (CASC); vao de 8
+0x140bc9e60,CASC,media,entre ancoras 0x140bc9a70 e 0x140bc9f10 (CASC); vao de 8
+0x140bc9e90,CASC,media,entre ancoras 0x140bc9a70 e 0x140bc9f10 (CASC); vao de 8
+0x140bc9eb0,CASC,media,entre ancoras 0x140bc9a70 e 0x140bc9f10 (CASC); vao de 8
+0x140bc9ee0,CASC,media,entre ancoras 0x140bc9a70 e 0x140bc9f10 (CASC); vao de 8
+0x140bc9f10,CASC,alta,cita 0x141170230 'tact'
+0x140bca190,CASC,media,entre ancoras 0x140bca020 e 0x140bca250 (CASC); vao de 1
+0x140bca370,CASC,alta,cita 0x141170230 'tact'
+0x140bca580,CASC,alta,cita 0x141170230 'tact'
+0x140bca640,CASC,alta,cita 0x141170230 'tact'
+0x140bca7e0,CASC,alta,cita 0x141170230 'tact'
+0x140bca9c0,CASC,media,entre ancoras 0x140bca7e0 e 0x140bcae10 (CASC); vao de 8
+0x140bcaa50,CASC,media,entre ancoras 0x140bca7e0 e 0x140bcae10 (CASC); vao de 8
+0x140bcabb0,CASC,media,entre ancoras 0x140bca7e0 e 0x140bcae10 (CASC); vao de 8
+0x140bcac90,CASC,media,entre ancoras 0x140bca7e0 e 0x140bcae10 (CASC); vao de 8
+0x140bcad30,CASC,media,entre ancoras 0x140bca7e0 e 0x140bcae10 (CASC); vao de 8
+0x140bcae00,CASC,media,entre ancoras 0x140bca7e0 e 0x140bcae10 (CASC); vao de 8
+0x140bcae10,CASC,alta,cita 0x141170230 'tact'
+0x140bcafe0,CASC,media,entre ancoras 0x140bcae10 e 0x140bcb450 (CASC); vao de 3
+0x140bcb000,CASC,media,entre ancoras 0x140bcae10 e 0x140bcb450 (CASC); vao de 3
+0x140bcb1a0,CASC,media,entre ancoras 0x140bcae10 e 0x140bcb450 (CASC); vao de 3
+0x140bcb450,CASC,alta,cita 0x141170230 'tact'
+0x140bcb600,CASC,alta,cita 0x141170230 'tact'
+0x140bcb6e0,CASC,media,entre ancoras 0x140bcb600 e 0x140bcb790 (CASC); vao de 1
+0x140bcb790,CASC,alta,cita 0x141170230 'tact'
+0x140bcbce0,CASC,media,entre ancoras 0x140bcb880 e 0x140bcbdd0 (CASC); vao de 11
+0x140bcf690,CASC,alta,cita 0x141170230 'tact'
+0x140bcf8b0,CASC,media,entre ancoras 0x140bcf690 e 0x140bcfbc0 (CASC); vao de 2
+0x140bcf940,CASC,media,entre ancoras 0x140bcf690 e 0x140bcfbc0 (CASC); vao de 2
+0x140bd0aa0,CASC,media,entre ancoras 0x140bcfbc0 e 0x140bd1000 (CASC); vao de 16
+0x140bd0ab0,CASC,media,entre ancoras 0x140bcfbc0 e 0x140bd1000 (CASC); vao de 16
+0x140bd0ae0,CASC,media,entre ancoras 0x140bcfbc0 e 0x140bd1000 (CASC); vao de 16
+0x140bd0b10,CASC,media,entre ancoras 0x140bcfbc0 e 0x140bd1000 (CASC); vao de 16
+0x140bd0b80,CASC,media,entre ancoras 0x140bcfbc0 e 0x140bd1000 (CASC); vao de 16
+0x140bd0c80,CASC,media,entre ancoras 0x140bcfbc0 e 0x140bd1000 (CASC); vao de 16
+0x140bd0d30,CASC,media,entre ancoras 0x140bcfbc0 e 0x140bd1000 (CASC); vao de 16
+0x140bd0d70,CASC,media,entre ancoras 0x140bcfbc0 e 0x140bd1000 (CASC); vao de 16
+0x140bd0db0,CASC,media,entre ancoras 0x140bcfbc0 e 0x140bd1000 (CASC); vao de 16
+0x140bd1000,CASC,alta,cita 0x141170230 'tact'
+0x140bd1200,CASC,alta,cita 0x141170230 'tact'
+0x140bd1810,CASC,media,entre ancoras 0x140bd1200 e 0x140bd2210 (CASC); vao de 10
+0x140bd1990,CASC,media,entre ancoras 0x140bd1200 e 0x140bd2210 (CASC); vao de 10
+0x140bd1c40,CASC,media,entre ancoras 0x140bd1200 e 0x140bd2210 (CASC); vao de 10
+0x140bd1d50,CASC,media,entre ancoras 0x140bd1200 e 0x140bd2210 (CASC); vao de 10
+0x140bd1e20,CASC,media,entre ancoras 0x140bd1200 e 0x140bd2210 (CASC); vao de 10
+0x140bd2110,CASC,media,entre ancoras 0x140bd1200 e 0x140bd2210 (CASC); vao de 10
+0x140bd2210,CASC,alta,cita 0x141170230 'tact'
+0x140bd22f0,CASC,media,entre ancoras 0x140bd2210 e 0x140bd2480 (CASC); vao de 4
+0x140bd2380,CASC,media,entre ancoras 0x140bd2210 e 0x140bd2480 (CASC); vao de 4
+0x140bd2450,CASC,media,entre ancoras 0x140bd2210 e 0x140bd2480 (CASC); vao de 4
+0x140bd2470,CASC,media,entre ancoras 0x140bd2210 e 0x140bd2480 (CASC); vao de 4
+0x140bd2480,CASC,alta,cita 0x141170230 'tact'
+0x140bd2510,CASC,alta,cita 0x141170230 'tact'
+0x140bd2630,CASC,media,entre ancoras 0x140bd2510 e 0x140bd26c0 (CASC); vao de 1
+0x140bd26c0,CASC,alta,cita 0x141170230 'tact'
+0x140bd35a0,CASC,alta,cita 0x141170230 'tact'
+0x140bd3690,CASC,media,entre ancoras 0x140bd35a0 e 0x140bd36f0 (CASC); vao de 2
+0x140bd3ce0,CASC,media,entre ancoras 0x140bd36f0 e 0x140bd3da0 (CASC); vao de 1
+0x140bd41c0,CASC,alta,cita 0x141170230 'tact'
+0x140bd4270,CASC,media,entre ancoras 0x140bd41c0 e 0x140bd5270 (CASC); vao de 5
+0x140bd42a0,CASC,media,entre ancoras 0x140bd41c0 e 0x140bd5270 (CASC); vao de 5
+0x140bd43c0,CASC,media,entre ancoras 0x140bd41c0 e 0x140bd5270 (CASC); vao de 5
+0x140bd4470,CASC,media,entre ancoras 0x140bd41c0 e 0x140bd5270 (CASC); vao de 5
+0x140bd4f30,CASC,media,entre ancoras 0x140bd41c0 e 0x140bd5270 (CASC); vao de 5
+0x140bd6490,CASC,alta,cita 0x141170230 'tact'
+0x140bd6640,CASC,media,entre ancoras 0x140bd6490 e 0x140bd6710 (CASC); vao de 4
+0x140bd66a0,CASC,media,entre ancoras 0x140bd6490 e 0x140bd6710 (CASC); vao de 4
+0x140bd6ae0,CASC,media,entre ancoras 0x140bd6710 e 0x140bd6bf0 (CASC); vao de 3
+0x140bd6bb0,CASC,media,entre ancoras 0x140bd6710 e 0x140bd6bf0 (CASC); vao de 3
+0x140bd6bf0,CASC,alta,cita 0x141170230 'tact'
+0x140bd8a80,CASC,media,entre ancoras 0x140bd87e0 e 0x140bd8cd0 (CASC); vao de 3
+0x140bd8b80,CASC,media,entre ancoras 0x140bd87e0 e 0x140bd8cd0 (CASC); vao de 3
+0x140bd8fd0,CASC,media,entre ancoras 0x140bd8cd0 e 0x140bd93c0 (CASC); vao de 4
+0x140bd93c0,CASC,alta,cita 0x141170230 'tact'
+0x140bd94f0,CASC,alta,cita 0x141170230 'tact'
+0x140bd95d0,CASC,alta,cita 0x141170230 'tact'
+0x140bd9710,CASC,alta,cita 0x141170230 'tact'
+0x140bd9a20,CASC,media,entre ancoras 0x140bd9710 e 0x140bd9e00 (CASC); vao de 14
+0x140bd9d50,CASC,media,entre ancoras 0x140bd9710 e 0x140bd9e00 (CASC); vao de 14
+0x140bd9e00,CASC,alta,cita 0x141170230 'tact'
+0x140bd9fc0,CASC,alta,cita 0x141170230 'tact'
+0x140bda5e0,CASC,media,entre ancoras 0x140bda200 e 0x140bda7c0 (CASC); vao de 6
+0x140bdaa50,CASC,media,entre ancoras 0x140bda7c0 e 0x140bdad40 (CASC); vao de 11
+0x140bdad40,CASC,alta,cita 0x141170230 'tact'
+0x140bdafa0,CASC,media,entre ancoras 0x140bdad40 e 0x140bdb030 (CASC); vao de 1
+0x140bdb030,CASC,alta,cita 0x141170230 'tact'
+0x140bdb1b0,CASC,alta,cita 0x141170230 'tact'
+0x140bdb2a0,CASC,alta,cita 0x141170230 'tact'
+0x140bdb590,CASC,media,entre ancoras 0x140bdb400 e 0x140bdb840 (CASC); vao de 3
+0x140bdba10,CASC,media,entre ancoras 0x140bdb840 e 0x140bdbe30 (CASC); vao de 11
+0x140bdbb00,CASC,media,entre ancoras 0x140bdb840 e 0x140bdbe30 (CASC); vao de 11
+0x140bdbb80,CASC,media,entre ancoras 0x140bdb840 e 0x140bdbe30 (CASC); vao de 11
+0x140bdbc40,CASC,media,entre ancoras 0x140bdb840 e 0x140bdbe30 (CASC); vao de 11
+0x140bdbf20,CASC,alta,cita 0x141170230 'tact'
+0x140bdc230,CASC,media,entre ancoras 0x140bdc0a0 e 0x140bdc300 (CASC); vao de 4
+0x140bdc280,CASC,media,entre ancoras 0x140bdc0a0 e 0x140bdc300 (CASC); vao de 4
+0x140bdc300,CASC,alta,cita 0x141170230 'tact'
+0x140bdc4a0,CASC,media,entre ancoras 0x140bdc300 e 0x140bdcb40 (CASC); vao de 9
+0x140bdc560,CASC,media,entre ancoras 0x140bdc300 e 0x140bdcb40 (CASC); vao de 9
+0x140bdc580,CASC,media,entre ancoras 0x140bdc300 e 0x140bdcb40 (CASC); vao de 9
+0x140bdcd80,CASC,media,entre ancoras 0x140bdcb40 e 0x140bdcdf0 (CASC); vao de 1
+0x140bde790,CASC,media,entre ancoras 0x140bde410 e 0x140bdef20 (CASC); vao de 13
+0x140bde960,CASC,media,entre ancoras 0x140bde410 e 0x140bdef20 (CASC); vao de 13
+0x140bdef20,CASC,alta,cita 0x141170230 'tact'
+0x140bdf5e0,CASC,alta,cita 0x141170230 'tact'
+0x140bdf9b0,CASC,alta,cita 0x141170230 'tact'
+0x140bdfb90,CASC,media,entre ancoras 0x140bdf9b0 e 0x140bdfeb0 (CASC); vao de 8
+0x140bdfbb0,CASC,media,entre ancoras 0x140bdf9b0 e 0x140bdfeb0 (CASC); vao de 8
+0x140bdfc80,CASC,media,entre ancoras 0x140bdf9b0 e 0x140bdfeb0 (CASC); vao de 8
+0x140be0840,CASC,media,entre ancoras 0x140be0500 e 0x140be09a0 (CASC); vao de 2
+0x140be3d80,CASC,media,entre ancoras 0x140be3af0 e 0x140be3f80 (CASC); vao de 3
+0x140be3d90,CASC,media,entre ancoras 0x140be3af0 e 0x140be3f80 (CASC); vao de 3
+0x140be4120,CASC,alta,cita 0x14117daf8 'casc'
+0x140be43f0,CASC,media,entre ancoras 0x140be41e0 e 0x140be48c0 (CASC); vao de 10
+0x140be44f0,CASC,media,entre ancoras 0x140be41e0 e 0x140be48c0 (CASC); vao de 10
+0x140be4550,CASC,media,entre ancoras 0x140be41e0 e 0x140be48c0 (CASC); vao de 10
+0x140be4590,CASC,media,entre ancoras 0x140be41e0 e 0x140be48c0 (CASC); vao de 10
+0x140be45e0,CASC,media,entre ancoras 0x140be41e0 e 0x140be48c0 (CASC); vao de 10
+0x140be46c0,CASC,media,entre ancoras 0x140be41e0 e 0x140be48c0 (CASC); vao de 10
+0x140be4760,CASC,media,entre ancoras 0x140be41e0 e 0x140be48c0 (CASC); vao de 10
+0x140be49d0,CASC,media,entre ancoras 0x140be48c0 e 0x140be4bc0 (CASC); vao de 1
+0x140be5250,CASC,alta,cita 0x14117daf8 'casc'
+0x140be5370,CASC,media,entre ancoras 0x140be5250 e 0x140be5560 (CASC); vao de 1
+0x140be5e20,CASC,media,entre ancoras 0x140be5a70 e 0x140be5e40 (CASC); vao de 3
+0x140be7c00,CASC,media,entre ancoras 0x140be79a0 e 0x140be7d60 (CASC); vao de 5
+0x140be7c10,CASC,media,entre ancoras 0x140be79a0 e 0x140be7d60 (CASC); vao de 5
+0x140be94b0,CASC,media,entre ancoras 0x140be8c80 e 0x140be9650 (CASC); vao de 10
+0x140be9530,CASC,media,entre ancoras 0x140be8c80 e 0x140be9650 (CASC); vao de 10
+0x140be9560,CASC,media,entre ancoras 0x140be8c80 e 0x140be9650 (CASC); vao de 10
+0x140be9630,CASC,media,entre ancoras 0x140be8c80 e 0x140be9650 (CASC); vao de 10
+0x140be9650,CASC,alta,cita 0x14117daf8 'casc'
+0x140be9740,CASC,alta,cita 0x14117daf8 'casc'
+0x140be9800,CASC,media,entre ancoras 0x140be9740 e 0x140be9890 (CASC); vao de 2
+0x140be9810,CASC,media,entre ancoras 0x140be9740 e 0x140be9890 (CASC); vao de 2
+0x140be9890,CASC,alta,cita 0x14117daf8 'casc'
+0x140be9960,CASC,media,entre ancoras 0x140be9890 e 0x140be9a40 (CASC); vao de 4
+0x140be99e0,CASC,media,entre ancoras 0x140be9890 e 0x140be9a40 (CASC); vao de 4
+0x140be9a20,CASC,media,entre ancoras 0x140be9890 e 0x140be9a40 (CASC); vao de 4
+0x140be9a30,CASC,media,entre ancoras 0x140be9890 e 0x140be9a40 (CASC); vao de 4
+0x140be9a40,CASC,alta,cita 0x14117e590 'casc.stats.'
+0x140bec940,CASC,alta,cita 0x14117daf8 'casc'
+0x140bec9d0,CASC,alta,cita 0x14117daf8 'casc'
+0x140beca60,CASC,media,entre ancoras 0x140bec9d0 e 0x140bed200 (CASC); vao de 15
+0x140beca70,CASC,media,entre ancoras 0x140bec9d0 e 0x140bed200 (CASC); vao de 15
+0x140becb40,CASC,media,entre ancoras 0x140bec9d0 e 0x140bed200 (CASC); vao de 15
+0x140beced0,CASC,media,entre ancoras 0x140bec9d0 e 0x140bed200 (CASC); vao de 15
+0x140becee0,CASC,media,entre ancoras 0x140bec9d0 e 0x140bed200 (CASC); vao de 15
+0x140becef0,CASC,media,entre ancoras 0x140bec9d0 e 0x140bed200 (CASC); vao de 15
+0x140bed080,CASC,media,entre ancoras 0x140bec9d0 e 0x140bed200 (CASC); vao de 15
+0x140bed1e0,CASC,media,entre ancoras 0x140bec9d0 e 0x140bed200 (CASC); vao de 15
+0x140bed430,CASC,alta,cita 0x14117daf8 'casc'
+0x140bed6d0,CASC,alta,cita 0x14117daf8 'casc'
+0x140bed7e0,CASC,media,entre ancoras 0x140bed6d0 e 0x140bed870 (CASC); vao de 3
+0x140bed810,CASC,media,entre ancoras 0x140bed6d0 e 0x140bed870 (CASC); vao de 3
+0x140bed870,CASC,alta,cita 0x14117daf8 'casc'
+0x140bf01c0,CASC,media,entre ancoras 0x140bf0060 e 0x140bf03a0 (CASC); vao de 4
+0x140bf02b0,CASC,media,entre ancoras 0x140bf0060 e 0x140bf03a0 (CASC); vao de 4
+0x140bf0d10,CASC,alta,cita 0x14117daf8 'casc'
+0x140bf0f20,CASC,media,entre ancoras 0x140bf0e10 e 0x140bf1010 (CASC); vao de 2
+0x140bf1010,CASC,alta,cita 0x14117daf8 'casc'
+0x140bf1190,CASC,media,entre ancoras 0x140bf1010 e 0x140bf1930 (CASC); vao de 7
+0x140bf1540,CASC,media,entre ancoras 0x140bf1010 e 0x140bf1930 (CASC); vao de 7
+0x140bf16f0,CASC,media,entre ancoras 0x140bf1010 e 0x140bf1930 (CASC); vao de 7
+0x140bf1790,CASC,media,entre ancoras 0x140bf1010 e 0x140bf1930 (CASC); vao de 7
+0x140bf1890,CASC,media,entre ancoras 0x140bf1010 e 0x140bf1930 (CASC); vao de 7
+0x140bf1930,CASC,alta,cita 0x14117daf8 'casc'
+0x140bf19f0,CASC,media,entre ancoras 0x140bf1930 e 0x140bf1af0 (CASC); vao de 1
+0x140bf1af0,CASC,alta,cita 0x14117daf8 'casc'
+0x140bf1bb0,CASC,alta,cita 0x14117daf8 'casc'
+0x140bf2140,CASC,media,entre ancoras 0x140bf1bb0 e 0x140bf28f0 (CASC); vao de 13
+0x140bf21c0,CASC,media,entre ancoras 0x140bf1bb0 e 0x140bf28f0 (CASC); vao de 13
+0x140bf2210,CASC,media,entre ancoras 0x140bf1bb0 e 0x140bf28f0 (CASC); vao de 13
+0x140bf2500,CASC,media,entre ancoras 0x140bf1bb0 e 0x140bf28f0 (CASC); vao de 13
+0x140bf25b0,CASC,media,entre ancoras 0x140bf1bb0 e 0x140bf28f0 (CASC); vao de 13
+0x140bf2680,CASC,media,entre ancoras 0x140bf1bb0 e 0x140bf28f0 (CASC); vao de 13
+0x140bf2770,CASC,media,entre ancoras 0x140bf1bb0 e 0x140bf28f0 (CASC); vao de 13
+0x140bf28f0,CASC,alta,cita 0x14117daf8 'casc'
+0x140bf2d00,CASC,media,entre ancoras 0x140bf28f0 e 0x140bf30a0 (CASC); vao de 7
+0x140bf2d20,CASC,media,entre ancoras 0x140bf28f0 e 0x140bf30a0 (CASC); vao de 7
+0x140bf2e40,CASC,media,entre ancoras 0x140bf28f0 e 0x140bf30a0 (CASC); vao de 7
+0x140bf2ef0,CASC,media,entre ancoras 0x140bf28f0 e 0x140bf30a0 (CASC); vao de 7
+0x140bf3090,CASC,media,entre ancoras 0x140bf28f0 e 0x140bf30a0 (CASC); vao de 7
+0x140bf32e0,CASC,media,entre ancoras 0x140bf30a0 e 0x140bf3350 (CASC); vao de 3
+0x140bf36b0,CASC,media,entre ancoras 0x140bf3350 e 0x140bf3870 (CASC); vao de 10
+0x140bf36e0,CASC,media,entre ancoras 0x140bf3350 e 0x140bf3870 (CASC); vao de 10
+0x140bf3810,CASC,media,entre ancoras 0x140bf3350 e 0x140bf3870 (CASC); vao de 10
+0x140bf3830,CASC,media,entre ancoras 0x140bf3350 e 0x140bf3870 (CASC); vao de 10
+0x140bf3b80,CASC,media,entre ancoras 0x140bf3870 e 0x140bf3ba0 (CASC); vao de 1
+0x140bf3ba0,CASC,alta,cita 0x14117daf8 'casc'
+0x140bf3cf0,CASC,media,entre ancoras 0x140bf3ba0 e 0x140bf3eb0 (CASC); vao de 2
+0x140bf3eb0,CASC,alta,cita 0x14117daf8 'casc'
+0x140bf4360,CASC,media,entre ancoras 0x140bf4050 e 0x140bf47a0 (CASC); vao de 12
+0x140bf4440,CASC,media,entre ancoras 0x140bf4050 e 0x140bf47a0 (CASC); vao de 12
+0x140bf4530,CASC,media,entre ancoras 0x140bf4050 e 0x140bf47a0 (CASC); vao de 12
+0x140bf45e0,CASC,media,entre ancoras 0x140bf4050 e 0x140bf47a0 (CASC); vao de 12
+0x140bf4660,CASC,media,entre ancoras 0x140bf4050 e 0x140bf47a0 (CASC); vao de 12
+0x140bf4750,CASC,media,entre ancoras 0x140bf4050 e 0x140bf47a0 (CASC); vao de 12
+0x140bf48b0,CASC,media,entre ancoras 0x140bf47a0 e 0x140bf48c0 (CASC); vao de 1
+0x140bf4ad0,CASC,alta,cita 0x14117daf8 'casc'
+0x140bf4bd0,CASC,media,entre ancoras 0x140bf4ad0 e 0x140bf4ce0 (CASC); vao de 7
+0x140bf4bf0,CASC,media,entre ancoras 0x140bf4ad0 e 0x140bf4ce0 (CASC); vao de 7
+0x140bf4c50,CASC,media,entre ancoras 0x140bf4ad0 e 0x140bf4ce0 (CASC); vao de 7
+0x140bf4c80,CASC,media,entre ancoras 0x140bf4ad0 e 0x140bf4ce0 (CASC); vao de 7
+0x140bf4ce0,CASC,alta,cita 0x14117daf8 'casc'
+0x140bf4dc0,CASC,alta,cita 0x14117daf8 'casc'
+0x140bf5060,CASC,alta,cita 0x14117daf8 'casc'
+0x140bf5100,CASC,media,entre ancoras 0x140bf5060 e 0x140bf5530 (CASC); vao de 14
+0x140bf5140,CASC,media,entre ancoras 0x140bf5060 e 0x140bf5530 (CASC); vao de 14
+0x140bf5320,CASC,media,entre ancoras 0x140bf5060 e 0x140bf5530 (CASC); vao de 14
+0x140bf5350,CASC,media,entre ancoras 0x140bf5060 e 0x140bf5530 (CASC); vao de 14
+0x140bf53a0,CASC,media,entre ancoras 0x140bf5060 e 0x140bf5530 (CASC); vao de 14
+0x140bf5470,CASC,media,entre ancoras 0x140bf5060 e 0x140bf5530 (CASC); vao de 14
+0x140bf54d0,CASC,media,entre ancoras 0x140bf5060 e 0x140bf5530 (CASC); vao de 14
+0x140bf8bb0,CASC,media,entre ancoras 0x140bf8a80 e 0x140bf8e30 (CASC); vao de 4
+0x140bf8e30,CASC,alta,cita 0x14117daf8 'casc'
+0x140bf9140,CASC,alta,cita 0x14117daf8 'casc'
+0x140bf9210,CASC,alta,cita 0x14117daf8 'casc'
+0x140bf9720,CASC,alta,cita 0x14117daf8 'casc'
+0x140bf97e0,CASC,media,entre ancoras 0x140bf9720 e 0x140bf98b0 (CASC); vao de 2
+0x140bf9810,CASC,media,entre ancoras 0x140bf9720 e 0x140bf98b0 (CASC); vao de 2
+0x140bf9c20,CASC,media,entre ancoras 0x140bf98b0 e 0x140bf9c60 (CASC); vao de 1
+0x140bf9c60,CASC,alta,cita 0x14117daf8 'casc'
+0x140bf9dc0,CASC,media,entre ancoras 0x140bf9c60 e 0x140bf9e50 (CASC); vao de 4
+0x140bf9e50,CASC,alta,cita 0x14117daf8 'casc'
+0x140bf9f20,CASC,alta,cita 0x14117daf8 'casc'
+0x140bfa050,CASC,alta,cita 0x14117daf8 'casc'
+0x140bfaa20,CASC,alta,cita 0x14117daf8 'casc'
+0x140bfbcb0,CASC,media,entre ancoras 0x140bfb6f0 e 0x140bfbdd0 (CASC); vao de 5
+0x140bfbd20,CASC,media,entre ancoras 0x140bfb6f0 e 0x140bfbdd0 (CASC); vao de 5
+0x140bfbdb0,CASC,media,entre ancoras 0x140bfb6f0 e 0x140bfbdd0 (CASC); vao de 5
+0x140bfbf90,CASC,media,entre ancoras 0x140bfbdd0 e 0x140bfbfb0 (CASC); vao de 2
+0x140bfbfb0,CASC,alta,cita 0x14117daf8 'casc'
+0x140bfc4d0,CASC,alta,cita 0x14117daf8 'casc'
+0x140bfc900,CASC,media,entre ancoras 0x140bfc4d0 e 0x140bfcd50 (CASC); vao de 9
+0x140bfec10,CASC,alta,cita 0x14117daf8 'casc'
+0x140bfecd0,CASC,alta,cita 0x14117daf8 'casc'
+0x140bfed90,CASC,media,entre ancoras 0x140bfecd0 e 0x140bfef70 (CASC); vao de 4
+0x140bfee20,CASC,media,entre ancoras 0x140bfecd0 e 0x140bfef70 (CASC); vao de 4
+0x140bfeee0,CASC,media,entre ancoras 0x140bfecd0 e 0x140bfef70 (CASC); vao de 4
+0x140bfef20,CASC,media,entre ancoras 0x140bfecd0 e 0x140bfef70 (CASC); vao de 4
+0x140bfef70,CASC,alta,cita 0x14117daf8 'casc'
+0x140bff0d0,CASC,media,entre ancoras 0x140bfef70 e 0x140bff440 (CASC); vao de 10
+0x140bff1d0,CASC,media,entre ancoras 0x140bfef70 e 0x140bff440 (CASC); vao de 10
+0x140bff240,CASC,media,entre ancoras 0x140bfef70 e 0x140bff440 (CASC); vao de 10
+0x140bff2a0,CASC,media,entre ancoras 0x140bfef70 e 0x140bff440 (CASC); vao de 10
+0x140bff2c0,CASC,media,entre ancoras 0x140bfef70 e 0x140bff440 (CASC); vao de 10
+0x140bff2e0,CASC,media,entre ancoras 0x140bfef70 e 0x140bff440 (CASC); vao de 10
+0x140bff340,CASC,media,entre ancoras 0x140bfef70 e 0x140bff440 (CASC); vao de 10
+0x140bff3a0,CASC,media,entre ancoras 0x140bfef70 e 0x140bff440 (CASC); vao de 10
+0x140bff4c0,CASC,media,entre ancoras 0x140bff440 e 0x140bff510 (CASC); vao de 3
+0x140bff4d0,CASC,media,entre ancoras 0x140bff440 e 0x140bff510 (CASC); vao de 3
+0x140bff510,CASC,alta,cita 0x14117daf8 'casc'
+0x140c00290,CASC,media,entre ancoras 0x140c00000 e 0x140c002a0 (CASC); vao de 3
+0x140c00410,CASC,media,entre ancoras 0x140c002a0 e 0x140c00430 (CASC); vao de 3
+0x140c00c70,CASC,media,entre ancoras 0x140c00a00 e 0x140c00ed0 (CASC); vao de 10
+0x140c00ca0,CASC,media,entre ancoras 0x140c00a00 e 0x140c00ed0 (CASC); vao de 10
+0x140c00d00,CASC,media,entre ancoras 0x140c00a00 e 0x140c00ed0 (CASC); vao de 10
+0x140c00d60,CASC,media,entre ancoras 0x140c00a00 e 0x140c00ed0 (CASC); vao de 10
+0x140c00dd0,CASC,media,entre ancoras 0x140c00a00 e 0x140c00ed0 (CASC); vao de 10
+0x140c00e50,CASC,media,entre ancoras 0x140c00a00 e 0x140c00ed0 (CASC); vao de 10
+0x140c00eb0,CASC,media,entre ancoras 0x140c00a00 e 0x140c00ed0 (CASC); vao de 10
+0x140c01080,CASC,alta,cita 0x14117daf8 'casc'
+0x140c011f0,CASC,alta,cita 0x14117daf8 'casc'
+0x140c01360,CASC,alta,cita 0x14117daf8 'casc'
+0x140c014d0,CASC,alta,cita 0x14117daf8 'casc'
+0x140c01890,CASC,alta,cita 0x14117daf8 'casc'
+0x140c01a30,CASC,alta,cita 0x14117daf8 'casc'
+0x140c020d0,CASC,alta,cita 0x14117daf8 'casc'
+0x140c02160,CASC,media,entre ancoras 0x140c020d0 e 0x140c021d0 (CASC); vao de 1
+0x140c021d0,CASC,alta,cita 0x14117daf8 'casc'
+0x140c022e0,CASC,media,entre ancoras 0x140c021d0 e 0x140c022f0 (CASC); vao de 1
+0x140c022f0,CASC,alta,cita 0x14117daf8 'casc'
+0x140c08620,CASC,media,entre ancoras 0x140c08370 e 0x140c086e0 (CASC); vao de 4
+0x140c0af80,CASC,alta,cita 0x14117daf8 'casc'
+0x140c0b450,CASC,media,entre ancoras 0x140c0af80 e 0x140c0b490 (CASC); vao de 5
+0x140c0b860,CASC,alta,cita 0x14117daf8 'casc'
+0x140c0ba90,CASC,media,entre ancoras 0x140c0b860 e 0x140c0bdd0 (CASC); vao de 12
+0x140c0bad0,CASC,media,entre ancoras 0x140c0b860 e 0x140c0bdd0 (CASC); vao de 12
+0x140c0bb20,CASC,media,entre ancoras 0x140c0b860 e 0x140c0bdd0 (CASC); vao de 12
+0x140c0bbd0,CASC,media,entre ancoras 0x140c0b860 e 0x140c0bdd0 (CASC); vao de 12
+0x140c0bf80,CASC,alta,cita 0x14117daf8 'casc'
+0x140c0c040,CASC,media,entre ancoras 0x140c0bf80 e 0x140c0c590 (CASC); vao de 12
+0x140c0c080,CASC,media,entre ancoras 0x140c0bf80 e 0x140c0c590 (CASC); vao de 12
+0x140c0c9d0,CASC,media,entre ancoras 0x140c0c680 e 0x140c0cd10 (CASC); vao de 10
+0x140c0ca40,CASC,media,entre ancoras 0x140c0c680 e 0x140c0cd10 (CASC); vao de 10
+0x140c0cab0,CASC,media,entre ancoras 0x140c0c680 e 0x140c0cd10 (CASC); vao de 10
+0x140c0cad0,CASC,media,entre ancoras 0x140c0c680 e 0x140c0cd10 (CASC); vao de 10
+0x140c1afe0,bc (Blizzard),alta,cita 0x141181ac0 'GetAllocatedSize is not supported by this allocator type'
+0x140c1e8b0,bc (Blizzard),alta,cita 0x141181e90 'Failed to create bcSyncEvent.'
+0x140c33d90,curl,alta,cita 0x14118a4c8 'Cannot rewind mime/post data'
+0x140c38380,curl,alta,cita 0x141159658 'Content-Transfer-Encoding'
+0x140c38790,curl,media,entre ancoras 0x140c38380 e 0x140c38970 (curl); vao de 4
+0x140c387e0,curl,media,entre ancoras 0x140c38380 e 0x140c38970 (curl); vao de 4
+0x140c38800,curl,media,entre ancoras 0x140c38380 e 0x140c38970 (curl); vao de 4
+0x140c388d0,curl,media,entre ancoras 0x140c38380 e 0x140c38970 (curl); vao de 4
+0x140c38970,curl,alta,cita 0x14118aff8 '; boundary='
+0x140c3b1b0,curl,alta,"cita 0x14118b328 'cf_recv(len=%zu) -> %zd, %d'"
+0x140c43820,curl,alta,cita 0x14118bd08 'Write callback asked for PAUSE when not supported'
+0x140c43aa0,curl,media,entre ancoras 0x140c43820 e 0x140c43ee0 (curl); vao de 6
+0x140c43ac0,curl,media,entre ancoras 0x140c43820 e 0x140c43ee0 (curl); vao de 6
+0x140c43bc0,curl,media,entre ancoras 0x140c43820 e 0x140c43ee0 (curl); vao de 6
+0x140c43ca0,curl,media,entre ancoras 0x140c43820 e 0x140c43ee0 (curl); vao de 6
+0x140c43de0,curl,media,entre ancoras 0x140c43820 e 0x140c43ee0 (curl); vao de 6
+0x140c43e50,curl,media,entre ancoras 0x140c43820 e 0x140c43ee0 (curl); vao de 6
+0x140c43ee0,curl,alta,cita 0x14118bf38 'query connect reply: %dms'
+0x140c44040,curl,media,entre ancoras 0x140c43ee0 e 0x140c440a0 (curl); vao de 1
+0x140c440a0,curl,alta,cita 0x14118bfc0 'haproxy protocol not support with SSL encryption in place (QUIC?)'
+0x140c4a6f0,curl,media,entre ancoras 0x140c4a2a0 e 0x140c4ac10 (curl); vao de 8
+0x140c4aae0,curl,media,entre ancoras 0x140c4a2a0 e 0x140c4ac10 (curl); vao de 8
+0x140c4abc0,curl,media,entre ancoras 0x140c4a2a0 e 0x140c4ac10 (curl); vao de 8
+0x140c4ac10,curl,alta,cita 0x14118c708 'Shuffling %i addresses'
+0x140c4adb0,curl,media,entre ancoras 0x140c4ac10 e 0x140c4b730 (curl); vao de 13
+0x140c4ae60,curl,media,entre ancoras 0x140c4ac10 e 0x140c4b730 (curl); vao de 13
+0x140c4afe0,curl,media,entre ancoras 0x140c4ac10 e 0x140c4b730 (curl); vao de 13
+0x140c4b280,curl,media,entre ancoras 0x140c4ac10 e 0x140c4b730 (curl); vao de 13
+0x140c4b2b0,curl,media,entre ancoras 0x140c4ac10 e 0x140c4b730 (curl); vao de 13
+0x140c4b320,curl,media,entre ancoras 0x140c4ac10 e 0x140c4b730 (curl); vao de 13
+0x140c4b430,curl,media,entre ancoras 0x140c4ac10 e 0x140c4b730 (curl); vao de 13
+0x140c4b4f0,curl,media,entre ancoras 0x140c4ac10 e 0x140c4b730 (curl); vao de 13
+0x140c4b730,curl,alta,cita 0x14118ca38 'Proxy-Connection'
+0x140c4be10,curl,media,entre ancoras 0x140c4b730 e 0x140c4cd60 (curl); vao de 12
+0x140c4bef0,curl,media,entre ancoras 0x140c4b730 e 0x140c4cd60 (curl); vao de 12
+0x140c4bf30,curl,media,entre ancoras 0x140c4b730 e 0x140c4cd60 (curl); vao de 12
+0x140c4bf50,curl,media,entre ancoras 0x140c4b730 e 0x140c4cd60 (curl); vao de 12
+0x140c4bfd0,curl,media,entre ancoras 0x140c4b730 e 0x140c4cd60 (curl); vao de 12
+0x140c4c330,curl,media,entre ancoras 0x140c4b730 e 0x140c4cd60 (curl); vao de 12
+0x140c4c4b0,curl,media,entre ancoras 0x140c4b730 e 0x140c4cd60 (curl); vao de 12
+0x140c4c7b0,curl,media,entre ancoras 0x140c4b730 e 0x140c4cd60 (curl); vao de 12
+0x140c4c840,curl,media,entre ancoras 0x140c4b730 e 0x140c4cd60 (curl); vao de 12
+0x140c4c920,curl,media,entre ancoras 0x140c4b730 e 0x140c4cd60 (curl); vao de 12
+0x140c4ca20,curl,media,entre ancoras 0x140c4b730 e 0x140c4cd60 (curl); vao de 12
+0x140c4cd60,curl,alta,cita 0x14118cb40 'Forcing HTTP/1.1 for NTLM'
+0x140c4cfa0,curl,media,entre ancoras 0x140c4cd60 e 0x140c4d980 (curl); vao de 2
+0x140c4d230,curl,media,entre ancoras 0x140c4cd60 e 0x140c4d980 (curl); vao de 2
+0x140c4d980,curl,alta,"cita 0x14118cc90 'Malformatted trailing header, skipping trailer'"
+0x140c4da30,curl,media,entre ancoras 0x140c4d980 e 0x140c4dd00 (curl); vao de 1
+0x140c4dd00,curl,alta,cita 0x14118d0c0 'Ignoring the response-body'
+0x140c4de50,curl,alta,cita 0x141188b90 'Maximum file size exceeded'
+0x140c4e700,curl,media,entre ancoras 0x140c4de50 e 0x140c4e9b0 (curl); vao de 1
+0x140c4e9b0,curl,alta,cita 0x14118a84c 'NTLM'
+0x140c4ecb0,curl,media,entre ancoras 0x140c4e9b0 e 0x140c4efe0 (curl); vao de 3
+0x140c4ed60,curl,media,entre ancoras 0x140c4e9b0 e 0x140c4efe0 (curl); vao de 3
+0x140c4eec0,curl,media,entre ancoras 0x140c4e9b0 e 0x140c4efe0 (curl); vao de 3
+0x140c4efe0,curl,alta,cita 0x14118cb60 'The requested URL returned error: %d'
+0x140c4fac0,curl,media,entre ancoras 0x140c4efe0 e 0x140c4fc30 (curl); vao de 2
+0x140c4fb10,curl,media,entre ancoras 0x140c4efe0 e 0x140c4fc30 (curl); vao de 2
+0x140c4fc30,curl,alta,cita 0x14118d098 'File already completely uploaded'
+0x140c4fdc0,curl,alta,cita 0x141188b90 'Maximum file size exceeded'
+0x140c4fe50,curl,media,entre ancoras 0x140c4fdc0 e 0x140c4ff70 (curl); vao de 1
+0x140c4ff70,curl,alta,cita 0x14118cdf8 ';type=%c'
+0x140c501b0,curl,media,entre ancoras 0x140c4ff70 e 0x140c50450 (curl); vao de 8
+0x140c501f0,curl,media,entre ancoras 0x140c4ff70 e 0x140c50450 (curl); vao de 8
+0x140c50220,curl,media,entre ancoras 0x140c4ff70 e 0x140c50450 (curl); vao de 8
+0x140c502c0,curl,media,entre ancoras 0x140c4ff70 e 0x140c50450 (curl); vao de 8
+0x140c50310,curl,media,entre ancoras 0x140c4ff70 e 0x140c50450 (curl); vao de 8
+0x140c50320,curl,media,entre ancoras 0x140c4ff70 e 0x140c50450 (curl); vao de 8
+0x140c503f0,curl,media,entre ancoras 0x140c4ff70 e 0x140c50450 (curl); vao de 8
+0x140c50420,curl,media,entre ancoras 0x140c4ff70 e 0x140c50450 (curl); vao de 8
+0x140c50450,curl,alta,cita 0x14118ca50 '%sAuthorization: Basic %s '
+0x140c50590,curl,media,entre ancoras 0x140c50450 e 0x140c505e0 (curl); vao de 1
+0x140c505e0,curl,alta,cita 0x14118ca90 'Rewind stream before next send'
+0x140c507e0,curl,media,entre ancoras 0x140c505e0 e 0x140c508d0 (curl); vao de 3
+0x140c50850,curl,media,entre ancoras 0x140c505e0 e 0x140c508d0 (curl); vao de 3
+0x140c50870,curl,media,entre ancoras 0x140c505e0 e 0x140c508d0 (curl); vao de 3
+0x140c508d0,curl,alta,cita 0x14118a84c 'NTLM'
+0x140c50ab0,curl,media,entre ancoras 0x140c508d0 e 0x140c50c70 (curl); vao de 2
+0x140c50b70,curl,media,entre ancoras 0x140c508d0 e 0x140c50c70 (curl); vao de 2
+0x140c50c70,curl,alta,cita 0x14118d498 'Nul byte in header'
+0x140c50d40,curl,media,entre ancoras 0x140c50c70 e 0x140c51190 (curl); vao de 3
+0x140c50db0,curl,media,entre ancoras 0x140c50c70 e 0x140c51190 (curl); vao de 3
+0x140c50dd0,curl,media,entre ancoras 0x140c50c70 e 0x140c51190 (curl); vao de 3
+0x140c51190,curl,alta,cita 0x14118dbf0 'The redirect target URL could not be parsed: %s'
+0x140c516c0,curl,media,entre ancoras 0x140c51190 e 0x140c517b0 (curl); vao de 2
+0x140c51740,curl,media,entre ancoras 0x140c51190 e 0x140c517b0 (curl); vao de 2
+0x140c517b0,curl,alta,cita 0x14118dba0 'No URL set'
+0x140c51ad0,curl,media,entre ancoras 0x140c517b0 e 0x140c51df0 (curl); vao de 1
+0x140c51df0,curl,alta,"cita 0x14118dcf8 'REFUSED_STREAM, retrying a fresh connect'"
+0x140c51f60,curl,media,entre ancoras 0x140c51df0 e 0x140c52840 (curl); vao de 4
+0x140c52180,curl,media,entre ancoras 0x140c51df0 e 0x140c52840 (curl); vao de 4
+0x140c521d0,curl,media,entre ancoras 0x140c51df0 e 0x140c52840 (curl); vao de 4
+0x140c52840,curl,alta,cita 0x14118dac8 'We are completely uploaded and fine'
+0x140c52cb0,curl,media,entre ancoras 0x140c52840 e 0x140c53210 (curl); vao de 14
+0x140c52ce0,curl,media,entre ancoras 0x140c52840 e 0x140c53210 (curl); vao de 14
+0x140c52d10,curl,media,entre ancoras 0x140c52840 e 0x140c53210 (curl); vao de 14
+0x140c52da0,curl,media,entre ancoras 0x140c52840 e 0x140c53210 (curl); vao de 14
+0x140c52e70,curl,media,entre ancoras 0x140c52840 e 0x140c53210 (curl); vao de 14
+0x140c52f10,curl,media,entre ancoras 0x140c52840 e 0x140c53210 (curl); vao de 14
+0x140c52f40,curl,media,entre ancoras 0x140c52840 e 0x140c53210 (curl); vao de 14
+0x140c52f80,curl,media,entre ancoras 0x140c52840 e 0x140c53210 (curl); vao de 14
+0x140c52fb0,curl,media,entre ancoras 0x140c52840 e 0x140c53210 (curl); vao de 14
+0x140c52fc0,curl,media,entre ancoras 0x140c52840 e 0x140c53210 (curl); vao de 14
+0x140c52ff0,curl,media,entre ancoras 0x140c52840 e 0x140c53210 (curl); vao de 14
+0x140c53080,curl,media,entre ancoras 0x140c52840 e 0x140c53210 (curl); vao de 14
+0x140c530d0,curl,media,entre ancoras 0x140c52840 e 0x140c53210 (curl); vao de 14
+0x140c53210,curl,alta,cita 0x14118dfa0 'Callback aborted'
+0x140c53350,curl,media,entre ancoras 0x140c53210 e 0x140c53730 (curl); vao de 3
+0x140c53410,curl,media,entre ancoras 0x140c53210 e 0x140c53730 (curl); vao de 3
+0x140c53550,curl,media,entre ancoras 0x140c53210 e 0x140c53730 (curl); vao de 3
+0x140c53730,curl,alta,cita 0x14118de88 '** Resuming transfer from byte position %I64d '
+0x140c59a20,curl,alta,cita 0x14118fdd0 'Can't open %s for writing'
+0x140c59c50,curl,media,entre ancoras 0x140c59a20 e 0x140c5a5c0 (curl); vao de 10
+0x140c59cb0,curl,media,entre ancoras 0x140c59a20 e 0x140c5a5c0 (curl); vao de 10
+0x140c59dc0,curl,media,entre ancoras 0x140c59a20 e 0x140c5a5c0 (curl); vao de 10
+0x140c59f90,curl,media,entre ancoras 0x140c59a20 e 0x140c5a5c0 (curl); vao de 10
+0x140c5a3e0,curl,media,entre ancoras 0x140c59a20 e 0x140c5a5c0 (curl); vao de 10
+0x140c5a450,curl,media,entre ancoras 0x140c59a20 e 0x140c5a5c0 (curl); vao de 10
+0x140c5a460,curl,media,entre ancoras 0x140c59a20 e 0x140c5a5c0 (curl); vao de 10
+0x140c5a490,curl,media,entre ancoras 0x140c59a20 e 0x140c5a5c0 (curl); vao de 10
+0x140c5a4a0,curl,media,entre ancoras 0x140c59a20 e 0x140c5a5c0 (curl); vao de 10
+0x140c5a520,curl,media,entre ancoras 0x140c59a20 e 0x140c5a5c0 (curl); vao de 10
+0x140c5a5c0,curl,alta,cita 0x14118ff18 'missing share in URL path for SMB'
+0x140c5a6f0,curl,media,entre ancoras 0x140c5a5c0 e 0x140c5b0b0 (curl); vao de 13
+0x140c5a700,curl,media,entre ancoras 0x140c5a5c0 e 0x140c5b0b0 (curl); vao de 13
+0x140c5a7e0,curl,media,entre ancoras 0x140c5a5c0 e 0x140c5b0b0 (curl); vao de 13
+0x140c5a850,curl,media,entre ancoras 0x140c5a5c0 e 0x140c5b0b0 (curl); vao de 13
+0x140c5a950,curl,media,entre ancoras 0x140c5a5c0 e 0x140c5b0b0 (curl); vao de 13
+0x140c5a990,curl,media,entre ancoras 0x140c5a5c0 e 0x140c5b0b0 (curl); vao de 13
+0x140c5aa10,curl,media,entre ancoras 0x140c5a5c0 e 0x140c5b0b0 (curl); vao de 13
+0x140c5aa30,curl,media,entre ancoras 0x140c5a5c0 e 0x140c5b0b0 (curl); vao de 13
+0x140c5ab50,curl,media,entre ancoras 0x140c5a5c0 e 0x140c5b0b0 (curl); vao de 13
+0x140c5abc0,curl,media,entre ancoras 0x140c5a5c0 e 0x140c5b0b0 (curl); vao de 13
+0x140c5ae10,curl,media,entre ancoras 0x140c5a5c0 e 0x140c5b0b0 (curl); vao de 13
+0x140c5afb0,curl,media,entre ancoras 0x140c5a5c0 e 0x140c5b0b0 (curl); vao de 13
+0x140c5afe0,curl,media,entre ancoras 0x140c5a5c0 e 0x140c5b0b0 (curl); vao de 13
+0x140c5b0b0,curl,alta,cita 0x141190248 'Error %d sending MQTT CONNECT request'
+0x140c5b110,curl,media,entre ancoras 0x140c5b0b0 e 0x140c5b140 (curl); vao de 1
+0x140c5b140,curl,alta,cita 0x1411901f0 'Got DISCONNECT'
+0x140c5b400,curl,media,entre ancoras 0x140c5b140 e 0x140c5b960 (curl); vao de 10
+0x140c5b460,curl,media,entre ancoras 0x140c5b140 e 0x140c5b960 (curl); vao de 10
+0x140c5b490,curl,media,entre ancoras 0x140c5b140 e 0x140c5b960 (curl); vao de 10
+0x140c5b4e0,curl,media,entre ancoras 0x140c5b140 e 0x140c5b960 (curl); vao de 10
+0x140c5b530,curl,media,entre ancoras 0x140c5b140 e 0x140c5b960 (curl); vao de 10
+0x140c5b580,curl,media,entre ancoras 0x140c5b140 e 0x140c5b960 (curl); vao de 10
+0x140c5b5a0,curl,media,entre ancoras 0x140c5b140 e 0x140c5b960 (curl); vao de 10
+0x140c5b860,curl,media,entre ancoras 0x140c5b140 e 0x140c5b960 (curl); vao de 10
+0x140c5b8b0,curl,media,entre ancoras 0x140c5b140 e 0x140c5b960 (curl); vao de 10
+0x140c5b900,curl,media,entre ancoras 0x140c5b140 e 0x140c5b960 (curl); vao de 10
+0x140c5b960,curl,alta,cita 0x1411901a8 'Too long MQTT topic'
+0x140c5b9e0,curl,media,entre ancoras 0x140c5b960 e 0x140c5bb30 (curl); vao de 1
+0x140c5bb30,curl,alta,cita 0x141188b90 'Maximum file size exceeded'
+0x140c5f020,curl,alta,cita 0x141190478 'Negotiate auth restarted'
+0x140c5f1b0,curl,media,entre ancoras 0x140c5f020 e 0x140c5f860 (curl); vao de 7
+0x140c5f800,curl,media,entre ancoras 0x140c5f020 e 0x140c5f860 (curl); vao de 7
+0x140c5f830,curl,media,entre ancoras 0x140c5f020 e 0x140c5f860 (curl); vao de 7
+0x140c5f860,curl,alta,cita 0x14118a84c 'NTLM'
+0x140c5f9f0,curl,alta,cita 0x141190568 '%sAuthorization: NTLM %s '
+0x140c62250,curl,alta,cita 0x141190bf8 'CONNECT tunnel: HTTP/1.%d negotiated'
+0x140c623a0,curl,media,entre ancoras 0x140c62250 e 0x140c624c0 (curl); vao de 2
+0x140c62440,curl,media,entre ancoras 0x140c62250 e 0x140c624c0 (curl); vao de 2
+0x140c624c0,curl,alta,cita 0x14118ca38 'Proxy-Connection'
+0x140c62730,curl,media,entre ancoras 0x140c624c0 e 0x140c62a40 (curl); vao de 6
+0x140c627e0,curl,media,entre ancoras 0x140c624c0 e 0x140c62a40 (curl); vao de 6
+0x140c628d0,curl,media,entre ancoras 0x140c624c0 e 0x140c62a40 (curl); vao de 6
+0x140c62950,curl,media,entre ancoras 0x140c624c0 e 0x140c62a40 (curl); vao de 6
+0x140c62990,curl,media,entre ancoras 0x140c624c0 e 0x140c62a40 (curl); vao de 6
+0x140c629f0,curl,media,entre ancoras 0x140c624c0 e 0x140c62a40 (curl); vao de 6
+0x140c62a40,curl,alta,cita 0x141190f58 'Proxy CONNECT aborted due to timeout'
+0x140c62d50,curl,alta,cita 0x141190d40 'CONNECT phase completed'
+0x140c62ef0,curl,alta,cita 0x14118d2b8 'Proxy-Connection:'
+0x140c631a0,curl,alta,cita 0x141190e78 'Proxy CONNECT connection closed'
+0x140c63520,curl,alta,cita 0x141190da0 'Failed sending CONNECT to proxy'
+0x140c63610,curl,alta,cita 0x141190da0 'Failed sending CONNECT to proxy'
+0x140c636f0,curl,media,entre ancoras 0x140c63610 e 0x140c63750 (curl); vao de 1
+0x140c63750,curl,alta,cita 0x141190c70 '%s cannot be done over CONNECT'
+0x140c69c20,curl,alta,cita 0x141191bd8 'SSPI: couldn't get auth info'
+0x140c69eb0,curl,alta,cita 0x141192058 'NTLM handshake failure (type-3 message): Status=%x'
+0x140c6a040,curl,alta,cita 0x141192028 'NTLM handshake failure (empty type-2 message)'
+0x140c6a110,curl,media,entre ancoras 0x140c6a040 e 0x140c6a240 (curl); vao de 3
+0x140c6a160,curl,media,entre ancoras 0x140c6a040 e 0x140c6a240 (curl); vao de 3
+0x140c6a1f0,curl,media,entre ancoras 0x140c6a040 e 0x140c6a240 (curl); vao de 3
+0x140c6a240,curl,alta,cita 0x141191bd8 'SSPI: couldn't get auth info'
+0x140c6a650,curl,media,entre ancoras 0x140c6a240 e 0x140c6b0e0 (curl); vao de 3
+0x140c6a6a0,curl,media,entre ancoras 0x140c6a240 e 0x140c6b0e0 (curl); vao de 3
+0x140c6b060,curl,media,entre ancoras 0x140c6a240 e 0x140c6b0e0 (curl); vao de 3
+0x140c6b0e0,curl,alta,cita 0x141192178 'UNSIGNED-PAYLOAD'
+0x140c6b180,curl,media,entre ancoras 0x140c6b0e0 e 0x140c6b9c0 (curl); vao de 3
+0x140c6b510,curl,media,entre ancoras 0x140c6b0e0 e 0x140c6b9c0 (curl); vao de 3
+0x140c6b560,curl,media,entre ancoras 0x140c6b0e0 e 0x140c6b9c0 (curl); vao de 3
+0x140c6b9c0,curl,alta,cita 0x141192160 'x-%s-content-sha256'
+0x140c75360,FMOD,alta,cita 0x141194168 'System::createDSP'
+0x140c754a0,FMOD,alta,cita 0x141194180 'System::createDSPByType'
+0x140c755d0,FMOD,alta,cita 0x141194138 'System::createSound'
+0x140c756b0,FMOD,alta,cita 0x141194150 'System::createStream'
+0x140c75790,FMOD,alta,cita 0x1411941b0 'System::getChannel'
+0x140c758c0,FMOD,alta,cita 0x141193fc8 'System::getDriverInfo'
+0x140c759f0,FMOD,alta,cita 0x1411941c8 'System::getMasterChannelGroup'
+0x140c75ab0,FMOD,alta,cita 0x141193fb0 'System::getNumDrivers'
+0x140c75b80,FMOD,alta,cita 0x141194208 'System::getReverbProperties'
+0x140c75cb0,FMOD,alta,cita 0x141194038 'System::getSoftwareFormat'
+0x140c75e20,FMOD,alta,cita 0x141194120 'System::getVersion'
+0x140c75ef0,FMOD,alta,cita 0x141194088 'System::init'
+0x140c76030,FMOD,alta,cita 0x141194198 'System::playSound'
+0x140c76200,FMOD,alta,cita 0x141193f88 'System::release'
+0x140c762d0,FMOD,alta,cita 0x1411940e0 'System::set3DListenerAttributes'
+0x140c764f0,FMOD,alta,cita 0x141194100 'System::set3DRolloffCallback'
+0x140c765c0,FMOD,alta,cita 0x1411940c8 'System::set3DSettings'
+0x140c76760,FMOD,alta,cita 0x141194070 'System::setCallback'
+0x140c768a0,FMOD,alta,cita 0x141193fe0 'System::setDriver'
+0x140c76970,FMOD,alta,cita 0x141194058 'System::setFileSystem'
+0x140c76ab0,FMOD,alta,cita 0x141193f98 'System::setOutput'
+0x140c76b80,FMOD,alta,cita 0x1411941e8 'System::setReverbProperties'
+0x140c76cb0,FMOD,alta,cita 0x141193ff8 'System::setSoftwareChannels'
+0x140c76d80,FMOD,alta,cita 0x141194018 'System::setSoftwareFormat'
+0x140c76f00,FMOD,alta,cita 0x1411940a8 'System::setStreamBufferSize'
+0x140c77030,FMOD,alta,cita 0x141194098 'System::update'
+0x140c770f0,FMOD,alta,cita 0x141194250 'Sound::getDefaults'
+0x140c77220,FMOD,alta,cita 0x141194280 'Sound::getLength'
+0x140c77390,FMOD,alta,cita 0x141194298 'Sound::getOpenState'
+0x140c77570,FMOD,alta,cita 0x141194268 'Sound::getSubSound'
+0x140c776b0,FMOD,alta,cita 0x1411942f0 'Sound::getUserData'
+0x140c77770,FMOD,alta,cita 0x141194228 'Sound::release'
+0x140c77850,FMOD,alta,cita 0x141194238 'Sound::setDefaults'
+0x140c779d0,FMOD,alta,cita 0x1411942c0 'Sound::setLoopCount'
+0x140c77ad0,FMOD,alta,cita 0x1411942b0 'Sound::setMode'
+0x140c77bd0,FMOD,alta,cita 0x1411942d8 'Sound::setUserData'
+0x140c77c90,FMOD,media,entre ancoras 0x140c77bd0 e 0x140c77e20 (FMOD); vao de 1
+0x140c77e20,FMOD,alta,cita 0x141194448 'ChannelControl::addDSP'
+0x140c77f60,FMOD,alta,cita 0x141194480 'ChannelControl::get3DAttributes'
+0x140c780f0,FMOD,alta,cita 0x141194408 'ChannelControl::getDSPClock'
+0x140c78220,FMOD,alta,cita 0x141194570 'ChannelControl::getUserData'
+0x140c782f0,FMOD,alta,cita 0x141194360 'ChannelControl::getVolume'
+0x140c783d0,FMOD,alta,cita 0x1411943c0 'ChannelControl::isPlaying'
+0x140c784b0,FMOD,alta,cita 0x141194460 'ChannelControl::set3DAttributes'
+0x140c78640,FMOD,alta,cita 0x141194528 'ChannelControl::set3DDopplerLevel'
+0x140c78720,FMOD,alta,cita 0x141194508 'ChannelControl::set3DLevel'
+0x140c78800,FMOD,alta,cita 0x1411944a0 'ChannelControl::set3DMinMaxDistance'
+0x140c78950,FMOD,alta,cita 0x1411944c8 'ChannelControl::set3DOcclusion'
+0x140c78aa0,FMOD,alta,cita 0x1411944e8 'ChannelControl::set3DSpread'
+0x140c78b80,FMOD,alta,cita 0x141194428 'ChannelControl::setDelay'
+0x140c78d10,FMOD,alta,cita 0x1411943e0 'ChannelControl::setMixLevelsOutput'
+0x140c78ed0,FMOD,alta,cita 0x1411943a8 'ChannelControl::setMode'
+0x140c78fb0,FMOD,alta,cita 0x141194320 'ChannelControl::setPaused'
+0x140c79090,FMOD,alta,cita 0x141194380 'ChannelControl::setReverbProperties'
+0x140c791d0,FMOD,alta,cita 0x141194550 'ChannelControl::setUserData'
+0x140c792a0,FMOD,alta,cita 0x141194340 'ChannelControl::setVolume'
+0x140c79380,FMOD,alta,cita 0x141194308 'ChannelControl::stop'
+0x140c79440,FMOD,alta,cita 0x1411945f8 'Channel::getFrequency'
+0x140c79520,FMOD,alta,cita 0x141194610 'Channel::getIndex'
+0x140c79600,FMOD,alta,cita 0x1411945a8 'Channel::getPosition'
+0x140c79740,FMOD,alta,cita 0x1411945c0 'Channel::setChannelGroup'
+0x140c79810,FMOD,alta,cita 0x1411945e0 'Channel::setFrequency'
+0x140c798f0,FMOD,alta,cita 0x141194628 'Channel::setLoopCount'
+0x140c799c0,FMOD,alta,cita 0x141194640 'Channel::setLoopPoints'
+0x140c79b90,FMOD,alta,cita 0x141194590 'Channel::setPosition'
+0x140c79cc0,FMOD,alta,cita 0x141194668 'DSP::getSystemObject'
+0x140c79d80,FMOD,alta,cita 0x141194658 'DSP::release'
+0x140c79f20,FMOD,alta,cita 0x141194690 'DSP::setBypass'
+0x140c7a000,FMOD,alta,cita 0x1411946a0 'DSP::setParameterFloat'
+0x140c7a110,FMOD,media,entre ancoras 0x140c7a000 e 0x140c7a290 (FMOD); vao de 5
+0x140d1ef90,FMOD,media,entre ancoras 0x140d1ef10 e 0x140d1f0e0 (FMOD); vao de 1
+0x140d1f0e0,FMOD,alta,cita 0x1411ba930 'StreamTitle=''
+0x140d6c400,FreeType,alta,cita 0x1411be82c '/rsrc'
+0x140d6c4c0,FreeType,alta,cita 0x1411be850 'resource.frk/'
+0x140d6c510,FreeType,alta,cita 0x1411be860 '.resource/'
+0x140d6c560,FreeType,media,entre ancoras 0x140d6c510 e 0x140d6cc70 (FreeType); vao de 11
+0x140d6c5e0,FreeType,media,entre ancoras 0x140d6c510 e 0x140d6cc70 (FreeType); vao de 11
+0x140d6c660,FreeType,media,entre ancoras 0x140d6c510 e 0x140d6cc70 (FreeType); vao de 11
+0x140d6c6a0,FreeType,media,entre ancoras 0x140d6c510 e 0x140d6cc70 (FreeType); vao de 11
+0x140d6c720,FreeType,media,entre ancoras 0x140d6c510 e 0x140d6cc70 (FreeType); vao de 11
+0x140d6c750,FreeType,media,entre ancoras 0x140d6c510 e 0x140d6cc70 (FreeType); vao de 11
+0x140d6c770,FreeType,media,entre ancoras 0x140d6c510 e 0x140d6cc70 (FreeType); vao de 11
+0x140d6c950,FreeType,media,entre ancoras 0x140d6c510 e 0x140d6cc70 (FreeType); vao de 11
+0x140d6ca70,FreeType,media,entre ancoras 0x140d6c510 e 0x140d6cc70 (FreeType); vao de 11
+0x140d6cb10,FreeType,media,entre ancoras 0x140d6c510 e 0x140d6cc70 (FreeType); vao de 11
+0x140d6cbe0,FreeType,media,entre ancoras 0x140d6c510 e 0x140d6cc70 (FreeType); vao de 11
+0x140d6cc70,FreeType,alta,cita 0x1411be80c 'type42'
+0x140d6cdd0,FreeType,media,entre ancoras 0x140d6cc70 e 0x140d6d100 (FreeType); vao de 3
+0x140d6cee0,FreeType,media,entre ancoras 0x140d6cc70 e 0x140d6d100 (FreeType); vao de 3
+0x140d6cfb0,FreeType,media,entre ancoras 0x140d6cc70 e 0x140d6d100 (FreeType); vao de 3
+0x140d6d100,FreeType,alta,cita 0x1411be7f0 'tt-cmaps'
+0x140d6d160,FreeType,media,entre ancoras 0x140d6d100 e 0x140d6d180 (FreeType); vao de 1
+0x140d6d180,FreeType,alta,cita 0x1411be7b8 'glyph-dict'
+0x140d6e8e0,FreeType,alta,cita 0x1411be7a0 'truetype'
+0x140d711d0,FreeType,alta,cita 0x1411be78c 'type1'
+0x140d71550,FreeType,alta,cita 0x1411be7a0 'truetype'
+0x140d72f10,FreeType,alta,cita 0x1411be78c 'type1'
+0x140d73030,FreeType,media,entre ancoras 0x140d72f10 e 0x140d73630 (FreeType); vao de 9
+0x140d73110,FreeType,media,entre ancoras 0x140d72f10 e 0x140d73630 (FreeType); vao de 9
+0x140d73130,FreeType,media,entre ancoras 0x140d72f10 e 0x140d73630 (FreeType); vao de 9
+0x140d73270,FreeType,media,entre ancoras 0x140d72f10 e 0x140d73630 (FreeType); vao de 9
+0x140d732f0,FreeType,media,entre ancoras 0x140d72f10 e 0x140d73630 (FreeType); vao de 9
+0x140d733f0,FreeType,media,entre ancoras 0x140d72f10 e 0x140d73630 (FreeType); vao de 9
+0x140d734a0,FreeType,media,entre ancoras 0x140d72f10 e 0x140d73630 (FreeType); vao de 9
+0x140d73580,FreeType,media,entre ancoras 0x140d72f10 e 0x140d73630 (FreeType); vao de 9
+0x140d73590,FreeType,media,entre ancoras 0x140d72f10 e 0x140d73630 (FreeType); vao de 9
+0x140d73630,FreeType,alta,cita 0x1411bf128 'glyph-to-script-map'
+0x140d79170,FreeType,alta,cita 0x1411bf7a0 'sfnt'
+0x140d79330,FreeType,media,entre ancoras 0x140d79170 e 0x140d7a160 (FreeType); vao de 12
+0x140d79430,FreeType,media,entre ancoras 0x140d79170 e 0x140d7a160 (FreeType); vao de 12
+0x140d79470,FreeType,media,entre ancoras 0x140d79170 e 0x140d7a160 (FreeType); vao de 12
+0x140d79490,FreeType,media,entre ancoras 0x140d79170 e 0x140d7a160 (FreeType); vao de 12
+0x140d794d0,FreeType,media,entre ancoras 0x140d79170 e 0x140d7a160 (FreeType); vao de 12
+0x140d79620,FreeType,media,entre ancoras 0x140d79170 e 0x140d7a160 (FreeType); vao de 12
+0x140d797c0,FreeType,media,entre ancoras 0x140d79170 e 0x140d7a160 (FreeType); vao de 12
+0x140d799f0,FreeType,media,entre ancoras 0x140d79170 e 0x140d7a160 (FreeType); vao de 12
+0x140d79ef0,FreeType,media,entre ancoras 0x140d79170 e 0x140d7a160 (FreeType); vao de 12
+0x140d79f20,FreeType,media,entre ancoras 0x140d79170 e 0x140d7a160 (FreeType); vao de 12
+0x140d79fd0,FreeType,media,entre ancoras 0x140d79170 e 0x140d7a160 (FreeType); vao de 12
+0x140d7a030,FreeType,media,entre ancoras 0x140d79170 e 0x140d7a160 (FreeType); vao de 12
+0x140d7a160,FreeType,alta,cita 0x1411bf7a0 'sfnt'
+0x140d81e90,FreeType,alta,cita 0x1411bf7a8 '.notdef'
+0x140d81f80,FreeType,media,entre ancoras 0x140d81e90 e 0x140d81fd0 (FreeType); vao de 1
+0x140d81fd0,FreeType,alta,cita 0x1411bf150 'DFKaiSho-SB'
+0x140d83ee0,FreeType,alta,cita 0x1411bf7a8 '.notdef'
+0x140d842a0,FreeType,media,entre ancoras 0x140d83ee0 e 0x140d84550 (FreeType); vao de 1
+0x140d84550,FreeType,alta,cita 0x1411bf7a8 '.notdef'
+0x140d84b00,FreeType,media,entre ancoras 0x140d84550 e 0x140d85fe0 (FreeType); vao de 12
+0x140d84b30,FreeType,media,entre ancoras 0x140d84550 e 0x140d85fe0 (FreeType); vao de 12
+0x140d84c90,FreeType,media,entre ancoras 0x140d84550 e 0x140d85fe0 (FreeType); vao de 12
+0x140d85900,FreeType,media,entre ancoras 0x140d84550 e 0x140d85fe0 (FreeType); vao de 12
+0x140d85970,FreeType,media,entre ancoras 0x140d84550 e 0x140d85fe0 (FreeType); vao de 12
+0x140d85c00,FreeType,media,entre ancoras 0x140d84550 e 0x140d85fe0 (FreeType); vao de 12
+0x140d85cc0,FreeType,media,entre ancoras 0x140d84550 e 0x140d85fe0 (FreeType); vao de 12
+0x140d85e20,FreeType,media,entre ancoras 0x140d84550 e 0x140d85fe0 (FreeType); vao de 12
+0x140d85ed0,FreeType,media,entre ancoras 0x140d84550 e 0x140d85fe0 (FreeType); vao de 12
+0x140d85f00,FreeType,media,entre ancoras 0x140d84550 e 0x140d85fe0 (FreeType); vao de 12
+0x140d85f30,FreeType,media,entre ancoras 0x140d84550 e 0x140d85fe0 (FreeType); vao de 12
+0x140d85f90,FreeType,media,entre ancoras 0x140d84550 e 0x140d85fe0 (FreeType); vao de 12
+0x140d85fe0,FreeType,alta,cita 0x1411c0580 'pshinter'
+0x140d863c0,FreeType,media,entre ancoras 0x140d85fe0 e 0x140d865a0 (FreeType); vao de 1
+0x140d865a0,FreeType,alta,cita 0x1411c0580 'pshinter'
+0x140d86610,FreeType,media,entre ancoras 0x140d865a0 e 0x140d87a10 (FreeType); vao de 13
+0x140d86780,FreeType,media,entre ancoras 0x140d865a0 e 0x140d87a10 (FreeType); vao de 13
+0x140d86bf0,FreeType,media,entre ancoras 0x140d865a0 e 0x140d87a10 (FreeType); vao de 13
+0x140d86de0,FreeType,media,entre ancoras 0x140d865a0 e 0x140d87a10 (FreeType); vao de 13
+0x140d86eb0,FreeType,media,entre ancoras 0x140d865a0 e 0x140d87a10 (FreeType); vao de 13
+0x140d87030,FreeType,media,entre ancoras 0x140d865a0 e 0x140d87a10 (FreeType); vao de 13
+0x140d87260,FreeType,media,entre ancoras 0x140d865a0 e 0x140d87a10 (FreeType); vao de 13
+0x140d874c0,FreeType,media,entre ancoras 0x140d865a0 e 0x140d87a10 (FreeType); vao de 13
+0x140d87610,FreeType,media,entre ancoras 0x140d865a0 e 0x140d87a10 (FreeType); vao de 13
+0x140d87750,FreeType,media,entre ancoras 0x140d865a0 e 0x140d87a10 (FreeType); vao de 13
+0x140d878c0,FreeType,media,entre ancoras 0x140d865a0 e 0x140d87a10 (FreeType); vao de 13
+0x140d87920,FreeType,media,entre ancoras 0x140d865a0 e 0x140d87a10 (FreeType); vao de 13
+0x140d87990,FreeType,media,entre ancoras 0x140d865a0 e 0x140d87a10 (FreeType); vao de 13
+0x140d87a10,FreeType,alta,cita 0x1411c050c 'eexec'
+0x140d87e20,FreeType,alta,cita 0x1411c04f0 '%!PS-AdobeFont'
+0x140d87fe0,FreeType,alta,cita 0x1411bf7a8 '.notdef'
+0x140d88440,FreeType,media,entre ancoras 0x140d87fe0 e 0x140d88830 (FreeType); vao de 3
+0x140d88490,FreeType,media,entre ancoras 0x140d87fe0 e 0x140d88830 (FreeType); vao de 3
+0x140d885d0,FreeType,media,entre ancoras 0x140d87fe0 e 0x140d88830 (FreeType); vao de 3
+0x140d88830,FreeType,alta,cita 0x1411c0580 'pshinter'
+0x140d88880,FreeType,media,entre ancoras 0x140d88830 e 0x140d88ad0 (FreeType); vao de 3
+0x140d88940,FreeType,media,entre ancoras 0x140d88830 e 0x140d88ad0 (FreeType); vao de 3
+0x140d88a10,FreeType,media,entre ancoras 0x140d88830 e 0x140d88ad0 (FreeType); vao de 3
+0x140d88ad0,FreeType,alta,cita 0x1411c0468 'CharStrings'
+0x140d88e60,FreeType,media,entre ancoras 0x140d88ad0 e 0x140d89990 (FreeType); vao de 13
+0x140d88f00,FreeType,media,entre ancoras 0x140d88ad0 e 0x140d89990 (FreeType); vao de 13
+0x140d88f80,FreeType,media,entre ancoras 0x140d88ad0 e 0x140d89990 (FreeType); vao de 13
+0x140d89220,FreeType,media,entre ancoras 0x140d88ad0 e 0x140d89990 (FreeType); vao de 13
+0x140d892a0,FreeType,media,entre ancoras 0x140d88ad0 e 0x140d89990 (FreeType); vao de 13
+0x140d89360,FreeType,media,entre ancoras 0x140d88ad0 e 0x140d89990 (FreeType); vao de 13
+0x140d893c0,FreeType,media,entre ancoras 0x140d88ad0 e 0x140d89990 (FreeType); vao de 13
+0x140d89550,FreeType,media,entre ancoras 0x140d88ad0 e 0x140d89990 (FreeType); vao de 13
+0x140d89590,FreeType,media,entre ancoras 0x140d88ad0 e 0x140d89990 (FreeType); vao de 13
+0x140d89630,FreeType,media,entre ancoras 0x140d88ad0 e 0x140d89990 (FreeType); vao de 13
+0x140d896a0,FreeType,media,entre ancoras 0x140d88ad0 e 0x140d89990 (FreeType); vao de 13
+0x140d897d0,FreeType,media,entre ancoras 0x140d88ad0 e 0x140d89990 (FreeType); vao de 13
+0x140d89830,FreeType,media,entre ancoras 0x140d88ad0 e 0x140d89990 (FreeType); vao de 13
+0x140d89990,FreeType,alta,cita 0x1411c0590 'postscript-cmaps'
+0x140d89a70,FreeType,media,entre ancoras 0x140d89990 e 0x140d89ba0 (FreeType); vao de 1
+0x140d89ba0,FreeType,alta,cita 0x1411c0580 'pshinter'
+0x140d89c00,FreeType,alta,cita 0x1411bf7a0 'sfnt'
+0x140d8a430,FreeType,media,entre ancoras 0x140d89c00 e 0x140d8a5e0 (FreeType); vao de 2
+0x140d8a4b0,FreeType,media,entre ancoras 0x140d89c00 e 0x140d8a5e0 (FreeType); vao de 2
+0x140d8a5e0,FreeType,alta,cita 0x1411be7f0 'tt-cmaps'
+0x140d8a670,FreeType,media,entre ancoras 0x140d8a5e0 e 0x140d8a7a0 (FreeType); vao de 1
+0x140d8a7a0,FreeType,alta,cita 0x1411c1728 'hinting-engine'
+0x140d8a830,FreeType,alta,cita 0x1411c1728 'hinting-engine'
+0x140d8a8a0,FreeType,alta,cita 0x1411bf7a0 'sfnt'
+0x140d936e0,FreeType,alta,cita 0x1411c0580 'pshinter'
+0x140d93740,FreeType,media,entre ancoras 0x140d936e0 e 0x140d944a0 (FreeType); vao de 7
+0x140d93fa0,FreeType,media,entre ancoras 0x140d936e0 e 0x140d944a0 (FreeType); vao de 7
+0x140d93fc0,FreeType,media,entre ancoras 0x140d936e0 e 0x140d944a0 (FreeType); vao de 7
+0x140d94010,FreeType,media,entre ancoras 0x140d936e0 e 0x140d944a0 (FreeType); vao de 7
+0x140d94280,FreeType,media,entre ancoras 0x140d936e0 e 0x140d944a0 (FreeType); vao de 7
+0x140d942f0,FreeType,media,entre ancoras 0x140d936e0 e 0x140d944a0 (FreeType); vao de 7
+0x140d943d0,FreeType,media,entre ancoras 0x140d936e0 e 0x140d944a0 (FreeType); vao de 7
+0x140d944a0,FreeType,alta,cita 0x1411c0580 'pshinter'
+0x140d94500,FreeType,media,entre ancoras 0x140d944a0 e 0x140d945d0 (FreeType); vao de 3
+0x140d94530,FreeType,media,entre ancoras 0x140d944a0 e 0x140d945d0 (FreeType); vao de 3
+0x140d94590,FreeType,media,entre ancoras 0x140d944a0 e 0x140d945d0 (FreeType); vao de 3
+0x140d945d0,FreeType,alta,cita 0x1411c0580 'pshinter'
+0x140d95a30,FreeType,alta,cita 0x1411c2330 '%!PS-Adobe-3.0 Resource-CIDFont'
+0x140d95d90,FreeType,media,entre ancoras 0x140d95a30 e 0x140d961c0 (FreeType); vao de 1
+0x140d961c0,FreeType,alta,cita 0x1411c0580 'pshinter'
+0x140d996a0,FreeType,alta,cita 0x1411c0590 'postscript-cmaps'
+0x140d99a10,FreeType,media,entre ancoras 0x140d996a0 e 0x140d99ee0 (FreeType); vao de 7
+0x140d99bb0,FreeType,media,entre ancoras 0x140d996a0 e 0x140d99ee0 (FreeType); vao de 7
+0x140d99bf0,FreeType,media,entre ancoras 0x140d996a0 e 0x140d99ee0 (FreeType); vao de 7
+0x140d99c60,FreeType,media,entre ancoras 0x140d996a0 e 0x140d99ee0 (FreeType); vao de 7
+0x140d99cd0,FreeType,media,entre ancoras 0x140d996a0 e 0x140d99ee0 (FreeType); vao de 7
+0x140d99d10,FreeType,media,entre ancoras 0x140d996a0 e 0x140d99ee0 (FreeType); vao de 7
+0x140d99d70,FreeType,media,entre ancoras 0x140d996a0 e 0x140d99ee0 (FreeType); vao de 7
+0x140d99ee0,FreeType,alta,cita 0x1411be7a0 'truetype'
+0x140d99f20,FreeType,media,entre ancoras 0x140d99ee0 e 0x140d9a030 (FreeType); vao de 1
+0x140d9a030,FreeType,alta,cita 0x1411bf7a8 '.notdef'
+0x140d9a3c0,FreeType,alta,cita 0x1411bf7a8 '.notdef'
+0x140d9a7b0,FreeType,media,entre ancoras 0x140d9a3c0 e 0x140d9ab60 (FreeType); vao de 1
+0x140d9ab60,FreeType,alta,cita 0x1411bf7a8 '.notdef'
+0x140d9ae40,FreeType,media,entre ancoras 0x140d9ab60 e 0x140d9b270 (FreeType); vao de 7
+0x140d9aee0,FreeType,media,entre ancoras 0x140d9ab60 e 0x140d9b270 (FreeType); vao de 7
+0x140d9af00,FreeType,media,entre ancoras 0x140d9ab60 e 0x140d9b270 (FreeType); vao de 7
+0x140d9af90,FreeType,media,entre ancoras 0x140d9ab60 e 0x140d9b270 (FreeType); vao de 7
+0x140d9b000,FreeType,media,entre ancoras 0x140d9ab60 e 0x140d9b270 (FreeType); vao de 7
+0x140d9b040,FreeType,media,entre ancoras 0x140d9ab60 e 0x140d9b270 (FreeType); vao de 7
+0x140d9b230,FreeType,media,entre ancoras 0x140d9ab60 e 0x140d9b270 (FreeType); vao de 7
+0x140d9b270,FreeType,alta,cita 0x1411c2ac0 '%!PS-TrueTypeFont'
+0x140d9dc30,FreeType,alta,cita 0x1411c30c0 'CHARSET_REGISTRY'
+0x140d9dfa0,FreeType,media,entre ancoras 0x140d9dc30 e 0x140d9f300 (FreeType); vao de 3
+0x140d9e180,FreeType,media,entre ancoras 0x140d9dc30 e 0x140d9f300 (FreeType); vao de 3
+0x140d9e220,FreeType,media,entre ancoras 0x140d9dc30 e 0x140d9f300 (FreeType); vao de 3
+0x140d9f300,FreeType,alta,cita 0x1411c0590 'postscript-cmaps'
+0x140d9f3f0,FreeType,media,entre ancoras 0x140d9f300 e 0x140d9f770 (FreeType); vao de 6
+0x140d9f4d0,FreeType,media,entre ancoras 0x140d9f300 e 0x140d9f770 (FreeType); vao de 6
+0x140d9f5d0,FreeType,media,entre ancoras 0x140d9f300 e 0x140d9f770 (FreeType); vao de 6
+0x140d9f650,FreeType,media,entre ancoras 0x140d9f300 e 0x140d9f770 (FreeType); vao de 6
+0x140d9f6d0,FreeType,media,entre ancoras 0x140d9f300 e 0x140d9f770 (FreeType); vao de 6
+0x140d9f700,FreeType,media,entre ancoras 0x140d9f300 e 0x140d9f770 (FreeType); vao de 6
+0x140d9f770,FreeType,alta,cita 0x1411c38f0 'StartFontMetrics'
+0x140dab5a0,FreeType,alta,cita 0x1411bf7a0 'sfnt'
+0x140dab690,FreeType,media,entre ancoras 0x140dab5a0 e 0x140dacca0 (FreeType); vao de 11
+0x140dabf20,FreeType,media,entre ancoras 0x140dab5a0 e 0x140dacca0 (FreeType); vao de 11
+0x140dac0f0,FreeType,media,entre ancoras 0x140dab5a0 e 0x140dacca0 (FreeType); vao de 11
+0x140dac210,FreeType,media,entre ancoras 0x140dab5a0 e 0x140dacca0 (FreeType); vao de 11
+0x140dac2a0,FreeType,media,entre ancoras 0x140dab5a0 e 0x140dacca0 (FreeType); vao de 11
+0x140dac340,FreeType,media,entre ancoras 0x140dab5a0 e 0x140dacca0 (FreeType); vao de 11
+0x140dac4b0,FreeType,media,entre ancoras 0x140dab5a0 e 0x140dacca0 (FreeType); vao de 11
+0x140dac5b0,FreeType,media,entre ancoras 0x140dab5a0 e 0x140dacca0 (FreeType); vao de 11
+0x140dac810,FreeType,media,entre ancoras 0x140dab5a0 e 0x140dacca0 (FreeType); vao de 11
+0x140dac950,FreeType,media,entre ancoras 0x140dab5a0 e 0x140dacca0 (FreeType); vao de 11
+0x140daca30,FreeType,media,entre ancoras 0x140dab5a0 e 0x140dacca0 (FreeType); vao de 11
+0x140dacca0,FreeType,alta,cita 0x1411c30c0 'CHARSET_REGISTRY'
+0x140db23f0,FreeType,alta,cita 0x1411c30c0 'CHARSET_REGISTRY'
+0x140db2940,FreeType,media,entre ancoras 0x140db23f0 e 0x140db2ee0 (FreeType); vao de 8
+0x140db2990,FreeType,media,entre ancoras 0x140db23f0 e 0x140db2ee0 (FreeType); vao de 8
+0x140db2a30,FreeType,media,entre ancoras 0x140db23f0 e 0x140db2ee0 (FreeType); vao de 8
+0x140db2b90,FreeType,media,entre ancoras 0x140db23f0 e 0x140db2ee0 (FreeType); vao de 8
+0x140db2c60,FreeType,media,entre ancoras 0x140db23f0 e 0x140db2ee0 (FreeType); vao de 8
+0x140db2cc0,FreeType,media,entre ancoras 0x140db23f0 e 0x140db2ee0 (FreeType); vao de 8
+0x140db2d70,FreeType,media,entre ancoras 0x140db23f0 e 0x140db2ee0 (FreeType); vao de 8
+0x140db2e40,FreeType,media,entre ancoras 0x140db23f0 e 0x140db2ee0 (FreeType); vao de 8
+0x140db2ee0,FreeType,alta,cita 0x1411d44c8 'FONT_ASCENT'
+0x140db3280,FreeType,media,entre ancoras 0x140db2ee0 e 0x140db4560 (FreeType); vao de 11
+0x140db3390,FreeType,media,entre ancoras 0x140db2ee0 e 0x140db4560 (FreeType); vao de 11
+0x140db34b0,FreeType,media,entre ancoras 0x140db2ee0 e 0x140db4560 (FreeType); vao de 11
+0x140db35a0,FreeType,media,entre ancoras 0x140db2ee0 e 0x140db4560 (FreeType); vao de 11
+0x140db36b0,FreeType,media,entre ancoras 0x140db2ee0 e 0x140db4560 (FreeType); vao de 11
+0x140db36f0,FreeType,media,entre ancoras 0x140db2ee0 e 0x140db4560 (FreeType); vao de 11
+0x140db3790,FreeType,media,entre ancoras 0x140db2ee0 e 0x140db4560 (FreeType); vao de 11
+0x140db37a0,FreeType,media,entre ancoras 0x140db2ee0 e 0x140db4560 (FreeType); vao de 11
+0x140db3850,FreeType,media,entre ancoras 0x140db2ee0 e 0x140db4560 (FreeType); vao de 11
+0x140db38c0,FreeType,media,entre ancoras 0x140db2ee0 e 0x140db4560 (FreeType); vao de 11
+0x140db3b20,FreeType,media,entre ancoras 0x140db2ee0 e 0x140db4560 (FreeType); vao de 11
+0x140db4560,FreeType,alta,cita 0x1411d44c8 'FONT_ASCENT'
+0x140db47d0,FreeType,alta,cita 0x1411d44c8 'FONT_ASCENT'
+0x140dc5db0,libvorbis,alta,cita 0x1411ef960 'Xiph.Org libVorbis I 20101101 (Schaufenugget)'
+0x140de2e70,bgs-sdk,media,entre ancoras 0x140de2e30 e 0x140de3180 (bgs-sdk); vao de 2
+0x140de3170,bgs-sdk,media,entre ancoras 0x140de2e30 e 0x140de3180 (bgs-sdk); vao de 2
+0x140de3180,bgs-sdk,alta,cita 0x1411fdca0 'Failed to initialize bgs_low. '
+0x140de33e0,bgs-sdk,media,entre ancoras 0x140de3180 e 0x140de3d60 (bgs-sdk); vao de 12
+0x140de33f0,bgs-sdk,media,entre ancoras 0x140de3180 e 0x140de3d60 (bgs-sdk); vao de 12
+0x140de3590,bgs-sdk,media,entre ancoras 0x140de3180 e 0x140de3d60 (bgs-sdk); vao de 12
+0x140de3600,bgs-sdk,media,entre ancoras 0x140de3180 e 0x140de3d60 (bgs-sdk); vao de 12
+0x140de37d0,bgs-sdk,media,entre ancoras 0x140de3180 e 0x140de3d60 (bgs-sdk); vao de 12
+0x140de3970,bgs-sdk,media,entre ancoras 0x140de3180 e 0x140de3d60 (bgs-sdk); vao de 12
+0x140de3b30,bgs-sdk,media,entre ancoras 0x140de3180 e 0x140de3d60 (bgs-sdk); vao de 12
+0x140de3d50,bgs-sdk,media,entre ancoras 0x140de3180 e 0x140de3d60 (bgs-sdk); vao de 12
+0x140de3d60,bgs-sdk,alta,cita 0x1411fdd98 '-- CAuthHandler::_DoAccountLogin SendLogon error:%d args:%s '
+0x140de3e20,bgs-sdk,alta,cita 0x1411fdfb0 '-- CAuthHandler::SubmitCaptcha captcha empty '
+0x140de49c0,bgs-sdk,media,entre ancoras 0x140de4980 e 0x140de51b0 (bgs-sdk); vao de 4
+0x140de4cf0,bgs-sdk,media,entre ancoras 0x140de4980 e 0x140de51b0 (bgs-sdk); vao de 4
+0x140de6c20,bgs-sdk,media,entre ancoras 0x140de6bd0 e 0x140de6d80 (bgs-sdk); vao de 3
+0x140de6d30,bgs-sdk,media,entre ancoras 0x140de6bd0 e 0x140de6d80 (bgs-sdk); vao de 3
+0x140de6d70,bgs-sdk,media,entre ancoras 0x140de6bd0 e 0x140de6d80 (bgs-sdk); vao de 3
+0x140de6d80,bgs-sdk,alta,cita 0x1411fddd8 '-- CAuthHandler::AccountLogin already logging in '
+0x140de7e10,bgs-sdk,media,entre ancoras 0x140de7dd0 e 0x140de7ff0 (bgs-sdk); vao de 1
+0x140de8950,bgs-sdk,media,entre ancoras 0x140de8770 e 0x140de8b70 (bgs-sdk); vao de 3
+0x140de8af0,bgs-sdk,media,entre ancoras 0x140de8770 e 0x140de8b70 (bgs-sdk); vao de 3
+0x140de8b70,bgs-sdk,alta,cita 0x1411fe280 'CSessionHandler::_DoCreateSession A create session request is already '
+0x140de8dd0,bgs-sdk,media,entre ancoras 0x140de8b70 e 0x140de92c0 (bgs-sdk); vao de 6
+0x140de8ea0,bgs-sdk,media,entre ancoras 0x140de8b70 e 0x140de92c0 (bgs-sdk); vao de 6
+0x140de8fc0,bgs-sdk,media,entre ancoras 0x140de8b70 e 0x140de92c0 (bgs-sdk); vao de 6
+0x140de9040,bgs-sdk,media,entre ancoras 0x140de8b70 e 0x140de92c0 (bgs-sdk); vao de 6
+0x140de91e0,bgs-sdk,media,entre ancoras 0x140de8b70 e 0x140de92c0 (bgs-sdk); vao de 6
+0x140de92c0,bgs-sdk,alta,cita 0x1411fe648 'Presence update failed error:%u request:%s '
+0x140de9390,bgs-sdk,media,entre ancoras 0x140de92c0 e 0x140de9ae0 (bgs-sdk); vao de 14
+0x140de9590,bgs-sdk,media,entre ancoras 0x140de92c0 e 0x140de9ae0 (bgs-sdk); vao de 14
+0x140de95f0,bgs-sdk,media,entre ancoras 0x140de92c0 e 0x140de9ae0 (bgs-sdk); vao de 14
+0x140de9820,bgs-sdk,media,entre ancoras 0x140de92c0 e 0x140de9ae0 (bgs-sdk); vao de 14
+0x140de9890,bgs-sdk,media,entre ancoras 0x140de92c0 e 0x140de9ae0 (bgs-sdk); vao de 14
+0x140de98c0,bgs-sdk,media,entre ancoras 0x140de92c0 e 0x140de9ae0 (bgs-sdk); vao de 14
+0x140de98f0,bgs-sdk,media,entre ancoras 0x140de92c0 e 0x140de9ae0 (bgs-sdk); vao de 14
+0x140de9910,bgs-sdk,media,entre ancoras 0x140de92c0 e 0x140de9ae0 (bgs-sdk); vao de 14
+0x140de9990,bgs-sdk,media,entre ancoras 0x140de92c0 e 0x140de9ae0 (bgs-sdk); vao de 14
+0x140de99b0,bgs-sdk,media,entre ancoras 0x140de92c0 e 0x140de9ae0 (bgs-sdk); vao de 14
+0x140de99d0,bgs-sdk,media,entre ancoras 0x140de92c0 e 0x140de9ae0 (bgs-sdk); vao de 14
+0x140de9a30,bgs-sdk,media,entre ancoras 0x140de92c0 e 0x140de9ae0 (bgs-sdk); vao de 14
+0x140de9ae0,bgs-sdk,alta,cita 0x1411fe6c8 'Presence query failed error: %d request:%s '
+0x140de9e70,bgs-sdk,media,entre ancoras 0x140de9e60 e 0x140dea830 (bgs-sdk); vao de 5
+0x140dea140,bgs-sdk,media,entre ancoras 0x140de9e60 e 0x140dea830 (bgs-sdk); vao de 5
+0x140dea1e0,bgs-sdk,media,entre ancoras 0x140de9e60 e 0x140dea830 (bgs-sdk); vao de 5
+0x140dea4b0,bgs-sdk,media,entre ancoras 0x140de9e60 e 0x140dea830 (bgs-sdk); vao de 5
+0x140dea830,bgs-sdk,alta,cita 0x1411fe680 'PresenceHandler::_DoUpdate failed: invalid args. target=%s fields=%s '
+0x140debee0,bgs-sdk,alta,cita 0x1411fe850 'CPresenceHandler::_DoUnsubscribe response failed error:%u request:%s '
+0x140dee550,bgs-sdk,media,entre ancoras 0x140dee190 e 0x140dee980 (bgs-sdk); vao de 6
+0x140dee9c0,bgs-sdk,media,entre ancoras 0x140dee9a0 e 0x140def8a0 (bgs-sdk); vao de 14
+0x140deeb60,bgs-sdk,media,entre ancoras 0x140dee9a0 e 0x140def8a0 (bgs-sdk); vao de 14
+0x140deed00,bgs-sdk,media,entre ancoras 0x140dee9a0 e 0x140def8a0 (bgs-sdk); vao de 14
+0x140deed70,bgs-sdk,media,entre ancoras 0x140dee9a0 e 0x140def8a0 (bgs-sdk); vao de 14
+0x140deee40,bgs-sdk,media,entre ancoras 0x140dee9a0 e 0x140def8a0 (bgs-sdk); vao de 14
+0x140deeeb0,bgs-sdk,media,entre ancoras 0x140dee9a0 e 0x140def8a0 (bgs-sdk); vao de 14
+0x140deeef0,bgs-sdk,media,entre ancoras 0x140dee9a0 e 0x140def8a0 (bgs-sdk); vao de 14
+0x140deef30,bgs-sdk,media,entre ancoras 0x140dee9a0 e 0x140def8a0 (bgs-sdk); vao de 14
+0x140deefa0,bgs-sdk,media,entre ancoras 0x140dee9a0 e 0x140def8a0 (bgs-sdk); vao de 14
+0x140def070,bgs-sdk,media,entre ancoras 0x140dee9a0 e 0x140def8a0 (bgs-sdk); vao de 14
+0x140def130,bgs-sdk,media,entre ancoras 0x140dee9a0 e 0x140def8a0 (bgs-sdk); vao de 14
+0x140def420,bgs-sdk,media,entre ancoras 0x140dee9a0 e 0x140def8a0 (bgs-sdk); vao de 14
+0x140def5c0,bgs-sdk,media,entre ancoras 0x140dee9a0 e 0x140def8a0 (bgs-sdk); vao de 14
+0x140def8a0,bgs-sdk,alta,cita 0x1411fe8a0 'CPresenceHandler::_DoUnsubscribe target is not valid! target:%s '
+0x140defb70,bgs-sdk,media,entre ancoras 0x140def8a0 e 0x140df0320 (bgs-sdk); vao de 7
+0x140defc90,bgs-sdk,media,entre ancoras 0x140def8a0 e 0x140df0320 (bgs-sdk); vao de 7
+0x140defdd0,bgs-sdk,media,entre ancoras 0x140def8a0 e 0x140df0320 (bgs-sdk); vao de 7
+0x140defef0,bgs-sdk,media,entre ancoras 0x140def8a0 e 0x140df0320 (bgs-sdk); vao de 7
+0x140deff20,bgs-sdk,media,entre ancoras 0x140def8a0 e 0x140df0320 (bgs-sdk); vao de 7
+0x140df01b0,bgs-sdk,media,entre ancoras 0x140def8a0 e 0x140df0320 (bgs-sdk); vao de 7
+0x140df0310,bgs-sdk,media,entre ancoras 0x140def8a0 e 0x140df0320 (bgs-sdk); vao de 7
+0x140df0320,bgs-sdk,alta,cita 0x1411fe938 'Presence OnJoin received no fields. notification:%s '
+0x140df06d0,bgs-sdk,alta,cita 0x1411fe7a0 'CPresenceHandler::_OnSubscribe Presence subscription missing! entity:%'
+0x140df0860,bgs-sdk,alta,cita 0x1411fe970 'Presence OnUpdate received no fields. notification:%s'
+0x140df2a40,bgs-sdk,media,entre ancoras 0x140df2970 e 0x140df2cf0 (bgs-sdk); vao de 3
+0x140df2fb0,bgs-sdk,media,entre ancoras 0x140df2cf0 e 0x140df2fc0 (bgs-sdk); vao de 1
+0x140df3690,bgs-sdk,media,entre ancoras 0x140df3620 e 0x140df3ca0 (bgs-sdk); vao de 12
+0x140df3750,bgs-sdk,media,entre ancoras 0x140df3620 e 0x140df3ca0 (bgs-sdk); vao de 12
+0x140df3830,bgs-sdk,media,entre ancoras 0x140df3620 e 0x140df3ca0 (bgs-sdk); vao de 12
+0x140df3910,bgs-sdk,media,entre ancoras 0x140df3620 e 0x140df3ca0 (bgs-sdk); vao de 12
+0x140df39e0,bgs-sdk,media,entre ancoras 0x140df3620 e 0x140df3ca0 (bgs-sdk); vao de 12
+0x140df3af0,bgs-sdk,media,entre ancoras 0x140df3620 e 0x140df3ca0 (bgs-sdk); vao de 12
+0x140df3e00,bgs-sdk,alta,cita 0x1411fef70 'CUserManagerHandler::AddRecentPlayers response error=%u request=%s '
+0x140df3ec0,bgs-sdk,alta,cita 0x1411feec0 'CUserManagerHandler::UnblockPlayer response error=%u player=%s request'
+0x140df3fc0,bgs-sdk,alta,cita 0x1411fef10 'CUserManagerHandler::BlockPlayerForSession response error=%u player=%s'
+0x140df40c0,bgs-sdk,alta,cita 0x1411fee70 'CUserManagerHandler::BlockPlayer response error=%u player=%s request=%'
+0x140df4d90,bgs-sdk,media,entre ancoras 0x140df4b00 e 0x140df57c0 (bgs-sdk); vao de 7
+0x140df4f80,bgs-sdk,media,entre ancoras 0x140df4b00 e 0x140df57c0 (bgs-sdk); vao de 7
+0x140df5150,bgs-sdk,media,entre ancoras 0x140df4b00 e 0x140df57c0 (bgs-sdk); vao de 7
+0x140df5320,bgs-sdk,media,entre ancoras 0x140df4b00 e 0x140df57c0 (bgs-sdk); vao de 7
+0x140df54f0,bgs-sdk,media,entre ancoras 0x140df4b00 e 0x140df57c0 (bgs-sdk); vao de 7
+0x140df56c0,bgs-sdk,media,entre ancoras 0x140df4b00 e 0x140df57c0 (bgs-sdk); vao de 7
+0x140df5a80,bgs-sdk,media,entre ancoras 0x140df57c0 e 0x140df5bf0 (bgs-sdk); vao de 3
+0x140df85a0,bgs-sdk,alta,cita 0x1411ff480 'CReportHandler::_DoSendReport response failure. error=%d request=%s '
+0x140df8660,bgs-sdk,media,entre ancoras 0x140df85a0 e 0x140df8860 (bgs-sdk); vao de 7
+0x140df8700,bgs-sdk,media,entre ancoras 0x140df85a0 e 0x140df8860 (bgs-sdk); vao de 7
+0x140df8730,bgs-sdk,media,entre ancoras 0x140df85a0 e 0x140df8860 (bgs-sdk); vao de 7
+0x140df8760,bgs-sdk,media,entre ancoras 0x140df85a0 e 0x140df8860 (bgs-sdk); vao de 7
+0x140df87b0,bgs-sdk,media,entre ancoras 0x140df85a0 e 0x140df8860 (bgs-sdk); vao de 7
+0x140df87f0,bgs-sdk,media,entre ancoras 0x140df85a0 e 0x140df8860 (bgs-sdk); vao de 7
+0x140df8820,bgs-sdk,media,entre ancoras 0x140df85a0 e 0x140df8860 (bgs-sdk); vao de 7
+0x140df9390,bgs-sdk,media,entre ancoras 0x140df9350 e 0x140df9540 (bgs-sdk); vao de 1
+0x140df99d0,bgs-sdk,media,entre ancoras 0x140df9700 e 0x140df9f30 (bgs-sdk); vao de 6
+0x140df9af0,bgs-sdk,media,entre ancoras 0x140df9700 e 0x140df9f30 (bgs-sdk); vao de 6
+0x140df9c20,bgs-sdk,media,entre ancoras 0x140df9700 e 0x140df9f30 (bgs-sdk); vao de 6
+0x140df9d10,bgs-sdk,media,entre ancoras 0x140df9700 e 0x140df9f30 (bgs-sdk); vao de 6
+0x140df9e00,bgs-sdk,media,entre ancoras 0x140df9700 e 0x140df9f30 (bgs-sdk); vao de 6
+0x140df9f30,bgs-sdk,alta,cita 0x1411ff730 'NotificationHandler::_DoSubscribe failure. error=%d request=%s '
+0x140dfa010,bgs-sdk,alta,cita 0x1411ff770 'NotificationHandler::_DoUnsubscribe failure. error=%d request=%s '
+0x140dfaaa0,bgs-sdk,media,entre ancoras 0x140dfa970 e 0x140dfaf90 (bgs-sdk); vao de 5
+0x140dfac10,bgs-sdk,media,entre ancoras 0x140dfa970 e 0x140dfaf90 (bgs-sdk); vao de 5
+0x140dfadb0,bgs-sdk,media,entre ancoras 0x140dfa970 e 0x140dfaf90 (bgs-sdk); vao de 5
+0x140dfae80,bgs-sdk,media,entre ancoras 0x140dfa970 e 0x140dfaf90 (bgs-sdk); vao de 5
+0x140dfaec0,bgs-sdk,media,entre ancoras 0x140dfa970 e 0x140dfaf90 (bgs-sdk); vao de 5
+0x140dfaf90,bgs-sdk,alta,cita 0x1411ff680 'NotificationHandler::SendNotification: Requires either account or game'
+0x140dfce20,bgs-sdk,media,entre ancoras 0x140dfcae0 e 0x140dfce30 (bgs-sdk); vao de 1
+0x140e00390,bgs-sdk,alta,cita 0x141200e50 'ChannelHandler::ChannelTracker::UpdateMemberPresence %s failure. targe'
+0x140e04910,bgs-sdk,media,entre ancoras 0x140e042a0 e 0x140e04d50 (bgs-sdk); vao de 2
+0x140e06a20,bgs-sdk,media,entre ancoras 0x140e064e0 e 0x140e06f30 (bgs-sdk); vao de 6
+0x140e06bd0,bgs-sdk,media,entre ancoras 0x140e064e0 e 0x140e06f30 (bgs-sdk); vao de 6
+0x140e07600,bgs-sdk,media,entre ancoras 0x140e06f70 e 0x140e07c60 (bgs-sdk); vao de 6
+0x140e07a80,bgs-sdk,media,entre ancoras 0x140e06f70 e 0x140e07c60 (bgs-sdk); vao de 6
+0x140e0af30,bgs-sdk,alta,cita 0x141200830 'ChannelHandler::AssignOrRemoveRole will not set ROLE_NONE '
+0x140e0b220,bgs-sdk,media,entre ancoras 0x140e0af30 e 0x140e0b250 (bgs-sdk); vao de 1
+0x140e0b250,bgs-sdk,alta,cita 0x1411ffae0 'ChannelHandler::_DoCreateChannel object id should not be set. '
+0x140e0bab0,bgs-sdk,alta,cita 0x1411ffd90 'ChannelHandler::DissolveChannel channel ID not tracked. channelId=%s '
+0x140e0bf50,bgs-sdk,alta,cita 0x1411ffc30 'ChannelHandler::JoinChannel invalid channel id. channelId=%s'
+0x140e0d970,bgs-sdk,alta,cita 0x1411ffe30 'ChannelHandler::SendMessage channel ID not tracked. channelId=%s '
+0x140e0e260,bgs-sdk,media,entre ancoras 0x140e0d970 e 0x140e0e4c0 (bgs-sdk); vao de 3
+0x140e0e780,bgs-sdk,alta,cita 0x1412005f8 'ChannelHandler::_DoSuggestInvitation no agent available. '
+0x140e0ef20,bgs-sdk,alta,cita 0x1411ffb20 'ChannelHandler::OnCreateChannel failure. error=%d request=%s '
+0x140e0f380,bgs-sdk,alta,cita 0x1411ffde0 'ChannelHandler::_OnDissolveChannel failure. error=%d request=%s '
+0x140e0fd80,bgs-sdk,alta,cita 0x1411ffcb8 'ChannelHandler::_OnJoinChannel failure. error=%d request=%s '
+0x140e10b70,bgs-sdk,alta,cita 0x141200870 'ChannelHandler::_OnRoleAssigned failure. error=%d request=%s '
+0x140e11200,bgs-sdk,alta,cita 0x1411ffe78 'ChannelHandler::OnSendMessage failure. error=%d request=%s '
+0x140e11770,bgs-sdk,alta,cita 0x141200750 'ChannelHandler::_OnSetPrivacyLevel failure. error=%d request=%s '
+0x140e119a0,bgs-sdk,alta,"cita 0x1412006a0 'ChannelHandler::_OnSuggestInvitation failure. error=%d, request=%s '"
+0x140e11a60,bgs-sdk,media,entre ancoras 0x140e119a0 e 0x140e11c00 (bgs-sdk); vao de 1
+0x140e166e0,bgs-sdk,alta,cita 0x141201910 'ChatHandler::_DoListChannels failure. error=%d request=%s '
+0x140e167c0,bgs-sdk,media,entre ancoras 0x140e166e0 e 0x140e168e0 (bgs-sdk); vao de 7
+0x140e167f0,bgs-sdk,media,entre ancoras 0x140e166e0 e 0x140e168e0 (bgs-sdk); vao de 7
+0x140e16820,bgs-sdk,media,entre ancoras 0x140e166e0 e 0x140e168e0 (bgs-sdk); vao de 7
+0x140e16860,bgs-sdk,media,entre ancoras 0x140e166e0 e 0x140e168e0 (bgs-sdk); vao de 7
+0x140e16890,bgs-sdk,media,entre ancoras 0x140e166e0 e 0x140e168e0 (bgs-sdk); vao de 7
+0x140e16ac0,bgs-sdk,media,entre ancoras 0x140e16a60 e 0x140e17670 (bgs-sdk); vao de 13
+0x140e16c90,bgs-sdk,media,entre ancoras 0x140e16a60 e 0x140e17670 (bgs-sdk); vao de 13
+0x140e16e60,bgs-sdk,media,entre ancoras 0x140e16a60 e 0x140e17670 (bgs-sdk); vao de 13
+0x140e16f70,bgs-sdk,media,entre ancoras 0x140e16a60 e 0x140e17670 (bgs-sdk); vao de 13
+0x140e17080,bgs-sdk,media,entre ancoras 0x140e16a60 e 0x140e17670 (bgs-sdk); vao de 13
+0x140e170f0,bgs-sdk,media,entre ancoras 0x140e16a60 e 0x140e17670 (bgs-sdk); vao de 13
+0x140e17160,bgs-sdk,media,entre ancoras 0x140e16a60 e 0x140e17670 (bgs-sdk); vao de 13
+0x140e17220,bgs-sdk,media,entre ancoras 0x140e16a60 e 0x140e17670 (bgs-sdk); vao de 13
+0x140e17470,bgs-sdk,media,entre ancoras 0x140e16a60 e 0x140e17670 (bgs-sdk); vao de 13
+0x140e17670,bgs-sdk,alta,cita 0x141201a80 'CGamesHandler::_DoCancelGameEntry response failure. error=%d request=%'
+0x140e17730,bgs-sdk,alta,"cita 0x1412019e0 'CGamesHandler::_DoFindGame response failure. error=%d request=%s, resp'"
+0x140e17800,bgs-sdk,alta,cita 0x141201a30 'CGamesHandler::_DoJoinGame response failure. error=%d request=%s '
+0x140e178b0,bgs-sdk,media,entre ancoras 0x140e17800 e 0x140e17e00 (bgs-sdk); vao de 14
+0x140e17a40,bgs-sdk,media,entre ancoras 0x140e17800 e 0x140e17e00 (bgs-sdk); vao de 14
+0x140e17a70,bgs-sdk,media,entre ancoras 0x140e17800 e 0x140e17e00 (bgs-sdk); vao de 14
+0x140e17aa0,bgs-sdk,media,entre ancoras 0x140e17800 e 0x140e17e00 (bgs-sdk); vao de 14
+0x140e17ad0,bgs-sdk,media,entre ancoras 0x140e17800 e 0x140e17e00 (bgs-sdk); vao de 14
+0x140e17b10,bgs-sdk,media,entre ancoras 0x140e17800 e 0x140e17e00 (bgs-sdk); vao de 14
+0x140e17b50,bgs-sdk,media,entre ancoras 0x140e17800 e 0x140e17e00 (bgs-sdk); vao de 14
+0x140e17b90,bgs-sdk,media,entre ancoras 0x140e17800 e 0x140e17e00 (bgs-sdk); vao de 14
+0x140e17bc0,bgs-sdk,media,entre ancoras 0x140e17800 e 0x140e17e00 (bgs-sdk); vao de 14
+0x140e17bf0,bgs-sdk,media,entre ancoras 0x140e17800 e 0x140e17e00 (bgs-sdk); vao de 14
+0x140e17c20,bgs-sdk,media,entre ancoras 0x140e17800 e 0x140e17e00 (bgs-sdk); vao de 14
+0x140e17c50,bgs-sdk,media,entre ancoras 0x140e17800 e 0x140e17e00 (bgs-sdk); vao de 14
+0x140e17c80,bgs-sdk,media,entre ancoras 0x140e17800 e 0x140e17e00 (bgs-sdk); vao de 14
+0x140e18010,bgs-sdk,media,entre ancoras 0x140e17e00 e 0x140e18a60 (bgs-sdk); vao de 5
+0x140e1b660,bgs-sdk,alta,cita 0x141201f70 'ChannelHandler::ViewFriends failure in response. error=%d request=%s '
+0x140e1b720,bgs-sdk,alta,cita 0x141201d80 'ChannelHandler::SendInvitation failure in response. error=%d request=%'
+0x140e1b950,bgs-sdk,alta,cita 0x141201ea0 'ChannelHandler::IgnoreInvitation failure in response. error=%d request'
+0x140e1ba10,bgs-sdk,alta,cita 0x141201f20 'ChannelHandler::RemoveFriend failure in response. error=%d request=%s '
+0x140e1bad0,bgs-sdk,alta,cita 0x141201fc0 'ChannelHandler::SetFriendAttributes failure in response. error=%d requ'
+0x140e1bb90,bgs-sdk,alta,cita 0x141201e10 'ChannelHandler::AcceptInvitation failure in response. error=%d request'
+0x140e1c9f0,bgs-sdk,media,entre ancoras 0x140e1c9b0 e 0x140e1d720 (bgs-sdk); vao de 12
+0x140e1d520,bgs-sdk,media,entre ancoras 0x140e1c9b0 e 0x140e1d720 (bgs-sdk); vao de 12
+0x140e1d660,bgs-sdk,media,entre ancoras 0x140e1c9b0 e 0x140e1d720 (bgs-sdk); vao de 12
+0x140e1f8b0,bgs-sdk,media,entre ancoras 0x140e1f4a0 e 0x140e200b0 (bgs-sdk); vao de 5
+0x140e1fba0,bgs-sdk,media,entre ancoras 0x140e1f4a0 e 0x140e200b0 (bgs-sdk); vao de 5
+0x140e1fde0,bgs-sdk,media,entre ancoras 0x140e1f4a0 e 0x140e200b0 (bgs-sdk); vao de 5
+0x140e1fef0,bgs-sdk,media,entre ancoras 0x140e1f4a0 e 0x140e200b0 (bgs-sdk); vao de 5
+0x140e200c0,bgs-sdk,media,entre ancoras 0x140e200b0 e 0x140e212d0 (bgs-sdk); vao de 15
+0x140e20260,bgs-sdk,media,entre ancoras 0x140e200b0 e 0x140e212d0 (bgs-sdk); vao de 15
+0x140e20400,bgs-sdk,media,entre ancoras 0x140e200b0 e 0x140e212d0 (bgs-sdk); vao de 15
+0x140e205a0,bgs-sdk,media,entre ancoras 0x140e200b0 e 0x140e212d0 (bgs-sdk); vao de 15
+0x140e20740,bgs-sdk,media,entre ancoras 0x140e200b0 e 0x140e212d0 (bgs-sdk); vao de 15
+0x140e20d00,bgs-sdk,media,entre ancoras 0x140e200b0 e 0x140e212d0 (bgs-sdk); vao de 15
+0x140e20d40,bgs-sdk,media,entre ancoras 0x140e200b0 e 0x140e212d0 (bgs-sdk); vao de 15
+0x140e20d80,bgs-sdk,media,entre ancoras 0x140e200b0 e 0x140e212d0 (bgs-sdk); vao de 15
+0x140e20dc0,bgs-sdk,media,entre ancoras 0x140e200b0 e 0x140e212d0 (bgs-sdk); vao de 15
+0x140e20e00,bgs-sdk,media,entre ancoras 0x140e200b0 e 0x140e212d0 (bgs-sdk); vao de 15
+0x140e20e40,bgs-sdk,media,entre ancoras 0x140e200b0 e 0x140e212d0 (bgs-sdk); vao de 15
+0x140e21100,bgs-sdk,media,entre ancoras 0x140e200b0 e 0x140e212d0 (bgs-sdk); vao de 15
+0x140e212d0,bgs-sdk,alta,cita 0x141201e60 'CFriendsHandler::AcceptInvitation failed to find invite %u '
+0x140e21550,bgs-sdk,media,entre ancoras 0x140e212d0 e 0x140e21c00 (bgs-sdk); vao de 3
+0x140e217d0,bgs-sdk,media,entre ancoras 0x140e212d0 e 0x140e21c00 (bgs-sdk); vao de 3
+0x140e219d0,bgs-sdk,media,entre ancoras 0x140e212d0 e 0x140e21c00 (bgs-sdk); vao de 3
+0x140e21c00,bgs-sdk,alta,cita 0x141201dd0 'CFriendsHandler::SendInvitation target name is invalid %s '
+0x140e25bc0,bgs-sdk,media,entre ancoras 0x140e25ac0 e 0x140e26430 (bgs-sdk); vao de 7
+0x140e25cd0,bgs-sdk,media,entre ancoras 0x140e25ac0 e 0x140e26430 (bgs-sdk); vao de 7
+0x140e262a0,bgs-sdk,media,entre ancoras 0x140e25ac0 e 0x140e26430 (bgs-sdk); vao de 7
+0x140e29260,bgs-sdk,media,entre ancoras 0x140e28a60 e 0x140e294d0 (bgs-sdk); vao de 9
+0x140e2ab80,bgs-sdk,media,entre ancoras 0x140e29810 e 0x140e2abd0 (bgs-sdk); vao de 13
+0x140e2b1b0,bgs-sdk,media,entre ancoras 0x140e2ae40 e 0x140e2b290 (bgs-sdk); vao de 4
+0x140e2ccf0,Blizzard,alta,cita 0x1412031b0 ' --switcherbeta'
+0x140e2d020,Blizzard,alta,cita 0x141203130 'agentdir='
+0x140e2d650,Blizzard,alta,cita 0x141203118 '/Agent.exe'
+0x140e2e040,Blizzard,alta,cita 0x1412032f8 'Battle.net.dll'
+0x140e2f150,Blizzard,alta,cita 0x141203308 'StarCraft II.exe'
+0x140e32f20,Blizzard,alta,cita 0x141203550 'BLIZZARDCOMPONENT'
+0x140e33150,Blizzard,alta,cita 0x141203538 'BlizzardComponent.xml'
+0x140e333c0,Blizzard,alta,cita 0x141203538 'BlizzardComponent.xml'
+0x140e347e0,Blizzard,alta,cita 0x141203570 '<version program='%s'>'
+0x140e386a0,Blizzard,alta,cita 0x141203550 'BLIZZARDCOMPONENT'
+0x140e3b0a0,Blizzard,alta,cita 0x141203a88 'Test/Support/Battle.net.dll'
+0x140e3ba90,Blizzard,alta,cita 0x1412038b0 '%s#Campaigns/Void.SC2Campaign/Base.SC2Data'
+0x140e3d4d0,Blizzard,alta,cita 0x141203820 'StarCraft II Retail'
+0x140e3de20,Domino,alta,"cita 0x141203ba8 'Domino Assertion: %s, in file %s, line %d '"
+0x140e3df80,Domino,alta,cita 0x141203bd8 'Domino Warning'
+0x140e3e060,Domino,media,entre ancoras 0x140e3df80 e 0x140e3e100 (Domino); vao de 5
+0x140e3e080,Domino,media,entre ancoras 0x140e3df80 e 0x140e3e100 (Domino); vao de 5
+0x140e3e0a0,Domino,media,entre ancoras 0x140e3df80 e 0x140e3e100 (Domino); vao de 5
+0x140e3e0c0,Domino,media,entre ancoras 0x140e3df80 e 0x140e3e100 (Domino); vao de 5
+0x140e3e0f0,Domino,media,entre ancoras 0x140e3df80 e 0x140e3e100 (Domino); vao de 5
+0x140e3eba0,Domino,media,entre ancoras 0x140e3e500 e 0x140e3ec70 (Domino); vao de 6
+0x140e3ee30,Domino,media,entre ancoras 0x140e3ec70 e 0x140e3f130 (Domino); vao de 2
+0x140e3ee60,Domino,media,entre ancoras 0x140e3ec70 e 0x140e3f130 (Domino); vao de 2
+0x140e3f540,Domino,media,entre ancoras 0x140e3f130 e 0x140e3f5c0 (Domino); vao de 3
+0x140e3f560,Domino,media,entre ancoras 0x140e3f130 e 0x140e3f5c0 (Domino); vao de 3
+0x140e3f590,Domino,media,entre ancoras 0x140e3f130 e 0x140e3f5c0 (Domino); vao de 3
+0x140e3f5c0,Domino,alta,cita 0x141203f60 'D:\BuildServer-Dev\1\work\code\branches\2_8_0\Contrib\Contrib\Domino\C'
+0x140e3f710,Domino,alta,cita 0x141203ee0 'D:\BuildServer-Dev\1\work\code\branches\2_8_0\Contrib\Contrib\Domino\I'
+0x140e3f840,Domino,media,entre ancoras 0x140e3f710 e 0x140e40680 (Domino); vao de 12
+0x140e3f8e0,Domino,media,entre ancoras 0x140e3f710 e 0x140e40680 (Domino); vao de 12
+0x140e3fa10,Domino,media,entre ancoras 0x140e3f710 e 0x140e40680 (Domino); vao de 12
+0x140e3faa0,Domino,media,entre ancoras 0x140e3f710 e 0x140e40680 (Domino); vao de 12
+0x140e3fdb0,Domino,media,entre ancoras 0x140e3f710 e 0x140e40680 (Domino); vao de 12
+0x140e3ff30,Domino,media,entre ancoras 0x140e3f710 e 0x140e40680 (Domino); vao de 12
+0x140e400a0,Domino,media,entre ancoras 0x140e3f710 e 0x140e40680 (Domino); vao de 12
+0x140e404d0,Domino,media,entre ancoras 0x140e3f710 e 0x140e40680 (Domino); vao de 12
+0x140e40bf0,Domino,media,entre ancoras 0x140e40680 e 0x140e421e0 (Domino); vao de 15
+0x140e40c40,Domino,media,entre ancoras 0x140e40680 e 0x140e421e0 (Domino); vao de 15
+0x140e40e40,Domino,media,entre ancoras 0x140e40680 e 0x140e421e0 (Domino); vao de 15
+0x140e40f20,Domino,media,entre ancoras 0x140e40680 e 0x140e421e0 (Domino); vao de 15
+0x140e410e0,Domino,media,entre ancoras 0x140e40680 e 0x140e421e0 (Domino); vao de 15
+0x140e415d0,Domino,media,entre ancoras 0x140e40680 e 0x140e421e0 (Domino); vao de 15
+0x140e41b70,Domino,media,entre ancoras 0x140e40680 e 0x140e421e0 (Domino); vao de 15
+0x140e41cc0,Domino,media,entre ancoras 0x140e40680 e 0x140e421e0 (Domino); vao de 15
+0x140e41ee0,Domino,media,entre ancoras 0x140e40680 e 0x140e421e0 (Domino); vao de 15
+0x140e41fd0,Domino,media,entre ancoras 0x140e40680 e 0x140e421e0 (Domino); vao de 15
+0x140e42050,Domino,media,entre ancoras 0x140e40680 e 0x140e421e0 (Domino); vao de 15
+0x140e420e0,Domino,media,entre ancoras 0x140e40680 e 0x140e421e0 (Domino); vao de 15
+0x140e42160,Domino,media,entre ancoras 0x140e40680 e 0x140e421e0 (Domino); vao de 15
+0x140e421e0,Domino,alta,cita 0x141204400 'Domino fixture capacity of %d exceeded. Contact ecatto@blizzard.com '
+0x140e422e0,Domino,media,entre ancoras 0x140e421e0 e 0x140e42ab0 (Domino); vao de 16
+0x140e42350,Domino,media,entre ancoras 0x140e421e0 e 0x140e42ab0 (Domino); vao de 16
+0x140e423c0,Domino,media,entre ancoras 0x140e421e0 e 0x140e42ab0 (Domino); vao de 16
+0x140e42440,Domino,media,entre ancoras 0x140e421e0 e 0x140e42ab0 (Domino); vao de 16
+0x140e424e0,Domino,media,entre ancoras 0x140e421e0 e 0x140e42ab0 (Domino); vao de 16
+0x140e42550,Domino,media,entre ancoras 0x140e421e0 e 0x140e42ab0 (Domino); vao de 16
+0x140e425c0,Domino,media,entre ancoras 0x140e421e0 e 0x140e42ab0 (Domino); vao de 16
+0x140e42630,Domino,media,entre ancoras 0x140e421e0 e 0x140e42ab0 (Domino); vao de 16
+0x140e426c0,Domino,media,entre ancoras 0x140e421e0 e 0x140e42ab0 (Domino); vao de 16
+0x140e42730,Domino,media,entre ancoras 0x140e421e0 e 0x140e42ab0 (Domino); vao de 16
+0x140e427a0,Domino,media,entre ancoras 0x140e421e0 e 0x140e42ab0 (Domino); vao de 16
+0x140e42810,Domino,media,entre ancoras 0x140e421e0 e 0x140e42ab0 (Domino); vao de 16
+0x140e42880,Domino,media,entre ancoras 0x140e421e0 e 0x140e42ab0 (Domino); vao de 16
+0x140e42920,Domino,media,entre ancoras 0x140e421e0 e 0x140e42ab0 (Domino); vao de 16
+0x140e42990,Domino,media,entre ancoras 0x140e421e0 e 0x140e42ab0 (Domino); vao de 16
+0x140e42a20,Domino,media,entre ancoras 0x140e421e0 e 0x140e42ab0 (Domino); vao de 16
+0x140e42ab0,Domino,alta,"cita 0x141204508 'Bad argument passed to dmBody_SetPosition: p=[%g, %g, %g] '"
+0x140e42bf0,Domino,media,entre ancoras 0x140e42ab0 e 0x140e42c60 (Domino); vao de 1
+0x140e42c60,Domino,alta,"cita 0x141204450 'Bad arguments passed to dmBody_SetTransform: q=[%g, %g, %g, %g], p=[%g'"
+0x140e42e50,Domino,alta,"cita 0x1412044b0 'Bad arguments passed to dmBody_SetTransformNoSync: q=[%g, %g, %g, %g],'"
+0x140e43010,Domino,media,entre ancoras 0x140e42e50 e 0x140e43160 (Domino); vao de 2
+0x140e430c0,Domino,media,entre ancoras 0x140e42e50 e 0x140e43160 (Domino); vao de 2
+0x140e43340,Domino,media,entre ancoras 0x140e43160 e 0x140e43940 (Domino); vao de 7
+0x140e43460,Domino,media,entre ancoras 0x140e43160 e 0x140e43940 (Domino); vao de 7
+0x140e43590,Domino,media,entre ancoras 0x140e43160 e 0x140e43940 (Domino); vao de 7
+0x140e43940,Domino,alta,cita 0x141203ee0 'D:\BuildServer-Dev\1\work\code\branches\2_8_0\Contrib\Contrib\Domino\I'
+0x140e43b90,Domino,media,entre ancoras 0x140e43940 e 0x140e43bb0 (Domino); vao de 1
+0x140e43da0,Domino,alta,"cita 0x141205298 'dmGrowableStack<int,128>::Push'"
+0x140e442f0,Domino,media,entre ancoras 0x140e43da0 e 0x140e44310 (Domino); vao de 1
+0x140e45100,Domino,alta,cita 0x141203f60 'D:\BuildServer-Dev\1\work\code\branches\2_8_0\Contrib\Contrib\Domino\C'
+0x140e45260,Domino,media,entre ancoras 0x140e45100 e 0x140e45470 (Domino); vao de 5
+0x140e463e0,Domino,alta,cita 0x1412049d0 'Domino joint capacity of %d exceeded. Contact ecatto@blizzard.com '
+0x140e46540,Domino,media,entre ancoras 0x140e463e0 e 0x140e469c0 (Domino); vao de 4
+0x140e46850,Domino,media,entre ancoras 0x140e463e0 e 0x140e469c0 (Domino); vao de 4
+0x140e468d0,Domino,media,entre ancoras 0x140e463e0 e 0x140e469c0 (Domino); vao de 4
+0x140e46940,Domino,media,entre ancoras 0x140e463e0 e 0x140e469c0 (Domino); vao de 4
+0x140e46d70,Domino,media,entre ancoras 0x140e469c0 e 0x140e46e70 (Domino); vao de 2
+0x140e47ba0,Domino,alta,"cita 0x141205298 'dmGrowableStack<int,128>::Push'"
+0x140e47c50,Domino,alta,cita 0x141203ee0 'D:\BuildServer-Dev\1\work\code\branches\2_8_0\Contrib\Contrib\Domino\I'
+0x140e47d20,Domino,media,entre ancoras 0x140e47c50 e 0x140e47e30 (Domino); vao de 2
+0x140e4a790,Domino,media,entre ancoras 0x140e4a080 e 0x140e4a7b0 (Domino); vao de 1
+0x140e4a860,Domino,alta,cita 0x141204e00 'Domino body capacity of %d exceeded. Contact ecatto@blizzard.com '
+0x140e4a9a0,Domino,media,entre ancoras 0x140e4a860 e 0x140e4afe0 (Domino); vao de 16
+0x140e4aa40,Domino,media,entre ancoras 0x140e4a860 e 0x140e4afe0 (Domino); vao de 16
+0x140e4aa90,Domino,media,entre ancoras 0x140e4a860 e 0x140e4afe0 (Domino); vao de 16
+0x140e4ab20,Domino,media,entre ancoras 0x140e4a860 e 0x140e4afe0 (Domino); vao de 16
+0x140e4abb0,Domino,media,entre ancoras 0x140e4a860 e 0x140e4afe0 (Domino); vao de 16
+0x140e4ac30,Domino,media,entre ancoras 0x140e4a860 e 0x140e4afe0 (Domino); vao de 16
+0x140e4ad00,Domino,media,entre ancoras 0x140e4a860 e 0x140e4afe0 (Domino); vao de 16
+0x140e4ad30,Domino,media,entre ancoras 0x140e4a860 e 0x140e4afe0 (Domino); vao de 16
+0x140e4ad80,Domino,media,entre ancoras 0x140e4a860 e 0x140e4afe0 (Domino); vao de 16
+0x140e4adb0,Domino,media,entre ancoras 0x140e4a860 e 0x140e4afe0 (Domino); vao de 16
+0x140e4ae00,Domino,media,entre ancoras 0x140e4a860 e 0x140e4afe0 (Domino); vao de 16
+0x140e4ae50,Domino,media,entre ancoras 0x140e4a860 e 0x140e4afe0 (Domino); vao de 16
+0x140e4b5b0,Domino,media,entre ancoras 0x140e4b3e0 e 0x140e4b610 (Domino); vao de 1
+0x140e4be50,Domino,media,entre ancoras 0x140e4bad0 e 0x140e4c590 (Domino); vao de 13
+0x140e4bf70,Domino,media,entre ancoras 0x140e4bad0 e 0x140e4c590 (Domino); vao de 13
+0x140e4bff0,Domino,media,entre ancoras 0x140e4bad0 e 0x140e4c590 (Domino); vao de 13
+0x140e4c180,Domino,media,entre ancoras 0x140e4bad0 e 0x140e4c590 (Domino); vao de 13
+0x140e4c1f0,Domino,media,entre ancoras 0x140e4bad0 e 0x140e4c590 (Domino); vao de 13
+0x140e4c210,Domino,media,entre ancoras 0x140e4bad0 e 0x140e4c590 (Domino); vao de 13
+0x140e4c290,Domino,media,entre ancoras 0x140e4bad0 e 0x140e4c590 (Domino); vao de 13
+0x140e4c360,Domino,media,entre ancoras 0x140e4bad0 e 0x140e4c590 (Domino); vao de 13
+0x140e4c3f0,Domino,media,entre ancoras 0x140e4bad0 e 0x140e4c590 (Domino); vao de 13
+0x140e4c4a0,Domino,media,entre ancoras 0x140e4bad0 e 0x140e4c590 (Domino); vao de 13
+0x140e4c500,Domino,media,entre ancoras 0x140e4bad0 e 0x140e4c590 (Domino); vao de 13
+0x140e4d370,Domino,media,entre ancoras 0x140e4cec0 e 0x140e4d7b0 (Domino); vao de 1
+0x140e4d8f0,Domino,media,entre ancoras 0x140e4d7b0 e 0x140e4db70 (Domino); vao de 2
+0x140e4da20,Domino,media,entre ancoras 0x140e4d7b0 e 0x140e4db70 (Domino); vao de 2
+0x140e4e020,Domino,media,entre ancoras 0x140e4dec0 e 0x140e4ebc0 (Domino); vao de 12
+0x140e4e0c0,Domino,media,entre ancoras 0x140e4dec0 e 0x140e4ebc0 (Domino); vao de 12
+0x140e4e160,Domino,media,entre ancoras 0x140e4dec0 e 0x140e4ebc0 (Domino); vao de 12
+0x140e4e1d0,Domino,media,entre ancoras 0x140e4dec0 e 0x140e4ebc0 (Domino); vao de 12
+0x140e4e230,Domino,media,entre ancoras 0x140e4dec0 e 0x140e4ebc0 (Domino); vao de 12
+0x140e4e3a0,Domino,media,entre ancoras 0x140e4dec0 e 0x140e4ebc0 (Domino); vao de 12
+0x140e4e560,Domino,media,entre ancoras 0x140e4dec0 e 0x140e4ebc0 (Domino); vao de 12
+0x140e4e7f0,Domino,media,entre ancoras 0x140e4dec0 e 0x140e4ebc0 (Domino); vao de 12
+0x140e50f20,Domino,media,entre ancoras 0x140e50d10 e 0x140e51010 (Domino); vao de 5
+0x140e50f40,Domino,media,entre ancoras 0x140e50d10 e 0x140e51010 (Domino); vao de 5
+0x140e52fe0,Domino,media,entre ancoras 0x140e52650 e 0x140e53030 (Domino); vao de 6
+0x140e53010,Domino,media,entre ancoras 0x140e52650 e 0x140e53030 (Domino); vao de 6
+0x140e53020,Domino,media,entre ancoras 0x140e52650 e 0x140e53030 (Domino); vao de 6
+0x140e53a20,Domino,media,entre ancoras 0x140e538c0 e 0x140e53a80 (Domino); vao de 1
+0x140e53cb0,Domino,media,entre ancoras 0x140e53b70 e 0x140e53f80 (Domino); vao de 1
+0x140e54150,Domino,media,entre ancoras 0x140e53f80 e 0x140e54420 (Domino); vao de 6
+0x140e541d0,Domino,media,entre ancoras 0x140e53f80 e 0x140e54420 (Domino); vao de 6
+0x140e54230,Domino,media,entre ancoras 0x140e53f80 e 0x140e54420 (Domino); vao de 6
+0x140e54400,Domino,media,entre ancoras 0x140e53f80 e 0x140e54420 (Domino); vao de 6
+0x140e548a0,Domino,media,entre ancoras 0x140e54420 e 0x140e55020 (Domino); vao de 4
+0x140e54a70,Domino,media,entre ancoras 0x140e54420 e 0x140e55020 (Domino); vao de 4
+0x140e55180,Domino,media,entre ancoras 0x140e550d0 e 0x140e55240 (Domino); vao de 3
+0x140e55200,Domino,media,entre ancoras 0x140e550d0 e 0x140e55240 (Domino); vao de 3
+0x140e55240,Domino,alta,cita 0x141205150 'D:\BuildServer-Dev\1\work\code\branches\2_8_0\Contrib\Contrib\Domino\C'
+0x140e552e0,Domino,media,entre ancoras 0x140e55240 e 0x140e55470 (Domino); vao de 3
+0x140e59af0,Domino,media,entre ancoras 0x140e598a0 e 0x140e59df0 (Domino); vao de 3
+0x140e59d60,Domino,media,entre ancoras 0x140e598a0 e 0x140e59df0 (Domino); vao de 3
+0x140e59e90,Domino,media,entre ancoras 0x140e59df0 e 0x140e5a4c0 (Domino); vao de 3
+0x140e5a280,Domino,media,entre ancoras 0x140e59df0 e 0x140e5a4c0 (Domino); vao de 3
+0x140e5a380,Domino,media,entre ancoras 0x140e59df0 e 0x140e5a4c0 (Domino); vao de 3
+0x140e5d5a0,Domino,media,entre ancoras 0x140e5a4c0 e 0x140e5d690 (Domino); vao de 7
+0x140e5d5c0,Domino,media,entre ancoras 0x140e5a4c0 e 0x140e5d690 (Domino); vao de 7
+0x140e5d5e0,Domino,media,entre ancoras 0x140e5a4c0 e 0x140e5d690 (Domino); vao de 7
+0x140e5d600,Domino,media,entre ancoras 0x140e5a4c0 e 0x140e5d690 (Domino); vao de 7
+0x140e5d690,Domino,alta,cita 0x141203ee0 'D:\BuildServer-Dev\1\work\code\branches\2_8_0\Contrib\Contrib\Domino\I'
+0x140e5dff0,Domino,alta,cita 0x141203ee0 'D:\BuildServer-Dev\1\work\code\branches\2_8_0\Contrib\Contrib\Domino\I'
+0x140e5e490,Domino,media,entre ancoras 0x140e5dff0 e 0x140e5e4c0 (Domino); vao de 2
+0x140e5ff40,Domino,media,entre ancoras 0x140e5f110 e 0x140e60670 (Domino); vao de 1
+0x140e60a80,Domino,media,entre ancoras 0x140e60670 e 0x140e60fe0 (Domino); vao de 5
+0x140e60ae0,Domino,media,entre ancoras 0x140e60670 e 0x140e60fe0 (Domino); vao de 5
+0x140e62ba0,Domino,media,entre ancoras 0x140e627b0 e 0x140e62da0 (Domino); vao de 3
+0x140e7a380,Domino,media,entre ancoras 0x140e79ce0 e 0x140e7b070 (Domino); vao de 4
+0x140e7a4e0,Domino,media,entre ancoras 0x140e79ce0 e 0x140e7b070 (Domino); vao de 4
+0x140e7c030,Domino,alta,cita 0x141204860 'D:\BuildServer-Dev\1\work\code\branches\2_8_0\Contrib\Contrib\Domino\I'
+0x140e81080,Domino,alta,cita 0x141204860 'D:\BuildServer-Dev\1\work\code\branches\2_8_0\Contrib\Contrib\Domino\I'
+0x140e81560,Domino,media,entre ancoras 0x140e81080 e 0x140e81830 (Domino); vao de 4
+0x140e815e0,Domino,media,entre ancoras 0x140e81080 e 0x140e81830 (Domino); vao de 4
+0x140e81720,Domino,media,entre ancoras 0x140e81080 e 0x140e81830 (Domino); vao de 4
+0x140e817a0,Domino,media,entre ancoras 0x140e81080 e 0x140e81830 (Domino); vao de 4
+0x140e81fd0,Domino,media,entre ancoras 0x140e81830 e 0x140e82b10 (Domino); vao de 4
+0x140e82590,Domino,media,entre ancoras 0x140e81830 e 0x140e82b10 (Domino); vao de 4
+0x140e828f0,Domino,media,entre ancoras 0x140e81830 e 0x140e82b10 (Domino); vao de 4
+0x140e829a0,Domino,media,entre ancoras 0x140e81830 e 0x140e82b10 (Domino); vao de 4
+0x140e82b90,Domino,media,entre ancoras 0x140e82b10 e 0x140e82f80 (Domino); vao de 2
+0x140e82d90,Domino,media,entre ancoras 0x140e82b10 e 0x140e82f80 (Domino); vao de 2
+0x140e82f80,Domino,alta,cita 0x141204860 'D:\BuildServer-Dev\1\work\code\branches\2_8_0\Contrib\Contrib\Domino\I'
+0x140e83da0,XML (expat?),media,cita 0x141208120 'xml=http://www.w3.org/XML/1998/namespace'
+0x140e83f50,XML (expat?),media,cita 0x141208120 'xml=http://www.w3.org/XML/1998/namespace'
+0x140e91460,XML (expat?),media,cita 0x141209c78 'CDATA['
+0x140e93a10,XML (expat?),media,cita 0x1412098b8 'CDATA['
+0x140e95770,XML (expat?),media,cita 0x1412089b0 'CDATA['
+0x140e97700,XML (expat?),media,cita 0x14120acb8 'NOTATION'
+0x140e98740,XML (expat?),media,cita 0x14120acb8 'NOTATION'
+0x140e98a90,XML (expat?),media,cita 0x14120ac38 'DOCTYPE'
+0x140e98bf0,XML (expat?),media,cita 0x14120ac38 'DOCTYPE'
+0x140ebec40,bgs-sdk,media,entre ancoras 0x140ebea20 e 0x140ebee30 (bgs-sdk); vao de 6
+0x140ebec50,bgs-sdk,media,entre ancoras 0x140ebea20 e 0x140ebee30 (bgs-sdk); vao de 6
+0x140ed8510,bgs-sdk,media,entre ancoras 0x140ed76a0 e 0x140ed9310 (bgs-sdk); vao de 4
+0x140ed8660,bgs-sdk,media,entre ancoras 0x140ed76a0 e 0x140ed9310 (bgs-sdk); vao de 4
+0x140ed88e0,bgs-sdk,media,entre ancoras 0x140ed76a0 e 0x140ed9310 (bgs-sdk); vao de 4
+0x140f303c0,bgs-sdk,media,entre ancoras 0x140f30220 e 0x140f30b10 (bgs-sdk); vao de 4
+0x140f44490,thunk CRYPT32,alta,thunk: jmp [IAT CRYPT32.dll!CryptProtectData]

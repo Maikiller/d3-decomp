@@ -1,0 +1,2 @@
+typedef unsigned char u8;typedef unsigned short u16;typedef unsigned int u32;typedef unsigned long long u64;typedef long long s64;
+typedef struct{u8 pad[0x90]; u8 type[256];}E; int sub_140e95d70(E*e,const u8*p,const u8*end,const u8**out){ if(p!=end){ switch(e->type[*p]-0x18){ case 0: case 1: break; default: *out=p; return 0; } for(p++; p!=end; p++){ switch(e->type[*p]){ case 0x12: *out=p+1; return 0xa; case 0x18: case 0x19: break; default: *out=p; return 0; } } } return -1; }

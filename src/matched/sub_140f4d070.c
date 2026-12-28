@@ -1,0 +1,8 @@
+// funclet de unwind EH (operator delete de `new S_140f4d070` quando o ctor lanca): [rbp+0x20], sizeof=0xf20
+// flags: /O2 /TP /GS- /EHsc ; a funcao casada e o dtor$0 gerado dentro de sub_140f4d070 (.text$x), nao o pai
+struct S_140f4d070 { char b[0xf20]; S_140f4d070(); };
+void g0();
+void u(long long);
+void u2(void*);
+void u3(void*);
+void sub_140f4d070(long long p0,long long p1,long long p2,long long p3) { g0(); u2(new S_140f4d070); u(p0); u(p1); u(p2); u(p3); }

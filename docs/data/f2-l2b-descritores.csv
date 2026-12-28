@@ -1,0 +1,25 @@
+campo,offset,tipo,significado,preenchido_na_imagem
+TypeDesc.vtable,0x00,ptr,"vtable; slots +0x10 tamanho(self), +0x108 decodifica, +0x118 calcula bits do CampoDesc",nao (imagem tem a vtable base XTypeDescriptor 0x140fce828; o inicializador grava a derivada)
+TypeDesc.nome,0x08,char*,nome do tipo,sim
+Complex.campos,0x18,CampoDesc*,base do array de campos (passo 0xC0); Complex/Variant,nao
+Complex.n_entradas,0x20,int32,numero de entradas INCLUINDO a sentinela (nome==NULL),nao
+Complex.flags_tipo,0x30,int32,0x80 gravado no registro; significado nao investigado,nao
+Complex.proximo,0x58,TypeDesc*,lista ligada de tipos compostos; cabeca em 0x14146f1d0,nao
+Variant.disc_off,0x60,int32,offset do discriminador em out (DspEffect: 0),nao
+CampoDesc.nome,0x00,char*,nome do campo (no exe aponta p/ string vazia); NULL = sentinela,"nao (arrays em BSS, tudo zero)"
+CampoDesc.tipo,0x08,TypeDesc*,tipo do campo,"nao (arrays em BSS, tudo zero)"
+CampoDesc.offset,0x10,int32,offset de saida; na sentinela = sizeof da struct,"nao (arrays em BSS, tudo zero)"
+CampoDesc.arg_0x18,0x18,ptr,5o argumento do construtor 0x1401895e0; nao lido pelos decodificadores,"nao (arrays em BSS, tudo zero)"
+CampoDesc.min,0x20,int32/float/int64,minimo (se flags&0x10),"nao (arrays em BSS, tudo zero)"
+CampoDesc.max,0x28,int32/float/int64,maximo (se flags&0x10),"nao (arrays em BSS, tudo zero)"
+CampoDesc.flags,0x30,uint32,0x08 array fixo com contagem no stream; 0x10 min/max; 0x80 half; demais bits nao investigados,"nao (arrays em BSS, tudo zero)"
+CampoDesc.tipo_elemento,0x38,TypeDesc*,elemento de FIXEDARRAY/OPTIONAL/VARIABLEARRAY/CSTRING (default DT_NULL),"nao (arrays em BSS, tudo zero)"
+CampoDesc.serialize_off,0x40,int32,VARIABLEARRAY/CSTRING: SerializeData em out+serialize_off (grava u32 de bytes em +4); pode ser negativo,"nao (arrays em BSS, tudo zero)"
+CampoDesc.max_count,0x44,int32,FIXEDARRAY: contagem/maximo; CHARARRAY: tamanho maximo (default -1),"nao (arrays em BSS, tudo zero)"
+CampoDesc.count_off,0x48,int32,FIXEDARRAY com flags&8: onde gravar a contagem (relativo a out),"nao (arrays em BSS, tudo zero)"
+CampoDesc.bits,0x4c,int16,largura no stream; calculada pelo slot +0x118,"nao (arrays em BSS, tudo zero)"
+CampoDesc.bits_count,0x4e,int16,largura da contagem do FIXEDARRAY flags&8; calculada pelo +0x118,"nao (arrays em BSS, tudo zero)"
+CampoDesc.arg_0x50,0x50,int32,extra do construtor 0x140733fd0 (default -1); nao lido pelos decodificadores,"nao (arrays em BSS, tudo zero)"
+CampoDesc.flag_bit,0x60,int32,DT_FLAG: indice do bit (mod 32) em *out; 0..31,"nao (arrays em BSS, tudo zero)"
+CampoDesc.variant_tag,0x78,int32,Variant: decodifica se ==-1 ou ==discriminador (default -1),"nao (arrays em BSS, tudo zero)"
+CampoDesc.nome_inline,0x7c,char[0x40],copia de nome usada so em descritor temporario (0x140189640),"nao (arrays em BSS, tudo zero)"

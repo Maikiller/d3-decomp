@@ -1,0 +1,8 @@
+extern char *state;
+int sub_140113ee0(void);
+void sub_14018e9b0(int *a, int *b)
+{
+    char *p = state + 0x4008LL * sub_140113ee0();
+    *a = *(int *)(p + 0x437c);
+    *b = *(int *)(p + 0x4378);
+}

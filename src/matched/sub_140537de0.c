@@ -1,0 +1,4 @@
+#include <string.h>
+#include <stdlib.h>
+typedef unsigned long long u64; typedef unsigned u32; typedef long long i64; typedef unsigned char u8; typedef unsigned short u16;
+struct N{N* next; u32 key;}; struct It{N* n; N** b; N** e;}; struct M{u64 cnt; N** tab; It find(const u32& k);}; It M::find(const u32& k){ if(!tab){ It r={0,tab+cnt,tab+cnt}; return r;} u64 x=k; x*=0xff51afd7ed558ccdull; x^=x>>33; x*=0xc4ceb9fe1a85ec53ull; x^=x>>33; N** p=&tab[x&(cnt-1)]; u32 key=k; for(N* n=*p;n;n=n->next){ if(key==n->key) break; p=&n->next; } N* n=*p; N** b=&tab[x&(cnt-1)]; if(!n) b=tab+cnt; It r={n,b,tab+cnt}; return r; }

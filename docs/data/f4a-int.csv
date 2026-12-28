@@ -1,0 +1,31 @@
+va,frente,status,sig,tam,n_insn,nota
+0x14011bdf0,A-int(w),feito,53,14,calls_tx=0 argptr=0 derefo=0 le_global=0 chunks=1
+0x140123950,A-int(w),feito,141,38,calls_tx=0 argptr=0 derefo=1 le_global=0 chunks=1
+0x1401682c0,A-int(w),biblioteca,115,33,calls_tx=0 argptr=0 derefo=3 le_global=0 chunks=3; tabela global 0x14146a850 armada no teste
+0x14016a320,A-int(w),biblioteca,297,75,calls_tx=0 argptr=0 derefo=10 le_global=0 chunks=1; tabela global 0x14146a850 armada; N/4 casos
+0x14016c560,A-int(w),biblioteca,239,68,calls_tx=0 argptr=0 derefo=6 le_global=0 chunks=1; tabela global 0x14146a850 armada no teste
+0x14016f280,A-int(w),biblioteca,388,120,calls_tx=0 argptr=0 derefo=21 le_global=0 chunks=1
+0x140170a50,A-int(w),biblioteca,302,91,calls_tx=0 argptr=0 derefo=17 le_global=0 chunks=1
+0x140250b50,A-int(w),feito,74,23,calls_tx=0 argptr=0 derefo=0 le_global=0 chunks=1; dominio testado tipo 0..6 (fora disso a original le pilha)
+0x1403961c0,A-int(w),feito,113,39,calls_tx=0 argptr=0 derefo=3 le_global=0 chunks=3
+0x1404a35a0,A-int(w),feito,367,113,calls_tx=0 argptr=0 derefo=10 le_global=0 chunks=1; tabelas/contadores globais armados no teste (contadores reais 135 e 159)
+0x140560380,A-int(w),feito,65,19,calls_tx=0 argptr=0 derefo=1 le_global=0 chunks=1
+0x1409f0a10,A-int(w),feito,73,24,calls_tx=0 argptr=0 derefo=3 le_global=0 chunks=1
+0x140a60300,A-int(w),feito,79,25,calls_tx=0 argptr=0 derefo=2 le_global=0 chunks=1; callback via arg (do harness)
+0x140b19dd0,A-int(w),feito,31,8,calls_tx=0 argptr=0 derefo=0 le_global=0 chunks=1
+0x140c15a20,A-int(w),feito,136,36,calls_tx=0 argptr=0 derefo=2 le_global=0 chunks=1
+0x140c1bfc0,A-int(w),feito,747,220,calls_tx=0 argptr=0 derefo=10 le_global=0 chunks=1
+0x140c1d790,A-int(w),feito,287,91,calls_tx=0 argptr=0 derefo=3 le_global=0 chunks=1
+0x140c20990,A-int(w),feito,308,94,calls_tx=0 argptr=0 derefo=6 le_global=0 chunks=1
+0x140c24b70,A-int(w),feito,770,191,calls_tx=0 argptr=0 derefo=53 le_global=0 chunks=3
+0x140c7a740,A-int(w),feito,149,49,calls_tx=0 argptr=0 derefo=5 le_global=0 chunks=1
+0x140ca6ed0,A-int(w),feito,128,36,calls_tx=0 argptr=0 derefo=3 le_global=0 chunks=1
+0x140cbcd30,A-int(w),feito,258,72,calls_tx=0 argptr=0 derefo=3 le_global=0 chunks=1; recursiva; n potencia de 2; N/4 casos
+0x140d52920,A-int(w),feito,287,82,calls_tx=0 argptr=0 derefo=17 le_global=0 chunks=3
+0x140d71af0,A-int(w),feito,97,38,calls_tx=0 argptr=0 derefo=0 le_global=0 chunks=1
+0x140d725b0,A-int(w),feito,97,30,calls_tx=0 argptr=0 derefo=2 le_global=0 chunks=1
+0x140d79120,A-int(w),feito,78,25,calls_tx=0 argptr=0 derefo=4 le_global=0 chunks=1
+0x140d7da30,A-int(w),feito,144,47,calls_tx=0 argptr=0 derefo=0 le_global=0 chunks=1
+0x140dba6d0,A-int(w),feito,593,171,calls_tx=0 argptr=0 derefo=33 le_global=0 chunks=1
+0x140e44530,A-int(w),feito,125,42,calls_tx=0 argptr=0 derefo=12 le_global=0 chunks=1; callback via arg (do harness)
+0x140e97260,A-int(w),feito,94,28,calls_tx=0 argptr=0 derefo=2 le_global=0 chunks=1

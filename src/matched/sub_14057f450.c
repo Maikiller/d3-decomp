@@ -1,0 +1,4 @@
+typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32; typedef unsigned __int64 u64; typedef __int64 i64;
+#define MN(a,b) ((a)<(b)?(a):(b))
+#define MX(a,b) ((a)>(b)?(a):(b))
+typedef struct{float x,y,z;}V; typedef struct{V a,b;float c;}K; typedef struct{int n;char p[0x1c];K*k;}S; void sub_14057f450(S*s,V*mn,V*mx){int i; K*k=s->k; *(int*)&mn->x=*(int*)&k->a.x;*(int*)&mn->y=*(int*)&k->a.y;*(int*)&mn->z=*(int*)&k->a.z;k=s->k;*(int*)&mx->x=*(int*)&k->b.x;*(int*)&mx->y=*(int*)&k->b.y;*(int*)&mx->z=*(int*)&k->b.z;for(i=1;i<s->n;i++){mn->x=MN(*(float*)((char*)s->k+(i64)i*28+0),mn->x);mx->x=MX(*(float*)((char*)s->k+(i64)i*28+12),mx->x);mn->y=MN(*(float*)((char*)s->k+(i64)i*28+4),mn->y);mx->y=MX(*(float*)((char*)s->k+(i64)i*28+16),mx->y);mn->z=MN(*(float*)((char*)s->k+(i64)i*28+8),mn->z);mx->z=MX(*(float*)((char*)s->k+(i64)i*28+20),mx->z);}}

@@ -1,0 +1,68 @@
+endereco,nome_sugerido,classe,assinatura,layout_struct,depende_de,gerador_entrada,observacao
+0x14018d160,mat4_ortho,pura,"void (f32 out[16], f32 h, f32 aspecto, f32 zn, f32 zf, i32 lh)","mat4 f32[16], linha-major",-,G-proj,"LOTE1. [PROVA] 6 args (2 na pilha); m0=2/(h*aspecto), m5=2/h; divide sem guarda. Nomes dos parametros [SUPOSICAO]"
+0x14018d1f0,mat4_perspectiva,pura,"void (f32 out[16], f32 fovy, f32 aspecto, f32 zn, f32 zf, i32 lh)","mat4 f32[16], linha-major",tanf (IAT api-ms-win-crt-math),G-proj,LOTE1. [PROVA] chama tanf importada: runner precisa preencher a IAT
+0x14018d2b0,mat4_look_at,pura,"void (f32 out[16], f32 olho[3], f32 dir[3], f32 cima[3], i32 lh)","mat4 f32[16], linha-major; vec3 f32[3]",-,G-lookat,LOTE1. [PROVA] normaliza so se len>1e-6; lh=0 nega dir
+0x14018ad60,mat3_mul,pura,"mat3* (f32 a[9], f32 out[9], f32 b[9])",mat3 f32[9],-,G-mat,"LOTE1. [PROVA] out no 2o arg, devolve rdx; releituras apos escrita (aliasing). Ja listada em f3-anim-puras, nao portada"
+0x14018acb0,det3,pura,f32 (f32 m0..m8),9 escalares (4 xmm + 5 pilha),-,G-mat,"LOTE1. [PROVA] ja listada em anim, nao portada"
+0x14018a990,mat4_det,pura,f32 (f32 m[16]),"mat4 f32[16], linha-major",0x14018acb0,G-mat,"LOTE1. [PROVA] ja listada em anim, nao portada"
+0x14018a420,mat4_adjunta,pura,"void (f32 m[16], f32 out[16])","mat4 f32[16], linha-major",0x14018acb0,G-mat,"LOTE1. [PROVA] 16 cofatores, sem divisao; ja listada em anim, nao portada"
+0x140e43340,mat4_inversa_rigida,pura,"mat4* (f32 out[16], f32 m[16])","mat4 f32[16], linha-major alinhada em 16",-,G-mat-rigida,LOTE1. [PROVA] SSE: transposta 3x3 + translacao negada; mulps le out alinhado. Semantica [SUPOSICAO]
+0x14018c940,vec3_gira_eixo_angulo,pura,"void (f32 eixo[3], f32 ang, f32 v[3])",vec3 f32[3],"0x140c71c40 (sincos estatico), 0x14018c7b0 (portada)",G-eixo-angulo,"LOTE1. [PROVA] asm; a varredura marca impura so pelo fecho do sincos (c71c40->c71c20, .data 1415068): ver rnd-escopo.md"
+0x1405a1ad0,vec4_snorm_para_u8x4,pura,"u8* (u8 out[4], f32 v[4])",vec4 f32[4]; u8[4],-,G-pack,"LOTE1. [PROVA] (v+1)*127.995, satura [0,255], trunca; NaN->0"
+0x1404fd8b0,pesos_u8_indice_max,pura,i32 (u8 w[4]),u8[4],-,G-u8x4,"LOTE1. [PROVA] w/255, produtos de (1-w), devolve indice 0..4 do maior. ""bilinear/quadtrilinear"" [SUPOSICAO]"
+0x140396900,uv_escala_offset_de_retangulo,pura,"void (f32 out[4], u32 larg, u32 alt, i32 ret[4])","ret i32[4] = x0,y0,x1,y1; out = sx,ox,sy,oy",-,G-ret-textura,"LOTE1. [PROVA] 1/larg, 1/alt sem guarda"
+0x14059fd00,fator_para_u8,pura,"u8 (Obj* o, f32 f, f32 p[3], f32 centro[3])","Obj: +0x04 i32 tipo (7,8 aplicam atenuacao)",0x1405a0130,G-fator,LOTE1. [PROVA] <1e-6->0; >=0.999999->255; arredonda f*255 (truque 2^23)
+0x1405a0130,atenuacao_radial,pura,"f32 (f32 p[3], f32 centro[3])",vec3 f32[3],0x14059f960 (devolve 160.0),G-ponto-raio,"LOTE1. [PROVA] 1 dentro de 155, rampa linear ate 160, 0 fora"
+0x1404d0a50,intensidade_direcional_u8,pura,"i32 (f32 p[3], f32 dir[3], f32 q[3])",vec3 f32[3],0x1401c4820 (portada),G-lookat,"LOTE1. [PROVA] dot(norm(q-p),dir)^2*255 arredondado e saturado"
+0x14034aed0,remap_3_trechos,pura,f32 (f32 x),-,-,G-unit,LOTE1. [PROVA] <0.5: 0.9x; <0.9: (x-0.5)*0.75+0.45; senao (x-0.9)*2.5+0.75
+0x14083a550,lerp_inverso,pura,"u8 (f32 a, f32 b, f32 x, f32* t)",t f32[1],-,G-intervalo,"LOTE1. [PROVA] |b-a|<1e-6 -> 0 sem escrever; senao t=(x-a)/(b-a), al = t>=0"
+0x140276320,div_segura,pura,"f32 (f32 a, f32 b)",-,-,G-div,LOTE1. [PROVA] b<1e-6 (inclui negativos): 0 ou +-1e6; senao a/b
+0x140e708d0,atan2_aprox,pura,"f32 (f32 y, f32 x)",-,-,angulo,LOTE1. [PROVA] racional com 0.28
+0x1401d1950,raio_de_dois_pontos,pura,"void (f32 out[7], f32 a[3], f32 b[3])","out = origem[3], dir[3], comprimento",-,G-ray,LOTE1. [PROVA] len<=1e-6: comprimento 0 e dir sem normalizar
+0x1408f4340,circulo_contra_ret2d,pura,"i32 (f32 circ[3], f32 mn[2], f32 mx[2], f32* d2, f32 perto[2])","circ = x,y,r",0x1408f4260,G-circ-ret,LOTE2. [PROVA] 5 args; salto de cauda para 8f4260
+0x1408f4260,ret2d_borda_mais_proxima,pura,"i32 (f32 p[2], f32 mn[2], f32 mx[2])",vec2,-,G-circ-ret,LOTE2. [PROVA] move p para a borda mais proxima; devolve 1..4
+0x1403cad80,rampa_lerp,pura,"f32 (f32 t, Rampa* r)",-,-,generico,"[PROVA] campos +0x34 inicio, +0x38 duracao, +0x3c a, +0x40 b; t==0 -> 0"
+0x140834d20,dist3,pura,"f32 (f32 a[3], f32 b[3])",-,-,vec3,[PROVA]
+0x140834d60,dist3_quadrada,pura,"f32 (f32 a[3], f32 b[3])",-,-,vec3,[PROVA]
+0x140834e90,dist2d,pura,"f32 (f32 a[2], f32 b[2])",-,-,vec2,[PROVA]
+0x1408e5b80,circulo_toca_ret_centrado,pura,"i32 (f32 circ[3], f32 meia[2])",-,-,G-circ-ret,[PROVA] retangulo centrado na origem
+0x1408f4530,raio_circulo_2d_t,pura,"i32 (f32 orig[2], f32 dir[2], f32 circ[3], f32* t)",-,-,G-ray2d,[PROVA] conferir se duplica 0x140eaee20 (portada)
+0x1408f5100,slab_1d,pura,"i32 (7 args: o,d,min,max,tmin*,tmax*,face...)",-,-,G-ray2d,[PROVA] asm; assinatura completa a pinar
+0x1408f43b0,raio_ret2d,pura,6+ args,-,"0x1408f5100, 0x1408f4530?",G-ray2d,nao lida por inteiro [SUPOSICAO]
+0x14059cc20,raio_envolvente_acumula,pura,"void (f32* max, f32 c[3], f32 r, f32 escala, f32 ref[3])",-,-,generico,"[PROVA] max = max(max, dist+r*max(escala,1))"
+0x140586b40,medidor_uv,pura,"void (Med* m, Faixa* f, f32, f32)",-,-,generico,[PROVA] asm; 3 trechos; semantica [SUPOSICAO]
+0x140586bf0,medidor_visivel,pura,"i32 (Med* m, Faixa* f)",-,-,generico,[PROVA] asm
+0x140376b40,escala_ui,pura,"f32 (u32 v, f32 k)",-,-,generico,"[PROVA] max(v - 2v/(k+2), 800)"
+0x140362a30,mundo_para_celula,pura,"void (Grade* g, f32 p[2], i32 out[2])","Grade: +0x10 min[2], +0x18 max[2], +0x30 i32 ny, +0x34 i32 nx",-,G-grade,[PROVA] saida trocada (x em out[1]); divide sem guarda
+0x140362ac0,mundo_para_celula_f,pura,"void (Grade* g, f32 x, f32 y, f32 out[2])",-,-,G-grade,[PROVA] idem em float
+0x1401e2c70,ret_de_pos_tamanho,pura,"void (f32 out[4], f32 x, f32 y, f32 w, f32 h, f32 off[2])",-,-,generico,[PROVA] 6 args
+0x1401f06b0,ret_soma_offset,pura,void (5 args),-,-,generico,[PROVA] asm
+0x1403b64b0,acumula_satura,pura,i32 (f32 s[2]),-,-,generico,[PROVA] se s[1]>1e-6: s[0]=sat(s[0]+s[1])
+0x140d1f830,interpolacao_prepara,pura,"void (Interp* o, i32 passos)",-,-,generico+struct,[PROVA] deltas /passos ou aplica direto
+0x140d0d8e0,curva_de_queda,pura,"i32 (i32 modo, f32 d, f32 mn, f32 mx, f32* out, f32 k)",-,-,generico,[PROVA] asm; provavel audio [SUPOSICAO]
+0x1407ddf70,razao_com_tempo,pura,"f32 (f32 a, i32 n)",-,-,generico,"[PROVA] a/(5n+max(a,0)) se denom>1e-6"
+0x140f43ec0,floor_ps4,pura,m128 (m128 x),-,-,vec4,[PROVA] retorno vetorial em xmm0: runner especial
+0x140584560,skin_transforma_pontos,pura,"void (f32* src, i32 n, Infl* idx, mat4* pal, f32* dst)",-,-,G-skin,"[PROVA] laco desenrolado 4x; src passo 16, idx passo 0x18, matriz 64 bytes; layout exato a pinar"
+0x14037d050,ui_monta_quad,pura,void (muitos args),-,-,dedicado,"[PROVA] asm parcial: empacota 2 cores u8x4 em u32, flags de flip; assinatura a pinar"
+0x14018ca00,mat4_copia,pura,"mat4* (f32 out[16], f32 m[16])",-,-,G-mat,[PROVA] copia; quase sem valor
+0x1404f93f0,camera_monta_ortho,pura,a pinar,-,"0x14018d160, 0x14018cac0, 0x14018ca00",struct,nao lida; pura pela varredura
+0x1404f9570,camera_monta_perspectiva,pura,a pinar,-,0x14018d1f0 (tanf),struct,nao lida
+0x1404f8d40,camera_monta_view,pura,a pinar,-,"0x14018d2b0, 0x14018c7b0, 0x140ead970",struct,nao lida
+0x140188d20,variante_para_f32,pura,f32 (Var* v),-,-,struct(tag 1..4),[PROVA] util de serializacao; tag em +0x20
+0x140189c10,rng_mwc,pura,u32 (u32 s[2]),-,-,u64,[PROVA] muda s (in/out); constante 0x6ac690c5
+0x140188b00,rng_faixa_f32,pura,"void (f32* out, Faixa* f, u32 s[2])",-,0x140189c10,struct,[PROVA] flag +0x30 bit 0x10
+0x140175420,fnv1a_u32,pura,u32 (u32 v),-,-,u32,[PROVA] FNV-1a dos 4 bytes; 652 chamadores; Fase 1 = utilitarios
+0x140ac0140,hash_mistura_u32,pura,u32 (u32* s),-,-,u32,[PROVA] in/out
+0x140af8980,varint_grava,pura,"void (u64 v, u8* out)",-,-,u64,"[PROVA] serializacao, nao render"
+0x140bfd5f0,u64_be_le,pura,u64 (u8 p[8]),-,-,bytes,[PROVA] byte swap
+0x140c1b830,utf32_para_utf16,pura,"i32 (u32 cp, u16* out, u32* est)",-,-,codepoint,"[PROVA] texto, nao render"
+0x14018e530,renderer_empilha_quad_cor,estado,-,-,-,-,[PROVA] global 141470d80; cor u8x4 -> f32 /255
+0x1401b0af0,renderer_define_cor,estado,-,-,-,-,[PROVA] global 141470d80 + indice de thread
+0x14018c9d0,contador_global,estado,-,-,-,-,[PROVA] lock xadd
+0x14039c810,const_luma_03,estado,-,-,-,-,[PROVA] le .data 16f5250
+0x14038cc30,cor_via_vtable,estado,-,-,-,-,[PROVA] chamada indireta
+0x1403b00a0,ui_cor_global,estado,-,-,-,-,[PROVA] globals 13efe10
+0x140cefcc0,timer_objeto,estado,-,-,-,-,[PROVA] so campos do objeto e de ponteiro interno: harness/struct
+0x140d31de0,taxa_objeto,estado,-,-,-,-,[PROVA] idem
+0x14018d070,device_config,estado,-,-,-,-,[PROVA] globals 13e09a4..
+0x14018d760,renderer_grande,estado,-,-,-,-,"[PROVA] fecho com chamadas indiretas (marca automatica, nao lida)"

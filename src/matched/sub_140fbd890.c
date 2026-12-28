@@ -1,0 +1,6 @@
+extern char g_140fce828[];
+extern void *g_141409a60;
+void sub_140fbd890(void)
+{
+    g_141409a60 = g_140fce828;
+}

@@ -1,0 +1,7 @@
+// funclet de unwind EH: destrutor condicional, flag [rbp+0x30] bit 0x1, objeto via lea [rbp+0x50]
+// flags: /O2 /TP /GS- /EHsc ; casada = dtor$0 (.text$x) do pai sintetico abaixo
+void sink(void*);
+int cond();
+void z5(int,int,int,int,int);
+struct L8{long long a[1]; L8(); L8(int); L8(const L8&); ~L8(); int x(); void v(); const char* p();}; void gL8(const L8&); void gvL8(L8); L8 mkL8();
+void sub_140f75430(int a0,int a1,int a2,const L8& z){ int i0=cond(); sink(&i0); int i1=cond(); sink(&i1); z5(1,1,1,1,1); { L8 v = cond() ? mkL8() : L8(); sink(&v); } }

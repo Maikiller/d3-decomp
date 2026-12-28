@@ -1,0 +1,8 @@
+extern void *g_1417eec60;
+extern void sub_1408b80f0(void);
+void *sub_1408b7f70(void)
+{
+    if (!g_1417eec60)
+        sub_1408b80f0();
+    return g_1417eec60;
+}

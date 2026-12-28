@@ -1,0 +1,20 @@
+*.exe
+*.dll
+work/
+
+# diretorios de build do cmake (artefatos locais)
+build*/
+bld*/
+
+# cache do Python dos testes
+__pycache__/
+*.pyc
+out/
+.config/
+
+# bytes e dados extraidos do jogo: nunca versionar
+*.bin
+*.protobin
+*.rdc
+*.obj
+.env

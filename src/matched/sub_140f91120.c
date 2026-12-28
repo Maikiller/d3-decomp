@@ -1,0 +1,4 @@
+// sub_140f91120 (29 bytes) flags: /O2 /GS- /EHsc /TP; alvo = funclet dtor$0 de f
+struct T { T(); char p[0x88]; };
+void h9(int,int,int,int,int,int,int,int,int);
+T* f(int a){ h9(0,1,2,3,4,5,6,7,8); return new T(); }

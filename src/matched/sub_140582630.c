@@ -1,0 +1,2 @@
+typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32; typedef unsigned __int64 u64; typedef __int64 i64;
+typedef struct{char p[0x128];int key;}E; typedef struct{char p[0x28];u32 n;char q[0xc];E*e;}T; typedef struct{char p[0x10];int f;char q[8];}R; typedef struct{char p[0x18];R*r;}S; int sub_140582630(S*s,T*t,int k){u32 i; if(k) for(i=0;i<t->n;i++) if(t->e[i].key==k&&s->r[i].f) return 1; return 0;}

@@ -1,0 +1,3 @@
+typedef unsigned __int64 u64; typedef __int64 i64; typedef unsigned int u32; typedef unsigned char u8;
+typedef void (*F)(void*,u8,void*,void*);
+void sub_14064f720(F*f,void*p,u8*x,void*y,void*z){ (*f)(p,*x,y,z); }

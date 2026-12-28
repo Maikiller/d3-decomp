@@ -1,0 +1,51 @@
+va,frente,status,tam,n_insn,argptr,derefo,rglobal,nota
+0x140d42990,Bc-float-b(w),feito,875,208,34,27,0,calls_tx=0 argptr=34 derefo=27 le_global=0 chunks=1 ; mesmo calculo de 0x140d45b60
+0x140d42d00,Bc-float-b(w),feito,750,175,26,34,0,calls_tx=0 argptr=26 derefo=34 le_global=0 chunks=3 ; mesmo calculo de 0x140d45d80
+0x140d442b0,Bc-float-b(w),pendente,1002,257,20,24,0,calls_tx=0 argptr=20 derefo=24 le_global=0 chunks=3
+0x140d44a10,Bc-float-b(w),feito,609,155,10,22,0,calls_tx=0 argptr=10 derefo=22 le_global=0 chunks=1
+0x140d45090,Bc-float-b(w),feito,609,155,15,17,0,calls_tx=0 argptr=15 derefo=17 le_global=0 chunks=1
+0x140d45300,Bc-float-b(w),pendente,1033,249,5,60,0,calls_tx=0 argptr=5 derefo=60 le_global=0 chunks=5
+0x140d458b0,Bc-float-b(w),feito,487,119,47,3,0,calls_tx=0 argptr=47 derefo=3 le_global=0 chunks=1
+0x140d45b60,Bc-float-b(w),feito,539,133,35,3,0,calls_tx=0 argptr=35 derefo=3 le_global=0 chunks=1
+0x140d45d80,Bc-float-b(w),feito,575,140,42,2,0,calls_tx=0 argptr=42 derefo=2 le_global=0 chunks=3
+0x140d46530,Bc-float-b(w),feito,669,159,1,27,0,calls_tx=0 argptr=1 derefo=27 le_global=0 chunks=5
+0x140d467d0,Bc-float-b(w),feito,628,150,5,19,0,calls_tx=0 argptr=5 derefo=19 le_global=0 chunks=5
+0x140d46a50,Bc-float-b(w),pendente,818,197,2,43,0,calls_tx=0 argptr=2 derefo=43 le_global=0 chunks=1
+0x140d46d90,Bc-float-b(w),pendente,1273,293,12,50,0,calls_tx=0 argptr=12 derefo=50 le_global=0 chunks=1
+0x140d47cd0,Bc-float-b(w),pendente,1630,394,45,27,0,calls_tx=0 argptr=45 derefo=27 le_global=0 chunks=9
+0x140d48330,Bc-float-b(w),pendente,976,240,2,35,0,calls_tx=0 argptr=2 derefo=35 le_global=0 chunks=5
+0x140d4a470,Bc-float-b(w),feito,599,147,8,27,0,calls_tx=0 argptr=8 derefo=27 le_global=0 chunks=3 ; dominio n/2 par (shufps alinhado)
+0x140d4a810,Bc-float-b(w),feito-translit,1145,274,16,14,0,calls_tx=0 argptr=16 derefo=14 le_global=0 chunks=1
+0x140d4ac90,Bc-float-b(w),feito-translit,1145,276,16,14,0,calls_tx=0 argptr=16 derefo=14 le_global=0 chunks=1
+0x140d50270,Bc-float-b(w),pendente,1377,309,52,30,0,calls_tx=0 argptr=52 derefo=30 le_global=0 chunks=3
+0x140d507e0,Bc-float-b(w),pendente,994,216,30,11,0,calls_tx=0 argptr=30 derefo=11 le_global=0 chunks=3
+0x140d51530,Bc-float-b(w),feito-translit,923,168,38,14,0,calls_tx=0 argptr=38 derefo=14 le_global=0 chunks=1
+0x140d52210,Bc-float-b(w),feito-translit,913,166,38,14,0,calls_tx=0 argptr=38 derefo=14 le_global=0 chunks=1
+0x140d60780,Bc-float-b(w),pendente,623,154,13,16,0,calls_tx=0 argptr=13 derefo=16 le_global=0 chunks=5
+0x140d609f0,Bc-float-b(w),pendente,690,175,6,16,0,calls_tx=0 argptr=6 derefo=16 le_global=0 chunks=5
+0x140d68190,Bc-float-b(w),feito,504,125,4,7,0,calls_tx=0 argptr=4 derefo=7 le_global=0 chunks=1
+0x140d68390,Bc-float-b(w),feito-translit,1021,236,42,20,0,calls_tx=0 argptr=42 derefo=20 le_global=0 chunks=1
+0x140d78f10,Bc-float-b(w),pendente,518,157,12,24,0,calls_tx=0 argptr=12 derefo=24 le_global=0 chunks=6
+0x140dbaa50,Bc-float-b(w),pendente,543,157,1,19,0,calls_tx=0 argptr=1 derefo=19 le_global=0 chunks=1
+0x140dc28b0,Bc-float-b(w),pendente,714,161,12,15,0,calls_tx=0 argptr=12 derefo=15 le_global=0 chunks=1
+0x140dc7c50,Bc-float-b(w),pendente,987,268,50,34,0,calls_tx=0 argptr=50 derefo=34 le_global=0 chunks=3
+0x140dcc8c0,Bc-float-b(w),pendente,912,198,19,39,0,calls_tx=0 argptr=19 derefo=39 le_global=0 chunks=8
+0x140dcf3f0,Bc-float-b(w),pendente,750,193,19,21,0,calls_tx=0 argptr=19 derefo=21 le_global=0 chunks=3
+0x140dd2860,Bc-float-b(w),pendente,1125,280,23,44,0,calls_tx=0 argptr=23 derefo=44 le_global=0 chunks=1
+0x140dd5500,Bc-float-b(w),pendente,911,230,20,31,0,calls_tx=0 argptr=20 derefo=31 le_global=0 chunks=1
+0x140ddbc50,Bc-float-b(w),pendente,522,137,2,21,0,calls_tx=0 argptr=2 derefo=21 le_global=0 chunks=3
+0x140ddc4d0,Bc-float-b(w),pendente,554,155,2,10,0,calls_tx=0 argptr=2 derefo=10 le_global=0 chunks=1
+0x140e4e3a0,Bc-float-b(w),pulado,434,87,28,8,0,calls_tx=0 argptr=28 derefo=8 le_global=0 chunks=3 ; le tabela global .data 0x14185eaf0 (dominio nao armado)
+0x140e53cb0,Bc-float-b(w),pendente,717,192,74,44,0,calls_tx=0 argptr=74 derefo=44 le_global=0 chunks=1
+0x140e54bb0,Bc-float-b(w),pendente,1135,275,41,50,0,calls_tx=0 argptr=41 derefo=50 le_global=0 chunks=7
+0x140e6d010,Bc-float-b(w),pendente,1830,417,41,38,0,calls_tx=0 argptr=41 derefo=38 le_global=0 chunks=1
+0x140e70370,Bc-float-b(w),pendente,1368,300,14,76,0,calls_tx=0 argptr=14 derefo=76 le_global=0 chunks=1
+0x140e776a0,Bc-float-b(w),feito-translit,962,216,32,31,0,calls_tx=0 argptr=32 derefo=31 le_global=0 chunks=1
+0x140e7c0f0,Bc-float-b(w),feito,497,135,10,15,0,calls_tx=0 argptr=10 derefo=15 le_global=0 chunks=1
+0x140e7cde0,Bc-float-b(w),pendente,746,212,35,14,0,calls_tx=0 argptr=35 derefo=14 le_global=0 chunks=3
+0x140e82b90,Bc-float-b(w),feito,512,139,20,11,0,calls_tx=0 argptr=20 derefo=11 le_global=0 chunks=1
+0x140eaf460,Bc-float-b(w),feito,643,139,24,14,0,calls_tx=0 argptr=24 derefo=14 le_global=0 chunks=1
+0x140eaf6f0,Bc-float-b(w),feito,642,135,22,14,0,calls_tx=0 argptr=22 derefo=14 le_global=0 chunks=1
+0x140eaf980,Bc-float-b(w),feito,601,128,25,14,0,calls_tx=0 argptr=25 derefo=14 le_global=0 chunks=1
+0x140eb4a90,Bc-float-b(w),pendente,1142,249,45,14,0,calls_tx=0 argptr=45 derefo=14 le_global=0 chunks=3
+0x140eb60b0,Bc-float-b(w),pendente,732,156,43,13,0,calls_tx=0 argptr=43 derefo=13 le_global=0 chunks=3

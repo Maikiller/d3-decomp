@@ -1,0 +1,2 @@
+typedef unsigned char u8;typedef unsigned short u16;typedef unsigned int u32;typedef unsigned long long u64;typedef long long i64;
+int sub_140c80010(u8* p,u64 a,u64 b,u64 c,u64 d,u64 e,u64 g,int h){ if(a && b && e && g){ p[0x11698]=1; } else if(a && b && c && d){ p[0x11698]=1; } else { c=0; d=0; a=0; b=0; e=0; g=0; p[0x11698]=0; } *(u64*)(p+0x11728)=d; *(u64*)(p+0x11710)=a; *(u64*)(p+0x11718)=b; *(u64*)(p+0x11720)=c; *(u64*)(p+0x11730)=e; *(u64*)(p+0x11738)=g; if(h>=0) *(int*)(p+0x1169c)=h; return 0; }

@@ -1,0 +1,1 @@
+typedef struct{void*x;void*a;void*b;}P; typedef struct{char p[0xab8];P*q;}G; extern G*g; void F(void*,void*,void*,void*,void*); void f(void*a,void*b,void*c){P*p=g->q; F(a,b,c,p->a,p->b);} /* sub_1404f36e0 */

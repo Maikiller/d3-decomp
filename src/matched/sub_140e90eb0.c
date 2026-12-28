@@ -1,0 +1,2 @@
+typedef unsigned char u8;typedef unsigned short u16;typedef unsigned int u32;typedef unsigned long long u64;typedef long long s64;
+int sub_140e90eb0(int c,char*p){ if(c<0) return 0; if(c<0x80){ p[0]=(char)c; return 1; } if(c<0x800){ p[0]=(char)((c>>6)|0xc0); p[1]=(char)((c&0x3f)|0x80); return 2; } if(c<0x10000){ p[0]=(char)((c>>12)|0xe0); p[1]=(char)(((c>>6)&0x3f)|0x80); p[2]=(char)((c&0x3f)|0x80); return 3; } if(c<0x110000){ p[0]=(char)((c>>18)|0xf0); p[1]=(char)(((c>>12)&0x3f)|0x80); p[2]=(char)(((c>>6)&0x3f)|0x80); p[3]=(char)((c&0x3f)|0x80); return 4; } return 0; }

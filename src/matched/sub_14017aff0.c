@@ -1,0 +1,9 @@
+typedef unsigned long long u64; typedef long long s64; typedef unsigned u32; typedef unsigned char u8; typedef unsigned short u16;
+#define Q(p,o) (*(u64*)((char*)(p)+(o)))
+#define D(p,o) (*(u32*)((char*)(p)+(o)))
+#define I(p,o) (*(int*)((char*)(p)+(o)))
+#define W(p,o) (*(u16*)((char*)(p)+(o)))
+#define B(p,o) (*(u8*)((char*)(p)+(o)))
+#define P(p,o) (*(char**)((char*)(p)+(o)))
+typedef struct L{struct L*n,*p;}L;
+void sub_14017aff0(void*u,char*x){L*l=(L*)(x+8); if(l->n){l->p->n=l->n; l->n->p=l->p;} l->p=0; l->n=0; Q(x,0)=0; Q(x,0x18)=0;}

@@ -1,0 +1,3 @@
+typedef unsigned __int64 u64; typedef __int64 i64; typedef unsigned int u32; typedef unsigned char u8;
+typedef struct{char x[0x38];}T;
+i64 sub_14064e940(T*x,T*y){ return y-x; }

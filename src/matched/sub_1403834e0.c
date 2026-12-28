@@ -1,0 +1,2 @@
+struct I { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual long M(unsigned, int, unsigned, unsigned, unsigned); };
+int f(char* self){ I* d=*(I**)(self+0x4c0); if (d->M(*(unsigned*)(self + 0x50), 2, *(unsigned*)(self + 0x550), *(unsigned*)(self + 0x560), *(unsigned*)(self + 0x580)) >= 0) return 1; return 0; }

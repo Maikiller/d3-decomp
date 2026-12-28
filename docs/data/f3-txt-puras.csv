@@ -1,0 +1,119 @@
+endereco,nome_sugerido,classe,assinatura,layout_struct,depende_de,gerador_entrada,observacao
+0x140110500,str_len,pura,u64 (const char* s),-,-,G-cstr,LOTE1. [PROVA] s=0 devolve 0
+0x14010f460,str_cmp,pura,"i32 (const char* a, const char* b)",-,-,G-par,"LOTE1. [PROVA] -1/0/1, bytes sem sinal; NULL ordena antes; a==b devolve 0"
+0x14010fb00,str_copy_n,pura,"u64 (char* dst, const char* src, u64 cap)",-,-,G-copia,LOTE1. [PROVA] devolve bytes copiados; cap=0 ou dst=0: 0; src=0 grava dst[0]=0
+0x14010f400,str_cat_n,pura,"u64 (char* dst, const char* src, u64 cap)",-,-,G-copia,LOTE1. [PROVA] devolve comprimento final; dst sem NUL dentro de cap: nao grava
+0x14010ef30,str_str_n,pura,"const char* (const char* palheiro, const char* agulha, i64 n)",-,"110500, 10fcc0 (strncmp import)",G-busca,LOTE1. [PROVA] agulha vazia devolve palheiro. Runner precisa preencher IAT strncmp
+0x14010f070,str_rstr_n,pura,"const char* (const char* palheiro, const char* agulha, u64 n)",-,"110500, 10fcc0",G-busca,"LOTE1. [PROVA] busca de tras p/ frente, inclusive a posicao 0; agulha maior que min(len,n): 0"
+0x14010fe80,str_pbrk_n,pura,"const char* (const char* s, const char* conjunto, i32 n)",-,-,G-busca,LOTE1. [PROVA] n<1 ou conjunto vazio: 0
+0x14010f100,utf8_codifica,pura,"char* (char* out[>=7], u32 cp)",tabela de prefixo .rdata fc6fe0,-,G-cp,LOTE1. [PROVA] forma antiga de ate 6 bytes; >0x7fffffff vira U+FFFD; NAO filtra surrogate; grava NUL
+0x1401102e0,utf8_decodifica,pura,u32 (const u8** p),"tabelas .rdata fc6ee0 (comprimento), fc6eb8 (offset)",-,G-utf8,LOTE1. [PROVA] le sem limite (ate 6 bytes): buffer com folga; continuacao invalida devolve FFFD mas avanca o comprimento do lider
+0x140110400,utf8_tam_char,pura,u64 (const u8* p),-,-,G-utf8,"LOTE1. [PROVA] 0 p/ NUL, 1..4; byte lider invalido (80..BF, F8..FF) devolve 0"
+0x14010fb50,utf8_valida_conta,pura,"bool (const u8* s, u64 max_bytes, u64* n_chars)",-,110400,G-utf8,"LOTE1. [PROVA] devolve false em truncado/invalido; s=0 ou max=0: true, n=0"
+0x14010f800,utf16_tam_em_utf8,pura,"i32 (const u16* s, i32 n_unid, u32* consumidas)",-,-,G-utf16,LOTE1. [PROVA] n<0 = ate NUL; retorno conta o NUL; -1 se acabar sem NUL; ramo n=0/NULL grava *consumidas=0
+0x14010f5e0,utf16_para_utf8,pura,"i32 (char* dst, u32 cap, const u16* src, i32 n, u32* usados_dst, u32* usados_src)",tabela de salto em .text; fc6fe0,-,G-utf16,"LOTE1. [PROVA] 6 args; 0 ok, -1 sem NUL, >0 bytes que faltaram caber; surrogate solto passa como 3 bytes"
+0x14010f910,utf8_para_utf16,pura,"i32 (u16* dst, u32 cap_unid, const u8* src, i32 n, u32* usados_dst, u32* usados_src)",tabelas .rdata fc6ee0/fc6eb8,-,G-utf8,"LOTE1. [PROVA] 6 args; 0 ok, -1 sem NUL, 1 dst cheio, -k sequencia truncada; >0x10FFFF vira FFFD"
+0x140b1c5e0,i32_para_texto,pura,"char* (i32 v, char buf[12])","escreve de tras p/ frente, NUL em buf[11]",-,G-int,LOTE1. [PROVA] devolve ponteiro para o inicio; trata INT_MIN
+0x140b1c6c0,i64_para_texto,pura,"char* (i64 v, char buf[22])","idem, NUL em buf[21]",-,G-int,LOTE1. [PROVA] trata INT64_MIN
+0x140b1c970,u64_para_texto,pura,"char* (u64 v, char* buf)","tabela ""000102..99"" .rdata 1169da0","b1c7c0 (u32), recursiva",G-int,LOTE1. [PROVA] devolve ponteiro para o NUL final; portar b1c7c0 junto
+0x140c1d8b0,hex_codifica,pura,"u64 (char* dst, u64 cap, const u8* src, u64 n, i32 minusculo)",tabelas .rdata 1169e78/117b630,-,G-bytes,LOTE1. [PROVA] 5o arg ==1 usa minusculas; devolve 2*n mesmo truncando; dst=0 ou cap=0: nada
+0x140b1be50,hex_parse_u32,pura,"bool (const char* s, i32 n, u32* out)",-,-,G-hex,LOTE1. [PROVA] letra invalida: o codigo soma 0xffffffff (g..z/G..Z aceitas como 16..35); para em NUL com false
+0x140180cb0,log2_piso_u64,pura,i64 (u64 v),-,-,G-u64,"LOTE1. [PROVA] preenche bits e popcount SWAR, menos 1; v=0 devolve -1"
+0x14010fc90,str_igual,pura,"bool (const char*, const char*)",-,-,G-par,lote2. NULL: false
+0x14010fcc0,str_igual_n,pura,"bool (const char*, const char*, u64)",-,strncmp (import),G-par,lote2. 
+0x14010fd50,str_str_n_guarda,pura,"const char* (p, agulha, i64 n)",-,10ef30,G-busca,lote2. wrapper com teste de NULL
+0x14010ff70,str_rstr_n_guarda,pura,"const char* (p, agulha, u64 n)",-,10f070,G-busca,lote2. wrapper
+0x14010fd70,str_chr_n,pura,"const char* (const char* s, char c, u64 n)",-,-,G-busca,lote2. c=0: NULL
+0x14010ff30,str_rchr_n,pura,"const char* (const char* s, char c, u64 n)",-,-,G-busca,lote2. 
+0x14010fda0,caminho_extensao_apos_ponto,pura,const char* (const char* s),-,-,G-caminho,"lote2. edx=1; NULL devolve """" de .rdata (comparar relativo)"
+0x14010fdb0,caminho_extensao,pura,const char* (const char* s),-,-,G-caminho,lote2. edx=0
+0x14010fe20,caminho_nome_base,pura,const char* (const char* s),-,-,G-caminho,lote2. 10fe10 e so jmp p/ ca
+0x14010fee0,caminho_ultimo_separador,pura,"const char* (const char* s, u64 n)",-,-,G-caminho,lote2. inicio da ultima sequencia de separadores
+0x140110b40,caminho_detecta_separador,pura,char (const char* s),-,-,G-caminho,lote2. '\\' por padrao
+0x140110210,caminho_poe_separador,pura,"void (char* s, i32 cap, char sep)",-,"110500, 110b40",G-caminho,lote2. cap<2 nao grava
+0x140110c10,caminho_tira_separador,pura,void (char* s),-,110500,G-caminho,lote2. 
+0x140110520,caminho_copia_barra_invertida,pura,"char* (const char* src, char* dst, i32 cap)",-,-,G-caminho,lote2. '/' vira '\\'
+0x1401105a0,caminho_normaliza_separador,pura,"char* (const char* src, char* dst, i32 cap)",-,-,G-caminho,lote2. usa o primeiro separador visto
+0x140110460,caminho_junta,pura,"void (char* dst, i32 cap, const char* base, const char* sufixo)",-,"10fb00, 110210, 10f400, 1105a0",G-caminho,lote2. [SUPOSICAO] ordem exata dos args: pinar
+0x140110720,utf8_abrevia_meio,pura,"char* (const char* src, char* dst, u64 cap_bytes, u64 max_chars)",-,"10fb50, 110400, 10fb00",G-utf8,"lote2. insere ""...""; max<3 ou cap<max: NULL; cap em bytes nao e respeitado no ramo longo: folga"
+0x140110b70,caminho_separa,pura,"void (const char* p, char* dir, i32 capdir, char* nome, i32 capnome)",-,"10fe20, 10fb00",G-caminho,lote2. 5o arg na pilha
+0x140110b10,fmt_troca_cifrao,pura,char* (char* s),-,strchr,G-cstr,lote2. troca o primeiro '$' por '%'
+0x1401101b0,fmt_ll_para_i64,pura,void (char* s),-,"strstr, memmove",G-cstr,lote2. precisa de 1 byte de folga
+0x140110980,fmt_le_especificador,pura,"i32 (const char** fmt, i32* tipo, i32* pos)",-,tabela de salto,G-fmt,lote2. parser de %; limite de 64 chars
+0x140178a30,char_no_conjunto,pura,"bool (char c, const char* conjunto)",-,-,G-busca,lote2. 
+0x140178a50,str_cat_cap,pura,"(char* dst, u64 cap, const char* src)",-,10fb00,G-copia,"lote2. cap em u64, contas em 32 bits"
+0x140178ab0,str_cat_cap_n,pura,"(char* dst, u64 cap, const char* src, i32 n)",-,10fb00,G-copia,lote2. 
+0x140178b00,str_prefixo_comum,pura,"void (char* out, const char* a, const char* b)",-,-,G-par,lote2. [SUPOSICAO] ordem de a/b: pinar
+0x1401789a0,str_token,pura,"bool ({const char* p; const char* delim}*, char* out, u32 cap)",-,178a30,G-token,lote2. cap=0: cap-1 estoura (sem guarda)
+0x1401892b0,float_texto_apara_zeros,pura,"void (char* s, i32 n)",-,-,G-num,lote2. tira zeros e ponto finais; n<=0 le antes do buffer
+0x140b75280,fmt_copia_literal,pura,void (Escritor*),-,strchr,G-fmt,"lote2. Escritor{+8 fmt,+0x10 buf,+0x18 cap,+0x20 len}"
+0x140b75380,escritor_anexa,pura,"void (Escritor*, const char* s, u64 n)",-,-,G-copia,lote2. 
+0x140b754e0,fmt_arg_str,pura,"void (Escritor*, const char* s)",-,"b75280, b75380",G-fmt,"lote2. NULL imprime ""(null)"""
+0x140b753d0,fmt_arg_int,pura,"void (Escritor*, i64 v, const char* s)",-,"b75280, b75380, b75f60, b75ff0",G-fmt,lote2. %x %s %d; le fmt[-1]; usa cookie
+0x140b75f30,bytes_inverte,pura,"void (char* ini, char* fim)",-,-,G-bytes,lote2. 
+0x140b75f60,u64_para_dec,pura,"u64 (u64 v, char* out)",-,b75f30,G-int,lote2. sem NUL; devolve comprimento
+0x140b75ff0,u64_para_hex,pura,"u64 (u64 v, char* out)",-,b75f30,G-int,"lote2. minusculas, sem NUL"
+0x140c1b980,escritor_int_zeros,pura,"void ({char* buf;u64 cap;u64 pos}*, i32 v, i32 largura)",-,cookie,G-int,lote2. negativo sai errado: reproduzir
+0x140c1d950,str_copia_ou_null,pura,"u64 (char* dst, u64 cap, const char* src)",-,b7b5f0 (memcpy),G-copia,"lote2. NULL copia ""{null}"""
+0x140c1c2b0,digito_base36,pura,i32 (char c),-,-,G-byte,lote2. -1 se nao for digito
+0x140c1c940,parse_u32_base,pura,"u32 (const char* s@rdx, const char** fim@r8, u32 base@r9, ..., bool* estouro)",-,c1c2b0,G-num,lote2. [SUPOSICAO] assinatura interna com args na pilha: pinar; div por base=0
+0x140c1ca50,parse_u64_base,pura,idem em u64,-,c1c2b0,G-num,lote2. a pinar; div por base=0
+0x140c1c650,parse_i32,pura,"i32 (const char* s, const char** fim, i32 base, bool* ok)",-,"c1c8f0, c1c940",G-num,"lote2. pula espaco, sinal, 0x/0; a pinar (c1c730, c1c810 sao variantes)"
+0x140c1bfc0,tempo_epoch_para_calendario,pura,"void (Tm* out, u64 nanos, i32 offset_min)",-,-,G-tempo,lote2. so aritmetica; layout de Tm a pinar
+0x140c1ba60,fmt_data_hora,pura,"u64 (char* dst, u64 cap, const char* fmt, const Tm*)",-,"c1b980, tabelas de nomes .rdata",G-fmt,lote2. 1334 B; semelhante a strftime; conferir tabelas
+0x140175c80,view_compara,pura,"i32 (const char* a, u64 na, const char* b, ... u64 nb)",-,memcmp,G-par,lote2. 5o arg na pilha; a pinar
+0x140175c50,view_menor,pura,"bool (const View*, const View*)",-,175c80,G-par,"lote2. View{ptr,len}"
+0x140175cd0,view_acha,pura,"u64 (const char* s, u64 n, u64 de, const char* agulha, u64 m)",-,-,G-busca,lote2. a pinar; -1 se nao achar
+0x140189990,array_min_max,pura,"bool (i32* mn, i32* mx, const Item*)",-,-,G-array,"lote2. Item{i32 v; ptr p} 16B, termina em p=0"
+0x140177b90,faixa_busca,pura,"void* (Tab*, u64 addr)",-,-,G-array,"lote2. u32 n; itens de 0x230 B {+8 base,+0x10 u32 tam}"
+0x140bfd650,nome_e_lru_hex16,pura,bool (const char* s),-,tabelas .rdata 117f5b0,G-nome,"lote2. 16 hex + "".lru"", sem diferenciar caixa"
+0x140c01ff0,nome_e_idx_hex10,pura,"bool (const char* s, bool* temp)",-,.rdata 117f5b0/117fc31,G-nome,"lote2. 10 hex + "".idx""/""tempfile"""
+0x140ca6b80,str_pula_espaco,pura,const char* (const char*),-,-,G-cstr,"lote2. espaco, TAB, LF"
+0x140ca6e70,str_len_b,pura,i32 (const char*),-,-,G-cstr,lote2. [SUPOSICAO] ca6xxx parece lib propria de UI
+0x140ca6c00,str_cmp_b,pura,"i32 (const char*, const char*)",-,-,G-par,lote2. bytes COM sinal
+0x140ca6e90,str_cmp_n_b,pura,"i32 (const char*, const char*, i32)",-,-,G-par,lote2. n<=0 ainda compara 1
+0x140ca6e10,str_icmp_ascii,pura,"i32 (const char*, const char*)",-,-,G-par,lote2. 
+0x140ca6ed0,str_nicmp_ascii,pura,"i32 (const char*, const char*, i32)",-,-,G-par,lote2. 
+0x140ca6f50,str_rchr_b,pura,"const char* (const char*, i32 c)",-,-,G-busca,lote2. 
+0x140ca6fa0,str_str_b,pura,"const char* (const char*, const char*)",-,memcmp,G-busca,lote2. 
+0x140ca7050,str_maiuscula_ascii,pura,char* (char*),-,-,G-cstr,lote2. 
+0x140ca6c30,utf8_copia_chars_inteiros,pura,"char* (char* dst, const char* src, i32 cap)",-,-,G-utf8,lote2. nao corta caractere no meio
+0x140ca6bd0,utf8_anexa,pura,"char* (char* dst, const char* src, i32 cap)",-,ca6c30,G-utf8,lote2. 
+0x140ca6d90,latin1_para_utf8,pura,"char* (char* dst, i32 cap, const u8* src)",-,-,G-bytes,lote2. cap<2 compara com sinal: conferir
+0x140c67520,ipv4_parse,pura,"i32 (const char* s, u8 out[4])",-,strchr,G-ip,lote2. [SUPOSICAO] codigo de biblioteca (tipo curl); confirmar antes
+0x140c6e160,u32_para_dec_limitado,pura,"u64 (char* dst, u64 cap, u32 v)",-,recursiva,G-int,lote2. so grava NUL se couber; [SUPOSICAO] biblioteca X.509
+0x140c6e060,oid_para_texto,pura,"u64 (char* dst, u64 cap, const u8* ini, const u8* fim)",-,c6e160,G-der,lote2. [SUPOSICAO] biblioteca X.509
+0x140c6e1e0,der_le_tlv,pura,"const u8* (Elem*, const u8* p, const u8* fim)",-,recursiva,G-der,lote2. [SUPOSICAO] biblioteca X.509
+0x140b1c7c0,u32_para_texto,pura,"char* (u32 v, char* buf)",-,.rdata 1169da0,G-int,lote2. acompanha b1c970
+0x140b1afb0,json_escape_unicode,pura,"const char* (const char* p, u32* cp)",-,"b1be50, b19dd0",G-hex,lote2. \\uXXXX com par surrogate
+0x140b19dd0,surrogate_junta,pura,"u32 (u32 alto, u32 baixo)",-,-,G-u16,lote2. sem validacao
+0x1403e0300,obj_str_compara,pura,"i32 (Obj* a, Obj* b)",-,17dce0 (le +8 de obj+8),G-obj,lote2. 
+0x14041d970,cmp_i32_off4,pura,"i32 (const T*, const T*)",campos por deslocamento,-,G-cmp,"lote2. comparador de qsort, folha sem .pdata. subtracao de i32 (+4); estoura"
+0x140830fa0,cmp_i32_off20,pura,"i32 (const T*, const T*)",campos por deslocamento,-,G-cmp,"lote2. comparador de qsort, folha sem .pdata. subtracao (+0x20)"
+0x1401d8340,cmp_ptr_i32,pura,"i32 (T* const*, T* const*)",campos por deslocamento,-,G-cmp,"lote2. comparador de qsort, folha sem .pdata. subtracao via ponteiro"
+0x140d5e3e0,cmp_ptr_u32,pura,"i32 (u32* const*, u32* const*)",campos por deslocamento,-,G-cmp,"lote2. comparador de qsort, folha sem .pdata. -1/0/1"
+0x140dcdc70,cmp_ptr_f32,pura,"i32 (f32* const*, f32* const*)",campos por deslocamento,-,G-cmp,"lote2. comparador de qsort, folha sem .pdata. NaN = 0"
+0x140de05f0,cmp_f32,pura,"i32 (const f32*, const f32*)",campos por deslocamento,-,G-cmp,"lote2. comparador de qsort, folha sem .pdata. NaN = 0"
+0x140db5d20,cmp_i32_off8,pura,"i32 (const T*, const T*)",campos por deslocamento,-,G-cmp,"lote2. comparador de qsort, folha sem .pdata. -1/0/1"
+0x140d88920,cmp_chave_dupla,pura,"i32 (const u32*, const u32*)",campos por deslocamento,-,G-cmp,"lote2. comparador de qsort, folha sem .pdata. (k0<<16)|k1"
+0x140da2990,cmp_u31_bit,pura,"i32 (const u32*, const u32*)",campos por deslocamento,-,G-cmp,"lote2. comparador de qsort, folha sem .pdata. 31 bits baixos, depois o valor inteiro"
+0x140191b40,cmp_multichave,pura,"i32 (const T*, const T*)",campos por deslocamento,-,G-cmp,"lote2. comparador de qsort, folha sem .pdata. +0x20,+0x24,+0x2c (u32), +0x28 (i32)"
+0x14010ff90,conta_isalnum_a,estado,-,-,-,-,estado: isalnum: locale
+0x1401100a0,conta_isalnum_b,estado,-,-,-,-,estado: isalnum: locale
+0x140110c40,str_apara_espacos,estado,-,-,-,-,estado: isspace: locale
+0x140110d00,str_minuscula,estado,-,-,-,-,estado: tolower: locale
+0x14010ece0,sem_nome_tolower,estado,-,-,-,-,estado: tolower via 110d00
+0x14010f4a0,str_icmp,estado,-,-,-,-,estado: _stricmp: locale
+0x14010efd0,str_istr_n,estado,-,-,-,-,estado: _strnicmp: locale
+0x14010f220,utf16_para_ansi,estado,-,-,-,-,estado: WideCharToMultiByte
+0x14010f500,ansi_para_utf16,estado,-,-,-,-,estado: MultiByteToWideChar
+0x14010eee0,aloca,estado,-,-,-,-,estado: malloc
+0x1401102a0,fmt_printf,estado,-,-,-,-,estado: vsprintf da CRT
+0x140110d60,fmt_interno,estado,-,-,-,-,estado: chamada indireta
+0x140b1c4f0,parse_double,estado,-,-,-,-,estado: strtod
+0x140c1c2e0,parse_float,estado,-,-,-,-,estado: strtof
+0x140189150,parse_atof,estado,-,-,-,-,estado: atof
+0x140175a70,sem_nome_alloc,estado,-,-,-,-,estado: malloc + global
+0x1403a82a0,cmp_por_tabela,estado,-,-,-,-,estado: tabela global
+0x1407009b0,cmp_sequencia,estado,-,-,-,-,estado: le global 1704d2c
+0x14010e6e0,sem_nome_global,estado,-,-,-,-,estado: global

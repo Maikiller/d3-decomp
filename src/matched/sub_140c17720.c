@@ -1,0 +1,1 @@
+struct P{const char*p; __forceinline char g()const{return *p;}}; const char* f(const char*p){ P s={p}; const char*dot=0; bool first=true; for(;s.g();++s.p){ if(s.g()=='/'||s.g()=='\\'){dot=0; first=true;} else if(s.g()=='.' && !first) dot=s.p; else first=false;} return dot?dot:s.p;}

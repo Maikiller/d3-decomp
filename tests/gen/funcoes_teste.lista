@@ -1,0 +1,12 @@
+# Funções INVENTADAS (endereços falsos) que exercem as bordas do gerador — não
+# existem no jogo; servem só para o teste de host do detour gerado (gen_detour_test),
+# que prova que o gerador serve para funções NOVAS, não só para as 6 atuais.
+# Mesmas colunas de src/win/funcoes.lista.
+#
+nome	va	retorno	args	pureza	flags	dominio	impl	prologo
+t_igual	0x90000001	void	outptr_f32:4:out;inptr_f32:4:a	NATIVO	-	generico	-	00112233445566778899aabbccddeeff
+t_difere	0x90000002	void	outptr_f32:4:out;inptr_f32:4:a	NATIVO	-	generico	-	00112233445566778899aabbccddeeff
+t_grande	0x90000003	void	outptr_f32:2048:out;inptr_f32:4:a	NATIVO	-	generico	-	00112233445566778899aabbccddeeff
+t_parcial	0x90000004	void	outptr_f32:4:out;inptr_f32:4:a	NATIVO	-	generico	-	00112233445566778899aabbccddeeff
+t_overlap	0x90000005	void	outptr_f32:4:out;inptr_f32:4:a	NATIVO	-	generico	-	00112233445566778899aabbccddeeff
+t_nulo	0x90000006	void	inptr_f32:4:a;outptr_f32:4:out	NATIVO	-	generico	-	00112233445566778899aabbccddeeff

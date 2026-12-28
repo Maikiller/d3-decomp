@@ -1,0 +1,1 @@
+typedef struct O O; typedef void(*FN)(O*,int,int,int); struct O{FN*vt;}; typedef struct{char p[0x4c8];O*o;char q[0x580-0x4d0];int x;}S; void f(S*s,int*d){if(s->x==0){O*o=s->o; o->vt[0x58/8](o,d[0],d[1],0);}} /* sub_1403872b0 */

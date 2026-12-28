@@ -1,0 +1,60 @@
+endereco,nome_sugerido,classe,assinatura,layout_struct,depende_de,gerador_entrada,observacao
+0x140eae470,ponto_em_aabb,pura,"i32 (f32 aabb[6], f32 p[3])","AABB f32[6] = centro[3], semi[3]",-,G-ponto-caixa,LOTE1. [PROVA] bordas inclusivas; NaN -> 0
+0x140eae020,esfera_toca_aabb,pura,"i32 (f32 aabb[6], f32 esf[4])","AABB f32[6] = centro[3], semi[3]; esfera f32[4] = centro[3], raio",-,G-esfera-caixa,LOTE1. [PROVA] dist^2 ponto-caixa <= r^2
+0x140eacc90,esfera_contem_esfera,pura,"i32 (f32 fora[4], f32 dentro[4])","esfera f32[4] = centro[3], raio",-,G-esferas-aninhadas,LOTE1. [PROVA] r1-r2>=1e-6 e (r1-r2)^2 > d^2
+0x140ead850,ponto_em_frustum,pura,"i32 (f32 fr[24], f32 p[3])","frustum f32[24] = 6x(n[3], d); normais p/ fora",-,G-frustum,"LOTE1. [PROVA] 0 se n.p+d > 0 em algum plano; percorre do 6o ao 1o. ""frustum"" e [SUPOSICAO] (6 planos)"
+0x140eae620,esfera_em_frustum,pura,"i32 (f32 fr[24], f32 esf[4])","frustum f32[24] = 6x(n[3], d); normais p/ fora; esfera f32[4] = centro[3], raio",-,G-frustum,LOTE1. [PROVA] 0 se n.c+d > r
+0x140eae4f0,aabb_em_frustum,pura,"i32 (f32 fr[24], f32 aabb[6])","frustum f32[24] = 6x(n[3], d); normais p/ fora; AABB f32[6] = centro[3], semi[3]",-,G-frustum,LOTE1. [PROVA] vertice mais proximo por sinal da normal (n>=0 usa c-h); -0.0 conta como >=0
+0x140eab4f0,aabb_para_min_max,pura,"void (f32 aabb[6], out f32 min[3], out f32 max[3])","AABB f32[6] = centro[3], semi[3]",-,G-caixa (inclui semi negativo e NaN),LOTE1. [PROVA] minss/maxss: manter ordem dos operandos p/ NaN
+0x140eab5a0,aabb_cantos,pura,"void (f32 aabb[6], out f32 v[24])","AABB f32[6] = centro[3], semi[3]",-,G-caixa,LOTE1. [PROVA] 8 vertices; rele aabb depois de escrever v[0..8] (aliasing)
+0x140eabfb0,ret2d_intersecta,pura,"i32 (f32 a[4], f32 b[4], out f32 r[4] ou nulo)","ret f32[4] = minx, miny, maxx, maxy",-,G-ret2d (metade sobrepostos; r nulo),LOTE1. [PROVA] sem intersecao: escreve e depois zera r; NaN nao conta como separado
+0x140eada30,plano_de_3_pontos,pura,"void (out f32 pl[4], f32 p0[3], f32 p1[3], f32 p2[3])","plano f32[4] = n[3], d",-,G-tri (inclui degenerado/colinear),LOTE1. [PROVA] normaliza se len>1e-6; d=-(n.p0); rele p0 apos escrever n (aliasing)
+0x140eaf300,raio_plano,pura,"i32 (f32 raio[6], f32 pl[4], out f32 p[3], out f32 t)","raio f32[6] = orig[3], dir[3]; plano f32[4] = n[3], d",-,G-raio-plano,LOTE1. [PROVA] t sempre escrito; p so se t>=0; sem guarda de divisao por 0
+0x140eaf3a0,raio_esfera,pura,"i32 (f32 raio[6], f32 esf[4], out f32 t)","raio f32[6] = orig[3], dir[3] (dir unitaria); esfera f32[4] = centro[3], raio",-,G-raio-esfera,LOTE1. [PROVA] t>=0 (clamp); t so escrito no acerto
+0x140eaebe0,raio_esfera_limitado,pura,"i32 (f32 raio[7], f32 esf[4], out f32 t, out f32 p[3] ou nulo)","raio f32[7] = orig[3], dir[3], tmax; esfera f32[4] = centro[3], raio",140eaf3a0,G-raio-esfera (origem dentro em 1/4; p nulo),"LOTE1. [PROVA] origem dentro: t=0, p=orig; recusa t>tmax"
+0x140eaf980,raio_triangulo_uma_face,pura,"i32 (f32 raio[6], f32 tri[9], out f32 t)","raio f32[6] = orig[3], dir[3]; tri f32[9]",-,G-raio-tri (dois sentidos de winding),LOTE1. [PROVA] descarta face de tras (det<1e-4); t pode ser escrito e o retorno ser 0 (t<=-1e-4)
+0x140eaed80,raio_triangulo_uma_face_ponto,pura,"i32 (f32 raio[7], f32 tri[9], out f32 t, out f32 p[3] ou nulo)","raio f32[7] = orig[3], dir[3], tmax; tri f32[9]",140eaf980,G-raio-tri + tmax em torno do t real,LOTE1. [PROVA] recusa t>=tmax+1e-4
+0x140eaf460,segmento_triangulo_uv,pura,"i32 (f32 seg[6], f32 tri[9], out f32 u, out f32 v)","raio f32[6] = orig[3], dir[3] (dir = segmento inteiro); tri f32[9]",-,G-raio-tri,"LOTE1. [PROVA] duas faces; tolerancia 1e-4; exige t>=-1e-4, sem teto de t"
+0x140eaefc0,raio_aabb,pura,"i32 (f32 raio[6], f32 aabb[6], out f32 t, f32 tmax)","raio f32[6] = orig[3], dir[3]; AABB f32[6] = centro[3], semi[3]",140eafeb0,G-raio-caixa (dir com componente 0; origem dentro),"LOTE1. [PROVA] slab; tmax e o 4o arg (xmm3); t=max(tmin,0)"
+0x140eae9e0,segmento_aabb,pura,"i32 (f32 raio[7], f32 aabb[6], out f32 t)","raio f32[7] = orig[3], dir[3], tmax; AABB f32[6] = centro[3], semi[3]",140eae470;140eaefc0,"G-raio-caixa (dir unitaria, len)",LOTE1. [PROVA] rejeicao rapida; extremo dentro devolve 1 SEM escrever t
+0x140eb4a90,ponto_mais_proximo_capsula,pura,"f32* (f32 cap[7], out f32 r[3], f32 p[3])","capsula f32[7] = p0[3], p1[3], raio",-,G-capsula (p dentro/fora/alem das pontas; p0=p1),LOTE1. [PROVA] ponto dentro devolve o proprio p; retorno = r (comparar relativo)
+0x140eae100,cilindro_toca_esfera,pura,"i32 (f32 cil[5], f32 esf[4])","cil f32[5] = base[3], altura, raio (eixo Z); esfera f32[4] = centro[3], raio",-,G-cilindro-esfera,LOTE1. [PROVA] rejeicao 2D (rc+rs); fora de z testa a tampa
+0x140eafeb0,slab_eixo,pura,"i32 (f32 e, f32 d, f32 h, inout f32 tmin, inout f32 tmax)",5o arg na pilha,-,indireto via raio_aabb/raio_ret2d,LOTE2 (helper de eaefc0/eaeec0; portar junto). [PROVA] 5 args; |d|<=1e-6 testa so contencao
+0x140eaeec0,raio_ret2d,pura,"i32 (f32 raio[4], f32 ret[4], out f32 t, f32 tmax)","ret f32[4] = minx, miny, maxx, maxy; raio = orig[2], dir[2]",140eafeb0,G-raio-ret2d,LOTE2. [PROVA] slab 2D
+0x140eae6a0,raio_circulo_2d_limitado,pura,"i32 (f32 raio[5], f32 circ[3], out f32 t, out f32 p[2] ou nulo)","raio = orig[2], dir[2], tmax; circ = c[2], r",140eaee20 (ja portada),G-raio-circulo,LOTE2 (pode subir p/ LOTE1). [PROVA] origem dentro: t=0
+0x140eaf0a0,raio_cilindro,pura,"i32 (f32 raio[6], f32 cil[5], out f32 t)","raio f32[6] = orig[3], dir[3]; cil f32[5] = base[3], altura, raio (eixo Z)",-,"G-raio-cilindro (lateral, tampas, dentro, dir vertical)","LOTE2. [PROVA] lateral e 2 tampas; origem dentro: t=0, ret 1"
+0x140eaeba0,raio_cilindro_limitado,pura,"i32 (f32 raio[7], f32 cil[5], out f32 t)","raio f32[7] = orig[3], dir[3], tmax; cil f32[5] = base[3], altura, raio (eixo Z)",140eaf0a0,G-raio-cilindro + tmax,LOTE2. [PROVA] t<=tmax
+0x140eae370,capsula_toca_esfera,pura,"i32 (f32 cap[7], f32 esf[4])","capsula f32[7] = p0[3], p1[3], raio; esfera f32[4] = centro[3], raio",140eaebe0,G-capsula-esfera,LOTE2. [PROVA] raio da capsula somado ao da esfera; segmento<=1e-6 deixa dir sem definir (len=0)
+0x140eae200,capsula_toca_cilindro,pura,"void (f32 cap[7], f32 cil[5], out f32 t)","capsula f32[7] = p0[3], p1[3], raio; cil f32[5] = base[3], altura, raio (eixo Z)",140eaeba0;140eae100,G-capsula-cilindro,LOTE2. [PROVA] infla o cilindro pelo raio; t so escrito em alguns caminhos. Retorno (eax) herdado da callee [SUPOSICAO]: tratar como i32 e conferir chamador
+0x140eab670,obb_cantos,pura,"void (f32 obb[10], out f32 v[24])","obb f32[10] = quat xyzw[4], centro[3], semi[3]",140eabe70,G-obb (quat unitario),LOTE2. [PROVA] rele obb enquanto escreve v
+0x140eabe70,obb_eixos,pura,"void (f32 obb[10], out f32 ex[3], out f32 ey[3], out f32 ez[3])","obb f32[10] = quat xyzw[4], centro[3], semi[3]",1405ab8a0 (NAO portada),G-obb,LOTE2. [PROVA] rotaciona semi[i] por quat
+0x140eafc80,ponto_mais_proximo_obb,pura,"void (f32 p[3], f32 obb[10], out f32 r[3])","obb f32[10] = quat xyzw[4], centro[3], semi[3]",14018bc40 (NAO portada),G-obb-ponto (dentro/face/aresta/quina),LOTE2. [PROVA] usa cookie de pilha; r=p (aliasing) muda o resultado
+0x140eafbe0,esfera_toca_obb,pura,"i32 (f32 esf[4], f32 obb[10], out f32 r[3] ou nulo)","esfera f32[4] = centro[3], raio; obb f32[10] = quat xyzw[4], centro[3], semi[3]",140eafc80,G-obb-esfera,LOTE2. [PROVA] r^2 > d^2 (estrito)
+0x140eae770,raio_obb_2d,pura,"i32 (f32 raio[5], f32 obb[10], out f32 t, out f32 p[2] ou nulo)","obb f32[10] = quat xyzw[4], centro[3], semi[3]; raio = orig[2], dir[2], tmax",14018c7b0 (ja portada);140eaeec0,G-raio-obb2d,LOTE2. [PROVA] leva o raio ao espaco local (conjugado) e usa slab 2D
+0x140eb4f30,capsula_de_transform,pura,"void (out f32 cap[7], f32 tr[7], f32 raio, f32 meia_alt)","tr = quat[4], pos[3]; capsula f32[7] = p0[3], p1[3], raio",-,quat unitario + generico,LOTE2. [PROVA] eixo vem de constantes em .data; [SUPOSICAO] nunca escritas (nenhuma escrita direta) e que o eixo e Z
+0x140eb60b0,ponto_baricentricas_triangulo,pura,"void (f32 tri[9], f32 p[3], out f32 u, out f32 v, out f32 w)",tri f32[9],-,G-tri (p no plano; tri degenerado),"LOTE2 (ja listada no escopo MOV). [PROVA] 5 args; clamp em 0; soma fora de [0.97,1.03] -> 1/3"
+0x140eb5ff0,area_triangulo,pura,f32 (f32 tri[9]),tri f32[9],-,G-tri,LOTE2 (trivial). [PROVA] 0.5*|cross|
+0x140eabf50,aabb_para_esfera,pura,"void (f32 aabb[6], out f32 esf[4])","AABB f32[6] = centro[3], semi[3]; esfera f32[4] = centro[3], raio",-,G-caixa,"LOTE2. [PROVA] r=|semi|*1.73205 (constante em .data 0x1413e02b0, sem escrita direta)"
+0x140eabba0,ret2d_empurra_para_dentro,pura,"void (inout f32 r[4], f32 lim[4], f32 margem)","ret f32[4] = minx, miny, maxx, maxy",-,G-ret2d + margem,"LOTE2 (2D, provavelmente UI [SUPOSICAO]). [PROVA]"
+0x140eabc50,ret2d_de_fracao,pura,"void (f32 frac[4], f32 base[4], out f32 r[4])","ret f32[4] = minx, miny, maxx, maxy",140eac2e0;140eabfa0,G-ret2d + fracoes,LOTE2 (2D/UI). [PROVA]
+0x140eabce0,ret2d_de_fracao_int,pura,"void (f32 frac[4], f32 base[4], out i32 r[4])","ret f32[4] = minx, miny, maxx, maxy",140eac2e0;140eabfa0,G-ret2d + fracoes,LOTE2 (2D/UI). [PROVA] cvttss2si
+0x140eabdc0,reti_de_fracao,pura,"void (f32 frac[4], i32 base[4], out i32 r[4])","reti = i32 x0,y0,x1,y1",-,G-reti (inclui largura negativa),LOTE2 (2D/UI). [PROVA] largura convertida como u32 (cvtsi2ss de rax)
+0x140eac110,reti_para_fracao,pura,"void (i32 r[4], f32 base[4], out f32 frac[4])","ret f32[4] = minx, miny, maxx, maxy",140eac2e0;140eabfa0,G-reti + base degenerada,LOTE2 (2D/UI). [PROVA] largura<1e-6 -> 0
+0x140eac200,ret2d_para_fracao,pura,"void (f32 r[4], f32 base[4], out f32 frac[4])","ret f32[4] = minx, miny, maxx, maxy",140eac2e0;140eabfa0,G-ret2d + base degenerada,LOTE2 (2D/UI). [PROVA] largura<1e-6 -> 0
+0x140eac2e0,ret2d_largura,pura,f32 (f32 r[4]),"ret f32[4] = minx, miny, maxx, maxy",-,G-ret2d,"FORA: 10 bytes, sem espaco p/ gancho [SUPOSICAO]; coberta pelas chamadoras"
+0x140eabfa0,ret2d_altura,pura,f32 (f32 r[4]),"ret f32[4] = minx, miny, maxx, maxy",-,G-ret2d,FORA: 11 bytes; idem
+0x140837a60,grade_indice_celula,pura,"i32 (struct{i32 w,h}, f32 xy[2])",grade,-,xy em faixa,"LOTE2; fora desta leitura, vem do escopo MOV (nao relida)"
+0x1408cd940,grade_celula_bloco,pura,"void (struct i32[6], f32 xy[2], out i32, out i32)",grade,-,divisores != 0,LOTE2; do escopo MOV (nao relida). idiv: divisor 0 derruba o runner
+0x140eac9b0,monta_base_eac9b0,nao_classificada,a levantar,-,14018b2c0,-,So a casca lida; passa constantes .data por ponteiro a 18b2c0 (nao lida)
+0x140eab0f0,acumula_layout_eab0f0,pura,"void (struct* s, f32 escala)","struct +0x50..+0x98, lista ligada",-,-,"FORA: parece UI/layout [SUPOSICAO], percorre ponteiros"
+0x140eb4210,arvore_esferas_busca,estado,a levantar,-,-,harness no jogo,Recursiva sobre arvore com ponteiros. [PROVA]
+0x140eb44f0,arvore_op_eb44f0,estado,a levantar,-,-,harness no jogo,Fecho chega a chamada indireta (193bb0->172fc0). [PROVA]
+0x140eb4650,arvore_op_eb4650,estado,a levantar,-,-,harness no jogo,idem. [PROVA]
+0x140eb2850,geo_eb2850,estado,a levantar,-,-,harness no jogo,Chamada indireta. [PROVA] (nao lida)
+0x140eb31d0,geo_eb31d0,estado,a levantar,-,-,harness no jogo,Fecho com chamada indireta e .data. [PROVA] (nao lida)
+0x140eb3620,geo_eb3620,estado,a levantar,-,-,harness no jogo,Chamada indireta. [PROVA] (nao lida)
+0x140eab320,geo_eab320,estado,a levantar,-,-,harness no jogo,Chamada/salto indireto. [PROVA] (nao lida)
+0x140eacd30,geo_eacd30,estado,a levantar,-,-,harness no jogo,Chamada indireta. [PROVA] (nao lida)
+0x140ead3a0,geo_ead3a0,estado,a levantar,-,-,harness no jogo,Fecho com chamada indireta (c74416). [PROVA] (nao lida)
+0x140eaa560,geo_eaa560,estado,a levantar,-,-,harness no jogo,Le/escreve global 0x14146dcd0. [PROVA] (nao lida)
+0x140eaaf50,geo_eaaf50,estado,a levantar,-,-,harness no jogo,Global 0x14146dcd0. [PROVA] (nao lida)

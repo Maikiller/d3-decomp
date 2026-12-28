@@ -1,0 +1,256 @@
+rva,va,nome,tipo_alvo,grupo_estado,assinatura_provavel,confianca,opcode,classe_msg,portado,obs
+0x2551a0,0x1402551a0,os_party_campo_958,getter_estado,grupo/party,escalar/ponteiro __fastcall(this*),forte,-,OnlineService,sim,validar por captura (obj_capture/replay_runner)
+0x4a2b10,0x1404a2b10,os_client_campo_164_eq0,getter_estado,servico/bnet,escalar/ponteiro __fastcall(this*),forte,-,OnlineService,sim,validar por captura (obj_capture/replay_runner)
+0x51e660,0x14051e660,os_social_campo_b0_3dw_ne0,getter_estado,amigos/social,escalar/ponteiro __fastcall(this*),forte,-,OnlineService,sim,validar por captura (obj_capture/replay_runner)
+0x56fe10,0x14056fe10,os_service_campo_c68,getter_estado,servico/bnet,escalar/ponteiro __fastcall(this*),forte,-,OnlineService,sim,validar por captura (obj_capture/replay_runner)
+0x573040,0x140573040,os_service_campo_438,getter_estado,servico/bnet,escalar/ponteiro __fastcall(this*),forte,-,OnlineService,sim,validar por captura (obj_capture/replay_runner)
+0x5ede30,0x1405ede30,os_chat_arg_campo_8_eq2,getter_estado,chat,escalar/ponteiro __fastcall(this*),forte,-,OnlineService,sim,validar por captura (obj_capture/replay_runner)
+0x616100,0x140616100,os_party_ptr_a40,getter_estado,grupo/party,escalar/ponteiro __fastcall(this*),forte,-,OnlineService,sim,validar por captura (obj_capture/replay_runner)
+0x61ef40,0x14061ef40,os_party_campo_9e0_ne0,getter_estado,grupo/party,escalar/ponteiro __fastcall(this*),forte,-,OnlineService,sim,validar por captura (obj_capture/replay_runner)
+0x61ef80,0x14061ef80,os_party_campo_9f8_ne0,getter_estado,grupo/party,escalar/ponteiro __fastcall(this*),forte,-,OnlineService,sim,validar por captura (obj_capture/replay_runner)
+0x61fa50,0x14061fa50,os_party_campo_a08_ne0,getter_estado,grupo/party,escalar/ponteiro __fastcall(this*),forte,-,OnlineService,sim,validar por captura (obj_capture/replay_runner)
+0x61fa60,0x14061fa60,os_party_campo_7f8,getter_estado,grupo/party,escalar/ponteiro __fastcall(this*),forte,-,OnlineService,sim,validar por captura (obj_capture/replay_runner)
+0x6201f0,0x1406201f0,os_party_campo_a00_ne0,getter_estado,grupo/party,escalar/ponteiro __fastcall(this*),forte,-,OnlineService,sim,validar por captura (obj_capture/replay_runner)
+0x63a1c0,0x14063a1c0,os_social_ptr_568,getter_estado,amigos/social,escalar/ponteiro __fastcall(this*),forte,-,OnlineService,sim,validar por captura (obj_capture/replay_runner)
+0x677430,0x140677430,os_guild_campo_10_eq0_ou_2f8_ne0,getter_estado,guild,escalar/ponteiro __fastcall(this*),forte,-,OnlineService,sim,validar por captura (obj_capture/replay_runner)
+0x693640,0x140693640,os_groups_campo_688,getter_estado,grupo/party,escalar/ponteiro __fastcall(this*),forte,-,OnlineService,sim,validar por captura (obj_capture/replay_runner)
+0x6b2fc0,0x1406b2fc0,os_store_ptr_2f0,getter_estado,loja/moeda,escalar/ponteiro __fastcall(this*),forte,-,OnlineService,sim,validar por captura (obj_capture/replay_runner)
+0x7ee8a0,0x1407ee8a0,os_achievements_campo_d0,getter_estado,conquistas,escalar/ponteiro __fastcall(this*),forte,-,OnlineService,sim,validar por captura (obj_capture/replay_runner)
+0x1befc0,0x1401befc0,recv_TradeMessage_op186,recv_handler,trade,void(msg* rcx),forte,186,TradeMessage,nao,caso=0x1405b8278; fonte=jump-table
+0x1c0400,0x1401c0400,recv_FloatingAmountMessage,recv_handler,indefinido,"void(msg* rcx, ...)",forte,245,FloatingAmountMessage,nao,caso=0x1405b8154; fonte=jump-table
+0x1c0420,0x1401c0420,recv_FloatingNumberMessage,recv_handler,indefinido,"void(msg* rcx, ...)",forte,243,FloatingNumberMessage,nao,caso=0x1405b80f6; fonte=jump-table
+0x1c08c0,0x1401c08c0,recv_FloatingGBIDAmountMessage,recv_handler,indefinido,"void(msg* rcx, ...)",forte,244,FloatingGBIDAmountMessage,nao,caso=0x1405b812f; fonte=jump-table
+0x1c08e0,0x1401c08e0,recv_PetMessage,recv_handler,jogador/heroi,"void(msg* rcx, ...)",forte,179,PetMessage,nao,caso=0x1405b5790; fonte=jump-table
+0x1c0b40,0x1401c0b40,recv_PlayerLevel_op175,recv_handler,jogador/heroi,"void(msg* rcx, ...)",forte,175,PlayerLevel,nao,caso=0x1405b5ed6; fonte=jump-table
+0x1c2330,0x1401c2330,recv_PlayerIntValMessage,recv_handler,jogador/heroi,"void(msg* rcx, ...)",forte,176,PlayerIntValMessage,nao,caso=0x1405b5ef0; fonte=jump-table
+0x1c2720,0x1401c2720,recv_PlayerIndexMessage_op189,recv_handler,jogador/heroi,"void(msg* rcx, ...)",forte,189,PlayerIndexMessage,nao,caso=0x1405b6286; fonte=jump-table
+0x1c2bc0,0x1401c2bc0,recv_PlayerLevel_op174,recv_handler,jogador/heroi,"void(msg* rcx, ...)",forte,174,PlayerLevel,nao,caso=0x1405b5ebc; fonte=jump-table
+0x1c2ed0,0x1401c2ed0,recv_NewPlayerMessage,recv_handler,jogador/heroi,void(msg* rcx),forte,46,NewPlayerMessage,nao,caso=0x1405b2eae; fonte=jump-table
+0x1c4310,0x1401c4310,recv_PlayerWarpedMessage,recv_handler,jogador/heroi,"void(msg* rcx, ...)",forte,204,PlayerWarpedMessage,nao,caso=0x1405b68e3; fonte=jump-table
+0x1ca030,0x1401ca030,recv_EndOfTickMessage,recv_handler,indefinido,"void(msg* rcx, ...)",forte,161,EndOfTickMessage,nao,caso=0x1405b6a74; fonte=jump-table
+0x253970,0x140253970,recv_PreloadACDDataMessage_op005,recv_handler,mundo/cena,"void(msg* rcx, ...)",forte,5,PreloadACDDataMessage,nao,caso=0x1405b9a02; fonte=jump-table
+0x261860,0x140261860,recv_WorldStatusMessage,recv_handler,mundo/cena,"void(msg* rcx, ...)",forte,213,WorldStatusMessage,nao,caso=0x1405b69dd; fonte=jump-table
+0x272af0,0x140272af0,recv_CurrencyModifiedMessage,recv_handler,loja/moeda,"void(msg* rcx, ...)",forte,192,CurrencyModifiedMessage,nao,caso=0x1405b5263; fonte=jump-table
+0x272ce0,0x140272ce0,recv_CurrencyModifiedMessage,recv_handler,loja/moeda,"void(msg* rcx, ...)",forte,192,CurrencyModifiedMessage,nao,caso=0x1405b5263; fonte=jump-table
+0x346db0,0x140346db0,recv_IntDataMessage_op120,recv_handler,generico/controle,"void(msg* rcx, ...)",forte,120,IntDataMessage,nao,caso=0x1405b7714; fonte=jump-table
+0x348c80,0x140348c80,recv_CrafterLevelUpMessage,recv_handler,indefinido,"void(msg* rcx, ...)",forte,372,CrafterLevelUpMessage,nao,caso=0x1405b678a; fonte=jump-table
+0x348d20,0x140348d20,recv_HirelingSwapMessage_op504,recv_handler,jogador/heroi,"void(msg* rcx, ...)",forte,504,HirelingSwapMessage,nao,caso=0x1405b99c6; fonte=jump-table
+0x353620,0x140353620,recv_EndConversationMessage,recv_handler,mundo/cena,"void(msg* rcx, ...)",forte,223,EndConversationMessage,nao,caso=0x1405b6af2; fonte=jump-table
+0x353b90,0x140353b90,recv_PlayConvLineMessage,recv_handler,mundo/cena,"void(msg* rcx, ...)",forte,218,PlayConvLineMessage,nao,caso=0x1405b6a89; fonte=jump-table
+0x355490,0x140355490,recv_HirelingSwapMessage,recv_handler,jogador/heroi,"void(msg* rcx, ...)",forte,224,HirelingSwapMessage,nao,caso=0x1405b6b12; fonte=jump-table
+0x355490,0x140355490,recv_HirelingSwapMessage,recv_handler,jogador/heroi,"void(msg* rcx, ...)",forte,225,HirelingSwapMessage,nao,caso=0x1405b6b30; fonte=jump-table
+0x35cd50,0x14035cd50,recv_MapRevealSceneMessage,recv_handler,mundo/cena,"void(msg* rcx, ...)",forte,72,MapRevealSceneMessage,nao,caso=0x1405b6382; fonte=jump-table
+0x35d020,0x14035d020,recv_MapMarkerInfoMessage_op272,recv_handler,mundo/cena,void(msg* rcx),forte,272,MapMarkerInfoMessage,nao,caso=0x1405b839c; fonte=jump-table
+0x35d2d0,0x14035d2d0,recv_WorldDeletedMessage,recv_handler,mundo/cena,"void(msg* rcx, ...)",forte,255,WorldDeletedMessage,nao,caso=0x1405b6a29; fonte=jump-table
+0x35d890,0x14035d890,recv_MapMarkerInfoMessage_op273,recv_handler,mundo/cena,void(msg* rcx),forte,273,MapMarkerInfoMessage,nao,caso=0x1405b83af; fonte=jump-table
+0x36dab0,0x14036dab0,recv_EncounterInviteStateMessage_op307,recv_handler,grupo/party,void(msg* rcx),forte,307,EncounterInviteStateMessage,nao,caso=0x1405b2ffb; fonte=jump-table
+0x36de90,0x14036de90,recv_SetDungeonDialogMessage_op310,recv_handler,quest/rift,void(msg* rcx),forte,310,SetDungeonDialogMessage,nao,caso=0x1405b8739; fonte=jump-table
+0x36df30,0x14036df30,recv_IntDataMessage_op309,recv_handler,generico/controle,"void(msg* rcx, ...)",forte,309,IntDataMessage,nao,caso=0x1405b30f4; fonte=jump-table
+0x36e320,0x14036e320,recv_SetDungeonDialogMessage_op468,recv_handler,quest/rift,"void(msg* rcx, ...)",forte,468,SetDungeonDialogMessage,nao,caso=0x1405b7640; fonte=jump-table
+0x36e6b0,0x14036e6b0,recv_SetDungeonResultsMessage,recv_handler,quest/rift,void(msg* rcx),forte,527,SetDungeonResultsMessage,nao,caso=0x1405b3095; fonte=jump-table
+0x3a85e0,0x1403a85e0,recv_VisualInventoryMessage,recv_handler,itens/inventario,"void(msg* rcx, ...)",forte,82,VisualInventoryMessage,nao,caso=0x1405b3fb0; fonte=jump-table
+0x3aae90,0x1403aae90,recv_ACDEnterKnownMessage,recv_handler,mundo/cena,void(msg* rcx),forte,63,ACDEnterKnownMessage,nao,caso=0x1405b39e8; fonte=jump-table
+0x3ac630,0x1403ac630,recv_ACDChangeActorMessage,recv_handler,mundo/cena,"void(msg* rcx, ...)",forte,202,ACDChangeActorMessage,nao,caso=0x1405b687c; fonte=jump-table
+0x3acec0,0x1403acec0,recv_FlippyMessage,recv_handler,indefinido,"void(msg* rcx, ...)",forte,149,FlippyMessage,nao,caso=0x1405b56bd; fonte=jump-table
+0x3b08f0,0x1403b08f0,recv_ProjectileStickMessage,recv_handler,mundo/cena,"void(msg* rcx, ...)",forte,83,ProjectileStickMessage,nao,caso=0x1405b4424; fonte=jump-table
+0x3b0c70,0x1403b0c70,recv_ActorLookOverrideChangedMessage,recv_handler,jogador/heroi,"void(msg* rcx, ...)",forte,474,ActorLookOverrideChangedMessage,nao,caso=0x1405b3166; fonte=jump-table
+0x3b0d10,0x1403b0d10,recv_RemoveRagdollMessage,recv_handler,mundo/cena,"void(msg* rcx, ...)",forte,246,RemoveRagdollMessage,nao,caso=0x1405b8192; fonte=jump-table
+0x3b1470,0x1403b1470,recv_AimTargetMessage,recv_handler,indefinido,"void(msg* rcx, ...)",forte,156,AimTargetMessage,nao,caso=0x1405b6246; fonte=jump-table
+0x3db340,0x1403db340,recv_CraftingResultsMessage,recv_handler,indefinido,void(msg* rcx),forte,371,CraftingResultsMessage,nao,caso=0x1405b896a; fonte=jump-table
+0x3dee20,0x1403dee20,recv_LoreMessage,recv_handler,narrativa,"void(msg* rcx, ...)",forte,248,LoreMessage,nao,caso=0x1405b81df; fonte=jump-table
+0x3e68a0,0x1403e68a0,recv_BossEncounterMessage_op298,recv_handler,indefinido,void(msg* rcx),forte,298,BossEncounterMessage,nao,caso=0x1405b8754; fonte=jump-table
+0x3e7050,0x1403e7050,recv_BossEncounterMessage_op295,recv_handler,indefinido,void(msg* rcx),forte,295,BossEncounterMessage,nao,caso=0x1405b8716; fonte=jump-table
+0x3e70c0,0x1403e70c0,recv_IntDataMessage_op304,recv_handler,generico/controle,"void(msg* rcx, ...)",forte,304,IntDataMessage,nao,caso=0x1405b30d7; fonte=jump-table
+0x3e9520,0x1403e9520,recv_RiftJoinMessage,recv_handler,quest/rift,void(msg* rcx),forte,320,RiftJoinMessage,nao,caso=0x1405b87a8; fonte=jump-table
+0x3e95e0,0x1403e95e0,recv_IntDataMessage_op326,recv_handler,generico/controle,"void(msg* rcx, ...)",forte,326,IntDataMessage,nao,caso=0x1405b87e6; fonte=jump-table
+0x3e9cf0,0x1403e9cf0,recv_PlayerIndexMessage_op329,recv_handler,jogador/heroi,"void(msg* rcx, ...)",forte,329,PlayerIndexMessage,nao,caso=0x1405b8803; fonte=jump-table
+0x3ea050,0x1403ea050,recv_SNODataMessage,recv_handler,generico/controle,"void(msg* rcx, ...)",forte,465,SNODataMessage,nao,caso=0x1405b3111; fonte=jump-table
+0x3ea050,0x1403ea050,recv_SNODataMessage,recv_handler,generico/controle,"void(msg* rcx, ...)",forte,466,SNODataMessage,nao,caso=0x1405b3128; fonte=jump-table
+0x3f5c10,0x1403f5c10,recv_DuelResultMessage,recv_handler,indefinido,"void(msg* rcx, ...)",forte,457,DuelResultMessage,nao,caso=0x1405b4720; fonte=jump-table
+0x3f6050,0x1403f6050,recv_EnchantAffixChooseMessage,recv_handler,indefinido,void(msg* rcx),forte,345,EnchantAffixChooseMessage,nao,caso=0x1405b8864; fonte=jump-table
+0x3f6100,0x1403f6100,recv_ANNDataMessage_op347,recv_handler,generico/controle,void(msg* rcx),forte,347,ANNDataMessage,nao,caso=0x1405b8877; fonte=jump-table
+0x3fa530,0x1403fa530,recv_TransmogItemMessage_op354,recv_handler,itens/inventario,void(msg* rcx),forte,354,TransmogItemMessage,nao,caso=0x1405b88b4; fonte=jump-table
+0x3fa9e0,0x1403fa9e0,recv_GBIDDataMessage_op352,recv_handler,indefinido,"void(msg* rcx, ...)",forte,352,GBIDDataMessage,nao,caso=0x1405b889f; fonte=jump-table
+0x3fd580,0x1403fd580,recv_DyeItemMessage_op356,recv_handler,itens/inventario,void(msg* rcx),forte,356,DyeItemMessage,nao,caso=0x1405b88c7; fonte=jump-table
+0x4017f0,0x1404017f0,recv_IntDataMessage_op361,recv_handler,generico/controle,void(msg* rcx),forte,361,IntDataMessage,nao,caso=0x1405b8931; fonte=jump-table
+0x401840,0x140401840,recv_TransmuteResultsMessage,recv_handler,atributos/skills,void(msg* rcx),forte,360,TransmuteResultsMessage,nao,caso=0x1405b891e; fonte=jump-table
+0x4153d0,0x1404153d0,recv_PVPTokenRedemptionMessage,recv_handler,loja/moeda,"void(msg* rcx, ...)",forte,431,PVPTokenRedemptionMessage,nao,caso=0x1405b944c; fonte=jump-table
+0x421d20,0x140421d20,recv_DWordDataMessage_op557,recv_handler,indefinido,"void(msg* rcx, ...)",forte,557,DWordDataMessage,nao,caso=0x1405ba5b3; fonte=jump-table
+0x426ce0,0x140426ce0,recv_CameraFocusMessage,recv_handler,indefinido,"void(msg* rcx, ...)",forte,335,CameraFocusMessage,nao,caso=0x1405b7777; fonte=jump-table
+0x427980,0x140427980,recv_SalvageResultsMessage,recv_handler,itens/inventario,void(msg* rcx),forte,270,SalvageResultsMessage,nao,caso=0x1405b897d; fonte=jump-table
+0x4a6d20,0x1404a6d20,recv_AffixMessage,recv_handler,indefinido,"void(msg* rcx, ...)",forte,76,AffixMessage,nao,caso=0x1405b402b; fonte=jump-table
+0x4aabd0,0x1404aabd0,recv_ANNDataMessage_op071,recv_handler,generico/controle,"void(msg* rcx, ...)",forte,71,ANNDataMessage,nao,caso=0x1405b636d; fonte=jump-table
+0x4aac80,0x1404aac80,recv_TrickleMessage,recv_handler,generico/controle,void(msg* rcx),forte,70,TrickleMessage,nao,caso=0x1405b635a; fonte=jump-table
+0x4bf7a0,0x1404bf7a0,recv_DestroySceneMessage,recv_handler,mundo/cena,void(msg* rcx),forte,51,DestroySceneMessage,nao,caso=0x1405b3663; fonte=jump-table
+0x4bfca0,0x1404bfca0,recv_RevealSceneMessage,recv_handler,mundo/cena,void(msg* rcx),forte,50,RevealSceneMessage,nao,caso=0x1405b3645; fonte=jump-table
+0x4cdaa0,0x1404cdaa0,recv_PlayerIndexMessage_op032,recv_handler,jogador/heroi,"void(msg* rcx, ...)",forte,32,PlayerIndexMessage,nao,caso=0x1405b2e89; fonte=jump-table
+0x4cdc00,0x1404cdc00,recv_PlayerIndexMessage_op031,recv_handler,jogador/heroi,"void(msg* rcx, ...)",forte,31,PlayerIndexMessage,nao,caso=0x1405b2e0a; fonte=jump-table
+0x4ce280,0x1404ce280,recv_ComplexEffectAddMessage,recv_handler,mundo/cena,"void(msg* rcx, ...)",forte,148,ComplexEffectAddMessage,nao,caso=0x1405b5661; fonte=jump-table
+0x4e0720,0x1404e0720,recv_SNODataMessage,recv_handler,generico/controle,"void(msg* rcx, ...)",forte,260,SNODataMessage,nao,caso=0x1405b8358; fonte=jump-table
+0x4e0720,0x1404e0720,recv_SNODataMessage,recv_handler,generico/controle,"void(msg* rcx, ...)",forte,261,SNODataMessage,nao,caso=0x1405b8358; fonte=jump-table
+0x4e08a0,0x1404e08a0,recv_TimedEventStartedMessage_op258,recv_handler,quest/rift,"void(msg* rcx, ...)",forte,258,TimedEventStartedMessage,nao,caso=0x1405b832e; fonte=jump-table
+0x4e0da0,0x1404e0da0,recv_ActTransitionStartedMessage_op262,recv_handler,mundo/cena,"void(msg* rcx, ...)",forte,262,ActTransitionStartedMessage,nao,caso=0x1405b836d; fonte=jump-table
+0x4e29e0,0x1404e29e0,recv_ACDTranslateFixedUpdateMessage,recv_handler,mundo/cena,void(msg* rcx),forte,134,ACDTranslateFixedUpdateMessage,nao,caso=0x1405b4f97; fonte=jump-table
+0x4e2b10,0x1404e2b10,recv_ACDTranslateSnappedMessage,recv_handler,mundo/cena,void(msg* rcx),forte,124,ACDTranslateSnappedMessage,nao,caso=0x1405b4e4a; fonte=jump-table
+0x4e2cb0,0x1404e2cb0,recv_ACDTranslateArcMessage,recv_handler,mundo/cena,void(msg* rcx),forte,127,ACDTranslateArcMessage,nao,caso=0x1405b4fe4; fonte=jump-table
+0x4e2e00,0x1404e2e00,recv_ACDTranslateDetPathMessage,recv_handler,mundo/cena,void(msg* rcx),forte,128,ACDTranslateDetPathMessage,nao,caso=0x1405b5031; fonte=jump-table
+0x4e2ec0,0x1404e2ec0,recv_ACDTranslateDetPathPieWedgeMessage,recv_handler,mundo/cena,void(msg* rcx),forte,131,ACDTranslateDetPathPieWedgeMessage,nao,caso=0x1405b5118; fonte=jump-table
+0x4e2f30,0x1404e2f30,recv_ACDTranslateDetPathSinMessage,recv_handler,mundo/cena,void(msg* rcx),forte,129,ACDTranslateDetPathSinMessage,nao,caso=0x1405b507e; fonte=jump-table
+0x4e2fc0,0x1404e2fc0,recv_ACDTranslateDetPathSpiralMessage,recv_handler,mundo/cena,void(msg* rcx),forte,130,ACDTranslateDetPathSpiralMessage,nao,caso=0x1405b50cb; fonte=jump-table
+0x4e3040,0x1404e3040,recv_ACDTranslateFixedMessage,recv_handler,mundo/cena,void(msg* rcx),forte,126,ACDTranslateFixedMessage,nao,caso=0x1405b4f4a; fonte=jump-table
+0x4e3090,0x1404e3090,recv_ACDTranslateNormalMessage,recv_handler,mundo/cena,void(msg* rcx),forte,123,ACDTranslateNormalMessage,nao,caso=0x1405b4dfd; fonte=jump-table
+0x4e3490,0x1404e3490,recv_ACDTranslateStoppedMessage,recv_handler,mundo/cena,void(msg* rcx),forte,132,ACDTranslateStoppedMessage,nao,caso=0x1405b5165; fonte=jump-table
+0x4e42c0,0x1404e42c0,recv_ACDTranslateSyncMessage,recv_handler,mundo/cena,"void(msg* rcx, ...)",forte,133,ACDTranslateSyncMessage,nao,caso=0x1405b51b2; fonte=jump-table
+0x4f2170,0x1404f2170,recv_DWordDataMessage_op546,recv_handler,indefinido,"void(msg* rcx, ...)",forte,546,DWordDataMessage,nao,caso=0x1405ba33d; fonte=jump-table
+0x53bce0,0x14053bce0,recv_VoteKickMessage_op410,recv_handler,grupo/party,void(msg* rcx),forte,410,VoteKickMessage,nao,caso=0x1405b6569; fonte=jump-table
+0x563740,0x140563740,recv_CurrencyCounterUpdateMessage,recv_handler,loja/moeda,"void(msg* rcx, ...)",forte,242,CurrencyCounterUpdateMessage,nao,caso=0x1405b7f2a; fonte=jump-table
+0x5637b0,0x1405637b0,recv_CurrencyCounterUpdateMessage,recv_handler,loja/moeda,"void(msg* rcx, ...)",forte,242,CurrencyCounterUpdateMessage,nao,caso=0x1405b7f2a; fonte=jump-table
+0x563f40,0x140563f40,recv_FirstOfTheDayMessage,recv_handler,indefinido,void(msg* rcx),forte,521,FirstOfTheDayMessage,nao,caso=0x1405ba36b; fonte=jump-table
+0x5640a0,0x1405640a0,recv_PlatinumAwardedMessage,recv_handler,loja/moeda,"void(msg* rcx, ...)",forte,522,PlatinumAwardedMessage,nao,caso=0x1405b7f63; fonte=jump-table
+0x5896e0,0x1405896e0,recv_RopeEffectMessageACDToPlace,recv_handler,mundo/cena,"void(msg* rcx, ...)",forte,197,RopeEffectMessageACDToPlace,nao,caso=0x1405b66ea; fonte=jump-table
+0x58b390,0x14058b390,recv_QuestCounterMessage,recv_handler,quest/rift,"void(msg* rcx, ...)",forte,171,QuestCounterMessage,nao,caso=0x1405b5993; fonte=jump-table
+0x58b420,0x14058b420,recv_QuestUpdateMessage,recv_handler,quest/rift,void(msg* rcx),forte,168,QuestUpdateMessage,nao,caso=0x1405b5942; fonte=jump-table
+0x58b4b0,0x14058b4b0,recv_QuestMeterMessage,recv_handler,quest/rift,void(msg* rcx),forte,169,QuestMeterMessage,nao,caso=0x1405b5955; fonte=jump-table
+0x5a3ed0,0x1405a3ed0,recv_NPCInteractOptionsMessage,recv_handler,generico/controle,"void(msg* rcx, ...)",forte,163,NPCInteractOptionsMessage,nao,caso=0x1405b572f; fonte=jump-table
+0x5bb660,0x1405bb660,recv_CombatEngagementMessage_op207,recv_handler,indefinido,void(msg* rcx),forte,207,CombatEngagementMessage,nao,caso=0x1405b46c1; fonte=jump-table
+0x5bb9b0,0x1405bb9b0,recv_CombatEngagementMessage_op206,recv_handler,indefinido,void(msg* rcx),forte,206,CombatEngagementMessage,nao,caso=0x1405b46ae; fonte=jump-table
+0x5bbe90,0x1405bbe90,recv_KillCountMessage,recv_handler,jogador/heroi,void(msg* rcx),forte,212,KillCountMessage,nao,caso=0x1405b4941; fonte=jump-table
+0x5bbec0,0x1405bbec0,recv_LootRunAppearedMessage,recv_handler,quest/rift,void(msg* rcx),forte,203,LootRunAppearedMessage,nao,caso=0x1405b469b; fonte=jump-table
+0x5bc0b0,0x1405bc0b0,recv_PortedToPlayerMessage,recv_handler,jogador/heroi,void(msg* rcx),forte,210,PortedToPlayerMessage,nao,caso=0x1405b46fa; fonte=jump-table
+0x5bc330,0x1405bc330,recv_PortedToWaypointMessage,recv_handler,generico/controle,void(msg* rcx),forte,211,PortedToWaypointMessage,nao,caso=0x1405b470d; fonte=jump-table
+0x5bc590,0x1405bc590,recv_PlayerIndexMessage_op209,recv_handler,jogador/heroi,void(msg* rcx),forte,209,PlayerIndexMessage,nao,caso=0x1405b46e7; fonte=jump-table
+0x5bc780,0x1405bc780,recv_CombatEngagementMessage_op208,recv_handler,indefinido,void(msg* rcx),forte,208,CombatEngagementMessage,nao,caso=0x1405b46d4; fonte=jump-table
+0x5bc980,0x1405bc980,recv_VictimMessage,recv_handler,jogador/heroi,void(msg* rcx),forte,205,VictimMessage,nao,caso=0x1405b4688; fonte=jump-table
+0x5bd070,0x1405bd070,recv_IntDataMessage_op257,recv_handler,generico/controle,"void(msg* rcx, ...)",forte,257,IntDataMessage,nao,caso=0x1405b8319; fonte=jump-table
+0x73de60,0x14073de60,recv_KillCounterUpdateMessage,recv_handler,jogador/heroi,"void(msg* rcx, ...)",forte,238,KillCounterUpdateMessage,nao,caso=0x1405b7ea6; fonte=jump-table
+0x740d10,0x140740d10,recv_PetDetachMessage,recv_handler,jogador/heroi,"void(msg* rcx, ...)",forte,180,PetDetachMessage,nao,caso=0x1405b57c6; fonte=jump-table
+0x771d80,0x140771d80,recv_SNODataMessage_op493,recv_handler,generico/controle,"void(msg* rcx, ...)",forte,493,SNODataMessage,nao,caso=0x1405b998c; fonte=jump-table
+0x776d20,0x140776d20,recv_PlayAnimationMessage,recv_handler,mundo/cena,void(msg* rcx),forte,121,PlayAnimationMessage,nao,caso=0x1405b4c44; fonte=jump-table
+0x7cec70,0x1407cec70,recv_PortalSpecifierMessage,recv_handler,mundo/cena,"void(msg* rcx, ...)",forte,79,PortalSpecifierMessage,nao,caso=0x1405b40db; fonte=jump-table
+0x7f2d00,0x1407f2d00,recv_GenericBlobMessage,recv_handler,generico/blob,"void(msg* rcx, ...)",forte,275,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x7f2d00,0x1407f2d00,recv_GenericBlobMessage,recv_handler,generico/blob,"void(msg* rcx, ...)",forte,276,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x7f2d00,0x1407f2d00,recv_GenericBlobMessage,recv_handler,generico/blob,"void(msg* rcx, ...)",forte,277,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x7f2d00,0x1407f2d00,recv_GenericBlobMessage,recv_handler,generico/blob,"void(msg* rcx, ...)",forte,278,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x7f2d00,0x1407f2d00,recv_GenericBlobMessage,recv_handler,generico/blob,"void(msg* rcx, ...)",forte,279,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x7f2d00,0x1407f2d00,recv_GenericBlobMessage,recv_handler,generico/blob,"void(msg* rcx, ...)",forte,281,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x7f2d00,0x1407f2d00,recv_GenericBlobMessage,recv_handler,generico/blob,"void(msg* rcx, ...)",forte,282,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x7f2d00,0x1407f2d00,recv_GenericBlobMessage,recv_handler,generico/blob,"void(msg* rcx, ...)",forte,283,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x7f2d00,0x1407f2d00,recv_GenericBlobMessage,recv_handler,generico/blob,"void(msg* rcx, ...)",forte,284,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x7f2d00,0x1407f2d00,recv_GenericBlobMessage,recv_handler,generico/blob,"void(msg* rcx, ...)",forte,285,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x8c1240,0x1408c1240,recv_Message,recv_handler,indefinido,"void(msg* rcx, ...)",forte,39,Message,nao,caso=0x1405b445b; fonte=jump-table
+0x3e6cd0,0x1403e6cd0,recv_EncounterInviteStateMessage_op301,recv_handler,grupo/party,void(msg* rcx),media,301,EncounterInviteStateMessage,nao,caso=0x1405b2fe8; fonte=jump-table
+0x42f2f0,0x14042f2f0,recv_PlatinumAchievementAwardedMessage,recv_handler,loja/moeda,void(msg* rcx),media,523,PlatinumAchievementAwardedMessage,nao,caso=0x1405b7f91; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,35,GenericBlobMessage,nao,caso=0x1405b3f65; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,36,GenericBlobMessage,nao,caso=0x1405b3957; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,48,GenericBlobMessage,nao,caso=0x1405b2f2e; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,172,GenericBlobMessage,nao,caso=0x1405b59c9; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,173,GenericBlobMessage,nao,caso=0x1405b5a2c; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,275,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,276,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,277,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,278,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,279,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,280,GenericBlobMessage,nao,caso=0x1405b84af; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,281,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,282,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,283,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,284,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,285,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,286,GenericBlobMessage,nao,caso=0x1405b84af; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,287,GenericBlobMessage,nao,caso=0x1405b8562; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,288,GenericBlobMessage,nao,caso=0x1405b8562; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,289,GenericBlobMessage,nao,caso=0x1405b85c5; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,290,GenericBlobMessage,nao,caso=0x1405b85c5; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,331,GenericBlobMessage,nao,caso=0x1405b8820; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,358,GenericBlobMessage,nao,caso=0x1405b88da; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,425,GenericBlobMessage,nao,caso=0x1405b94d0; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,427,GenericBlobMessage,nao,caso=0x1405b9572; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,451,GenericBlobMessage,nao,caso=0x1405b96dc; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,511,GenericBlobMessage,nao,caso=0x1405b8512; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,524,GenericBlobMessage,nao,caso=0x1405b7fc1; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,525,GenericBlobMessage,nao,caso=0x1405b7ffb; fonte=jump-table
+0x89f9d0,0x14089f9d0,blob_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),media,526,GenericBlobMessage,nao,caso=0x1405b804b; fonte=jump-table
+0x19c310,0x14019c310,recv_aux_SimpleMessage_op510,recv_handler,generico/controle,void(msg* rcx),fraca,510,SimpleMessage,nao,caso=0x1405ba166; fonte=jump-table
+0x1c1b20,0x1401c1b20,recv_aux_GenericBlobMessage_op425,recv_handler,generico/blob,void(msg* rcx),fraca,425,GenericBlobMessage,nao,caso=0x1405b94d0; fonte=jump-table
+0x1c1ff0,0x1401c1ff0,recv_aux_GenericBlobMessage_op427,recv_handler,generico/blob,void(msg* rcx),fraca,427,GenericBlobMessage,nao,caso=0x1405b9572; fonte=jump-table
+0x1c3560,0x1401c3560,recv_aux_PlayerIndexMessage_op031,recv_handler,jogador/heroi,void(msg* rcx),fraca,31,PlayerIndexMessage,nao,caso=0x1405b2e0a; fonte=jump-table
+0x24e3f0,0x14024e3f0,recv_aux_SimpleMessage_op147,recv_handler,generico/controle,void(msg* rcx),fraca,147,SimpleMessage,nao,caso=0x1405b55fc; fonte=jump-table
+0x26d9e0,0x14026d9e0,recv_aux_ACDInventoryPositionMessage,recv_handler,mundo/cena,void(msg* rcx),fraca,68,ACDInventoryPositionMessage,nao,caso=0x1405b3d00; fonte=jump-table
+0x28bd40,0x14028bd40,recv_aux_PlayerIndexMessage_op554,recv_handler,jogador/heroi,void(msg* rcx),fraca,554,PlayerIndexMessage,nao,caso=0x1405ba585; fonte=jump-table
+0x29a9b0,0x14029a9b0,recv_aux_GenericBlobMessage_op526,recv_handler,generico/blob,void(msg* rcx),fraca,526,GenericBlobMessage,nao,caso=0x1405b804b; fonte=jump-table
+0x345b10,0x140345b10,recv_aux_ANNDataMessage,recv_handler,generico/controle,void(msg* rcx),fraca,199,ANNDataMessage,nao,caso=0x1405b4999; fonte=jump-table
+0x345b10,0x140345b10,recv_aux_ANNDataMessage,recv_handler,generico/controle,void(msg* rcx),fraca,200,ANNDataMessage,nao,caso=0x1405b4b12; fonte=jump-table
+0x346310,0x140346310,recv_aux_SNODataMessage_op484,recv_handler,generico/controle,void(msg* rcx),fraca,484,SNODataMessage,nao,caso=0x1405b98bd; fonte=jump-table
+0x346c80,0x140346c80,recv_aux_FloatDataMessage_op483,recv_handler,indefinido,void(msg* rcx),fraca,483,FloatDataMessage,nao,caso=0x1405b9905; fonte=jump-table
+0x356f60,0x140356f60,recv_aux_GenericBlobMessage_op172,recv_handler,generico/blob,void(msg* rcx),fraca,172,GenericBlobMessage,nao,caso=0x1405b59c9; fonte=jump-table
+0x3593b0,0x1403593b0,recv_aux_GenericBlobMessage_op173,recv_handler,generico/blob,void(msg* rcx),fraca,173,GenericBlobMessage,nao,caso=0x1405b5a2c; fonte=jump-table
+0x35a3d0,0x14035a3d0,recv_aux_GenericBlobMessage_op035,recv_handler,generico/blob,void(msg* rcx),fraca,35,GenericBlobMessage,nao,caso=0x1405b3f65; fonte=jump-table
+0x35d070,0x14035d070,recv_aux_ChatMessage,recv_handler,chat,void(msg* rcx),fraca,92,ChatMessage,nao,caso=0x1405b44b6; fonte=jump-table
+0x35d3c0,0x14035d3c0,recv_aux_ANNDataMessage_op066,recv_handler,generico/controle,void(msg* rcx),fraca,66,ANNDataMessage,nao,caso=0x1405b3a55; fonte=jump-table
+0x35d980,0x14035d980,recv_aux_ANNDataMessage_op274,recv_handler,generico/controle,void(msg* rcx),fraca,274,ANNDataMessage,nao,caso=0x1405b83c2; fonte=jump-table
+0x364c80,0x140364c80,recv_aux_ActTransitionMessage,recv_handler,mundo/cena,void(msg* rcx),fraca,193,ActTransitionMessage,nao,caso=0x1405b6519; fonte=jump-table
+0x36a7c0,0x14036a7c0,recv_aux_ANNDataMessage_op177,recv_handler,generico/controle,void(msg* rcx),fraca,177,ANNDataMessage,nao,caso=0x1405b6310; fonte=jump-table
+0x36d860,0x14036d860,recv_aux_SimpleMessage_op308,recv_handler,generico/controle,void(msg* rcx),fraca,308,SimpleMessage,nao,caso=0x1405b3031; fonte=jump-table
+0x36e5f0,0x14036e5f0,recv_aux_SimpleMessage_op470,recv_handler,generico/controle,void(msg* rcx),fraca,470,SimpleMessage,nao,caso=0x1405b7662; fonte=jump-table
+0x3ab440,0x1403ab440,recv_aux_ANNDataMessage_op064,recv_handler,generico/controle,void(msg* rcx),fraca,64,ANNDataMessage,nao,caso=0x1405b39fb; fonte=jump-table
+0x3aec90,0x1403aec90,recv_aux_PlayerActorSetInitialMessage,recv_handler,jogador/heroi,void(msg* rcx),fraca,55,PlayerActorSetInitialMessage,nao,caso=0x1405b3f06; fonte=jump-table
+0x3afda0,0x1403afda0,recv_aux_PlayHitEffectMessage,recv_handler,mundo/cena,void(msg* rcx),fraca,139,PlayHitEffectMessage,nao,caso=0x1405b53bb; fonte=jump-table
+0x3aff90,0x1403aff90,recv_aux_PlayHitEffectOverrideMessage,recv_handler,mundo/cena,void(msg* rcx),fraca,140,PlayHitEffectOverrideMessage,nao,caso=0x1405b53fe; fonte=jump-table
+0x3b0f50,0x1403b0f50,recv_aux_ActorLookOverrideChangedMessage,recv_handler,jogador/heroi,void(msg* rcx),fraca,474,ActorLookOverrideChangedMessage,nao,caso=0x1405b3166; fonte=jump-table
+0x3c9e90,0x1403c9e90,recv_aux_SimpleMessage_op144,recv_handler,generico/controle,void(msg* rcx),fraca,144,SimpleMessage,nao,caso=0x1405b556c; fonte=jump-table
+0x3e7840,0x1403e7840,recv_aux_SimpleMessage_op325,recv_handler,generico/controle,void(msg* rcx),fraca,325,SimpleMessage,nao,caso=0x1405b87d3; fonte=jump-table
+0x3e7de0,0x1403e7de0,recv_aux_ANNDataMessage_op316,recv_handler,generico/controle,void(msg* rcx),fraca,316,ANNDataMessage,nao,caso=0x1405b876f; fonte=jump-table
+0x3eb540,0x1403eb540,recv_aux_VisualInventoryMessage,recv_handler,itens/inventario,void(msg* rcx),fraca,82,VisualInventoryMessage,nao,caso=0x1405b3fb0; fonte=jump-table
+0x3eea50,0x1403eea50,recv_aux_ACDInventoryPositionMessage,recv_handler,mundo/cena,void(msg* rcx),fraca,68,ACDInventoryPositionMessage,nao,caso=0x1405b3d00; fonte=jump-table
+0x3f2290,0x1403f2290,recv_aux_CurrencyModifiedMessage,recv_handler,loja/moeda,void(msg* rcx),fraca,192,CurrencyModifiedMessage,nao,caso=0x1405b5263; fonte=jump-table
+0x3f2570,0x1403f2570,recv_aux_ANNDataMessage_op023,recv_handler,generico/controle,void(msg* rcx),fraca,23,ANNDataMessage,nao,caso=0x1405b62f4; fonte=jump-table
+0x3fddf0,0x1403fddf0,recv_aux_GenericBlobMessage_op358,recv_handler,generico/blob,void(msg* rcx),fraca,358,GenericBlobMessage,nao,caso=0x1405b88da; fonte=jump-table
+0x404890,0x140404890,recv_aux_ACDInventoryPositionMessage,recv_handler,mundo/cena,void(msg* rcx),fraca,68,ACDInventoryPositionMessage,nao,caso=0x1405b3d00; fonte=jump-table
+0x405ea0,0x140405ea0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,275,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x405ea0,0x140405ea0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,276,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x405ea0,0x140405ea0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,277,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x405ea0,0x140405ea0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,278,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x405ea0,0x140405ea0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,279,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x405ea0,0x140405ea0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,281,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x405ea0,0x140405ea0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,282,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x405ea0,0x140405ea0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,283,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x405ea0,0x140405ea0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,284,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x405ea0,0x140405ea0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,285,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x406120,0x140406120,recv_aux_CurrencyModifiedMessage,recv_handler,loja/moeda,void(msg* rcx),fraca,192,CurrencyModifiedMessage,nao,caso=0x1405b5263; fonte=jump-table
+0x4063d0,0x1404063d0,recv_aux_ANNDataMessage_op021,recv_handler,generico/controle,void(msg* rcx),fraca,21,ANNDataMessage,nao,caso=0x1405b62d8; fonte=jump-table
+0x407ab0,0x140407ab0,recv_aux_AssignSkillMessage_op114,recv_handler,atributos/skills,void(msg* rcx),fraca,114,AssignSkillMessage,nao,caso=0x1405b8671; fonte=jump-table
+0x409490,0x140409490,recv_aux_PlayerIndexMessage_op031,recv_handler,jogador/heroi,void(msg* rcx),fraca,31,PlayerIndexMessage,nao,caso=0x1405b2e0a; fonte=jump-table
+0x4219a0,0x1404219a0,recv_aux_GizmoInteractMessage,recv_handler,generico/controle,void(msg* rcx),fraca,558,GizmoInteractMessage,nao,caso=0x1405ba5c8; fonte=jump-table
+0x426f80,0x140426f80,recv_aux_BossZoomMessage,recv_handler,indefinido,void(msg* rcx),fraca,341,BossZoomMessage,nao,caso=0x1405b7d53; fonte=jump-table
+0x42da70,0x14042da70,recv_aux_SimpleMessage_op454,recv_handler,generico/controle,void(msg* rcx),fraca,454,SimpleMessage,nao,caso=0x1405b97ab; fonte=jump-table
+0x4bcfd0,0x1404bcfd0,recv_aux_KillCounterUpdateMessage,recv_handler,jogador/heroi,void(msg* rcx),fraca,238,KillCounterUpdateMessage,nao,caso=0x1405b7ea6; fonte=jump-table
+0x4dab60,0x1404dab60,recv_aux_SimpleMessage_op252,recv_handler,generico/controle,void(msg* rcx),fraca,252,SimpleMessage,nao,caso=0x1405b82a8; fonte=jump-table
+0x4e0cb0,0x1404e0cb0,recv_aux_SimpleMessage_op263,recv_handler,generico/controle,void(msg* rcx),fraca,263,SimpleMessage,nao,caso=0x1405b838c; fonte=jump-table
+0x58b320,0x14058b320,recv_aux_ACDInventoryPositionMessage,recv_handler,mundo/cena,void(msg* rcx),fraca,68,ACDInventoryPositionMessage,nao,caso=0x1405b3d00; fonte=jump-table
+0x5b1a40,0x1405b1a40,recv_aux_ChunkMessage,recv_handler,indefinido,void(msg* rcx),fraca,559,ChunkMessage,nao,caso=0x1405b972e; fonte=jump-table
+0x5bb230,0x1405bb230,recv_aux_PlayerLoadoutTabIconMessage_op539,recv_handler,jogador/heroi,void(msg* rcx),fraca,539,PlayerLoadoutTabIconMessage,nao,caso=0x1405ba4ce; fonte=jump-table
+0x5bcf60,0x1405bcf60,recv_aux_ActTransitionMessage,recv_handler,mundo/cena,void(msg* rcx),fraca,193,ActTransitionMessage,nao,caso=0x1405b6519; fonte=jump-table
+0x6c6730,0x1406c6730,recv_aux_ANNDataMessage_op152,recv_handler,generico/controle,void(msg* rcx),fraca,152,ANNDataMessage,nao,caso=0x1405b61ca; fonte=jump-table
+0x6c69c0,0x1406c69c0,recv_aux_ANNDataMessage_op151,recv_handler,generico/controle,void(msg* rcx),fraca,151,ANNDataMessage,nao,caso=0x1405b61ac; fonte=jump-table
+0x6ed080,0x1406ed080,recv_aux_SimpleMessage,recv_handler,generico/controle,void(msg* rcx),fraca,498,SimpleMessage,nao,caso=0x1405b9b75; fonte=jump-table
+0x6ed080,0x1406ed080,recv_aux_SimpleMessage,recv_handler,generico/controle,void(msg* rcx),fraca,502,SimpleMessage,nao,caso=0x1405b9b75; fonte=jump-table
+0x6ee3e0,0x1406ee3e0,recv_aux_PlayerIndexMessage_op490,recv_handler,jogador/heroi,void(msg* rcx),fraca,490,PlayerIndexMessage,nao,caso=0x1405b9956; fonte=jump-table
+0x6efea0,0x1406efea0,recv_aux_GameTestingSkillSamplingStartMessage,recv_handler,atributos/skills,void(msg* rcx),fraca,381,GameTestingSkillSamplingStartMessage,nao,caso=0x1405b8ff2; fonte=jump-table
+0x73e090,0x14073e090,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,287,GenericBlobMessage,nao,caso=0x1405b8562; fonte=jump-table
+0x73e090,0x14073e090,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,288,GenericBlobMessage,nao,caso=0x1405b8562; fonte=jump-table
+0x743860,0x140743860,recv_aux_PlayerIndexMessage_op031,recv_handler,jogador/heroi,void(msg* rcx),fraca,31,PlayerIndexMessage,nao,caso=0x1405b2e0a; fonte=jump-table
+0x754270,0x140754270,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,289,GenericBlobMessage,nao,caso=0x1405b85c5; fonte=jump-table
+0x754270,0x140754270,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,290,GenericBlobMessage,nao,caso=0x1405b85c5; fonte=jump-table
+0x770470,0x140770470,recv_aux_ACDGroupMessage,recv_handler,grupo/party,void(msg* rcx),fraca,216,ACDGroupMessage,nao,caso=0x1405b3c57; fonte=jump-table
+0x7774d0,0x1407774d0,recv_aux_SetIdleAnimationMessage,recv_handler,mundo/cena,void(msg* rcx),fraca,190,SetIdleAnimationMessage,nao,caso=0x1405b629b; fonte=jump-table
+0x7f2fa0,0x1407f2fa0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,275,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x7f2fa0,0x1407f2fa0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,276,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x7f2fa0,0x1407f2fa0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,277,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x7f2fa0,0x1407f2fa0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,278,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x7f2fa0,0x1407f2fa0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,279,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x7f2fa0,0x1407f2fa0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,281,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x7f2fa0,0x1407f2fa0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,282,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x7f2fa0,0x1407f2fa0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,283,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x7f2fa0,0x1407f2fa0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,284,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x7f2fa0,0x1407f2fa0,recv_aux_GenericBlobMessage,recv_handler,generico/blob,void(msg* rcx),fraca,285,GenericBlobMessage,nao,caso=0x1405b8402; fonte=jump-table
+0x860520,0x140860520,recv_aux_GenericBlobMessage_op511,recv_handler,generico/blob,void(msg* rcx),fraca,511,GenericBlobMessage,sim,caso=0x1405b8512; fonte=jump-table

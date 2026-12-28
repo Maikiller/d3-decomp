@@ -1,0 +1,2 @@
+struct S{unsigned short fam; char p[6]; unsigned char b[16];};
+int sub_140c6f3f0(struct S* s){ if(s->fam == 0x17){ if((s->b[0] & 0xfe) == 0xfc) return 3; switch(((s->b[0] << 8) | s->b[1]) & 0xffc0){ case 0xfe80: return 1; case 0xfec0: return 2; case 0: if(!(s->b[1] | s->b[2] | s->b[3] | s->b[4] | s->b[5] | s->b[6] | s->b[7] | s->b[8] | s->b[9] | s->b[10] | s->b[11] | s->b[12] | s->b[13] | s->b[14])) return s->b[15] == 1 ? 4 : 0; } } return 0; }

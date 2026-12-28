@@ -1,0 +1,83 @@
+endereco,nome_sugerido,classe,assinatura,depende_de,gerador_entrada,observacao
+0x1401c4820,round_f32_i32,pura,i32 (f32 x),-,generico+fronteiras(.5; 2^23; NaN),LOTE1. [PROVA] pureza pela varredura + pseudo-código/asm; 53 chamadores; leaf de quase toda cor/inteiro
+0x14057d9e0,curva_acha_chave_12,pura,"i32 (Curva* c, f32 t)",-,curva(stride=12),LOTE1. [PROVA] asm: busca linear; devolve -1 se t < 1a chave
+0x14057da10,curva_acha_chave_28,pura,"i32 (Curva* c, f32 t)",-,curva(stride=28),LOTE1. [PROVA] asm: busca linear; devolve -1 se t < 1a chave
+0x14057da40,curva_acha_chave_8,pura,"i32 (Curva* c, f32 t)",-,curva(stride=8),LOTE1. [PROVA] asm: busca linear; devolve -1 se t < 1a chave
+0x14057da70,curva_acha_chave_8_cache,pura,"i32 (Curva* c, f32 t, Cache* h)",-,curva(8)+cache,"LOTE1. [PROVA] asm: retoma de h->idx+1 se t >= h->t; h->idx em [-1,n-1]"
+0x14057dda0,curva_avalia_par,pura,"void (Curva* c, f32 t, f32* o1, f32* o2)",57d9e0,curva(12),LOTE1. [PROVA] asm: lerp de dois floats entre chaves
+0x14057df60,curva_avalia_faixa_f32,pura,"void (Curva* c, f32 frac, f32 t, f32* out)",57d9e0,curva(12)+frac,"LOTE1. [PROVA] asm: lerp(min,max,frac) por chave e lerp no tempo"
+0x14057de60,curva_avalia_faixa_i32,pura,"void (Curva* c, f32 frac, f32 t, i32* out)",57d9e0;1c4820,"curva(12 i32,i32,f32)+frac",LOTE1. [PROVA] pureza pela varredura + pseudo-código/asm
+0x14057e020,curva_avalia_faixa_cor,pura,"void (Curva* c, f32 frac, f32 t, u8* rgba)",57d9e0,"curva(12 rgba,rgba,f32)+frac",LOTE1. [PROVA] pureza pela varredura + pseudo-código/asm; ponto fixo *256 >>8
+0x14057e260,curva_avalia_f32,pura,"void (Curva* c, f32 t, f32* out)",57da40,curva(8),LOTE1. [PROVA] pureza pela varredura + pseudo-código/asm
+0x14057e2f0,curva_avalia_f32_cache,pura,"void (Curva* c, f32 t, f32* out, Cache* h)",57da70,curva(8)+cache,LOTE1. [PROVA] pureza pela varredura + pseudo-código/asm; escreve h->idx e h->t
+0x14057e380,curva_avalia_cor,pura,"void (Curva* c, f32 t, u32* rgba)",57da40,"curva(8 rgba,f32)",LOTE1. [PROVA] pureza pela varredura + pseudo-código/asm
+0x14057e470,curva_avalia_cor_cache,pura,"void (Curva* c, f32 t, u32* rgba, Cache* h)",57da70,curva(8)+cache,LOTE1. [PROVA] pseudo-código; registradores [SUPOSIÇÃO] iguais aos de 57e2f0
+0x14057f8d0,vec3_lerp_por_eixo,pura,"void (f32* a, f32* b, f32* t3, f32* out)",-,generico (alias out=a/b),LOTE1. [PROVA] um t por eixo
+0x14057e570,curva_avalia_faixa_vec3,pura,"void (Curva* c, f32* frac3, f32 t, f32* out)",57da10;57f8d0,"curva(28: min3,max3,t)",LOTE1. [PROVA] pureza pela varredura + pseudo-código/asm
+0x14057f450,curva_vec3_limites,pura,"void (Curva* c, f32* min3, f32* max3)",-,"curva(28), n>=1",LOTE1. [PROVA] pseudo-código; lê a chave 0 sem testar n
+0x14057f650,curva_tempo_ciclo,pura,"f32 (Curva* c, Tempo* tp)",-,curva+tempo (i32 limitados),LOTE1. [PROVA] asm: retorno em xmm0 (Ghidra mostra ulonglong); idiv 32 bits: evitar INT_MIN/-1
+0x14057f770,curva_tempo_ciclo_suave,pura,"f32 (Curva* c, Tempo* tp)",-,curva+tempo,LOTE1. [PROVA] asm: versão em float; período 0 ou 1/60 -> 0
+0x14057f750,curva_fase_mistura,pura,"f32 (Curva* c, Tempo* tp)",-,generico,LOTE1. [PROVA] (1-c[+8])*tp[+0x10]+c[+8]
+0x14057d700,cor_escala,pura,"void (f32 k, u8* rgba)",1c4820,f32+bytes,LOTE1. [PROVA] pureza pela varredura + pseudo-código
+0x14057d6c0,i32_escala,pura,"void (f32 k, i32* v)",1c4820,f32+i32,LOTE1. [PROVA] pureza pela varredura + pseudo-código
+0x1401e2a10,envelope_fase,pura,"i32 (u32* marcos3, u32 t, f32* out)",-,u32 ordenados e fora de ordem,LOTE1. [PROVA] asm: 4 fases (entra/sustenta/sai/fim); quem usa é [SUPOSIÇÃO]
+0x1403a1c40,pose_lerp_a,pura,"void (f32* a, f32* b, f32 t, f32* out)",-,generico (medir N),"LOTE2. [PROVA] asm: rcx,rdx,xmm2,r9; lerp campo a campo"
+0x1403a1e30,pose_lerp_b,pura,"void (f32* a, f32* b, f32 t, f32* out)",3a1c40,generico (medir N),LOTE2. [SUPOSIÇÃO] assinatura só do pseudo-código. lerp de struct grande
+0x1404d2140,pose_lerp_c,pura,"void (f32* a, f32* b, f32 t, f32* out)",-,generico,"LOTE2. [PROVA] asm: rcx,rdx,xmm2,r9"
+0x140eac920,transform_interpola_sem_escala,pura,"void (Transform* a, Transform* b, f32 t, Transform* out)",18b8f0 (portada),transform (mov_b),LOTE2. [PROVA] asm; irmã de eac880
+0x1404a6e20,transform_aplica_a,pura,"f32* (f32* t, f32* out, f32* in)",-,transform/quat,LOTE2. [SUPOSIÇÃO] assinatura só do pseudo-código. comparar retorno como ponteiro relativo
+0x1404ad7a0,transform_aplica_b,pura,"f32* (f32* t, f32* out, f32* in)",-,transform/quat,LOTE2. [SUPOSIÇÃO] assinatura só do pseudo-código. comparar retorno como ponteiro relativo
+0x1404bf380,transform_aplica_ponto,pura,"f32* (f32* t, f32* out, f32* in)",-,transform/quat,LOTE2. [SUPOSIÇÃO] assinatura só do pseudo-código. comparar retorno como ponteiro relativo
+0x1405ab8a0,quat_rotaciona_vec3_b,pura,"f32* (f32* t, f32* out, f32* in)",-,transform/quat,LOTE2. [SUPOSIÇÃO] assinatura só do pseudo-código. comparar retorno como ponteiro relativo
+0x140eade80,vec3_reflete_plano,pura,"f32* (f32* t, f32* out, f32* in)",-,transform/quat,LOTE2. [SUPOSIÇÃO] assinatura só do pseudo-código. comparar retorno como ponteiro relativo
+0x14018ad60,mat3_mul,pura,"f32* (f32* a, f32* out, f32* b)",-,generico[9] com alias,LOTE2. [SUPOSIÇÃO] assinatura só do pseudo-código. 
+0x14018bc40,quat_para_mat3,pura,"void (f32* q, f32* m9)",-,quat,LOTE2. [SUPOSIÇÃO] assinatura só do pseudo-código. 
+0x14018acb0,det3,pura,f32 (f32 x9),-,generico,LOTE2. 9 args: estender gerador e thunk
+0x14018a990,mat4_det,pura,f32 (f32* m16),18acb0,generico,LOTE2. [SUPOSIÇÃO] assinatura só do pseudo-código. 
+0x14018a420,mat4_adjunta,pura,"void (f32* m16, f32* out16)",18acb0,generico,LOTE2. [SUPOSIÇÃO] assinatura só do pseudo-código. 
+0x1401e88e0,uianim_curva_avalia_vec2,pura,"u64 (Curva2* c, f32 t, f32* out)",-,lista ligada de chaves (novo),[SUPOSIÇÃO] assinatura só do pseudo-código. ease smoothstep/linear/degrau; ponteiros aninhados
+0x1401e7250,lerp_i32,pura,"i32 (i32* a, i32* b, f32 t)",-,i32+f32,[SUPOSIÇÃO] assinatura só do pseudo-código. 
+0x1404d0970,timer_avanca,pura,"u64 (f32* estado, Tempo* tp, f32 dt)",57f8b0,struct f32[7],[SUPOSIÇÃO] assinatura só do pseudo-código. 
+0x1404d2b60,resolve_quadratica,pura,f32 (f32 x5),-,generico,[SUPOSIÇÃO] assinatura só do pseudo-código. 5 args
+0x14039bd50,tempo_para_i32_x100,pura,"void (void* s, f32 v)",-,generico,[SUPOSIÇÃO] assinatura só do pseudo-código. satura
+0x14039bd80,vec4_para_i32_x1000,pura,"void (void* s, f32* v4)",-,generico,[SUPOSIÇÃO] assinatura só do pseudo-código. satura
+0x14039be20,vec2_para_i32_x1000,pura,"void (void* s, f32* v2)",-,generico,[SUPOSIÇÃO] assinatura só do pseudo-código. satura; limpa flag
+0x1403a3410,cor_f32_para_rgba8,pura,"void (u8* out, f32* c4)",1c4820,generico,[SUPOSIÇÃO] assinatura só do pseudo-código. 
+0x1401a9020,decod_normal_u8x3,pura,"ptr (dst, src)",-,bytes/generico,[SUPOSIÇÃO] assinatura só do pseudo-código. formato de vértice
+0x1401a9090,decod_uv_u16x2_64,pura,"ptr (dst, src)",-,bytes/generico,[SUPOSIÇÃO] assinatura só do pseudo-código. formato de vértice
+0x1401a9100,decod_uv_u16x2_4,pura,"ptr (dst, src)",-,bytes/generico,[SUPOSIÇÃO] assinatura só do pseudo-código. formato de vértice
+0x1401a9170,codif_uv_u16x2,pura,"ptr (dst, src)",-,bytes/generico,[SUPOSIÇÃO] assinatura só do pseudo-código. formato de vértice
+0x1401a91e0,codif_normal_u8x3,pura,"ptr (dst, src)",-,bytes/generico,[SUPOSIÇÃO] assinatura só do pseudo-código. formato de vértice
+0x14017d990,acos_aprox_0_1,pura,f32 (f32 x),-,generico,[SUPOSIÇÃO] assinatura só do pseudo-código. polinômio
+0x14017d510,acos_aprox,pura,f32 (f32 x),17d990,generico,[SUPOSIÇÃO] assinatura só do pseudo-código. 
+0x14017d550,asin_aprox_0_2pi,pura,f32 (f32 x),17d990,generico,[SUPOSIÇÃO] assinatura só do pseudo-código. 
+0x14018c450,angulo_distancia,pura,"f32 (f32 a, f32 b)",-,angulo,[SUPOSIÇÃO] assinatura só do pseudo-código. laços limitados
+0x140eb52c0,catmull_rom_vec3,pura,"void (f32* p0..p3, f32 t, f32* out)",-,generico,[SUPOSIÇÃO] assinatura só do pseudo-código. spline; 6 args
+0x140eb5130,ponto_mais_proximo_segmento,pura,"f32 (f32* seg, f32* p, f32* out)",-,generico,[SUPOSIÇÃO] assinatura só do pseudo-código. geometria
+0x140eb5220,raio_ponto,pura,"f32* (f32* raio, f32* out)",-,generico,[SUPOSIÇÃO] assinatura só do pseudo-código. geometria
+0x1408e5890,ragdoll_math_a,pura,a levantar,-,a levantar,[SUPOSIÇÃO] assinatura só do pseudo-código. grupo movimento; 5+ args (lote 2 do MOV)
+0x1408e4a80,ragdoll_math_b,pura,a levantar,-,a levantar,[SUPOSIÇÃO] assinatura só do pseudo-código. grande; chama 739800/8e5b80
+0x14057d020,modificador_valor,estado,"u64 (f32* ctx, u32 tipo, f32* out)",-,-,"[PROVA] consulta ator, atributos e RNG por tipo (0..n)"
+0x14057d450,modificador_faixa,estado,"u64 (f32* faixa, ctx, f32* out)",57d020,-,[PROVA] chama 57d020
+0x14057d640,modificador_aplica_f32,estado,"void (Curva*, Tempo*, out*)",57d450,-,[PROVA] chama 57d450; folhas de escala são puras
+0x14057d600,modificador_aplica_i32,estado,"void (Curva*, Tempo*, out*)",57d450,-,[PROVA] chama 57d450; folhas de escala são puras
+0x14057d680,modificador_aplica_cor,estado,"void (Curva*, Tempo*, out*)",57d450,-,[PROVA] chama 57d450; folhas de escala são puras
+0x14057e670,curva_f32_completa,estado,"void (Curva*, ..., out*)",57d020,-,[PROVA] estado só pelo modificador; com Curva[+0x10]=0 o caminho não toca o jogo [SUPOSIÇÃO]
+0x14057e780,curva_cor_completa,estado,"void (Curva*, ..., out*)",57d020,-,[PROVA] estado só pelo modificador; com Curva[+0x10]=0 o caminho não toca o jogo [SUPOSIÇÃO]
+0x14057e930,curva_f32_cache_completa,estado,"void (Curva*, ..., out*)",57d020,-,[PROVA] estado só pelo modificador; com Curva[+0x10]=0 o caminho não toca o jogo [SUPOSIÇÃO]
+0x14057ea00,curva_cor_cache_completa,estado,"void (Curva*, ..., out*)",57d020,-,[PROVA] estado só pelo modificador; com Curva[+0x10]=0 o caminho não toca o jogo [SUPOSIÇÃO]
+0x14057ed20,curva_i32_completa_b,estado,"void (Curva*, ..., out*)",57d020,-,[PROVA] estado só pelo modificador; com Curva[+0x10]=0 o caminho não toca o jogo [SUPOSIÇÃO]
+0x14057eea0,curva_f32_completa_b,estado,"void (Curva*, ..., out*)",57d020,-,[PROVA] estado só pelo modificador; com Curva[+0x10]=0 o caminho não toca o jogo [SUPOSIÇÃO]
+0x14057f010,curva_cor_completa_b,estado,"void (Curva*, ..., out*)",57d020,-,[PROVA] estado só pelo modificador; com Curva[+0x10]=0 o caminho não toca o jogo [SUPOSIÇÃO]
+0x14057f1c0,curva_vec3_completa_b,estado,"void (Curva*, ..., out*)",57d020,-,[PROVA] estado só pelo modificador; com Curva[+0x10]=0 o caminho não toca o jogo [SUPOSIÇÃO]
+0x1401e7940,ManagedAnimation_dtor,estado,destrutor,-,-,[PROVA] grupo animacao-efeitos; destrutor: heap/global/call impuro
+0x1401e79e0,ManagedAnimation_dtor,estado,destrutor,-,-,[PROVA] grupo animacao-efeitos; destrutor: heap/global/call impuro
+0x1401e7a80,ManagedAnimation_dtor,estado,destrutor,-,-,[PROVA] grupo animacao-efeitos; destrutor: heap/global/call impuro
+0x1401e7d70,H$0A::?$ManagedAnimation,estado,destrutor,-,-,[PROVA] grupo animacao-efeitos; destrutor: heap/global/call impuro
+0x1401e7db0,M$00::?$ManagedAnimation,estado,destrutor,-,-,[PROVA] grupo animacao-efeitos; destrutor: heap/global/call impuro
+0x1401e7df0,UVector2D::?$ManagedAnimation,estado,destrutor,-,-,[PROVA] grupo animacao-efeitos; destrutor: heap/global/call impuro
+0x140546a90,ManagedAnimation_dtor,estado,destrutor,-,-,[PROVA] grupo animacao-efeitos; só grava vtable: sem valor no diferencial
+0x140546aa0,ListboxScrollingAnimationWrapper,estado,destrutor,-,-,[PROVA] grupo animacao-efeitos; destrutor: heap/global/call impuro
+0x1405abe10,ManagedAnimation_dtor,estado,destrutor,-,-,[PROVA] grupo animacao-efeitos; destrutor: heap/global/call impuro
+0x1405abe80,AnimationController,estado,destrutor,-,-,[PROVA] grupo animacao-efeitos; destrutor: heap/global/call impuro
+0x1405abeb0,BonePulse,estado,destrutor,-,-,[PROVA] grupo animacao-efeitos; destrutor: heap/global/call impuro

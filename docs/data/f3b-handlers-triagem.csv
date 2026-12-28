@@ -1,0 +1,239 @@
+va,nome,confianca,grupo_estado,tam_bytes,categoria,singleton_va,campo_reg,escritas,alvo_call,lea_global,obs
+0x1401befc0,recv_TradeMessage_op186,forte,trade,1139,complexo,,,,,,55 call/jmp; 3 indireta(s); 24 desvio(s) com laco; 18 escrita(s) fora de pilha/retorno; 290 instrucoes
+0x1401c0400,recv_FloatingAmountMessage,forte,indefinido,30,thunk_forwarder,,,,0x1401c57f0,,
+0x1401c0420,recv_FloatingNumberMessage,forte,indefinido,1127,complexo,,,,,,28 call/jmp; 2 indireta(s); 40 desvio(s) com laco; 27 escrita(s) fora de pilha/retorno; 275 instrucoes
+0x1401c08c0,recv_FloatingGBIDAmountMessage,forte,indefinido,30,thunk_forwarder,,,,0x1401c57f0,,
+0x1401c08e0,recv_PetMessage,forte,jogador/heroi,593,complexo,,,,,,30 call/jmp; 4 desvio(s); 11 escrita(s) fora de pilha/retorno; 149 instrucoes
+0x1401c0b40,recv_PlayerLevel_op175,forte,jogador/heroi,513,complexo,,,,,,28 call/jmp; 2 desvio(s); 7 escrita(s) fora de pilha/retorno; 132 instrucoes
+0x1401c2330,recv_PlayerIntValMessage,forte,jogador/heroi,25,setter_fino,0x14073f020,edx,0xd694:4,,,
+0x1401c2720,recv_PlayerIndexMessage_op189,forte,jogador/heroi,224,complexo,,,,,,7 call/jmp; 2 indireta(s); 5 desvio(s); 55 instrucoes
+0x1401c2bc0,recv_PlayerLevel_op174,forte,jogador/heroi,744,complexo,,,,,,40 call/jmp; 6 desvio(s); 9 escrita(s) fora de pilha/retorno; 183 instrucoes
+0x1401c2ed0,recv_NewPlayerMessage,forte,jogador/heroi,1322,complexo,,,,,,75 call/jmp; 3 indireta(s); 7 desvio(s); 20 escrita(s) fora de pilha/retorno; 324 instrucoes
+0x1401c4310,recv_PlayerWarpedMessage,forte,jogador/heroi,142,complexo,,,,,,10 call/jmp; 5 desvio(s)
+0x1401ca030,recv_EndOfTickMessage,forte,indefinido,25,setter_fino,0x1401c96b0,ecx,0x120:4,,,
+0x140253970,recv_PreloadACDDataMessage_op005,forte,mundo/cena,34,thunk_forwarder,,,,0x1402535f0,0x14162da70,
+0x140261860,recv_WorldStatusMessage,forte,mundo/cena,22,setter_fino,0x140778500,edx,0x40:4,,,
+0x140272af0,recv_CurrencyModifiedMessage,forte,loja/moeda,362,complexo,,,,,,12 call/jmp; 13 desvio(s); 84 instrucoes
+0x140272ce0,recv_CurrencyModifiedMessage,forte,loja/moeda,122,complexo,,,,,,8 call/jmp; 2 desvio(s)
+0x140346db0,recv_IntDataMessage_op120,forte,generico/controle,143,complexo,,,,,,8 call/jmp; 1 indireta(s); 2 desvio(s)
+0x140348c80,recv_CrafterLevelUpMessage,forte,indefinido,156,complexo,0x140172fc0,imm:0x0;imm:0x0;imm:0xc;?;imm:0x0;imm:0x0;?,0x20:8;0x28:8;0x0:16;0x10:16;0x28:8;0x20:8;0x20:8,,,QUASE_SETTER (escreve no retorno de call); 3 desvio(s); 4 escrita(s) fora de pilha/retorno
+0x140348d20,recv_HirelingSwapMessage_op504,forte,jogador/heroi,156,complexo,0x140172fc0,imm:0x0;imm:0x0;imm:0xd;?;imm:0x0;imm:0x0;?,0x20:8;0x28:8;0x0:16;0x10:16;0x28:8;0x20:8;0x20:8,,,QUASE_SETTER (escreve no retorno de call); 3 desvio(s); 4 escrita(s) fora de pilha/retorno
+0x140353620,recv_EndConversationMessage,forte,mundo/cena,396,complexo,,,,,,18 call/jmp; 7 desvio(s); 2 escrita(s) fora de pilha/retorno; 95 instrucoes
+0x140353b90,recv_PlayConvLineMessage,forte,mundo/cena,516,complexo,,,,,,12 call/jmp; 6 desvio(s); 17 escrita(s) fora de pilha/retorno; 131 instrucoes
+0x140355490,recv_HirelingSwapMessage,forte,jogador/heroi,1384,complexo,,,,,,87 call/jmp; 8 indireta(s); 17 desvio(s); 2 escrita(s) fora de pilha/retorno; 353 instrucoes
+0x140355490,recv_HirelingSwapMessage,forte,jogador/heroi,1384,complexo,,,,,,87 call/jmp; 8 indireta(s); 17 desvio(s); 2 escrita(s) fora de pilha/retorno; 353 instrucoes
+0x14035cd50,recv_MapRevealSceneMessage,forte,mundo/cena,487,complexo,,,,,,12 call/jmp; 10 desvio(s); 15 escrita(s) fora de pilha/retorno; 128 instrucoes
+0x14035d020,recv_MapMarkerInfoMessage_op272,forte,mundo/cena,74,complexo,,,,,,3 call/jmp; 2 desvio(s)
+0x14035d2d0,recv_WorldDeletedMessage,forte,mundo/cena,238,complexo,,,,,,4 call/jmp; 9 desvio(s) com laco; 9 escrita(s) fora de pilha/retorno; 65 instrucoes
+0x14035d890,recv_MapMarkerInfoMessage_op273,forte,mundo/cena,226,complexo,,,,,,1 desvio(s); 18 escrita(s) fora de pilha/retorno; 46 instrucoes
+0x14036dab0,recv_EncounterInviteStateMessage_op307,forte,grupo/party,648,complexo,,,,,,16 call/jmp; 38 desvio(s); 1 escrita(s) fora de pilha/retorno; 163 instrucoes
+0x14036de90,recv_SetDungeonDialogMessage_op310,forte,quest/rift,132,complexo,,,,,,7 call/jmp; 2 desvio(s)
+0x14036df30,recv_IntDataMessage_op309,forte,generico/controle,808,complexo,,,,,,42 call/jmp; 11 desvio(s) com laco; 4 escrita(s) fora de pilha/retorno; 208 instrucoes
+0x14036e320,recv_SetDungeonDialogMessage_op468,forte,quest/rift,713,complexo,,,,,,46 call/jmp; 4 desvio(s); 5 escrita(s) fora de pilha/retorno; 177 instrucoes
+0x14036e6b0,recv_SetDungeonResultsMessage,forte,quest/rift,2524,complexo,,,,,,143 call/jmp; 20 indireta(s); 17 desvio(s) com laco; 7 escrita(s) fora de pilha/retorno; 619 instrucoes
+0x1403a85e0,recv_VisualInventoryMessage,forte,itens/inventario,336,complexo,,,,,,9 call/jmp; 1 indireta(s); 9 desvio(s); 88 instrucoes
+0x1403aae90,recv_ACDEnterKnownMessage,forte,mundo/cena,1453,complexo,,,,,,46 call/jmp; 1 indireta(s); 49 desvio(s) com laco; 25 escrita(s) fora de pilha/retorno; 384 instrucoes
+0x1403ac630,recv_ACDChangeActorMessage,forte,mundo/cena,106,complexo,,,,,,6 call/jmp; 1 indireta(s); 1 desvio(s)
+0x1403acec0,recv_FlippyMessage,forte,indefinido,845,complexo,,,,,,7 call/jmp; 10 desvio(s) com laco; 43 escrita(s) fora de pilha/retorno; 169 instrucoes
+0x1403b08f0,recv_ProjectileStickMessage,forte,mundo/cena,318,complexo,,,,,,5 call/jmp; 6 desvio(s) com laco; 70 instrucoes
+0x1403b0c70,recv_ActorLookOverrideChangedMessage,forte,jogador/heroi,150,complexo,,,,,,3 call/jmp; 6 desvio(s) com laco; 45 instrucoes
+0x1403b0d10,recv_RemoveRagdollMessage,forte,mundo/cena,102,complexo,,,,,,4 call/jmp; 1 desvio(s)
+0x1403b1470,recv_AimTargetMessage,forte,indefinido,248,complexo,,,,,,4 call/jmp; 5 desvio(s); 7 escrita(s) fora de pilha/retorno; 60 instrucoes
+0x1403db340,recv_CraftingResultsMessage,forte,indefinido,134,complexo,,,,,,6 call/jmp; 3 desvio(s); 2 escrita(s) fora de pilha/retorno
+0x1403dee20,recv_LoreMessage,forte,narrativa,107,complexo,,,,,,5 call/jmp; 1 desvio(s); 2 escrita(s) fora de pilha/retorno
+0x1403e68a0,recv_BossEncounterMessage_op298,forte,indefinido,85,complexo,,,,,,4 call/jmp
+0x1403e7050,recv_BossEncounterMessage_op295,forte,indefinido,96,complexo,,,,,,5 call/jmp
+0x1403e70c0,recv_IntDataMessage_op304,forte,generico/controle,877,complexo,,,,,,46 call/jmp; 11 desvio(s) com laco; 4 escrita(s) fora de pilha/retorno; 223 instrucoes
+0x1403e9520,recv_RiftJoinMessage,forte,quest/rift,60,complexo,,,,,,3 call/jmp
+0x1403e95e0,recv_IntDataMessage_op326,forte,generico/controle,808,complexo,,,,,,42 call/jmp; 11 desvio(s) com laco; 4 escrita(s) fora de pilha/retorno; 208 instrucoes
+0x1403e9cf0,recv_PlayerIndexMessage_op329,forte,jogador/heroi,98,complexo,,,,,,4 call/jmp; 1 escrita(s) fora de pilha/retorno
+0x1403ea050,recv_SNODataMessage,forte,generico/controle,764,complexo,,,,,,44 call/jmp; 8 indireta(s); 4 desvio(s); 5 escrita(s) fora de pilha/retorno; 191 instrucoes
+0x1403ea050,recv_SNODataMessage,forte,generico/controle,764,complexo,,,,,,44 call/jmp; 8 indireta(s); 4 desvio(s); 5 escrita(s) fora de pilha/retorno; 191 instrucoes
+0x1403f5c10,recv_DuelResultMessage,forte,indefinido,273,complexo,,,,,,10 call/jmp; 1 desvio(s); 6 escrita(s) fora de pilha/retorno; 56 instrucoes
+0x1403f6050,recv_EnchantAffixChooseMessage,forte,indefinido,175,complexo,,,,,,5 call/jmp; 1 indireta(s); 4 desvio(s); 6 escrita(s) fora de pilha/retorno; 42 instrucoes
+0x1403f6100,recv_ANNDataMessage_op347,forte,generico/controle,67,complexo,,,,,,3 call/jmp; 2 escrita(s) fora de pilha/retorno
+0x1403fa530,recv_TransmogItemMessage_op354,forte,itens/inventario,185,complexo,,,,,,6 call/jmp; 1 indireta(s); 5 desvio(s); 2 escrita(s) fora de pilha/retorno; 45 instrucoes
+0x1403fa9e0,recv_GBIDDataMessage_op352,forte,indefinido,280,complexo,,,,,,14 call/jmp; 1 indireta(s); 8 desvio(s); 2 escrita(s) fora de pilha/retorno; 69 instrucoes
+0x1403fd580,recv_DyeItemMessage_op356,forte,itens/inventario,108,complexo,,,,,,5 call/jmp; 1 indireta(s); 2 desvio(s); 2 escrita(s) fora de pilha/retorno
+0x1404017f0,recv_IntDataMessage_op361,forte,generico/controle,69,complexo,,,,,,3 call/jmp; 1 desvio(s); 1 escrita(s) fora de pilha/retorno
+0x140401840,recv_TransmuteResultsMessage,forte,atributos/skills,63,complexo,,,,,,2 call/jmp; 3 escrita(s) fora de pilha/retorno
+0x1404153d0,recv_PVPTokenRedemptionMessage,forte,loja/moeda,142,complexo,,,,,,6 call/jmp; 1 indireta(s); 1 desvio(s); 1 escrita(s) fora de pilha/retorno
+0x140421d20,recv_DWordDataMessage_op557,forte,indefinido,68,complexo,,,,,,2 desvio(s); 2 escrita(s) fora de pilha/retorno
+0x140426ce0,recv_CameraFocusMessage,forte,indefinido,114,complexo,,,,,,3 call/jmp; 2 desvio(s)
+0x140427980,recv_SalvageResultsMessage,forte,itens/inventario,1078,complexo,,,,,,55 call/jmp; 7 indireta(s); 13 desvio(s) com laco; 1 escrita(s) fora de pilha/retorno; 264 instrucoes
+0x1404a6d20,recv_AffixMessage,forte,indefinido,143,complexo,,,,,,4 desvio(s); 4 escrita(s) fora de pilha/retorno; 41 instrucoes
+0x1404aabd0,recv_ANNDataMessage_op071,forte,generico/controle,162,complexo,,,,,,4 call/jmp; 5 desvio(s); 10 escrita(s) fora de pilha/retorno; 43 instrucoes
+0x1404aac80,recv_TrickleMessage,forte,generico/controle,1597,complexo,,,,,,13 call/jmp; 1 indireta(s); 74 desvio(s); 4 escrita(s) fora de pilha/retorno; 383 instrucoes
+0x1404bf7a0,recv_DestroySceneMessage,forte,mundo/cena,33,complexo,,,,,,2 call/jmp; 1 desvio(s)
+0x1404bfca0,recv_RevealSceneMessage,forte,mundo/cena,784,complexo,,,,,,25 call/jmp; 18 desvio(s) com laco; 1 escrita(s) fora de pilha/retorno; 175 instrucoes
+0x1404cdaa0,recv_PlayerIndexMessage_op032,forte,jogador/heroi,151,complexo,,,,,,7 call/jmp; 1 indireta(s); 9 desvio(s); 45 instrucoes
+0x1404cdc00,recv_PlayerIndexMessage_op031,forte,jogador/heroi,1239,complexo,,,,,,79 call/jmp; 2 indireta(s); 11 desvio(s); 20 escrita(s) fora de pilha/retorno; 312 instrucoes
+0x1404ce280,recv_ComplexEffectAddMessage,forte,mundo/cena,259,complexo,,,,,,10 call/jmp; 1 indireta(s); 3 desvio(s); 74 instrucoes
+0x1404e0720,recv_SNODataMessage,forte,generico/controle,169,complexo,,,,,,9 desvio(s) com laco; 9 escrita(s) fora de pilha/retorno; 51 instrucoes
+0x1404e0720,recv_SNODataMessage,forte,generico/controle,169,complexo,,,,,,9 desvio(s) com laco; 9 escrita(s) fora de pilha/retorno; 51 instrucoes
+0x1404e08a0,recv_TimedEventStartedMessage_op258,forte,quest/rift,131,complexo,0x140172fc0,imm:0x0;imm:0x0;msg[rcx+0x0];imm:0x0;imm:0x0;?,0x10:8;0x18:8;0x0:16;0x18:8;0x10:8;0x10:8,,,QUASE_SETTER (escreve no retorno de call); 3 desvio(s); 4 escrita(s) fora de pilha/retorno
+0x1404e0da0,recv_ActTransitionStartedMessage_op262,forte,mundo/cena,140,complexo,,,,,,7 call/jmp; 3 indireta(s); 2 desvio(s); 3 escrita(s) fora de pilha/retorno
+0x1404e29e0,recv_ACDTranslateFixedUpdateMessage,forte,mundo/cena,302,complexo,,,,,,6 call/jmp; 5 indireta(s); 1 desvio(s); 8 escrita(s) fora de pilha/retorno; 65 instrucoes
+0x1404e2b10,recv_ACDTranslateSnappedMessage,forte,mundo/cena,411,complexo,,,,,,9 call/jmp; 5 indireta(s); 9 desvio(s); 5 escrita(s) fora de pilha/retorno; 99 instrucoes
+0x1404e2cb0,recv_ACDTranslateArcMessage,forte,mundo/cena,329,complexo,,,,,,10 call/jmp; 3 indireta(s); 2 desvio(s); 2 escrita(s) fora de pilha/retorno; 74 instrucoes
+0x1404e2e00,recv_ACDTranslateDetPathMessage,forte,mundo/cena,180,complexo,,,,,,2 call/jmp; 1 escrita(s) fora de pilha/retorno
+0x1404e2ec0,recv_ACDTranslateDetPathPieWedgeMessage,forte,mundo/cena,103,complexo,,,,,,2 call/jmp; 1 escrita(s) fora de pilha/retorno
+0x1404e2f30,recv_ACDTranslateDetPathSinMessage,forte,mundo/cena,139,complexo,,,,,,2 call/jmp; 1 escrita(s) fora de pilha/retorno
+0x1404e2fc0,recv_ACDTranslateDetPathSpiralMessage,forte,mundo/cena,116,complexo,,,,,,2 call/jmp; 1 escrita(s) fora de pilha/retorno
+0x1404e3040,recv_ACDTranslateFixedMessage,forte,mundo/cena,65,complexo,,,,,,2 call/jmp; 1 indireta(s)
+0x1404e3090,recv_ACDTranslateNormalMessage,forte,mundo/cena,1012,complexo,,,,,,18 call/jmp; 6 indireta(s); 28 desvio(s); 10 escrita(s) fora de pilha/retorno; 237 instrucoes
+0x1404e3490,recv_ACDTranslateStoppedMessage,forte,mundo/cena,111,complexo,,,,,,3 call/jmp; 3 indireta(s)
+0x1404e42c0,recv_ACDTranslateSyncMessage,forte,mundo/cena,251,complexo,,,,,,3 call/jmp; 3 indireta(s); 3 desvio(s); 5 escrita(s) fora de pilha/retorno; 62 instrucoes
+0x1404f2170,recv_DWordDataMessage_op546,forte,indefinido,88,complexo,0x140175460,edx,0x18:4,,,QUASE_SETTER (escreve no retorno de call); 2 call/jmp; 3 desvio(s); 3 escrita(s) fora de pilha/retorno
+0x14053bce0,recv_VoteKickMessage_op410,forte,grupo/party,160,complexo,,,,,,9 call/jmp; 1 indireta(s); 2 desvio(s); 42 instrucoes
+0x140563740,recv_CurrencyCounterUpdateMessage,forte,loja/moeda,47,complexo,,,,,,2 call/jmp; 1 indireta(s); 2 escrita(s) fora de pilha/retorno
+0x1405637b0,recv_CurrencyCounterUpdateMessage,forte,loja/moeda,153,complexo,,,,,,5 call/jmp; 1 indireta(s); 1 desvio(s); 3 escrita(s) fora de pilha/retorno
+0x140563f40,recv_FirstOfTheDayMessage,forte,indefinido,337,complexo,,,,,,16 call/jmp; 10 desvio(s); 3 escrita(s) fora de pilha/retorno; 93 instrucoes
+0x1405640a0,recv_PlatinumAwardedMessage,forte,loja/moeda,209,complexo,,,,,,5 desvio(s); 8 escrita(s) fora de pilha/retorno; 53 instrucoes
+0x1405896e0,recv_RopeEffectMessageACDToPlace,forte,mundo/cena,305,complexo,,,,,,8 call/jmp; 1 indireta(s); 8 desvio(s); 70 instrucoes
+0x14058b390,recv_QuestCounterMessage,forte,quest/rift,142,complexo,,,,,,3 call/jmp; 5 escrita(s) fora de pilha/retorno
+0x14058b420,recv_QuestUpdateMessage,forte,quest/rift,131,complexo,,,,,,3 call/jmp; 3 desvio(s)
+0x14058b4b0,recv_QuestMeterMessage,forte,quest/rift,66,complexo,,,,,,3 call/jmp; 1 desvio(s)
+0x1405a3ed0,recv_NPCInteractOptionsMessage,forte,generico/controle,318,complexo,,,,,,14 call/jmp; 9 desvio(s) com laco; 1 escrita(s) fora de pilha/retorno; 74 instrucoes
+0x1405bb660,recv_CombatEngagementMessage_op207,forte,indefinido,841,complexo,,,,,,48 call/jmp; 7 desvio(s); 11 escrita(s) fora de pilha/retorno; 212 instrucoes
+0x1405bb9b0,recv_CombatEngagementMessage_op206,forte,indefinido,1241,complexo,,,,,,69 call/jmp; 8 desvio(s); 12 escrita(s) fora de pilha/retorno; 295 instrucoes
+0x1405bbe90,recv_KillCountMessage,forte,jogador/heroi,46,complexo,0x14073f020,msg[rbx+0xc];msg[rbx+0x10];msg[rbx+0x14],0x60:4;0x64:4;0x68:4,,,QUASE_SETTER (escreve no retorno de call); 1 desvio(s)
+0x1405bbec0,recv_LootRunAppearedMessage,forte,quest/rift,492,complexo,,,,,,29 call/jmp; 2 desvio(s); 5 escrita(s) fora de pilha/retorno; 126 instrucoes
+0x1405bc0b0,recv_PortedToPlayerMessage,forte,jogador/heroi,625,complexo,,,,,,37 call/jmp; 2 desvio(s); 9 escrita(s) fora de pilha/retorno; 158 instrucoes
+0x1405bc330,recv_PortedToWaypointMessage,forte,generico/controle,599,complexo,,,,,,36 call/jmp; 1 desvio(s); 9 escrita(s) fora de pilha/retorno; 151 instrucoes
+0x1405bc590,recv_PlayerIndexMessage_op209,forte,jogador/heroi,486,complexo,,,,,,29 call/jmp; 1 desvio(s); 9 escrita(s) fora de pilha/retorno; 125 instrucoes
+0x1405bc780,recv_CombatEngagementMessage_op208,forte,indefinido,505,complexo,,,,,,28 call/jmp; 11 escrita(s) fora de pilha/retorno; 127 instrucoes
+0x1405bc980,recv_VictimMessage,forte,jogador/heroi,1457,complexo,,,,,,87 call/jmp; 23 desvio(s); 10 escrita(s) fora de pilha/retorno; 374 instrucoes
+0x1405bd070,recv_IntDataMessage_op257,forte,generico/controle,161,complexo,,,,,,9 call/jmp; 1 indireta(s); 6 desvio(s); 47 instrucoes
+0x14073de60,recv_KillCounterUpdateMessage,forte,jogador/heroi,112,complexo,,,,,,2 call/jmp; 4 desvio(s)
+0x140740d10,recv_PetDetachMessage,forte,jogador/heroi,1331,complexo,,,,,,66 call/jmp; 2 indireta(s); 25 desvio(s) com laco; 19 escrita(s) fora de pilha/retorno; 338 instrucoes
+0x140771d80,recv_SNODataMessage_op493,forte,generico/controle,167,complexo,,,,,,2 call/jmp; 6 desvio(s) com laco; 2 escrita(s) fora de pilha/retorno; 44 instrucoes
+0x140776d20,recv_PlayAnimationMessage,forte,mundo/cena,826,complexo,,,,,,7 call/jmp; 2 indireta(s); 16 desvio(s) com laco; 40 escrita(s) fora de pilha/retorno; 184 instrucoes
+0x1407cec70,recv_PortalSpecifierMessage,forte,mundo/cena,101,complexo,,,,,,5 call/jmp; 1 indireta(s); 1 escrita(s) fora de pilha/retorno
+0x1407f2d00,recv_GenericBlobMessage,forte,generico/blob,210,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s); 8 escrita(s) fora de pilha/retorno; 51 instrucoes
+0x1407f2d00,recv_GenericBlobMessage,forte,generico/blob,210,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s); 8 escrita(s) fora de pilha/retorno; 51 instrucoes
+0x1407f2d00,recv_GenericBlobMessage,forte,generico/blob,210,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s); 8 escrita(s) fora de pilha/retorno; 51 instrucoes
+0x1407f2d00,recv_GenericBlobMessage,forte,generico/blob,210,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s); 8 escrita(s) fora de pilha/retorno; 51 instrucoes
+0x1407f2d00,recv_GenericBlobMessage,forte,generico/blob,210,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s); 8 escrita(s) fora de pilha/retorno; 51 instrucoes
+0x1407f2d00,recv_GenericBlobMessage,forte,generico/blob,210,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s); 8 escrita(s) fora de pilha/retorno; 51 instrucoes
+0x1407f2d00,recv_GenericBlobMessage,forte,generico/blob,210,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s); 8 escrita(s) fora de pilha/retorno; 51 instrucoes
+0x1407f2d00,recv_GenericBlobMessage,forte,generico/blob,210,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s); 8 escrita(s) fora de pilha/retorno; 51 instrucoes
+0x1407f2d00,recv_GenericBlobMessage,forte,generico/blob,210,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s); 8 escrita(s) fora de pilha/retorno; 51 instrucoes
+0x1407f2d00,recv_GenericBlobMessage,forte,generico/blob,210,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s); 8 escrita(s) fora de pilha/retorno; 51 instrucoes
+0x1408c1240,recv_Message,forte,indefinido,701,complexo,,,,,,20 call/jmp; 2 indireta(s); 26 desvio(s); 168 instrucoes
+0x1403e6cd0,recv_EncounterInviteStateMessage_op301,media,grupo/party,638,complexo,,,,,,16 call/jmp; 38 desvio(s); 161 instrucoes
+0x14042f2f0,recv_PlatinumAchievementAwardedMessage,media,loja/moeda,1698,complexo,,,,,,76 call/jmp; 48 desvio(s) com laco; 31 escrita(s) fora de pilha/retorno; 431 instrucoes
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14089f9d0,blob_GenericBlobMessage,media,generico/blob,102,complexo,,,,,,3 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14019c310,recv_aux_SimpleMessage_op510,fraca,generico/controle,106,complexo,,,,,,12 call/jmp; 3 desvio(s)
+0x1401c1b20,recv_aux_GenericBlobMessage_op425,fraca,generico/blob,958,complexo,,,,,,23 call/jmp; 19 desvio(s) com laco; 25 escrita(s) fora de pilha/retorno; 243 instrucoes
+0x1401c1ff0,recv_aux_GenericBlobMessage_op427,fraca,generico/blob,128,complexo,,,,,,4 call/jmp; 7 desvio(s) com laco
+0x1401c3560,recv_aux_PlayerIndexMessage_op031,fraca,jogador/heroi,44,complexo,,,,,,2 call/jmp; 1 indireta(s)
+0x14024e3f0,recv_aux_SimpleMessage_op147,fraca,generico/controle,234,complexo,,,,,,10 call/jmp; 47 instrucoes
+0x14026d9e0,recv_aux_ACDInventoryPositionMessage,fraca,mundo/cena,42,complexo,,,,,,3 call/jmp
+0x14028bd40,recv_aux_PlayerIndexMessage_op554,fraca,jogador/heroi,76,complexo,,,,,,4 call/jmp; 1 indireta(s); 1 desvio(s)
+0x14029a9b0,recv_aux_GenericBlobMessage_op526,fraca,generico/blob,715,complexo,,,,,,26 call/jmp; 6 indireta(s); 22 desvio(s); 21 escrita(s) fora de pilha/retorno; 192 instrucoes
+0x140345b10,recv_aux_ANNDataMessage,fraca,generico/controle,684,complexo,,,,,,15 call/jmp; 3 indireta(s); 14 desvio(s); 8 escrita(s) fora de pilha/retorno; 147 instrucoes
+0x140345b10,recv_aux_ANNDataMessage,fraca,generico/controle,684,complexo,,,,,,15 call/jmp; 3 indireta(s); 14 desvio(s); 8 escrita(s) fora de pilha/retorno; 147 instrucoes
+0x140346310,recv_aux_SNODataMessage_op484,fraca,generico/controle,46,complexo,,,,,,2 desvio(s); 1 escrita(s) fora de pilha/retorno
+0x140346c80,recv_aux_FloatDataMessage_op483,fraca,indefinido,197,complexo,,,,,,13 call/jmp; 5 desvio(s); 53 instrucoes
+0x140356f60,recv_aux_GenericBlobMessage_op172,fraca,generico/blob,202,complexo,,,,,,9 call/jmp; 3 desvio(s); 53 instrucoes
+0x1403593b0,recv_aux_GenericBlobMessage_op173,fraca,generico/blob,98,complexo,,,,,,3 call/jmp; 1 desvio(s)
+0x14035a3d0,recv_aux_GenericBlobMessage_op035,fraca,generico/blob,337,complexo,,,,,,12 call/jmp; 8 desvio(s); 87 instrucoes
+0x14035d070,recv_aux_ChatMessage,fraca,chat,90,complexo,0x14073eee0,?;?,0xd988:4;0xd98c:4,,,QUASE_SETTER (escreve no retorno de call); 2 call/jmp; 2 desvio(s)
+0x14035d3c0,recv_aux_ANNDataMessage_op066,fraca,generico/controle,456,complexo,,,,,,14 call/jmp; 3 indireta(s); 17 desvio(s) com laco; 4 escrita(s) fora de pilha/retorno; 120 instrucoes
+0x14035d980,recv_aux_ANNDataMessage_op274,fraca,generico/controle,378,complexo,,,,,,10 call/jmp; 3 desvio(s); 6 escrita(s) fora de pilha/retorno; 82 instrucoes
+0x140364c80,recv_aux_ActTransitionMessage,fraca,mundo/cena,46,complexo,,,,,,3 call/jmp; 1 desvio(s)
+0x14036a7c0,recv_aux_ANNDataMessage_op177,fraca,generico/controle,317,complexo,,,,,,17 call/jmp; 3 indireta(s); 7 desvio(s); 1 escrita(s) fora de pilha/retorno; 76 instrucoes
+0x14036d860,recv_aux_SimpleMessage_op308,fraca,generico/controle,79,complexo,,,,,,5 call/jmp
+0x14036e5f0,recv_aux_SimpleMessage_op470,fraca,generico/controle,182,complexo,,,,,,13 call/jmp; 41 instrucoes
+0x1403ab440,recv_aux_ANNDataMessage_op064,fraca,generico/controle,580,complexo,,,,,,34 call/jmp; 1 indireta(s); 20 desvio(s) com laco; 152 instrucoes
+0x1403aec90,recv_aux_PlayerActorSetInitialMessage,fraca,jogador/heroi,269,complexo,,,,,,13 call/jmp; 2 indireta(s); 7 desvio(s); 4 escrita(s) fora de pilha/retorno; 71 instrucoes
+0x1403afda0,recv_aux_PlayHitEffectMessage,fraca,mundo/cena,460,complexo,,,,,,13 call/jmp; 3 indireta(s); 23 desvio(s) com laco; 127 instrucoes
+0x1403aff90,recv_aux_PlayHitEffectOverrideMessage,fraca,mundo/cena,259,complexo,,,,,,9 call/jmp; 2 indireta(s); 14 desvio(s); 78 instrucoes
+0x1403b0f50,recv_aux_ActorLookOverrideChangedMessage,fraca,jogador/heroi,115,complexo,,,,,,4 call/jmp; 3 desvio(s); 1 escrita(s) fora de pilha/retorno
+0x1403c9e90,recv_aux_SimpleMessage_op144,fraca,generico/controle,41,complexo,,,,,,2 call/jmp; 1 desvio(s)
+0x1403e7840,recv_aux_SimpleMessage_op325,fraca,generico/controle,51,complexo,,,,,,3 call/jmp; 1 desvio(s)
+0x1403e7de0,recv_aux_ANNDataMessage_op316,fraca,generico/controle,63,complexo,0x1401e1b80,?,0x4ab:1,,,QUASE_SETTER (escreve no retorno de call); 2 call/jmp; 1 escrita(s) fora de pilha/retorno
+0x1403eb540,recv_aux_VisualInventoryMessage,fraca,itens/inventario,282,complexo,,,,,,11 call/jmp; 13 desvio(s) com laco; 72 instrucoes
+0x1403eea50,recv_aux_ACDInventoryPositionMessage,fraca,mundo/cena,72,complexo,,,,,,3 call/jmp; 2 desvio(s)
+0x1403f2290,recv_aux_CurrencyModifiedMessage,fraca,loja/moeda,36,complexo,,,,,,2 call/jmp; 1 desvio(s)
+0x1403f2570,recv_aux_ANNDataMessage_op023,fraca,generico/controle,57,complexo,,,,,,4 call/jmp
+0x1403fddf0,recv_aux_GenericBlobMessage_op358,fraca,generico/blob,140,complexo,,,,,,2 call/jmp; 3 desvio(s) com laco
+0x140404890,recv_aux_ACDInventoryPositionMessage,fraca,mundo/cena,163,complexo,,,,,,6 call/jmp; 1 indireta(s); 6 desvio(s); 42 instrucoes
+0x140405ea0,recv_aux_GenericBlobMessage,fraca,generico/blob,628,complexo,,,,,,21 call/jmp; 25 desvio(s) com laco; 22 escrita(s) fora de pilha/retorno; 166 instrucoes
+0x140405ea0,recv_aux_GenericBlobMessage,fraca,generico/blob,628,complexo,,,,,,21 call/jmp; 25 desvio(s) com laco; 22 escrita(s) fora de pilha/retorno; 166 instrucoes
+0x140405ea0,recv_aux_GenericBlobMessage,fraca,generico/blob,628,complexo,,,,,,21 call/jmp; 25 desvio(s) com laco; 22 escrita(s) fora de pilha/retorno; 166 instrucoes
+0x140405ea0,recv_aux_GenericBlobMessage,fraca,generico/blob,628,complexo,,,,,,21 call/jmp; 25 desvio(s) com laco; 22 escrita(s) fora de pilha/retorno; 166 instrucoes
+0x140405ea0,recv_aux_GenericBlobMessage,fraca,generico/blob,628,complexo,,,,,,21 call/jmp; 25 desvio(s) com laco; 22 escrita(s) fora de pilha/retorno; 166 instrucoes
+0x140405ea0,recv_aux_GenericBlobMessage,fraca,generico/blob,628,complexo,,,,,,21 call/jmp; 25 desvio(s) com laco; 22 escrita(s) fora de pilha/retorno; 166 instrucoes
+0x140405ea0,recv_aux_GenericBlobMessage,fraca,generico/blob,628,complexo,,,,,,21 call/jmp; 25 desvio(s) com laco; 22 escrita(s) fora de pilha/retorno; 166 instrucoes
+0x140405ea0,recv_aux_GenericBlobMessage,fraca,generico/blob,628,complexo,,,,,,21 call/jmp; 25 desvio(s) com laco; 22 escrita(s) fora de pilha/retorno; 166 instrucoes
+0x140405ea0,recv_aux_GenericBlobMessage,fraca,generico/blob,628,complexo,,,,,,21 call/jmp; 25 desvio(s) com laco; 22 escrita(s) fora de pilha/retorno; 166 instrucoes
+0x140405ea0,recv_aux_GenericBlobMessage,fraca,generico/blob,628,complexo,,,,,,21 call/jmp; 25 desvio(s) com laco; 22 escrita(s) fora de pilha/retorno; 166 instrucoes
+0x140406120,recv_aux_CurrencyModifiedMessage,fraca,loja/moeda,36,complexo,,,,,,2 call/jmp; 1 desvio(s)
+0x1404063d0,recv_aux_ANNDataMessage_op021,fraca,generico/controle,79,complexo,,,,,,6 call/jmp; 1 desvio(s)
+0x140407ab0,recv_aux_AssignSkillMessage_op114,fraca,atributos/skills,43,complexo,0x140409b00,,,0x140409b00,,QUASE_THUNK (call + 1 encaminhamento); 2 call/jmp
+0x140409490,recv_aux_PlayerIndexMessage_op031,fraca,jogador/heroi,126,complexo,,,,,,2 call/jmp; 6 desvio(s) com laco
+0x1404219a0,recv_aux_GizmoInteractMessage,fraca,generico/controle,253,complexo,,,,,,11 call/jmp; 2 indireta(s); 8 desvio(s); 1 escrita(s) fora de pilha/retorno; 62 instrucoes
+0x140426f80,recv_aux_BossZoomMessage,fraca,indefinido,68,complexo,,,,,,2 call/jmp; 1 desvio(s)
+0x14042da70,recv_aux_SimpleMessage_op454,fraca,generico/controle,22,complexo,0x14036fb10,,,0x14037efe0,,QUASE_THUNK (call + 1 encaminhamento); 2 call/jmp
+0x1404bcfd0,recv_aux_KillCounterUpdateMessage,fraca,jogador/heroi,923,complexo,,,,,,41 call/jmp; 3 indireta(s); 15 desvio(s) com laco; 11 escrita(s) fora de pilha/retorno; 224 instrucoes
+0x1404dab60,recv_aux_SimpleMessage_op252,fraca,generico/controle,21,complexo,0x1401ba3b0,,,0x1404dabd0,,QUASE_THUNK (call + 1 encaminhamento); 2 call/jmp
+0x1404e0cb0,recv_aux_SimpleMessage_op263,fraca,generico/controle,200,complexo,,,,,,8 call/jmp; 4 indireta(s); 10 escrita(s) fora de pilha/retorno
+0x14058b320,recv_aux_ACDInventoryPositionMessage,fraca,mundo/cena,27,complexo,,,,,,2 call/jmp; 1 desvio(s)
+0x1405b1a40,recv_aux_ChunkMessage,fraca,indefinido,323,complexo,,,,,,3 call/jmp; 5 desvio(s) com laco; 8 escrita(s) fora de pilha/retorno; 88 instrucoes
+0x1405bb230,recv_aux_PlayerLoadoutTabIconMessage_op539,fraca,jogador/heroi,670,complexo,,,,,,79 escrita(s) fora de pilha/retorno; 91 instrucoes
+0x1405bcf60,recv_aux_ActTransitionMessage,fraca,mundo/cena,96,complexo,,,,,,5 call/jmp; 4 desvio(s)
+0x1406c6730,recv_aux_ANNDataMessage_op152,fraca,generico/controle,539,complexo,,,,,,25 call/jmp; 2 indireta(s); 11 desvio(s); 2 escrita(s) fora de pilha/retorno; 131 instrucoes
+0x1406c69c0,recv_aux_ANNDataMessage_op151,fraca,generico/controle,51,complexo,,,,,,3 call/jmp; 2 desvio(s)
+0x1406ed080,recv_aux_SimpleMessage,fraca,generico/controle,48,complexo,,,,,,2 desvio(s)
+0x1406ed080,recv_aux_SimpleMessage,fraca,generico/controle,48,complexo,,,,,,2 desvio(s)
+0x1406ee3e0,recv_aux_PlayerIndexMessage_op490,fraca,jogador/heroi,30,complexo,,,,,,1 indireta(s)
+0x1406efea0,recv_aux_GameTestingSkillSamplingStartMessage,fraca,atributos/skills,539,complexo,,,,,,27 call/jmp; 2 indireta(s); 9 desvio(s); 1 escrita(s) fora de pilha/retorno; 138 instrucoes
+0x14073e090,recv_aux_GenericBlobMessage,fraca,generico/blob,97,complexo,,,,,,3 call/jmp; 3 desvio(s) com laco
+0x14073e090,recv_aux_GenericBlobMessage,fraca,generico/blob,97,complexo,,,,,,3 call/jmp; 3 desvio(s) com laco
+0x140743860,recv_aux_PlayerIndexMessage_op031,fraca,jogador/heroi,77,complexo,,,,,,2 call/jmp; 3 desvio(s)
+0x140754270,recv_aux_GenericBlobMessage,fraca,generico/blob,320,complexo,,,,,,9 call/jmp; 8 desvio(s) com laco; 2 escrita(s) fora de pilha/retorno; 80 instrucoes
+0x140754270,recv_aux_GenericBlobMessage,fraca,generico/blob,320,complexo,,,,,,9 call/jmp; 8 desvio(s) com laco; 2 escrita(s) fora de pilha/retorno; 80 instrucoes
+0x140770470,recv_aux_ACDGroupMessage,fraca,grupo/party,444,complexo,,,,,,5 call/jmp; 21 desvio(s) com laco; 130 instrucoes
+0x1407774d0,recv_aux_SetIdleAnimationMessage,fraca,mundo/cena,184,complexo,,,,,,5 call/jmp; 1 indireta(s); 6 desvio(s); 1 escrita(s) fora de pilha/retorno; 45 instrucoes
+0x1407f2fa0,recv_aux_GenericBlobMessage,fraca,generico/blob,358,complexo,,,,,,6 call/jmp; 10 desvio(s) com laco; 5 escrita(s) fora de pilha/retorno; 91 instrucoes
+0x1407f2fa0,recv_aux_GenericBlobMessage,fraca,generico/blob,358,complexo,,,,,,6 call/jmp; 10 desvio(s) com laco; 5 escrita(s) fora de pilha/retorno; 91 instrucoes
+0x1407f2fa0,recv_aux_GenericBlobMessage,fraca,generico/blob,358,complexo,,,,,,6 call/jmp; 10 desvio(s) com laco; 5 escrita(s) fora de pilha/retorno; 91 instrucoes
+0x1407f2fa0,recv_aux_GenericBlobMessage,fraca,generico/blob,358,complexo,,,,,,6 call/jmp; 10 desvio(s) com laco; 5 escrita(s) fora de pilha/retorno; 91 instrucoes
+0x1407f2fa0,recv_aux_GenericBlobMessage,fraca,generico/blob,358,complexo,,,,,,6 call/jmp; 10 desvio(s) com laco; 5 escrita(s) fora de pilha/retorno; 91 instrucoes
+0x1407f2fa0,recv_aux_GenericBlobMessage,fraca,generico/blob,358,complexo,,,,,,6 call/jmp; 10 desvio(s) com laco; 5 escrita(s) fora de pilha/retorno; 91 instrucoes
+0x1407f2fa0,recv_aux_GenericBlobMessage,fraca,generico/blob,358,complexo,,,,,,6 call/jmp; 10 desvio(s) com laco; 5 escrita(s) fora de pilha/retorno; 91 instrucoes
+0x1407f2fa0,recv_aux_GenericBlobMessage,fraca,generico/blob,358,complexo,,,,,,6 call/jmp; 10 desvio(s) com laco; 5 escrita(s) fora de pilha/retorno; 91 instrucoes
+0x1407f2fa0,recv_aux_GenericBlobMessage,fraca,generico/blob,358,complexo,,,,,,6 call/jmp; 10 desvio(s) com laco; 5 escrita(s) fora de pilha/retorno; 91 instrucoes
+0x1407f2fa0,recv_aux_GenericBlobMessage,fraca,generico/blob,358,complexo,,,,,,6 call/jmp; 10 desvio(s) com laco; 5 escrita(s) fora de pilha/retorno; 91 instrucoes
+0x140860520,recv_aux_GenericBlobMessage_op511,fraca,generico/blob,109,complexo,,,,,,3 call/jmp; 4 desvio(s) com laco

@@ -1,0 +1,19 @@
+typedef unsigned __int64 u64; typedef __int64 s64; typedef unsigned int u32; typedef unsigned short u16; typedef unsigned char u8; typedef signed char s8;
+int sub_140c23c20(u64 v){
+ if(v>=10000000000000000ui64) return 17;
+ if(v>=1000000000000000ui64) return 16;
+ if(v>=100000000000000ui64) return 15;
+ if(v>=10000000000000ui64) return 14;
+ if(v>=1000000000000ui64) return 13;
+ if(v>=100000000000ui64) return 12;
+ if(v>=10000000000ui64) return 11;
+ if(v>=1000000000ui64) return 10;
+ if(v>=100000000ui64) return 9;
+ if(v>=10000000ui64) return 8;
+ if(v>=1000000ui64) return 7;
+ if(v>=100000ui64) return 6;
+ if(v>=10000ui64) return 5;
+ if(v>=1000ui64) return 4;
+ if(v>=100ui64) return 3;
+ if(v>=10ui64) return 2;
+ return v<10?1:2; }

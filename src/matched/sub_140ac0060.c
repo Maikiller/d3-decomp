@@ -1,0 +1,3 @@
+#include <string.h>
+typedef unsigned long long u64; typedef unsigned u32; typedef long long i64; typedef unsigned char u8; typedef unsigned short u16;
+struct H{u32 h; void add(const char* data,u64 len);}; void H::add(const char* data,u64 len){ if(!len||!data) return; h = h ? h : (u32)len; int rem=len&3; len>>=2; for(;len>0;len--){ h+=*(const u16*)data; u32 t=(*(const u16*)(data+2)<<11)^h; h=(h<<16)^t; data+=4; h+=h>>11; } switch(rem){ case 3: h+=*(const u16*)data; h^=h<<16; h^=((signed char)data[2])<<18; h+=h>>11; break; case 2: h+=*(const u16*)data; h^=h<<11; h+=h>>17; break; case 1: h+=(signed char)*data; h^=h<<10; h+=h>>1; } }

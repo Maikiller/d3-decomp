@@ -1,0 +1,2 @@
+typedef unsigned char u8;typedef unsigned short u16;typedef unsigned int u32;typedef unsigned long long u64;typedef long long i64;
+typedef struct E{u8 a,b;u8 pad[14];}E; typedef struct S{u8 p[0x2d0];u8 dis;u8 q[3];E e[32];}S; static __inline int find(S*s,u8*q){ u32 i; u8 k=q[0]; for(i=0;i<32;i++){ if(s->e[i].a==k){ if(s->e[i].b==q[1]||s->e[i].b==0xff) return 1; } } return 0;} char sub_140d403c0(S* p,u8* q){ if(!p->dis && find(p,q)) return 1; return 0; }

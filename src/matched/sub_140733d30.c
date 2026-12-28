@@ -1,0 +1,2 @@
+#include <string.h>
+struct P{int x,y;}; struct T{char p[0x2c];P k; bool ok()const{return k.y!=-1&&k.x!=-1;}}; static __forceinline bool eq(const P& a,const P& b){ return ((a.y-b.y)|(a.x-b.x))==0; } void f(T* s,const P* v,int val){ if(s->k.y!=-1 && s->k.x!=-1 && eq(*v,s->k)) s->k.y=val; }

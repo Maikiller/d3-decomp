@@ -1,0 +1,8 @@
+// funclet de unwind EH (destrutor condicional, flag [rbp+0x30], ponteiro [rbp+0x50])
+// flags: /O2 /TP /GS- /EHsc ; casada = dtor$N (.text$x) dentro do pai sub_140f463e0, nao o pai
+struct R{char b[8]; R(); ~R();};
+int use(const void*); void g(); void s4(int*); void sc(char*);
+void a0(); void a5(int,int,int,int,int); void a7(int,int,int,int,int,int,int); void a9(int,int,int,int,int,int,int,int,int); void a11(int,int,int,int,int,int,int,int,int,int,int);
+struct T8{char b[8]; T8(); ~T8();};
+struct T24{char b[24]; T24(); ~T24();};
+R sub_140f463e0(int c){ char buf[8]; sc(buf);a5(1,2,3,4,5); R r; g(); return r; }

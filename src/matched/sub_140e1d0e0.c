@@ -1,0 +1,2 @@
+typedef unsigned char u8;typedef unsigned short u16;typedef unsigned int u32;typedef unsigned long long u64;typedef long long s64;
+typedef struct N{struct N*next; u64 key; u64 val;}N; typedef struct{u64 cnt; N**b;}M; u64 sub_140e1d0e0(M*m,u64 k){ N**b=m->b; if(b){ u64 h=k; N**pp; N*n; h^=h>>33; h*=0xff51afd7ed558ccdULL; h^=h>>33; h*=0xc4ceb9fe1a85ec53ULL; h^=h>>33; pp=&b[h&(m->cnt-1)]; n=*pp; while(n){ if(k==n->key) break; pp=&n->next; n=n->next; } if(*pp) return (*pp)->val; } return 0; }

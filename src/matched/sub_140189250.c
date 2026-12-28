@@ -1,0 +1,1 @@
+struct O { virtual void v0();virtual void v1();virtual void v2();virtual void v3();virtual void v4();virtual void v5();virtual void v6();virtual void v7();virtual void get(int *, void *); }; extern "C" int sub_140189250(O*o,void*a,void*b){ int x=0,y=0; o->get(&x,a); o->get(&y,b); return x==y; }

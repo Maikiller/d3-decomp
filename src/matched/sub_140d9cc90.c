@@ -1,0 +1,1 @@
+void sub_140d9cc90(unsigned char*p,unsigned __int64 n){if(n>=4){unsigned char*q=p+1;unsigned __int64 k=n>>2;do{unsigned char a=q[2],b=q[-1],c=q[0];q[-1]=a;a=q[1];q[0]=a;q[2]=b;q[1]=c;q+=4;}while(--k);}}

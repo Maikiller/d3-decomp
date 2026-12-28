@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+# Compila só o núcleo portável e roda os testes diferenciais/unitários que NÃO
+# precisam do executável do jogo (esses são pulados automaticamente). Não há
+# nenhum byte do jogo neste repositório, então o CI não baixa nem precisa dele.
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ ninja-build
+
+      - name: Configurar
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compilar
+        run: cmake --build build -j"$(nproc)"
+
+      - name: Testar
+        run: ctest --test-dir build --output-on-failure

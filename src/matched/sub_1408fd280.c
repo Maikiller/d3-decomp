@@ -1,0 +1,1 @@
+void sub_1408fd280(int a, unsigned __int64 b, unsigned __int64 c, char *p){ *(int*)(p+0x10) |= 3; *(unsigned __int64*)(p+0x20)=c; *(unsigned __int64*)(p+0x18)=((unsigned __int64)(__int64)a << 56) | (b & 0xffffffffffffffULL); }

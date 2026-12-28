@@ -1,0 +1,5 @@
+extern void g_target(void);
+void sub_1408fe9c0(void)
+{
+    g_target();
+}

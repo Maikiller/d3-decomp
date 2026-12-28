@@ -1,0 +1,2 @@
+typedef unsigned char u8;typedef unsigned short u16;typedef unsigned int u32;typedef unsigned long long u64;typedef long long s64;
+int sub_140e95190(const void *enc,const char*ptr,const char*end,int*tok){ int upper=0; *tok=11; if(end-ptr!=3) return 1; switch(ptr[0]){ case 0x78: break; case 0x58: upper=1; break; default: return 1; } switch(ptr[1]){ case 0x6d: break; case 0x4d: upper=1; break; default: return 1; } switch(ptr[2]){ case 0x6c: break; case 0x4c: upper=1; break; default: return 1; } if(upper) return 0; *tok=12; return 1; }

@@ -1,0 +1,2 @@
+struct N{struct N* next; struct N* prev; void* pad; unsigned key;};
+void sub_140c8a100(struct N* n, struct N** h, struct N* end, unsigned key){ struct N* it = *h; do{ if(key < it->key){ n->key = key; n->prev = it->prev; n->next = it; it->prev = n; n->prev->next = n; return; } it = it->next; }while(it->prev != end); n->key = key; n->prev = end->prev; n->next = end; end->prev = n; n->prev->next = n; }
