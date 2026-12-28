@@ -1,0 +1,16 @@
+typedef unsigned long long u64;
+typedef long long i64;
+typedef unsigned int u32;
+typedef unsigned char u8;
+#include <string.h>
+extern "C" void sub_1407210d0(void*);
+extern "C" void sub_140af70a0(void*);
+extern "C" void sub_140791c70(char* p) {
+  if (*(u8*)(p + 0x10) & 0x1) {
+    void* q = *(void**)(p + 0x18);
+    if (q) sub_1407210d0(q);
+  }
+  memset(p + 0x10, 0, 4);
+  u64* s = (u64*)(p + 0x8);
+  if (*s) sub_140af70a0(s);
+}

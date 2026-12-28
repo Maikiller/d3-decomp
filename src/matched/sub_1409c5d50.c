@@ -1,0 +1,20 @@
+typedef unsigned long long u64;
+typedef long long i64;
+typedef unsigned int u32;
+typedef unsigned char u8;
+#include <string.h>
+extern "C" void sub_1409c5810(void*);
+extern "C" void* sub_140175460(u64);
+struct sub_1409c0030 {
+  char d[0x30];
+  sub_1409c0030();
+  __forceinline void* operator new(size_t n) { return sub_140175460(n); }
+};
+extern "C" void* sub_1409c5d50(char* p) {
+  if (*(int*)(p + 0x20) != 0x1) {
+  sub_1409c5810(p);
+  *(int*)(p + 0x20) = 0x1;
+  return *(sub_1409c0030**)(p + 0x18) = new sub_1409c0030;
+  }
+  return *(void**)(p + 0x18);
+}

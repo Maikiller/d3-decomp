@@ -1,0 +1,37 @@
+extern "C" {
+extern char g_1410892b0, g_141089318, g_1410c6388;
+void sub_1403ed140(void *);
+void sub_14084ecf0(void *);
+
+}
+
+#pragma code_seg(".aux")
+struct Fields {
+    char data[0x10];
+    Fields() { sub_1403ed140(this); }
+    ~Fields();
+};
+
+struct Message {
+    void *volatile table;
+
+    Fields fields;
+    void *first, *second;
+    int flags;
+
+    Message();
+};
+
+inline void *initTable(void *volatile *slot) {
+    *slot = &g_1410892b0;
+    *slot = &g_141089318;
+    return &g_1410c6388;
+}
+
+#pragma code_seg()
+Message::Message() : table(initTable(&table)) {
+    first = 0;
+    second = 0;
+    flags = 0;
+    sub_14084ecf0(this);
+}

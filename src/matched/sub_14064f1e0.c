@@ -1,0 +1,10 @@
+typedef struct { int x, y, z; } Point;
+extern void sub_140652dc0(void *, Point *, int, void *);
+
+void sub_14064f1e0(char *p, int id, void *out) {
+    Point value;
+    value.x = *(int *)(p + 0x8);
+    value.y = *(int *)(p + 0xc);
+    value.z = *(int *)(p + 0x10);
+    sub_140652dc0(*(void **)p, &value, id, out);
+}

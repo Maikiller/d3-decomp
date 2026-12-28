@@ -1,0 +1,5 @@
+void sub_140175be0(void*) noexcept;
+struct Str{ char* p; unsigned __int64 n; unsigned __int64 cap; char s[0x10]; ~Str(){ if(!(cap&0x8000000000000000ui64)) sub_140175be0(p); } };
+struct O{ Str sub_140b69450(); };
+void sub_140b5ee70(void*, const Str&);
+void sub_140b59530(char** h){ char* o=*h; sub_140b5ee70(o, ((O*)(o+0x220))->sub_140b69450()); }

@@ -1,0 +1,14 @@
+extern "C" void *g_1410892b0[], *g_141089318[], *g_14112ab08[];
+extern "C" void sub_1403ed140(void *);
+extern "C" void sub_140952ea0(void *);
+extern "C" void sub_140951340(void *, void *);
+struct B0 { void *volatile vt; __forceinline B0() { vt = g_1410892b0; } };
+struct B1 : B0 { __forceinline B1() { vt = g_141089318; } };
+struct B2 : B1 { __forceinline B2() { vt = g_14112ab08; } };
+struct Mem { __int64 v; __forceinline Mem() { sub_1403ed140(this); } ~Mem(); };
+struct sub_140950000 : B2 { Mem m; sub_140950000(void *src); };
+sub_140950000::sub_140950000(void *src)
+{
+    sub_140952ea0(this);
+    sub_140951340(this, src);
+}

@@ -1,0 +1,2 @@
+extern "C" void sub_140c42f40(void*, void*, int, int, int, void*);
+void sub_140c42ca0(char* t){ sub_140c42f40(*(void**)(t+0x20), t, 0, 4, 0, 0); }
