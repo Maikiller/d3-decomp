@@ -1,12 +1,12 @@
-// F4B arena — infra REUSÁVEL do harness TIER B (fonte única da verdade; dono: a
-// frente float/equipe). Cada frente TIER B = runner FINO próprio que inclui este
-// header (Arena, Rng, preenche, roda<>, R0/R1/R2, kBuf, MS) + seus blocos run() +
-// main. Assim NÃO há colisão num run() compartilhado entre frentes.
+// F4B arena — REUSABLE infra of the TIER B harness (single source of truth; owner: the
+// float front/team). Each TIER B front = its OWN thin runner that includes this
+// header (Arena, Rng, preenche, roda<>, R0/R1/R2, kBuf, MS) + its run() blocks +
+// main. So there is NO collision on a run() shared between fronts.
 //
-// Modelo: buffer de bytes único; cada arg aponta p/ uma região disjunta. Preenche
-// aleatório (floats especiais + ints), copia p/ os 2 lados, chama a ORIGINAL
-// (ms_abi, mmap em 0x140000000) x reimpl, compara o BUFFER INTEIRO + retorno byte
-// a byte. Em campo float, NaN==NaN tolerado. Só Linux x86-64.
+// Model: single byte buffer; each arg points to a disjoint region. Fills it
+// randomly (special floats + ints), copies to both sides, calls the ORIGINAL
+// (ms_abi, mmap at 0x140000000) x reimpl, compares the WHOLE BUFFER + return byte
+// by byte. In float fields, NaN==NaN tolerated. Linux x86-64 only.
 #ifndef D3PRIV_F4B_ARENA_HPP
 #define D3PRIV_F4B_ARENA_HPP
 
@@ -73,12 +73,12 @@ struct Rng {
     }
 };
 
-constexpr int kBuf = 2048;  // >= 0x478: comporta o span do baker geometrico (this ate 0x474)
-// Regiões disjuntas no buffer: arg0@R0, arg1@R1, arg2@R2, arg3@R3 (todas 16-align).
-// R2/R3 servem p/ matrizes lidas por mulps-mem (operando ALINHADO obrigatório).
+constexpr int kBuf = 2048;  // >= 0x478: holds the span of the geometric baker (this up to 0x474)
+// Disjoint regions in the buffer: arg0@R0, arg1@R1, arg2@R2, arg3@R3 (all 16-aligned).
+// R2/R3 serve matrices read by mulps-mem (ALIGNED operand mandatory).
 constexpr int R0 = 0, R1 = 0x100, R2 = 0x180, R3 = 0x200;
 
-// Preenche o buffer com campos float especiais e alguns inteiros pequenos.
+// Fills the buffer with special float fields and some small integers.
 inline void preenche(Rng& r, char* m) {
     for (int i = 0; i < kBuf; i += 4) {
         u32 v;
@@ -95,8 +95,8 @@ inline void preenche(Rng& r, char* m) {
 
 inline long g_total = 0;
 
-// orig/reimpl recebem o buffer e devolvem o retorno (u64); comparamos o buffer
-// todo + o retorno (ponteiro devolvido p/ dentro do buffer -> compara por offset).
+// orig/reimpl receive the buffer and return the return value (u64); we compare the whole
+// buffer + the return (pointer returned into the buffer -> compared by offset).
 template <class Setup, class Orig, class Nossa>
 void roda(const char* nome, long N, u64 seed, Setup setup, Orig o, Nossa nv) {
     Rng rng(seed);

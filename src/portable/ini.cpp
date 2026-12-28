@@ -1,4 +1,4 @@
-// Leitor de .ini (implementação). Contrato: include/d3priv/ini.hpp.
+// .ini reader (implementation). Contract: include/d3priv/ini.hpp.
 
 #include "d3priv/ini.hpp"
 
@@ -27,7 +27,7 @@ std::string_view trim(std::string_view s) {
 
 Ini Ini::parse(std::string_view text) {
     Ini ini;
-    std::string cur;  // seção corrente (minúscula)
+    std::string cur;  // current section (lowercase)
     std::size_t i = 0;
     while (i < text.size()) {
         std::size_t e = text.find('\n', i);

@@ -1,10 +1,10 @@
-// Fase 3 ANIM-2: diferencial de pose_lerp/transform_aplica contra as originais do
-// exe mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64).
-// Uso: animb_runner <exe> [N] [--seed S]
-//   N casos comuns por função (padrão 400000) + N/2 extremos.
+// Phase 3 ANIM-2: differential of pose_lerp/transform_aplica against the originals of the
+// exe mapped at 0x140000000 (ms_abi + mmap, Linux x86-64).
+// Usage: animb_runner <exe> [N] [--seed S]
+//   N common cases per function (default 400000) + N/2 extremes.
 //
-// Os dois lados rodam no mesmo buffer (mesmos ponteiros, inclusive sobrepostos);
-// o buffer INTEIRO e o ponteiro de retorno são comparados.
+// Both sides run on the same buffer (same pointers, including overlapping ones);
+// the WHOLE buffer and the return pointer are compared.
 #include "d3priv/anim_b.hpp"
 
 #include <sys/mman.h>
@@ -77,7 +77,7 @@ struct Rng {
 };
 
 constexpr int kMem = 640;  // floats
-// margem de 97 floats antes de A: out = a - k fica dentro do buffer
+// margin of 97 floats before A: out = a - k stays inside the buffer
 constexpr int A = 128, B = 320, OUT = 480;
 
 alignas(64) float W[kMem];
@@ -88,7 +88,7 @@ struct Caso { int a = A, b = B, out = OUT; float t = 0; };
 long g_total_difs = 0;
 long g_n = 400000;
 
-// Sobrepõe out/b com a em parte dos casos. n = floats da estrutura.
+// Overlaps out/b with a in part of the cases. n = floats of the structure.
 void sobrepoe(Rng& r, Caso& x, int n) {
     if (r.n(16) == 0) x.b = x.a + (r.n(3) == 0 ? r.n(9) - 4 : 0);
     switch (r.n(12)) {
@@ -142,7 +142,7 @@ Caso gera_pose(Rng& r, float* m, int n) {
     return x;
 }
 
-// in: transform (ou ponto, nos 3 primeiros floats, se ponto).
+// in: transform (or point, in the first 3 floats, if ponto).
 Caso gera_tf(Rng& r, float* m, bool ponto) {
     Caso x;
     transform(r, m + A);
@@ -160,7 +160,7 @@ void roda(const char* nome, Rng& rng, Gera gera, Orig o, Nossa nv) {
     static float base[kMem], mo[kMem];
     for (long i = 0; i < g_n + g_n / 2; i++) {
         rng.extremo = i >= g_n;
-        // fundo aleatório: acusa escrita a mais ou a menos
+        // random background: flags one write too many or too few
         for (int k = 0; k < kMem; k++) base[k] = rng.uni(-100, 100);
         const Caso x = gera(rng, base);
         std::memcpy(W, base, sizeof W);

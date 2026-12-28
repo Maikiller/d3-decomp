@@ -1,10 +1,10 @@
-// Fase 3 DOMINO (lotes 1 e 2): diferencial das puras da fisica Domino contra as originais
-// do exe mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64). Copia adaptada de utila_runner.
-// Uso: domino_runner <exe> [N] [--seed S] [--so <trecho-do-nome>]
-//   N casos por funcao (padrao 300000) + N/2 extremos.
-// Cada caso monta um buffer unico (alinhado a 16), copia para os dois lados e compara o buffer
-// INTEIRO e o retorno. NaN nos dois lados com bits diferentes so e tolerado em modo FLOAT.
-// Retornos ponteiro viram deslocamento dentro do buffer; bool compara so AL.
+// Phase 3 DOMINO (batches 1 and 2): differential of the pure Domino physics functions against the originals
+// of the exe mapped at 0x140000000 (ms_abi + mmap, Linux x86-64). Adapted copy of utila_runner.
+// Usage: domino_runner <exe> [N] [--seed S] [--so <name-fragment>]
+//   N cases per function (default 300000) + N/2 extremes.
+// Each case builds a single buffer (16-aligned), copies it to both sides and compares the WHOLE
+// buffer and the return. NaN on both sides with different bits is only tolerated in FLOAT mode.
+// Pointer returns become an offset inside the buffer; bool compares only AL.
 #include "d3priv/domino.hpp"
 
 #include <sys/mman.h>
@@ -94,7 +94,7 @@ struct Args {
     float f[4] = {};
     double g[3] = {};
     int np = 0;
-    int p[24];  // palavras que contem ponteiro (guardado como deslocamento em bytes)
+    int p[24];  // words that contain a pointer (stored as a byte offset)
     int usado = 512;
     void ptr(float* m, int palavra, int alvo_palavra) {
         poe<u64>(m, palavra, static_cast<u64>(alvo_palavra) * 4);
@@ -178,7 +178,7 @@ void roda(const char* nome, long N, u64 seed, Gera gera, Orig o, Nossa nv, Nan m
     std::fflush(stdout);
 }
 
-// ---- geradores ----
+// ---- generators ----
 void bytes_rand(Rng& r, float* m, int palavra, int np) {
     for (int k = 0; k < np; k++) poe(m, palavra + k, r.n(16) == 0 ? (r.n(2) ? 0u : ~0u) : r.w());
 }
@@ -187,7 +187,7 @@ float fv(Rng& r, float a, float b) {
     if (r.n(64) == 0) return 0.0f;
     return r.uni(a, b);
 }
-// vetores de 4 floats; as vezes inteiros pequenos (empates)
+// vectors of 4 floats; sometimes small integers (ties)
 void fl(Rng& r, float* m, int palavra, int np, float esc) {
     for (int k = 0; k < np; k++) m[palavra + k] = fv(r, -esc, esc);
     if (r.n(12) == 0) for (int k = 0; k < np; k++) m[palavra + k] = static_cast<float>(r.n(5) - 2);
@@ -198,7 +198,7 @@ u64 off(const void* p, const float* m) {
 u8* by(float* m) { return reinterpret_cast<u8*>(m); }
 
 #define ORIG(T, va) reinterpret_cast<T>(ar.at(va))
-// GEN(nome, corpo) / lambdas dos dois lados
+// GEN(nome, body) / lambdas of the two sides
 #define GEN [](Rng& r, float* m, Args& x)
 #define LADO [](float* m, const Args& x) -> u64
 
@@ -209,7 +209,7 @@ void testes(long N, u64 seed) {
     using V = void*;
     using C = const void*;
 
-    // ---------------------------------------------------------- lote 1
+    // ---------------------------------------------------------- batch 1
     {
         typedef MS void (*T)(V, u8);
         roda("e40bf0_body_set_awake", N, seed,
@@ -217,7 +217,7 @@ void testes(long N, u64 seed) {
              LADO { ORIG(T, 0x140e40bf0)(m, static_cast<u8>(x.a)); return 0; },
              LADO { d::dmBody_SetAwake(m, static_cast<u8>(x.a)); return 0; }, ESTRITO);
     }
-    // so memoria: um ponteiro
+    // memory only: one pointer
 #define SO_MEM(nome, va, fn, palavras)                                                          \
     {                                                                                           \
         typedef MS void (*T)(V);                                                                \
@@ -230,7 +230,7 @@ void testes(long N, u64 seed) {
     SO_MEM("e5e470_obj_zera", 0x140e5e470, obj_zera_5e470, 24)
     SO_MEM("e66260_mesh_dtor_base", 0x140e66260, dmMesh_dtor_base, 8)
     SO_MEM("e78c60_obj_ctor", 0x140e78c60, obj_ctor_78c60, 64)
-    // retornam o proprio ponteiro
+    // return the pointer itself
 #define RET_THIS(nome, va, fn, palavras, usado_)                                              \
     {                                                                                         \
         typedef MS V (*T)(V);                                                                 \
@@ -280,7 +280,7 @@ void testes(long N, u64 seed) {
              LADO { return off(ORIG(T, 0x140e45460)(m, m + x.a, m + x.b), m); },
              LADO { return off(d::dmShape_par_zero(m, m + x.a, m + x.b), m); }, ESTRITO);
     }
-    // shapes: forma @0, xfA @32, xfB @64, saida @128 (as vezes sobreposta)
+    // shapes: shape @0, xfA @32, xfB @64, output @128 (sometimes overlapping)
     auto g_shape = GEN {
         fl(r, m, 0, 16, 20.0f);
         fl(r, m, 32, 16, 2.0f);
@@ -329,7 +329,7 @@ void testes(long N, u64 seed) {
              LADO { (void)x; return d::dmContactFilter_ShouldCollide(m, m + 4); }, ESTRITO);
         roda("e594e0_esfera_sobrepoe", N, seed,
              GEN { (void)x; fl(r, m, 0, 8, 5.0f); fl(r, m, 16, 8, 5.0f); m[3] = fv(r, 0, 5); m[19] = fv(r, 0, 5);
-                   if (r.n(8) == 0) {  // tangentes exatas
+                   if (r.n(8) == 0) {  // exact tangents
                        for (int k = 4; k < 8; k++) m[16 + k] = m[k];
                        m[20] = m[4] + 3.0f; m[3] = 1.0f; m[19] = 2.0f;
                    } },
@@ -371,7 +371,7 @@ void testes(long N, u64 seed) {
              LADO { ORIG(TW, 0x140e53020)(m, x.a); return 0; },
              LADO { d::set_u32(m, x.a); return 0; }, ESTRITO);
     }
-    // arvore @0: {nos*, cap@8, ..., root@0x14}; nos de 0x40 @64
+    // tree @0: {nodes*, cap@8, ..., root@0x14}; 0x40 nodes @64
     auto g_arvore = GEN {
         const int n = 1 + r.n(24);
         x.ptr(m, 0, 64);
@@ -407,7 +407,7 @@ void testes(long N, u64 seed) {
              LADO { ORIG(TS, 0x140e582e0)(m, m + x.a, x.f[0]); return 0; },
              LADO { d::dmSphere_set(m, m + x.a, x.f[0]); return 0; }, FLOAT);
     }
-    // (obj, def): obj @0, def @x.a (as vezes sobreposto)
+    // (obj, def): obj @0, def @x.a (sometimes overlapping)
 #define OBJ_DEF(nome, va, fn, defp)                                                    \
     {                                                                                  \
         typedef MS void (*T)(V, C);                                                    \
@@ -433,9 +433,9 @@ void testes(long N, u64 seed) {
              LADO { d::flag_ou_menos1_785d0(m, x.a, x.b); return 0; }, ESTRITO);
     }
 
-    // ---------------------------------------------------------- lote 2
+    // ---------------------------------------------------------- batch 2
     {
-        // world @0 (juntas* @0x310), corpos a @256 e b @352, juntas 0xd0 @512
+        // world @0 (joints* @0x310), bodies a @256 and b @352, joints 0xd0 @512
         typedef MS u8 (*T)(C, C, C);
         roda("e41070_body_should_collide", N, seed,
              GEN {
@@ -513,7 +513,7 @@ void testes(long N, u64 seed) {
              LADO { (void)x; d::dmWorld_limpa_indices_ilha(m); return 0; }, ESTRITO);
     }
     {
-        // junta @0, world @64, pools (mesma regiao) @512, corpos @1100, saida @1500
+        // joint @0, world @64, pools (same region) @512, bodies @1100, output @1500
         typedef MS __m128 (*T)(C, C);
         auto g = GEN {
             x.usado = kMax;
@@ -548,7 +548,7 @@ void testes(long N, u64 seed) {
              LADO { d::dmBroadPhase_UnBufferMove(m, x.a); return 0; }, ESTRITO);
     }
     {
-        // dados @0 (v0,v1,v2,n, 3 normais de aresta, centro), direcao @64
+        // data @0 (v0,v1,v2,n, 3 edge normals, center), direction @64
         typedef MS u8 (*T)(C, C);
         roda("e60dd0_normal_valida", N, seed,
              GEN {
@@ -560,7 +560,7 @@ void testes(long N, u64 seed) {
                      if (l > 0) for (int k = 0; k < 3; k++) v[k] /= l;
                  };
                  if (r.n(8) != 0) { unit(m + 12); unit(m + 64); }
-                 if (r.n(3) == 0) {  // perto do limiar de 5 graus
+                 if (r.n(3) == 0) {  // near the 5 degree threshold
                      for (int k = 0; k < 4; k++) m[64 + k] = m[12 + k] + r.uni(-0.12f, 0.12f);
                      unit(m + 64);
                  }
@@ -615,7 +615,7 @@ void testes(long N, u64 seed) {
              GEN {
                  fl(r, m, 0, 12, 1.0f);
                  fl(r, m, 48, 4, 1.0f);
-                 if (r.n(8) == 0) for (int k = 0; k < 4; k++) m[4 + k] = m[k];  // empate
+                 if (r.n(8) == 0) for (int k = 0; k < 4; k++) m[4 + k] = m[k];  // tie
                  const int k = r.n(8);
                  x.a = k == 0 ? 48 : k == 1 ? 4 * r.n(3) : 32;
              },

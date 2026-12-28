@@ -1,7 +1,7 @@
-// PURAS-CORE lote 4: folhas puras de estado de UI, chaves/hash, colecoes e construtores POD
-// (0x14051xxxx-0x14056xxxx e auxiliares do fecho) do D3 2.8.0 x64. Portadas do assembly;
-// validadas por tools/ui_a_runner. Nomes e semantica sao [SUPOSICAO]; assinatura, layout e
-// ordem de leitura/escrita vem do assembly [PROVA].
+// PURE-CORE batch 4: pure leaves for UI state, keys/hash, collections and POD constructors
+// (0x14051xxxx-0x14056xxxx and closure helpers) of D3 2.8.0 x64. Ported from the assembly;
+// validated by tools/ui_a_runner. Names and semantics are [ASSUMPTION]; signature, layout and
+// read/write order come from the assembly [PROOF].
 #ifndef D3PRIV_UI_A_HPP
 #define D3PRIV_UI_A_HPP
 
@@ -9,9 +9,9 @@
 
 namespace d3priv {
 
-// ---- filtro de evento por widget: aceita {tipo, 2, 0x25, 1} e, em alguns, 3 e 4 ----
+// ---- per-widget event filter: accepts {type, 2, 0x25, 1} and, in some, 3 and 4 ----
 struct FiltroEventoUi {
-    std::uint64_t va;  // endereco da funcao original (this, evento)
+    std::uint64_t va;  // address of the original function (this, event)
     std::int32_t tipo;
     bool aceita3, aceita4;
 };
@@ -34,7 +34,7 @@ void widget_copia_margens(void* d, const void* s) noexcept;                     
 void widget_copia_margens_b(void* d, const void* s) noexcept;                    // 0x14051b2f0
 void* widget_base_inicia(void* p) noexcept;                                      // 0x14051b600
 
-// ---- chaves: hash FNV-1a e comparacao ----
+// ---- keys: FNV-1a hash and comparison ----
 std::uint32_t fnv1a_id96(const void* p) noexcept;                                // 0x1406e7ea0
 std::uint32_t chave_hash_id96_u32(const void* p) noexcept;                       // 0x14051d610 (u32 +0xc)
 std::uint32_t chave_hash_0_8(const void* p) noexcept;                            // 0x140841e10
@@ -44,7 +44,7 @@ std::int32_t chave_compara(const void* a, const void* b) noexcept;              
 std::int32_t chave_tem_marca(const void* p) noexcept;                            // 0x1405277c0 (+0x4c bit 0)
 bool texto_vista_difere(const void* vista, const char* s) noexcept;              // 0x140569900 ({ptr,len})
 
-// ---- objetivos: passos (0x18 cada) em +0x20, contagem u64 em +0x28 ----
+// ---- objectives: steps (0x18 each) at +0x20, u64 count at +0x28 ----
 const void* passos_busca(const void* c, const void* id96) noexcept;              // 0x140520cb0
 bool passos_concluidos(const void* c) noexcept;                                  // 0x140521e90
 bool passos_nenhum_ativo(const void* c) noexcept;                                // 0x140521ee0
@@ -55,10 +55,10 @@ void passo_estado_de_msg(void* o, const void* m) noexcept;                      
 bool nivel_valido(std::uint32_t nivel, std::uint32_t se_1000) noexcept;          // 0x1406ee0c0
 std::int32_t requisito_valido(const void* p) noexcept;                           // 0x1405220c0
 void requisito_aplica(void* o, const void* p) noexcept;                          // 0x140521e30
-// O 1o argumento da original nao e usado.
+// The 1st argument of the original is not used.
 std::int32_t nivel_indice(std::int32_t nivel) noexcept;                          // 0x140560380
 
-// ---- registros POD ----
+// ---- POD records ----
 void quarteto_define(void* p, std::uint32_t a, std::uint32_t b, std::uint32_t c, std::uint32_t d) noexcept;  // 0x140735520
 void quarteto_padrao(void* p) noexcept;                                          // 0x140735540
 void quartetos_padrao(void* p) noexcept;                                         // 0x140735390 (0x90 bytes)
@@ -72,10 +72,10 @@ void item_define(void* p, std::uint32_t c10, std::uint32_t c8, std::uint32_t cc,
                  const void* quartetos) noexcept;                                // 0x140522c10
 void* registro_760_copia(void* d, const void* s) noexcept;                       // 0x14056b920
 void* evento_monta(void* o, const std::uint64_t* a, const std::uint64_t* b, const std::uint32_t* c,
-                   const void* v16, const void* v12) noexcept;                   // 0x140534980 (6o arg nao usado)
+                   const void* v16, const void* v12) noexcept;                   // 0x140534980 (6th arg not used)
 void alvo_de_msg(void* o, const void* m) noexcept;                               // 0x14052bee0
 
-// ---- nomes: {const char* p; char buf[0x200]} ----
+// ---- names: {const char* p; char buf[0x200]} ----
 void nome_define(void* n, std::uint64_t p, const char* s) noexcept;              // 0x1401ba4e0
 std::int32_t nome_selecionado(const void* c, void* out) noexcept;                // 0x140523230
 void* nomeado_538f20(void* o, std::uint32_t tipo, const void* nome) noexcept;    // 0x140538f20
@@ -84,7 +84,7 @@ void nome_e_valor_define(void* o, const void* nome, std::uint32_t v) noexcept;  
 void* nomeado_55e070(void* o, const void* n1, const void* n2) noexcept;          // 0x14055e070
 void* nomeado_5609e0(void* o, const void* nome, std::uint8_t b) noexcept;        // 0x1405609e0
 
-// ---- estado com mascara de alteracao (+0x50) e sujo (+0x15c / +0x158) ----
+// ---- state with change mask (+0x50) and dirty (+0x15c / +0x158) ----
 void* estado_alvo(const void* c, void* out) noexcept;                            // 0x140523c50
 void estado_define_alvo(void* c, const std::uint64_t* id) noexcept;              // 0x1405248d0
 void estado_define_valor94(void* c, std::uint32_t v) noexcept;                   // 0x140524b20
@@ -107,8 +107,8 @@ std::int32_t estado_contem_id(const void* c, const std::uint64_t* id) noexcept; 
 void vetor_u64_troca(void* v, std::int32_t i, std::int32_t j) noexcept;          // 0x1402a7b70
 std::int32_t mascara_situacao(const void* o) noexcept;                           // 0x140529a10
 
-// ---- colecoes ----
-// tab {n_baldes, baldes}; no {prox, chave, valor +0x10}; out {no, balde, fim}.
+// ---- collections ----
+// tab {n_buckets, buckets}; node {next, key, value +0x10}; out {node, bucket, end}.
 void* hash_u64_busca(const void* tab, void* out, const std::uint64_t* chave) noexcept;  // 0x1403e3d70
 void* hash_u32_busca(const void* tab, void* out, const std::uint32_t* chave) noexcept;  // 0x140537de0
 void* hash_id96_busca(const void* tab, void* out, const void* chave) noexcept;   // 0x14052b180
@@ -126,18 +126,18 @@ void* troca_ponteiro(void* p, void* const* novo) noexcept;                      
 void* move_ponteiros(void* ini, void* fim, void* out) noexcept;                  // 0x140538d60
 void* copia_id96(const void* ini, const void* fim, void* out) noexcept;          // 0x140569e80
 void* copia_bytes(const void* ini, const void* fim, void* out) noexcept;         // 0x140569f90
-// pool de 0x14 bytes em blocos (mesmo layout de pano_a)
+// pool of 0x14 bytes in blocks (same layout as pano_a)
 void* pool_14_elemento(const void* p, std::uint16_t i) noexcept;                 // 0x14052c090
 void* pool_14_busca(const void* p, std::uint32_t id) noexcept;                   // 0x14052c0d0
 void pool_14_libera(void* p, void* e) noexcept;                                  // 0x14052bfc0
 void pool_14_libera_id(void* p, std::uint32_t id) noexcept;                      // 0x14052c060
 void* pool_14_proximo(const void* p, std::uint16_t* it, void** cur) noexcept;    // 0x14052c110
 
-// ---- predicados ----
+// ---- predicates ----
 bool tipo_52e500(std::int32_t v) noexcept;                                       // 0x14052e500
 bool tipo_5300a0(std::int32_t v) noexcept;                                       // 0x1405300a0
 
-// ---- construtores ----
+// ---- constructors ----
 void* servico_52b250_inicia(void* p, const void* dono) noexcept;                 // 0x14052b250
 void* servico_55f880_inicia(void* p, const void* dono) noexcept;                 // 0x14055f880
 void* servico_527a40_inicia(void* p, const void* dono) noexcept;                 // 0x140527a40
@@ -145,7 +145,7 @@ void* registro_53e180_inicia(void* p) noexcept;                                 
 void* registro_563a30_inicia(void* p) noexcept;                                  // 0x140563a30
 void registro_565760_zera(void* p) noexcept;                                     // 0x140565760
 void registro_5659a0_inicia(void* p) noexcept;                                   // 0x1405659a0
-// O 1o argumento da original nao e usado.
+// The 1st argument of the original is not used.
 void parametros_568710_padrao(void* d) noexcept;                                 // 0x140568710
 
 }  // namespace d3priv

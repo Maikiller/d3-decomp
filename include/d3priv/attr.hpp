@@ -5,7 +5,7 @@
 
 #include "d3priv/bits.hpp"
 
-// Fase 2 L2g: AttributeCompressor (quantizadores de atributo) e despacho.
+// Phase 2 L2g: AttributeCompressor (attribute quantizers) and dispatch.
 
 namespace d3priv {
 
@@ -21,10 +21,10 @@ struct AttrVal {
 };
 static_assert(sizeof(AttrVal) == 0x10);
 
-// p18: bits (Uncompressed/Float16) ou min (BoundedInt); p1c: max; p20: bits
-// (BoundedInt). FloatVariable nao tem parametros.
+// p18: bits (Uncompressed/Float16) or min (BoundedInt); p1c: max; p20: bits
+// (BoundedInt). FloatVariable has no parameters.
 struct AttrCompressor {
-    void* const* vtbl;     // 0x00: dtor, gravar, ler
+    void* const* vtbl;     // 0x00: dtor, write, read
     std::int32_t tipo;     // 0x08: 0, 1, 3, 4
     std::int32_t _pad0c;   // 0x0C
     AttrCompressor* prox;  // 0x10
@@ -34,25 +34,25 @@ struct AttrCompressor {
 };
 static_assert(sizeof(AttrCompressor) == 0x28);
 
-// ler: 0 ok, 1 fim do buffer, 2 invalido. gravar: 1 ok, 0 sem espaco.
+// read: 0 ok, 1 end of buffer, 2 invalid. write: 1 ok, 0 no space.
 int attr_uncompressed_ler(const AttrCompressor* self, BitStream* s, AttrVal* v);    // 0x1408c0510
 int attr_boundedint_ler(const AttrCompressor* self, BitStream* s, AttrVal* v);      // 0x1408c03a0
 int attr_float16_ler(const AttrCompressor* self, BitStream* s, AttrVal* v);         // 0x1408c0430
 int attr_floatvar_ler(const AttrCompressor* self, BitStream* s, AttrVal* v);        // 0x1408c0480
 int attr_uncompressed_gravar(const AttrCompressor* self, BitStream* s, const AttrVal* v);  // 0x1408c06c0
-// valor fora de [min,max] e fatal (g_bits_abort / std::abort).
+// value outside [min,max] is fatal (g_bits_abort / std::abort).
 int attr_boundedint_gravar(const AttrCompressor* self, BitStream* s, const AttrVal* v);  // 0x1408c0530
 int attr_float16_gravar(const AttrCompressor* self, BitStream* s, const AttrVal* v);     // 0x1408c05a0
 int attr_floatvar_gravar(const AttrCompressor* self, BitStream* s, const AttrVal* v);    // 0x1408c0600
 
-// Tabela de atributos do exe (0x14176ac30): passo 0x40, compressor em +0x30.
-// Quem hospeda aponta para ela antes de usar o despacho.
+// Attribute table of the exe (0x14176ac30): stride 0x40, compressor at +0x30.
+// The host points it there before using the dispatch.
 extern const unsigned char* g_attr_tabela;
 
 const AttrCompressor* attr_compressor_de(std::uint32_t chave);  // 0x14077c4f0
 std::uint32_t* attr_chave(std::uint32_t* out, const AttrVal* v);  // 0x1408c0080
 int attr_ler(BitStream* s, AttrVal* v);           // 0x1408c00c0
-int attr_gravar(BitStream* s, const AttrVal* v);  // 0x1408c0160 (nao valida id)
+int attr_gravar(BitStream* s, const AttrVal* v);  // 0x1408c0160 (does not validate id)
 
 }  // namespace d3priv
 

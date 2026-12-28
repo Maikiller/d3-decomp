@@ -6,7 +6,7 @@
 namespace d3priv {
 namespace {
 
-// ponteiro global (.data) gravado em +8 e +0x38; lido a cada chamada
+// global pointer (.data) stored at +8 and +0x38; read on each call
 constexpr std::uintptr_t kGlobalPadrao = 0x1413e0380ull;
 
 template <class T>
@@ -14,8 +14,8 @@ void grava(void* base, std::size_t off, T v) {
     std::memcpy(static_cast<char*>(base) + off, &v, sizeof v);
 }
 
-// 0x14010fb00 com n = 0x40 e ponteiros nao nulos: copia limitada de string.
-// Nao le alem do NUL nem do 63o byte, e nao preenche o resto do destino.
+// 0x14010fb00 with n = 0x40 and non-null pointers: bounded string copy.
+// Does not read past the NUL nor the 63rd byte, and does not fill the rest of the destination.
 void copia_nome(char* dst, const char* src) {
     char* const fim = dst + 0x3f;
     while (dst < fim) {

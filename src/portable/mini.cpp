@@ -1,4 +1,4 @@
-// Frente mini (0x140360000-0x14036ffff, minimapa). Endereços sem o prefixo 0x140.
+// mini front (0x140360000-0x14036ffff, minimap). Addresses without the 0x140 prefix.
 #include "d3priv/mini.hpp"
 
 #include <cstring>
@@ -31,7 +31,7 @@ bool tipo_excluido(u32 t) noexcept {
     return k <= 0x3b && ((0x0c80000000400001ull >> k) & 1);
 }
 
-// cabeçalho de bloco usado pelo construtor 363860
+// block header used by constructor 363860
 void bloco(u8* b, u32 tam) noexcept {
     gr<u32>(b, 4, 0xa);
     gr<u32>(b, 0, tam);
@@ -42,7 +42,7 @@ void bloco(u8* b, u32 tam) noexcept {
     gr<u32>(b, 0x28, 0x600df00d);
 }
 
-// contêiner com bloco embutido em +0x20
+// container with embedded block at +0x20
 void conteiner(u8* c, u32 tam) noexcept {
     gr<u64>(c, 0, 0);
     gr<u64>(c, 8, 0);
@@ -76,7 +76,7 @@ std::int32_t grade_celula_marcada(const float* pos, const void* g) noexcept {
     const i32 passo = le<i32>(g, 0x30);
     if (c[0] < 0 || c[0] >= passo) return 0;
     if (c[1] < 0 || c[1] >= le<i32>(g, 0x34)) return 0;
-    // imul/add de 32 bits (com wrap) e movsxd
+    // 32-bit imul/add (with wrap) and movsxd
     const i32 i = static_cast<i32>(static_cast<u32>(passo) * static_cast<u32>(c[1]) +
                                    static_cast<u32>(c[0]));
     return cel[i] != 0;

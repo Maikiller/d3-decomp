@@ -1,12 +1,12 @@
 #pragma once
 
-// Getters puros (escalares e predicados) de OnlineService:: (Diablo III 2.8.0 x64).
+// Pure getters (scalars and predicates) of OnlineService:: (Diablo III 2.8.0 x64).
 //
-// Cada getter escalar é "MOV(ZX) EAX, [RCX+off]; RET" (offset e largura confirmados no
-// pseudo-código e nas instruções). `self` é o objeto, tratado como opaco.
-// Os predicados simples são "CMP [reg+off], k; SETZ/SETNZ AL; RET"; os compostos
-// trazem a condição no comentário de cada um.
-// O significado dos campos ainda é desconhecido: o nome carrega classe + offset.
+// Each scalar getter is "MOV(ZX) EAX, [RCX+off]; RET" (offset and width confirmed in the
+// pseudocode and in the instructions). `self` is the object, treated as opaque.
+// The simple predicates are "CMP [reg+off], k; SETZ/SETNZ AL; RET"; the compound ones
+// carry the condition in each one's comment.
+// The meaning of the fields is still unknown: the name carries class + offset.
 
 #include <cstdint>
 
@@ -31,7 +31,7 @@ namespace d3priv {
 [[nodiscard]] bool os_client_campo_164_eq0(const unsigned char* self) noexcept;
 
 // 0x1405ede30  OnlineService::BnetChat, dword [rdx+0x8] == 2
-// `this` (RCX) é ignorado; o objeto lido é o 2º argumento (RDX).
+// `this` (RCX) is ignored; the object read is the 2nd argument (RDX).
 [[nodiscard]] bool os_chat_arg_campo_8_eq2(const unsigned char* obj) noexcept;
 
 // 0x14061ef40  OnlineService::BnetParty, qword [this+0x9e0] != 0
@@ -49,15 +49,15 @@ namespace d3priv {
 // 0x14056fe10  OnlineService::BnetService, qword [this+0xc68]
 [[nodiscard]] std::uint64_t os_service_campo_c68(const unsigned char* self) noexcept;
 
-// 0x14051e660  OnlineService::BnetSocial, os 3 dwords em [this+0xb0..0xbb] != 0
+// 0x14051e660  OnlineService::BnetSocial, the 3 dwords at [this+0xb0..0xbb] != 0
 [[nodiscard]] bool os_social_campo_b0_3dw_ne0(const unsigned char* self) noexcept;
 
-// 0x140677430  OnlineService::BnetGuild, qword [this+0x10] == 0, ou algum dos 4 dwords
-// em [this+0x2f8..0x307] != 0
+// 0x140677430  OnlineService::BnetGuild, qword [this+0x10] == 0, or any of the 4 dwords
+// at [this+0x2f8..0x307] != 0
 [[nodiscard]] bool os_guild_campo_10_eq0_ou_2f8_ne0(const unsigned char* self) noexcept;
 
-// Getters que retornam o ENDEREÇO this+off (lea rax,[rcx+off]; ret). O replay valida
-// o offset, não o ponteiro absoluto.
+// Getters that return the ADDRESS this+off (lea rax,[rcx+off]; ret). The replay validates
+// the offset, not the absolute pointer.
 // 0x140616100  OnlineService::BnetParty  -> this+0xa40
 [[nodiscard]] const void* os_party_ptr_a40(const unsigned char* self) noexcept;
 // 0x14063a1c0  OnlineService::BnetSocial -> this+0x568

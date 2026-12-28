@@ -1,13 +1,13 @@
-// Fase 3 ANIM-1: diferencial das 22 folhas de curva/cor/tempo contra as originais
-// do exe mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64).
-// Uso: anima_runner <exe> [N] [--seed S]
-//   N casos comuns+dirigidos por função (padrão 400000) + N/2 extremos.
-// Compilar (da raiz): g++ -std=c++20 -O2 -ffp-contract=off -fno-math-errno
+// Phase 3 ANIM-1: differential of the 22 curve/color/time leaves against the originals
+// of the exe mapped at 0x140000000 (ms_abi + mmap, Linux x86-64).
+// Usage: anima_runner <exe> [N] [--seed S]
+//   N common+directed cases per function (default 400000) + N/2 extremes.
+// Compile (from the root): g++ -std=c++20 -O2 -ffp-contract=off -fno-math-errno
 //   -Iinclude tools/anima_runner.cpp src/portable/anim_a.cpp
 //
-// Cada caso monta um buffer único (Curva, chaves, Cache, Tempo, saídas). Os dois
-// lados rodam NO MESMO endereço (a Curva guarda ponteiro) e o buffer INTEIRO é
-// comparado, junto com o retorno.
+// Each case builds a single buffer (Curva, keys, Cache, Tempo, outputs). Both
+// sides run AT THE SAME address (the Curva holds a pointer) and the WHOLE buffer is
+// compared, together with the return.
 #include "d3priv/anim_a.hpp"
 
 #include <sys/mman.h>
@@ -80,9 +80,9 @@ struct Rng {
 };
 
 constexpr int kMem = 1024;
-// offsets no buffer
+// offsets in the buffer
 constexpr int CUR = 0, CACHE = 64, TEMPO = 96, O1 = 128, O2 = 160, FRAC = 192, VA = 224, VB = 256;
-constexpr int KEYS = 512;  // margem de 128 bytes antes (chave -1)
+constexpr int KEYS = 512;  // 128-byte margin before (key -1)
 
 alignas(64) uint8_t W[kMem];
 
@@ -94,21 +94,21 @@ enum class Val { F32, COR, I32 };
 
 struct Caso {
     float t = 0, frac = 0, k = 0;
-    int a = 0, b = 0, c = 0, d = 0;  // offsets (casos sem curva)
+    int a = 0, b = 0, c = 0, d = 0;  // offsets (cases without curve)
     uint32_t u = 0;
 };
 
-// Monta a Curva com n chaves de tempos ordenados e escolhe um t.
+// Builds the Curva with n keys of sorted times and picks a t.
 int curva(Rng& r, uint8_t* m, int stride, Val tipo, Caso& x, int nmin) {
     int n = r.n(16) == 0 ? 0 : 1 + r.n(16);
     if (n < nmin) n = nmin;
     float tempos[18];
     const float esc = r.n(4) == 0 ? 1000.0f : 1.0f;
     float acc = r.n(3) == 0 ? 0.0f : r.uni(-0.2f, 0.3f) * esc;
-    tempos[0] = acc - r.uni(0, 0.2f) * esc;  // chave -1
+    tempos[0] = acc - r.uni(0, 0.2f) * esc;  // key -1
     for (int i = 0; i <= n; i++) {
         tempos[i + 1] = acc;
-        if (r.n(10) != 0) acc += r.uni(0, 0.25f) * esc;  // às vezes tempo igual
+        if (r.n(10) != 0) acc += r.uni(0, 0.25f) * esc;  // sometimes equal time
     }
     auto valor = [&](int off) {
         if (tipo == Val::F32) poe(m, off, r.uni(-100, 100));
@@ -133,9 +133,9 @@ int curva(Rng& r, uint8_t* m, int stride, Val tipo, Caso& x, int nmin) {
 
     const float ini = tempos[1], fim = tempos[std::max(n, 1)];
     switch (r.n(10)) {
-        case 0: x.t = ini - r.uni(0, 1) * esc; break;                  // antes (-1)
-        case 1: x.t = fim + r.uni(0, 1) * esc; break;                  // depois
-        case 2: x.t = tempos[1 + r.n(std::max(n, 1))]; break;          // em cima de uma chave
+        case 0: x.t = ini - r.uni(0, 1) * esc; break;                  // before (-1)
+        case 1: x.t = fim + r.uni(0, 1) * esc; break;                  // after
+        case 2: x.t = tempos[1 + r.n(std::max(n, 1))]; break;          // on top of a key
         case 3: x.t = std::nextafter(tempos[1 + r.n(std::max(n, 1))], r.n(2) ? 1e30f : -1e30f); break;
         default: x.t = r.uni(ini, std::max(ini, fim) + 1e-3f); break;
     }
@@ -164,7 +164,7 @@ struct Stats { long casos = 0, difs = 0, nan_only = 0; };
 long g_total_difs = 0;
 long g_n = 400000;
 
-// nan_ok: saídas/retorno são float; conteúdo de NaN diferente conta à parte.
+// nan_ok: outputs/return are float; different NaN contents count separately.
 template <class Gera, class Orig, class Nossa>
 void roda(const char* nome, Rng& rng, bool nan_ok, Gera gera, Orig o, Nossa nv) {
     Stats s;
@@ -234,7 +234,7 @@ using FnEnv = int32_t(MS*)(const void*, uint32_t, float*);
 float escalar(Rng& r) {
     if (r.extremo) return r.especial();
     switch (r.n(8)) {
-        case 0: return static_cast<float>(r.n(33) - 16) + 0.5f;  // meios
+        case 0: return static_cast<float>(r.n(33) - 16) + 0.5f;  // middles
         case 1: return std::nextafter(static_cast<float>(r.n(33) - 16) + 0.5f, r.n(2) ? 1e30f : -1e30f);
         case 2: return r.uni(8388000.0f, 8389000.0f) * (r.n(2) ? 1.0f : -1.0f);  // 2^23
         case 3: return r.uni(-3e9f, 3e9f);
@@ -245,7 +245,7 @@ float escalar(Rng& r) {
 
 void gera_curva_acha(Rng& r, uint8_t* m, int stride, Caso& x) {
     const int n = curva(r, m, stride, Val::F32, x, 0);
-    if (n == 0 && r.n(2)) poei(m, CUR, -r.n(5));  // n <= 0 não lê chaves
+    if (n == 0 && r.n(2)) poei(m, CUR, -r.n(5));  // n <= 0 reads no keys
 }
 
 void run(std::uint64_t seed) {
@@ -385,14 +385,14 @@ void run(std::uint64_t seed) {
              [](const Caso&) -> uint32_t { curva_vec3_limites(C(), F(O1), F(O2)); return 0; });
     }
 
-    // c->inicio_laco/fim_laco: intervalo normal, degenerado ou "sem laço".
+    // c->inicio_laco/fim_laco: normal interval, degenerate or "no loop".
     auto gera_laco = [](Rng& r, uint8_t* m, float& ini, float& fim) {
         ini = r.uni(0, 1);
         fim = r.uni(ini, 1);
         switch (r.n(8)) {
             case 0: fim = ini; break;
             case 1: fim = r.uni(0, 1); break;
-            case 2: ini = 0; fim = 1.0f; break;  // sem laço
+            case 2: ini = 0; fim = 1.0f; break;  // no loop
             case 3: ini = r.n(2) ? 0.0f : deu32(0x358637bc + r.n(3)); fim = deu32(0x3f7fffee + r.n(3)); break;
             default: break;
         }
@@ -418,7 +418,7 @@ void run(std::uint64_t seed) {
                          if (r.n(2)) tp.periodo = static_cast<int32_t>(r.u32()) >> r.n(32);
                          if (r.n(2)) tp.t = r.n(4) == 0 ? INT32_MIN + r.n(3) : static_cast<int32_t>(r.u32()) >> r.n(32);
                      }
-                     // evita o único par que derruba o IDIV: INT_MIN / -1
+                     // avoids the only pair that crashes IDIV: INT_MIN / -1
                      const float p = static_cast<float>(tp.periodo);
                      auto tr = [](float v) {
                          return v >= -2147483648.0f && v < 2147483648.0f ? static_cast<int32_t>(v) : INT32_MIN;
@@ -444,7 +444,7 @@ void run(std::uint64_t seed) {
                  tp.periodo = r.n(8) == 0 ? (r.n(2) ? 0.0f : deu32(0x3c888888 + r.n(3)))
                                           : r.uni(0.01f, 10.0f);
                  tp.t = r.uni(-2, 30);
-                 if (r.n(8) == 0) tp.t = tp.periodo * fim;  // borda do laço
+                 if (r.n(8) == 0) tp.t = tp.periodo * fim;  // loop edge
                  if (r.extremo) {
                      if (r.n(2)) tp.periodo = r.especial();
                      if (r.n(2)) tp.t = r.especial();
@@ -474,7 +474,7 @@ void run(std::uint64_t seed) {
                  Caso x;
                  uint32_t v[3];
                  for (auto& a : v) a = r.extremo ? r.u32() >> r.n(32) : static_cast<uint32_t>(r.n(1000));
-                 if (r.n(4) != 0) std::sort(v, v + 3);  // 1/4 fora de ordem
+                 if (r.n(4) != 0) std::sort(v, v + 3);  // 1/4 out of order
                  if (r.n(8) == 0) v[r.n(2)] = v[2];
                  std::memcpy(m + VA, v, sizeof v);
                  x.u = r.extremo ? r.u32() >> r.n(32) : static_cast<uint32_t>(r.n(1200));

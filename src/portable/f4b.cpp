@@ -1,7 +1,7 @@
-// F4B — reimplementacoes TIER B (ver include/d3priv/f4b.hpp). Intrinsics SSE p/
-// a parte FP (1:1 com divss/mulss/cvttss2si/cvtdq2ps): byte-exato. Operam sobre
-// char* com offsets fixos, espelhando os loads/stores da original. Nao e asm,
-// nao chama a original.
+// F4B — TIER B reimplementations (see include/d3priv/f4b.hpp). SSE intrinsics for
+// the FP part (1:1 with divss/mulss/cvttss2si/cvtdq2ps): byte-exact. They operate on
+// char* with fixed offsets, mirroring the original's loads/stores. Not asm,
+// does not call the original.
 #include "d3priv/f4b.hpp"
 
 #include <immintrin.h>
@@ -52,7 +52,7 @@ inline void st8(void* p, int off, std::uint64_t v) {
     std::memcpy(static_cast<char*>(p) + off, &v, 8);
 }
 
-// um eixo: (val - lo)/(hi - lo) * (float)(int)n  -> trunc p/ int
+// one axis: (val - lo)/(hi - lo) * (float)(int)n  -> trunc to int
 inline std::int32_t eixo(float val, float lo, float hi, std::int32_t n) {
     __m128 t = _mm_sub_ss(_mm_set_ss(val), _mm_set_ss(lo));   // val - lo
     __m128 d = _mm_sub_ss(_mm_set_ss(hi), _mm_set_ss(lo));    // hi - lo
@@ -64,9 +64,9 @@ inline std::int32_t eixo(float val, float lo, float hi, std::int32_t n) {
 }  // namespace
 
 void f4b_grid_map(void* a, void* b, void* c) {
-    // X (escrito primeiro em c+0x4): minx@0x10, maxx@0x18, n0@0x34, ponto@b+0
+    // X (written first at c+0x4): minx@0x10, maxx@0x18, n0@0x34, point@b+0
     sti(c, 0x4, eixo(ldf(b, 0), ldf(a, 0x10), ldf(a, 0x18), ldi(a, 0x34)));
-    // Y (c+0x0): miny@0x14, maxy@0x1c, n1@0x30, ponto@b+4
+    // Y (c+0x0): miny@0x14, maxy@0x1c, n1@0x30, point@b+4
     sti(c, 0x0, eixo(ldf(b, 4), ldf(a, 0x14), ldf(a, 0x1c), ldi(a, 0x30)));
 }
 
@@ -97,8 +97,8 @@ void f4b_quad_setup(void* c, void* d) {
 }
 
 void* f4b_str_ctor(void* p) {
-    for (int o = 0; o < 0x20; o += 8) st8(p, o, 0);  // zera [0,0x20)
-    st8(p, 0x20, 0xf);                               // capacidade = 15
+    for (int o = 0; o < 0x20; o += 8) st8(p, o, 0);  // zeroes [0,0x20)
+    st8(p, 0x20, 0xf);                               // capacity = 15
     return p;
 }
 
@@ -106,7 +106,7 @@ int f4b_trunc_y(void* p) { return _mm_cvtt_ss2si(_mm_set_ss(ldf(p, 4))); }
 
 int f4b_grid_index(void* g, void* b) {
     float x = ldf(b, 0), y = ldf(b, 4);
-    if (!(x >= 0.0f)) return -1;    // comiss x,0 ; jb (x<0 ou NaN) -> -1
+    if (!(x >= 0.0f)) return -1;    // comiss x,0 ; jb (x<0 or NaN) -> -1
     if (!(y >= 0.0f)) return -1;
     const __m128 k = _mm_set_ss(0.4f);
     int col = _mm_cvtt_ss2si(_mm_mul_ss(_mm_set_ss(x), k));
@@ -118,9 +118,9 @@ int f4b_grid_index(void* g, void* b) {
 }
 
 void* f4b_vtbl_ctor(void* p) {
-    st8(p, 0x0, 0x140fc70a8ull);   // [p]   = vtable final (3 escritas, ultima vence)
-    st8(p, 0x8, 0x140fc70b8ull);   // [p+8] = 2a vtable
-    st8(p, 0x10, 0);               // [p+0x10..0x17] = 0 (do movups zero)
+    st8(p, 0x0, 0x140fc70a8ull);   // [p]   = final vtable (3 writes, last one wins)
+    st8(p, 0x8, 0x140fc70b8ull);   // [p+8] = 2nd vtable
+    st8(p, 0x10, 0);               // [p+0x10..0x17] = 0 (from the movups zero)
     return p;
 }
 
@@ -145,8 +145,8 @@ void f4b_mat_inverse(void* c, void* d) {
     _mm_storeu_ps(reinterpret_cast<float*>(cc + 0x30), _mm_sub_ps(_mm_setzero_ps(), t));
 }
 
-// transforma um vetor (xb,xb,xb,xb)/(yb)/(zb) de a[off] pelas 3 linhas de m + m[0x30].
-// Ordem FP = disasm: linha1*c1 + linha0*c0 + linha2*c2 + linha3.
+// transforms a vector (xb,xb,xb,xb)/(yb)/(zb) of a[off] by the 3 rows of m + m[0x30].
+// FP order = disasm: row1*c1 + row0*c0 + row2*c2 + row3.
 static inline __m128 xform_vec(const void* a, int off, const void* m) {
     __m128 v = ldps(a, off);
     __m128 t = _mm_mul_ps(_mm_shuffle_ps(v, v, 0x55), ldps(m, 0x10));          // a1 * r1
@@ -156,8 +156,8 @@ static inline __m128 xform_vec(const void* a, int off, const void* m) {
     return t;
 }
 
-// 0x140e46ca0 : void*(a*, out*, m*) — AABB de 3 vetores a[0x10],a[0x20],a[0x30] transformados
-//   por m; out[0..0xf]=min(t0,t1,t2), out[0x10..0x1f]=max(...). Devolve out.
+// 0x140e46ca0 : void*(a*, out*, m*) — AABB of 3 vectors a[0x10],a[0x20],a[0x30] transformed
+//   by m; out[0..0xf]=min(t0,t1,t2), out[0x10..0x1f]=max(...). Returns out.
 void* f4b_aabb3(void* a, void* out, void* m) {
     __m128 t0 = xform_vec(a, 0x10, m);
     __m128 t1 = xform_vec(a, 0x20, m);
@@ -185,8 +185,8 @@ void* f4b_aabb_xform2(void* a, void* out, void* m1, void* m2) {
     return out;
 }
 
-// 0x140eb5ff0 : float(obj* c) — area = 0.5 * |(P1-P0) x (P2-P0)|. Pontos P0@0, P1@0xc, P2@0x18
-//   (3 floats cada). Ordem FP = disasm: soma = (cx² + cy²) + cz².
+// 0x140eb5ff0 : float(obj* c) — area = 0.5 * |(P1-P0) x (P2-P0)|. Points P0@0, P1@0xc, P2@0x18
+//   (3 floats each). FP order = disasm: sum = (cx² + cy²) + cz².
 float f4b_tri_area(void* c) {
     __m128 ux = _mm_sub_ss(_mm_set_ss(ldf(c, 0xc)), _mm_set_ss(ldf(c, 0x0)));
     __m128 uy = _mm_sub_ss(_mm_set_ss(ldf(c, 0x10)), _mm_set_ss(ldf(c, 0x4)));
@@ -203,8 +203,8 @@ float f4b_tri_area(void* c) {
     return _mm_cvtss_f32(_mm_mul_ss(_mm_sqrt_ss(s), _mm_set_ss(0.5f)));
 }
 
-// 0x1407e8530 : void*(_, out*, v*, q*) — reflexao: nv=-v; s=(qy*nvy+qx*nvx)+qz*nvz;
-//   out[i] = 2*(q[i]*s - nv[i]) + nv[i]. rcx nao usado. Devolve out.
+// 0x1407e8530 : void*(_, out*, v*, q*) — reflection: nv=-v; s=(qy*nvy+qx*nvx)+qz*nvz;
+//   out[i] = 2*(q[i]*s - nv[i]) + nv[i]. rcx not used. Returns out.
 void* f4b_reflect(void* /*unused*/, void* out, void* v, void* q) {
     const __m128 sgn = _mm_set_ss(-0.0f);  // 0x80000000
     __m128 nvx = _mm_xor_ps(_mm_set_ss(ldf(v, 0x0)), sgn);
@@ -226,8 +226,8 @@ void* f4b_reflect(void* /*unused*/, void* out, void* v, void* q) {
     return out;
 }
 
-// 0x14018c1b0 : float(a*, b*, out*) — dot4 com orientacao. dot=(b3*a3+a2*b2)+(a1*b1+a0*b0)
-//   (i*4). Se dot>=0: out=a (copia crua), ret=dot. Senao: out=-a, ret=-dot (xor sinal).
+// 0x14018c1b0 : float(a*, b*, out*) — dot4 with orientation. dot=(b3*a3+a2*b2)+(a1*b1+a0*b0)
+//   (i*4). If dot>=0: out=a (raw copy), ret=dot. Otherwise: out=-a, ret=-dot (sign xor).
 float f4b_dot_orient(void* a, void* b, void* out) {
     __m128 t3 = _mm_mul_ss(_mm_set_ss(ldf(b, 0xc)), _mm_set_ss(ldf(a, 0xc)));
     t3 = _mm_add_ss(t3, _mm_mul_ss(_mm_set_ss(ldf(a, 0x8)), _mm_set_ss(ldf(b, 0x8))));
@@ -235,7 +235,7 @@ float f4b_dot_orient(void* a, void* b, void* out) {
     t1 = _mm_add_ss(t1, _mm_mul_ss(_mm_set_ss(ldf(a, 0x0)), _mm_set_ss(ldf(b, 0x0))));
     t3 = _mm_add_ss(t3, t1);
     float dot = _mm_cvtss_f32(t3);
-    if (dot >= 0.0f) {  // comiss/jae: NaN cai no else
+    if (dot >= 0.0f) {  // comiss/jae: NaN falls into the else
         cpy4(out, 0x0, a, 0x0);
         cpy4(out, 0x4, a, 0x4);
         cpy4(out, 0x8, a, 0x8);
@@ -250,15 +250,15 @@ float f4b_dot_orient(void* a, void* b, void* out) {
     return _mm_cvtss_f32(_mm_xor_ps(t3, sgn));
 }
 
-// 0x140eabdc0 : void(scale*, box*, out*) — box de ints -> coords escaladas.
-//   dx=(float)(u32)(box[8]-box[0]); dy=(float)(u32)(box[0xc]-box[4]) (sub 32b, zero-ext p/ cvt i64).
+// 0x140eabdc0 : void(scale*, box*, out*) — int box -> scaled coords.
+//   dx=(float)(u32)(box[8]-box[0]); dy=(float)(u32)(box[0xc]-box[4]) (32b sub, zero-ext for i64 cvt).
 //   out[8]=trunc(dx*s[8])+box[0]; out[0xc]=trunc(dy*s[0xc])+box[4];
 //   out[0]=trunc(dx*s[0])+box[0]; out[4]=trunc(dy*s[4])+box[4].
-// 0x14092b500 : void*(out*, cfg*, u32 count) — inicializa out e aplica fade.
+// 0x14092b500 : void*(out*, cfg*, u32 count) — initializes out and applies fade.
 //   out[0]=8(q), out[8]=0(q), out[0x10]=0(q), out[0x18]=1.0f, out[0x20]=0.
-//   bit2 de cfg[0x10] zerado -> devolve out. Senao v=(float)(u32)cfg[0x34]; out[0x20]=v.
-//   Se bit4 & cfg[0x3c]<=0 (ordenado) & bit3: v=min(v,(float)(u32)cfg[0x38]).
-//   Sempre: e=min(count,100)u; out[0x20]=v - ((float)e*0.01f*v).
+//   bit2 of cfg[0x10] cleared -> returns out. Otherwise v=(float)(u32)cfg[0x34]; out[0x20]=v.
+//   If bit4 & cfg[0x3c]<=0 (ordered) & bit3: v=min(v,(float)(u32)cfg[0x38]).
+//   Always: e=min(count,100)u; out[0x20]=v - ((float)e*0.01f*v).
 void* f4b_init_fade(void* out, void* cfg, std::uint32_t count) {
     st8(out, 0x0, 8);
     st8(out, 0x8, 0);
@@ -281,8 +281,8 @@ void* f4b_init_fade(void* out, void* cfg, std::uint32_t count) {
     return out;
 }
 
-// 0x140be9ef0 : void*(dst*, src*) — "move" de struct (~0xc0): copia campos de src p/ dst e
-//   ZERA src[0x10] (8 bytes) apos copia-lo. Gaps [0x5a,0x60) e [0x74,0x78) NAO sao tocados.
+// 0x140be9ef0 : void*(dst*, src*) — struct "move" (~0xc0): copies fields from src to dst and
+//   ZEROES src[0x10] (8 bytes) after copying it. Gaps [0x5a,0x60) and [0x74,0x78) are NOT touched.
 void* f4b_struct_move(void* dst, void* src) {
     char* d = static_cast<char*>(dst);
     char* s = static_cast<char*>(src);
@@ -290,7 +290,7 @@ void* f4b_struct_move(void* dst, void* src) {
     std::memcpy(d + 0x08, s + 0x08, 8);
     std::memcpy(d + 0x10, s + 0x10, 8);
     std::uint64_t z = 0;
-    std::memcpy(s + 0x10, &z, 8);  // zera fonte apos copiar
+    std::memcpy(s + 0x10, &z, 8);  // zeroes the source after copying
     std::memcpy(d + 0x18, s + 0x18, 8);
     std::memcpy(d + 0x20, s + 0x20, 8);
     std::memcpy(d + 0x28, s + 0x28, 8);
@@ -310,10 +310,10 @@ void* f4b_struct_move(void* dst, void* src) {
     return dst;
 }
 
-// 0x14012d070 : void*(obj* p) — construtor (~0x118): vtable final 0x140fc9120 em [0] (a 1a
-//   escrita 0x140fc9098 e sobrescrita); 6 sub-"strings" (16 zeros @off+8, 0 @off+0x18, cap=0xf
-//   @off+0x20) em off=0x08,0x28,0x48,0x68,0x88,0xa8; cauda zerada com [0xe4]=-1. Devolve p.
-//   Gap [0xdd,0xe0) nao tocado. Enderecos absolutos (imagem @0x140000000).
+// 0x14012d070 : void*(obj* p) — constructor (~0x118): final vtable 0x140fc9120 at [0] (the 1st
+//   write 0x140fc9098 is overwritten); 6 sub-"strings" (16 zeros @off+8, 0 @off+0x18, cap=0xf
+//   @off+0x20) at off=0x08,0x28,0x48,0x68,0x88,0xa8; zeroed tail with [0xe4]=-1. Returns p.
+//   Gap [0xdd,0xe0) not touched. Absolute addresses (image @0x140000000).
 void* f4b_obj_ctor(void* p) {
     char* b = static_cast<char*>(p);
     st8(p, 0x00, 0x140fc9120ull);
@@ -322,7 +322,7 @@ void* f4b_obj_ctor(void* p) {
         st8(p, off + 0x00, 0);  // [off..off+0x10) = 0 (movups)
         st8(p, off + 0x08, 0);
         st8(p, off + 0x10, 0);
-        st8(p, off + 0x18, 0xf);  // capacidade curta
+        st8(p, off + 0x18, 0xf);  // short capacity
     }
     st8(p, 0xc8, 0);
     st8(p, 0xd0, 0);
@@ -339,8 +339,8 @@ void* f4b_obj_ctor(void* p) {
     return p;
 }
 
-// 0x1405a1ad0 : void*(out*, in*) — 4 floats -> 4 bytes. v=(in[i]+1.0f)*c7; se v>=0: min(v,255);
-//   senao 0; out[i]=(byte)trunc(v). c7=0x42fffd71. Devolve out.
+// 0x1405a1ad0 : void*(out*, in*) — 4 floats -> 4 bytes. v=(in[i]+1.0f)*c7; if v>=0: min(v,255);
+//   otherwise 0; out[i]=(byte)trunc(v). c7=0x42fffd71. Returns out.
 void* f4b_float_to_bytes(void* out, void* in) {
     const __m128 c5 = _mm_set_ss(255.0f), c6 = _mm_set_ss(1.0f), c7 = _mm_set_ss(fbitsf(0x42fffd71u));
     char* o = static_cast<char*>(out);
@@ -352,8 +352,8 @@ void* f4b_float_to_bytes(void* out, void* in) {
     return out;
 }
 
-// 0x14018c0d0 : void(a*, b*, float t, out*) — out = normalize( lerp(a,b,t) ) em 4 floats.
-//   arg2 (t) chega em xmm2; out em r9. lerp_i=(b[i]-a[i])*t+a[i]; len²=(w²+z²)+(x²+y²).
+// 0x14018c0d0 : void(a*, b*, float t, out*) — out = normalize( lerp(a,b,t) ) on 4 floats.
+//   arg2 (t) arrives in xmm2; out in r9. lerp_i=(b[i]-a[i])*t+a[i]; len²=(w²+z²)+(x²+y²).
 void f4b_lerp_norm(void* a, void* b, float t, void* out) {
     __m128 vt = _mm_set_ss(t);
     auto lp = [&](int o) {
@@ -371,8 +371,8 @@ void f4b_lerp_norm(void* a, void* b, float t, void* out) {
     stf(out, 0xc, _mm_mul_ss(w, inv));
 }
 
-// 0x1408f4260 : int(a*, b*, c*) — classifica borda e devolve 1..4; grava 1 float em a[0] ou a[4].
-//   minss(x,y)=(x<y)?x:y (NaN->y). Ramos via comiss (ordenado; NaN cai no ramo "<").
+// 0x1408f4260 : int(a*, b*, c*) — classifies edge and returns 1..4; stores 1 float in a[0] or a[4].
+//   minss(x,y)=(x<y)?x:y (NaN->y). Branches via comiss (ordered; NaN falls into the "<" branch).
 int f4b_classify(void* a, void* b, void* c) {
     float a0 = ldf(a, 0), a1 = ldf(a, 4);
     float b0 = ldf(b, 0), b1 = ldf(b, 4);
@@ -389,13 +389,13 @@ int f4b_classify(void* a, void* b, void* c) {
         stf(a, 4, _mm_set_ss(b1));
         return 3;
     }
-    float v = (dab0 >= dca0) ? c0 : b0;  // jb nao-tomado (dab0>=dca0 ordenado) -> c0
+    float v = (dab0 >= dca0) ? c0 : b0;  // jb not taken (dab0>=dca0 ordered) -> c0
     stf(a, 0, _mm_set_ss(v));
-    return (dca0 > dab0) ? 1 : 2;  // setbe=!(dca0>dab0); inc -> 2 se setbe, senao 1
+    return (dca0 > dab0) ? 1 : 2;  // setbe=!(dca0>dab0); inc -> 2 if setbe, otherwise 1
 }
 
-// 0x140d6bee0 : void(p*) — transform "borboleta" in-place em 8 floats p[0..0x1c].
-//   Le todos os 8 antes de escrever. Pares (0,4)(2,6)(1,5)(3,7); somas/difs combinadas.
+// 0x140d6bee0 : void(p*) — in-place "butterfly" transform on 8 floats p[0..0x1c].
+//   Reads all 8 before writing. Pairs (0,4)(2,6)(1,5)(3,7); sums/diffs combined.
 void f4b_butterfly(void* p) {
     __m128 i0 = _mm_set_ss(ldf(p, 0x0)), i1 = _mm_set_ss(ldf(p, 0x4));
     __m128 i2 = _mm_set_ss(ldf(p, 0x8)), i3 = _mm_set_ss(ldf(p, 0xc));
@@ -415,9 +415,9 @@ void f4b_butterfly(void* p) {
     stf(p, 0x14, _mm_sub_ss(s37, s15));
 }
 
-// 0x1401e7250 : int(a*, b*, float scale) — n=b[0]-a[0] (int); f=(float)n*scale; arredonda f
-//   (idioma magic-number p/ |f|<=2^23-0.5; double+banker's p/ |f| maior); ret round(f)+a[0].
-//   scale chega em xmm2. Espelha o binario op-a-op (inclui NaN/overflow como a original).
+// 0x1401e7250 : int(a*, b*, float scale) — n=b[0]-a[0] (int); f=(float)n*scale; rounds f
+//   (magic-number idiom for |f|<=2^23-0.5; double+banker's for larger |f|); ret round(f)+a[0].
+//   scale arrives in xmm2. Mirrors the binary op by op (includes NaN/overflow like the original).
 int f4b_round_scale(void* a, void* b, float scale) {
     std::int32_t base = ldi(a, 0);
     std::int32_t n = ldi(b, 0) - base;
@@ -428,13 +428,13 @@ int f4b_round_scale(void* a, void* b, float scale) {
     float absf = fbitsf(fb & 0x7fffffffu);
     const __m128 magic = _mm_set_ss(fbitsf(0x4b000000u));  // 2^23
     std::int32_t eax;
-    if (!(absf > fbitsf(0x4affffffu))) {  // jbe (<=, NaN tb) -> caminho magic-number
+    if (!(absf > fbitsf(0x4affffffu))) {  // jbe (<=, NaN too) -> magic-number path
         if (f > 0.0f) {
             std::uint32_t g;
             float gf = _mm_cvtss_f32(_mm_add_ss(vf, magic));
             std::memcpy(&g, &gf, 4);
             eax = static_cast<std::int32_t>(g & 0x7fffffu);
-        } else if (f < 0.0f || f != f) {  // jae nao-tomado (f<0 ou NaN)
+        } else if (f < 0.0f || f != f) {  // jae not taken (f<0 or NaN)
             std::uint32_t g;
             float gf = _mm_cvtss_f32(_mm_sub_ss(vf, magic));
             std::memcpy(&g, &gf, 4);
@@ -442,11 +442,11 @@ int f4b_round_scale(void* a, void* b, float scale) {
         } else {  // f == 0
             eax = 0;
         }
-    } else if (f >= 0.0f) {  // caminho grande, f>=0: +0.5, trunc, dec se negativo
+    } else if (f >= 0.0f) {  // large path, f>=0: +0.5, trunc, dec if negative
         __m128 g = _mm_add_ss(vf, _mm_set_ss(0.5f));
         std::int32_t t = _mm_cvtt_ss2si(g);
         eax = (_mm_cvtss_f32(g) >= 0.0f) ? t : (t - 1);
-    } else {  // caminho grande, f<0: -0.5, double, correcao banker's
+    } else {  // large path, f<0: -0.5, double, banker's correction
         __m128 gd = _mm_cvtss_sd(_mm_setzero_pd(), _mm_sub_ss(vf, _mm_set_ss(0.5f)));
         double d = _mm_cvtsd_f64(gd);
         std::int64_t k = _mm_cvttsd_si64(gd);
@@ -469,9 +469,9 @@ int f4b_round_scale(void* a, void* b, float scale) {
     return eax + base;
 }
 
-// 0x140eae020 : int(box*, sph*) — esfera (centro sph[0..8], raio sph[0xc]) intersecta AABB
-//   (centro box[0..8], meio-ext box[0xc..0x14])? dist²(centro_esfera, caixa) <= raio².
-//   Por eixo: mn=c-ext, mx=c+ext; d = p<mn? p-mn : p>mx? p-mx : 0 (dentro). NaN->fora.
+// 0x140eae020 : int(box*, sph*) — sphere (center sph[0..8], radius sph[0xc]) intersects AABB
+//   (center box[0..8], half-ext box[0xc..0x14])? dist²(sphere_center, box) <= radius².
+//   Per axis: mn=c-ext, mx=c+ext; d = p<mn? p-mn : p>mx? p-mx : 0 (inside). NaN->outside.
 int f4b_sphere_box(void* box, void* sph) {
     auto axd = [](float p, float mn, float mx) -> __m128 {
         __m128 d;
@@ -497,9 +497,9 @@ int f4b_sphere_box(void* box, void* sph) {
     return (_mm_cvtss_f32(acc) > _mm_cvtss_f32(r2)) ? 0 : 1;  // setbe = !(acc > r²)
 }
 
-// 0x140e62ca0 : int(mat*, out*, v*) — argmax de 3 linhas: s_i=(v1*m_i1+v0*m_i0)+v2*m_i2.
-//   Seleciona a linha de maior soma (cmpltps -> blends uniformes), escreve 16 bytes em out,
-//   devolve indice 0/1/2. mat exige alinhamento (mulps-mem). NaN em s -> nao-troca (s<x falso).
+// 0x140e62ca0 : int(mat*, out*, v*) — argmax of 3 rows: s_i=(v1*m_i1+v0*m_i0)+v2*m_i2.
+//   Selects the row with the largest sum (cmpltps -> uniform blends), writes 16 bytes into out,
+//   returns index 0/1/2. mat requires alignment (mulps-mem). NaN in s -> no swap (s<x false).
 int f4b_argmax_row(void* mat, void* out, void* v) {
     __m128 v0 = _mm_set_ss(ldf(v, 0)), v1 = _mm_set_ss(ldf(v, 4)), v2 = _mm_set_ss(ldf(v, 8));
     auto dot3 = [&](int row) {
@@ -529,9 +529,9 @@ int f4b_argmax_row(void* mat, void* out, void* v) {
 }
 
 // 0x14057f650 : float(a*, b*) — wrap/frac. b: ints d0@0,d1@4,d2@8; a: floats f@4, r@8.
-//   d2==0 -> 0. d0==0 -> (float)d1/(float)d2. Se f<~1e-6 & ~0.99999<r -> frac((float)d1/(float)d2).
-//   Senao: m=trunc((float)d2*r); d1<=m -> d1/d2; senao c=trunc((float)d2*f); m2=m-c;
-//   m2==0 -> c/d2; senao ((d1-c)%m2 + c)/d2.  (idiv = resto truncado com sinal)
+//   d2==0 -> 0. d0==0 -> (float)d1/(float)d2. If f<~1e-6 & ~0.99999<r -> frac((float)d1/(float)d2).
+//   Otherwise: m=trunc((float)d2*r); d1<=m -> d1/d2; otherwise c=trunc((float)d2*f); m2=m-c;
+//   m2==0 -> c/d2; otherwise ((d1-c)%m2 + c)/d2.  (idiv = truncated signed remainder)
 float f4b_wrap_frac(void* a, void* b) {
     std::int32_t d0 = ldi(b, 0), d1 = ldi(b, 4), d2 = ldi(b, 8);
     if (d2 == 0) return 0.0f;
@@ -560,9 +560,9 @@ float f4b_wrap_frac(void* a, void* b) {
     return _mm_cvtss_f32(_mm_div_ss(_mm_set_ss(static_cast<float>(edx)), fd2));
 }
 
-// 0x140eb5130 : float(a*, b*, out*) — ponto mais proximo de b no segmento [o, o+s*dir] e dist.
+// 0x140eb5130 : float(a*, b*, out*) — closest point to b on segment [o, o+s*dir] and dist.
 //   o=a[0..8], dir=a[0xc..0x14], s=a[0x18]; sd=s*dir; t=dot(b-o,sd)/|sd|²; clamp [0,1] (t<0|NaN->0);
-//   out=o+sd*clamp; devolve |b-out|. Ordens de soma conforme disasm.
+//   out=o+sd*clamp; returns |b-out|. Sum orders per disasm.
 float f4b_closest_seg(void* a, void* b, void* out) {
     __m128 s = _mm_set_ss(ldf(a, 0x18));
     __m128 sd0 = _mm_mul_ss(s, _mm_set_ss(ldf(a, 0xc)));
@@ -591,9 +591,9 @@ float f4b_closest_seg(void* a, void* b, void* out) {
     return _mm_cvtss_f32(_mm_sqrt_ss(dd));
 }
 
-// 0x140eade80 : void*(q*, out*, v*) — rotacao tipo quaternion de v. q: D@0,B@4,C@8,A@0xc; v@r8.
+// 0x140eade80 : void*(q*, out*, v*) — quaternion-style rotation of v. q: D@0,B@4,C@8,A@0xc; v@r8.
 //   prefix=(2C*vz)+2A; w=D*vx+B*vy; P=prefix+(w+w); last=((2D*vx)+B*vy)+B*vy; inner8=prefix+last.
-//   out[0]=vx-P*D; out[4]=vy-P*B; out[8]=vz-inner8*C. (arvores de soma distintas: nao fundir)
+//   out[0]=vx-P*D; out[4]=vy-P*B; out[8]=vz-inner8*C. (distinct sum trees: do not merge)
 void* f4b_quat_rotate(void* q, void* out, void* v) {
     __m128 A = _mm_set_ss(ldf(q, 0xc)), B = _mm_set_ss(ldf(q, 0x4));
     __m128 C = _mm_set_ss(ldf(q, 0x8)), D = _mm_set_ss(ldf(q, 0x0));
@@ -611,9 +611,9 @@ void* f4b_quat_rotate(void* q, void* out, void* v) {
     return out;
 }
 
-// 0x1404fd8b0 : int(a*) — argmax de 5 "probabilidades" sobre 4 bytes a[0..3]. S=1/255.
+// 0x1404fd8b0 : int(a*) — argmax of 5 "probabilities" over 4 bytes a[0..3]. S=1/255.
 //   fi=byte_i*S; gi=1-fi; c1=(g0*g1)*(g3*g2); c2=(g3*g2)*(g1*f0); c3=(f1*g2)*g3; c4=g3*f2; c5=f3.
-//   argmax estrito (comiss/seta/cmova: NaN nunca vence, empate mantem menor indice). Ret 0..4.
+//   strict argmax (comiss/seta/cmova: NaN never wins, tie keeps the lower index). Ret 0..4.
 int f4b_prob_argmax(void* a) {
     const unsigned char* p = reinterpret_cast<const unsigned char*>(a);
     __m128 S = _mm_set_ss(fbitsf(0x3b808081u));
@@ -639,9 +639,9 @@ int f4b_prob_argmax(void* a) {
     return idx;
 }
 
-// 0x140eada30 : void(out*, P*, B*, A*) — plano por 3 pontos. a=A-P, b=B-P (r9=A,r8=B,rdx=P).
+// 0x140eada30 : void(out*, P*, B*, A*) — plane from 3 points. a=A-P, b=B-P (r9=A,r8=B,rdx=P).
 //   n=cross: nx=a2*b1-a1*b2; ny=a0*b2-a2*b0; nz=a1*b0-a0*b1. len=sqrt((ny²+nx²)+nz²).
-//   se len>1e-6: n/=len. out[0..8]=n; out[0xc]=-((nx*Px+ny*Py)+nz*Pz).
+//   if len>1e-6: n/=len. out[0..8]=n; out[0xc]=-((nx*Px+ny*Py)+nz*Pz).
 void f4b_plane_from_pts(void* out, void* P, void* B, void* A) {
     __m128 a0 = _mm_sub_ss(_mm_set_ss(ldf(A, 0x0)), _mm_set_ss(ldf(P, 0x0)));
     __m128 a1 = _mm_sub_ss(_mm_set_ss(ldf(A, 0x4)), _mm_set_ss(ldf(P, 0x4)));
@@ -669,8 +669,8 @@ void f4b_plane_from_pts(void* out, void* P, void* B, void* A) {
     stf(out, 0xc, _mm_xor_ps(dot, _mm_set1_ps(-0.0f)));
 }
 
-// 0x14057f770 : float(rc*, rd*) — wrap/modulo em floats. rd: n@0(int), f4@4, f8@8. rc: g@4, h@8.
-//   f8==0|NaN|1/60 -> 0. n==0 -> f4/f8. g<1e-6 & h>0.99999 -> frac(f4/f8). senao wrap-mod (ver asm).
+// 0x14057f770 : float(rc*, rd*) — wrap/modulo on floats. rd: n@0(int), f4@4, f8@8. rc: g@4, h@8.
+//   f8==0|NaN|1/60 -> 0. n==0 -> f4/f8. g<1e-6 & h>0.99999 -> frac(f4/f8). otherwise wrap-mod (see asm).
 float f4b_wrap_frac2(void* rc, void* rd) {
     float f8 = ldf(rd, 0x8);
     if ((f8 == 0.0f) || (f8 != f8)) return 0.0f;
@@ -699,9 +699,9 @@ float f4b_wrap_frac2(void* rc, void* rd) {
     return _mm_cvtss_f32(_mm_div_ss(r, ff8));
 }
 
-// 0x1403aa220 : void*(q1*, out*, q2*) — produto de quaternions q1*q2. q=(x@0,y@4,z@8,w@0xc).
+// 0x1403aa220 : void*(q1*, out*, q2*) — quaternion product q1*q2. q=(x@0,y@4,z@8,w@0xc).
 //   out0=((b*g-c*f)+a*h)+e*d; out4=((e*c-a*g)+h*b)+d*f; out8=((a*f-e*b)+h*c)+d*g;
-//   outC=((d*h-e*a)-f*b)-c*g.  q1=(a,b,c,d) q2=(e,f,g,h). Arvores de soma conforme disasm.
+//   outC=((d*h-e*a)-f*b)-c*g.  q1=(a,b,c,d) q2=(e,f,g,h). Sum trees per disasm.
 void* f4b_quat_mul(void* q1, void* out, void* q2) {
     __m128 a = _mm_set_ss(ldf(q1, 0x0)), b = _mm_set_ss(ldf(q1, 0x4));
     __m128 c = _mm_set_ss(ldf(q1, 0x8)), d = _mm_set_ss(ldf(q1, 0xc));
@@ -718,9 +718,9 @@ void* f4b_quat_mul(void* q1, void* out, void* q2) {
     return out;
 }
 
-// 0x140eae100 : int(cap*, sph*) — overlap capsula(eixo z) x esfera. cap: A@0,4,8 h@0xc r@0x10;
-//   sph: centro@0,4,8 raio@0xc. xy2=d0²+d1². se xy2>(pr+cr)² ->0. se az<=pz<=az+h ->1.
-//   senao: closest no segmento (clamp r), dist² <= pr² ? 1 : 0.  Ret 0/1.
+// 0x140eae100 : int(cap*, sph*) — capsule(z axis) x sphere overlap. cap: A@0,4,8 h@0xc r@0x10;
+//   sph: center@0,4,8 radius@0xc. xy2=d0²+d1². if xy2>(pr+cr)² ->0. if az<=pz<=az+h ->1.
+//   otherwise: closest on the segment (clamp r), dist² <= pr² ? 1 : 0.  Ret 0/1.
 int f4b_capsule_sphere(void* cap, void* sph) {
     __m128 ax = _mm_set_ss(ldf(cap, 0x0)), ay = _mm_set_ss(ldf(cap, 0x4));
     __m128 az = _mm_set_ss(ldf(cap, 0x8)), ch = _mm_set_ss(ldf(cap, 0xc));
@@ -752,8 +752,8 @@ int f4b_capsule_sphere(void* cap, void* sph) {
     return (_mm_cvtss_f32(_mm_mul_ss(pr, pr)) >= _mm_cvtss_f32(dist2)) ? 1 : 0;
 }
 
-// 0x14018ad60 : void*(A*, out*, B*) — multiplicacao de matriz 3x3 row-major: C=A*B. Devolve out.
-//   out[3i+j] = ((A[3i]*B[j] + A[3i+1]*B[3+j]) + A[3i+2]*B[6+j]).  Agrupamento (k0+k1)+k2.
+// 0x14018ad60 : void*(A*, out*, B*) — row-major 3x3 matrix multiplication: C=A*B. Returns out.
+//   out[3i+j] = ((A[3i]*B[j] + A[3i+1]*B[3+j]) + A[3i+2]*B[6+j]).  Grouping (k0+k1)+k2.
 void* f4b_mat3_mul(void* A, void* out, void* B) {
     for (int i = 0; i < 3; ++i) {
         for (int j = 0; j < 3; ++j) {
@@ -766,8 +766,8 @@ void* f4b_mat3_mul(void* A, void* out, void* B) {
     return out;
 }
 
-// 0x140837390 : void*(q*, out*) — conjugado de dual-quaternion. out[0..8]=-q[0..8], out[0xc]=q[0xc].
-//   parte dual (out[0x10..0x18]) de produtos cruzados S4..S7 dos componentes negados. Devolve out.
+// 0x140837390 : void*(q*, out*) — dual-quaternion conjugate. out[0..8]=-q[0..8], out[0xc]=q[0xc].
+//   dual part (out[0x10..0x18]) from cross products S4..S7 of the negated components. Returns out.
 void* f4b_dquat_conj(void* q, void* out) {
     __m128 sgn = _mm_set1_ps(-0.0f);
     __m128 A = _mm_xor_ps(_mm_set_ss(ldf(q, 0x0)), sgn);
@@ -794,8 +794,8 @@ void* f4b_dquat_conj(void* q, void* out) {
     return out;
 }
 
-// 0x14018ab00 : void(out*, mat*) — matriz 3x3 (row-major) -> quaternion normalizado em out[0..0xc].
-//   escolhe traco ou maior diagonal; sumsq=(w²+z²)+(x²+y²); out=(x,y,z,w)/sqrt(sumsq).
+// 0x14018ab00 : void(out*, mat*) — 3x3 matrix (row-major) -> normalized quaternion in out[0..0xc].
+//   picks trace or largest diagonal; sumsq=(w²+z²)+(x²+y²); out=(x,y,z,w)/sqrt(sumsq).
 void f4b_mat_to_quat(void* out, void* mat) {
     float m0 = ldf(mat, 0x0), m1 = ldf(mat, 0x4), m2 = ldf(mat, 0x8);
     float m3 = ldf(mat, 0xc), m4 = ldf(mat, 0x10), m5 = ldf(mat, 0x14);
@@ -836,9 +836,9 @@ void f4b_mat_to_quat(void* out, void* mat) {
     stf(out, 0xc, _mm_mul_ss(w, inv));
 }
 
-// 0x14059d320 : void(out*, vec*) — quaternion de arco minimo de +X ate vec (normalizado).
-//   len<=1e-6 ou nx>0.99899 -> (0,0,0,1); nx<-0.99899 -> (1,0,0,0);
-//   senao s=sqrt(2*nx+2); out=(0, -nz/s, ny/s, s/2). Fallback se s2<1e-6: (0,-nz,ny)/|..| w=0.
+// 0x14059d320 : void(out*, vec*) — minimal arc quaternion from +X to vec (normalized).
+//   len<=1e-6 or nx>0.99899 -> (0,0,0,1); nx<-0.99899 -> (1,0,0,0);
+//   otherwise s=sqrt(2*nx+2); out=(0, -nz/s, ny/s, s/2). Fallback if s2<1e-6: (0,-nz,ny)/|..| w=0.
 void f4b_dir_to_quat(void* out, void* vec) {
     __m128 vx = _mm_set_ss(ldf(vec, 0x0)), vy = _mm_set_ss(ldf(vec, 0x4)), vz = _mm_set_ss(ldf(vec, 0x8));
     __m128 len = _mm_sqrt_ss(
@@ -881,8 +881,8 @@ void f4b_dir_to_quat(void* out, void* vec) {
     }
 }
 
-// 0x1404d2140 : void(A*, B*, float t, out*) — lerp de struct grande: out[off]=(B-A)*t+A.
-//   19 campos (0,4,0xc..0x4c); offset 0x8 NAO e escrito. (shufps/mulps no asm = so vetorizacao.)
+// 0x1404d2140 : void(A*, B*, float t, out*) — lerp of large struct: out[off]=(B-A)*t+A.
+//   19 fields (0,4,0xc..0x4c); offset 0x8 is NOT written. (shufps/mulps in asm = just vectorization.)
 void f4b_bigstruct_lerp(void* A, void* B, float t, void* out) {
     __m128 vt = _mm_set_ss(t);
     static const int offs[] = {0x0,  0x4,  0xc,  0x10, 0x14, 0x18, 0x1c, 0x20, 0x24, 0x28,
@@ -894,7 +894,7 @@ void f4b_bigstruct_lerp(void* A, void* B, float t, void* out) {
     }
 }
 
-// 0x1403a1c40 : void(A*, B*, float t, out*) — lerp de struct contiguo 17 floats (0x0..0x40).
+// 0x1403a1c40 : void(A*, B*, float t, out*) — lerp of contiguous struct of 17 floats (0x0..0x40).
 void f4b_struct_lerp17(void* A, void* B, float t, void* out) {
     __m128 vt = _mm_set_ss(t);
     for (int off = 0x0; off <= 0x40; off += 4) {
@@ -904,9 +904,9 @@ void f4b_struct_lerp17(void* A, void* B, float t, void* out) {
     }
 }
 
-// 0x140eb3c10 : int(ctx*, out*, A*, B*) — blend de 2 pontos (A/B/meio) + ctx[0x60] no w; check limites.
-//   d=B-A, len=|d|, nd=d/len (len>1e-6 senao len=0, nd=d). Aw>Bw+len->A; Bw>Aw+len->B; senao meio.
-//   out[0xc]=wq+ctx[0x60]. Ret (|out0|<1e5)&&(|out0xc|<1e5 ou NaN) ? 1 : 0.
+// 0x140eb3c10 : int(ctx*, out*, A*, B*) — blend of 2 points (A/B/middle) + ctx[0x60] in w; bounds check.
+//   d=B-A, len=|d|, nd=d/len (len>1e-6 otherwise len=0, nd=d). Aw>Bw+len->A; Bw>Aw+len->B; otherwise middle.
+//   out[0xc]=wq+ctx[0x60]. Ret (|out0|<1e5)&&(|out0xc|<1e5 or NaN) ? 1 : 0.
 int f4b_blend_points(void* ctx, void* out, void* A, void* B) {
     __m128 Ax = _mm_set_ss(ldf(A, 0x0)), Ay = _mm_set_ss(ldf(A, 0x4));
     __m128 Az = _mm_set_ss(ldf(A, 0x8)), Aw = _mm_set_ss(ldf(A, 0xc));
@@ -952,9 +952,9 @@ int f4b_blend_points(void* ctx, void* out, void* A, void* B) {
     return r;
 }
 
-// 0x14018d2b0 : void(out*, pos*, dir*, up*, int flag) — monta matriz view/look-at 4x4 em out.
-//   flag==0 nega dir. dir normalizada; c=cross(up,dir) norm; a2=cross(c,dir); 3o eixo=-dir.
-//   linha3 = (-c.pos, -a2.pos, dir.pos, 1). flag e o 5o arg (na pilha).
+// 0x14018d2b0 : void(out*, pos*, dir*, up*, int flag) — builds a 4x4 view/look-at matrix in out.
+//   flag==0 negates dir. dir normalized; c=cross(up,dir) norm; a2=cross(c,dir); 3rd axis=-dir.
+//   row3 = (-c.pos, -a2.pos, dir.pos, 1). flag is the 5th arg (on the stack).
 void f4b_build_lookat(void* out, void* pos, void* dir, void* up, int flag) {
     __m128 sgn = _mm_set1_ps(-0.0f);
     __m128 dx = _mm_set_ss(ldf(dir, 0x0)), dy = _mm_set_ss(ldf(dir, 0x4)), dz = _mm_set_ss(ldf(dir, 0x8));
@@ -996,9 +996,9 @@ void f4b_build_lookat(void* out, void* pos, void* dir, void* up, int flag) {
     stf(out, 0x3c, one);
 }
 
-// 0x140e60dd0 : int(planes*, vec*) — teste SIMD de posicao/convexo. Transcricao 1:1 de SSE.
-//   atalho: se 0.99619 < sum3(vec*m[0x30]) -> 1. senao cross3(aresta,vec)*m[0x30] -> sinais S0/S1/S2
-//   escolhem plano (0x40/0x50/0x60) e aresta; ret (0<=sum3(cross2(plano)*aresta)) ? 1 : 0.
+// 0x140e60dd0 : int(planes*, vec*) — SIMD position/convex test. 1:1 transcription of SSE.
+//   shortcut: if 0.99619 < sum3(vec*m[0x30]) -> 1. otherwise cross3(edge,vec)*m[0x30] -> signs S0/S1/S2
+//   pick plane (0x40/0x50/0x60) and edge; ret (0<=sum3(cross2(plane)*edge)) ? 1 : 0.
 int f4b_convex_test(void* planes, void* vec) {
     auto ld = [](void* p, int off) {
         return _mm_loadu_ps(reinterpret_cast<const float*>(static_cast<const char*>(p) + off));
@@ -1040,9 +1040,9 @@ int f4b_convex_test(void* planes, void* vec) {
     return (_mm_movemask_ps(_mm_cmple_ps(zero, S3)) == 0xf) ? 1 : 0;
 }
 
-// 0x140eaf0a0 : int(ray*, cyl*, out*) — intersecao ray x cilindro tampado (eixo z). Escreve t em out.
-//   ray={o@0,4,8; dir@0xc,0x10,0x14}. cyl={cx@0,cy@4,baseZ@8,altura@0xc,raio@0x10}.
-//   dentro do cilindro -> t=0,ret 1. senao quadratica do corpo + 2 tampas; min t; ret hit 0/1.
+// 0x140eaf0a0 : int(ray*, cyl*, out*) — ray x capped cylinder intersection (z axis). Writes t in out.
+//   ray={o@0,4,8; dir@0xc,0x10,0x14}. cyl={cx@0,cy@4,baseZ@8,height@0xc,radius@0x10}.
+//   inside the cylinder -> t=0,ret 1. otherwise quadratic of the body + 2 caps; min t; ret hit 0/1.
 int f4b_ray_cylinder(void* ray, void* cyl, void* out) {
     const float eps = fbitsf(0x358637bdu);
     __m128 sgn = _mm_set1_ps(-0.0f);
@@ -1114,10 +1114,10 @@ int f4b_ray_cylinder(void* ray, void* cyl, void* out) {
     return eax;
 }
 
-// 0x140d18620 : void(this, f1, f2, f3, f5, f6) — "baker" de tabela geometrica no struct this.
+// 0x140d18620 : void(this, f1, f2, f3, f5, f6) — geometric table "baker" in struct this.
 //   p_k=f1*f2^k; u_k=p_k*f6; v_k=f3*f6*f5^k. U_k=cvt(u_k+0.5); V_k=cvt(v_k+0.5) (cvttss2si).
 //   add_k=this[0x3f8+4k]; mask_k=this[0x3d8+4k]. W_k=((X_k-1)+add_k)&mask_k.
-//   escreve p_k@0x330, U_k@0x350, V_k@0x390, W1_k@0x418, W2_k@0x458 (k=0..7). f5=arg4,f6=arg5 (pilha).
+//   writes p_k@0x330, U_k@0x350, V_k@0x390, W1_k@0x418, W2_k@0x458 (k=0..7). f5=arg4,f6=arg5 (stack).
 void f4b_geo_bake(void* self, float f1, float f2, float f3, float f5, float f6) {
     char* m = static_cast<char*>(self);
     float p = f1;
@@ -1149,7 +1149,7 @@ void f4b_box_scale(void* scale, void* box, void* out) {
 }
 
 void f4b_aabb_minmax(void* in, void* omin, void* omax) {
-    // eixo i: c=in[i*4], e=in[0xc+i*4]; par = (c+e, c-e)
+    // axis i: c=in[i*4], e=in[0xc+i*4]; pair = (c+e, c-e)
     __m128 c0 = _mm_set_ss(ldf(in, 0x0)), e0 = _mm_set_ss(ldf(in, 0xc));
     __m128 c1 = _mm_set_ss(ldf(in, 0x4)), e1 = _mm_set_ss(ldf(in, 0x10));
     __m128 c2 = _mm_set_ss(ldf(in, 0x8)), e2 = _mm_set_ss(ldf(in, 0x14));

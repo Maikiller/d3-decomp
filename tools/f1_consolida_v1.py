@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Consolida o mapa v1 da Fase 1: base (mapa/funcoes.csv) + overlay M2 corrigida + coluna de ancora.
-Uso: python3 -I tools/f1_consolida_v1.py
-Entradas: mapa/funcoes.csv, work/cat/m2-corrigido.csv, docs/data/f1-ref-ancoradas.csv.
-Saida: mapa/funcoes-v1.csv (+ resumo no stdout). Nao consulta a ferramenta de RE."""
+"""Consolidates the Phase 1 v1 map: base (mapa/funcoes.csv) + corrected M2 overlay + anchor column.
+Usage: python3 -I tools/f1_consolida_v1.py
+Inputs: mapa/funcoes.csv, work/cat/m2-corrigido.csv, docs/data/f1-ref-ancoradas.csv.
+Output: mapa/funcoes-v1.csv (+ summary on stdout). Does not query the RE tool."""
 import csv
 from collections import Counter
 
-# M2 corrigida: so alta/media vira hipotese de biblioteca/gerado; 'baixa' (protos falsos) fica 'nao sei'.
+# Corrected M2: only alta/media becomes a library/generated hypothesis; 'baixa' (false protos) stays 'nao sei'.
 m2 = {}
 for r in csv.DictReader(open("work/cat/m2-corrigido.csv")):
     conf = r["confianca"].strip()

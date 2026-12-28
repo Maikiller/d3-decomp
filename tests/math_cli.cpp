@@ -1,6 +1,6 @@
-// CLI das funções de matemática, para o diferencial contra as originais.
-// Lê linhas de stdin; floats vêm como 8 hex (os bits IEEE-754, p/ preservar
-// NaN/denormais). Imprime os bits de saída em 8 hex por valor.
+// CLI of the math functions, for the differential against the originals.
+// Reads lines from stdin; floats come as 8 hex (the IEEE-754 bits, to preserve
+// NaN/denormals). Prints the output bits in 8 hex per value.
 //   dot      A0 A1 A2 A3 B0 B1 B2 B3            -> RET OUT0 OUT1 OUT2 OUT3
 //   nlerp    T  A0 A1 A2 A3 B0 B1 B2 B3         -> OUT0 OUT1 OUT2 OUT3
 //   mat2quat M0 M1 M2 M3 M4 M5 M6 M7 M8         -> OUT0 OUT1 OUT2 OUT3

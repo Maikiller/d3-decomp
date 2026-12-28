@@ -1,24 +1,24 @@
-// Fase 3b — replay/validação offline de um traço D3HDLR (captura por opcode).
-// Lê include/d3priv/trace_hdlr.hpp (contrato compartilhado com a captura).
+// Phase 3b — offline replay/validation of a D3HDLR trace (per-opcode capture).
+// Reads include/d3priv/trace_hdlr.hpp (contract shared with the capture).
 //
-// ESTADO: motor v2 (§Efeito). Parseia o formato completo:
-//   cabeçalho (versao, efeito_k) + por registro: snapshot PRÉ da msg,
-//   n_eventos×Evento (subcall: alvo_va,args[4],ret) e n_snaps×(SnapCab+pré+pós).
-// Valida de forma GENÉRICA, sem hardcode de alvo:
-//   - SNAPS: semeia uma "shadow memory" com o PRÉ de todas as regiões do registro,
-//     roda o reimpl registrado do opcode (que escreve por VA absoluta), e compara
-//     byte-a-byte a shadow resultante contra o PÓS capturado de cada região.
-//   - EVENTOS: roda o reimpl registrado do alvo_va com args[4] e compara ret.
-// Os reimpls entram no registro à medida que cada handler é decodificado
-// (REG_SNAP/REG_EVENTO abaixo); começa vazio → opcodes sem reimpl contam como
-// "pendente" (cobertura), nunca como validado em silêncio.
-// Compat: versao 1 (ou efeito_k=0, sem eventos/snaps) → só o resumo estável.
+// STATUS: engine v2 (§Effect). Parses the complete format:
+//   header (versao, efeito_k) + per record: PRE snapshot of the msg,
+//   n_eventos×Evento (subcall: alvo_va,args[4],ret) and n_snaps×(SnapCab+pre+post).
+// Validates GENERICALLY, without hardcoding a target:
+//   - SNAPS: seeds a "shadow memory" with the PRE of all regions of the record,
+//     runs the registered reimpl of the opcode (which writes by absolute VA), and compares
+//     the resulting shadow byte for byte against the captured POST of each region.
+//   - EVENTS: runs the registered reimpl of alvo_va with args[4] and compares ret.
+// The reimpls enter the registry as each handler is decoded
+// (REG_SNAP/REG_EVENTO below); it starts empty → opcodes without reimpl count as
+// "pending" (coverage), never as silently validated.
+// Compat: versao 1 (or efeito_k=0, without events/snaps) → only the stable summary.
 //
-// Uso: handler_replay <arq.bin>
-//   exit 0 = parse ok; 2 = traço inválido/truncado/uso errado.
+// Usage: handler_replay <arq.bin>
+//   exit 0 = parse ok; 2 = invalid/truncated trace or wrong usage.
 //
-// Compilar (da raiz): g++ -std=c++20 -O2 -Iinclude tools/handler_replay.cpp -o /tmp/handler_replay
-// Autoteste (sintético, sem traço real): g++ -std=c++20 -O2 -DHDLR_SELFTEST -Iinclude ...
+// Compile (from the root): g++ -std=c++20 -O2 -Iinclude tools/handler_replay.cpp -o /tmp/handler_replay
+// Self-test (synthetic, without a real trace): g++ -std=c++20 -O2 -DHDLR_SELFTEST -Iinclude ...
 #include "d3priv/trace_hdlr.hpp"
 
 #include <algorithm>
@@ -36,9 +36,9 @@ namespace tr = d3priv::trace;
 
 namespace {
 
-constexpr std::uint32_t kMaxMsgTam = 0x400;   // teto do snapshot da msg (ver header)
-constexpr std::uint32_t kMaxSnapLen = 0x10000; // teto defensivo por região (64 KiB)
-constexpr std::uint32_t kMaxItens = 4096;      // teto defensivo de eventos/snaps por reg
+constexpr std::uint32_t kMaxMsgTam = 0x400;   // cap of the msg snapshot (see header)
+constexpr std::uint32_t kMaxSnapLen = 0x10000; // defensive cap per region (64 KiB)
+constexpr std::uint32_t kMaxItens = 4096;      // defensive cap of events/snaps per record
 
 // ---- parse ----------------------------------------------------------------
 
@@ -49,7 +49,7 @@ struct SnapParsed {
 
 struct RegParsed {
     tr::HdlrReg hdr;
-    std::vector<std::uint8_t> msg;        // snapshot PRÉ da msg (msg_tam bytes)
+    std::vector<std::uint8_t> msg;        // PRE snapshot of the msg (msg_tam bytes)
     std::vector<tr::Evento> eventos;
     std::vector<SnapParsed> snaps;
 };
@@ -61,18 +61,18 @@ bool pega(const std::vector<std::uint8_t>& d, std::size_t& pos, void* dst, std::
     return true;
 }
 
-// ---- shadow memory (genérica: resolve qualquer VA que caia numa região) ----
+// ---- shadow memory (generic: resolves any VA that falls in a region) ----
 //
-// O reimpl escreve por VA absoluta; a shadow guarda uma cópia MUTÁVEL do PRÉ de
-// cada região do registro. ptr(va,len) devolve ponteiro para a shadow (ou nullptr
-// se a escrita cai fora de toda região capturada — aí o replay não cobre e marca).
+// The reimpl writes by absolute VA; the shadow keeps a MUTABLE copy of the PRE of
+// each region of the record. ptr(va,len) returns a pointer into the shadow (or nullptr
+// if the write falls outside every captured region — then the replay does not cover it and marks it).
 class Shadow {
 public:
     explicit Shadow(std::vector<SnapParsed>& snaps) : snaps_(snaps) {
         buf_.resize(snaps.size());
-        for (std::size_t i = 0; i < snaps.size(); ++i) buf_[i] = snaps[i].pre;  // semeia com PRÉ
+        for (std::size_t i = 0; i < snaps.size(); ++i) buf_[i] = snaps[i].pre;  // seeds with PRE
     }
-    // Ponteiro mutável para [va, va+len) se couber inteiro numa região; senão nullptr.
+    // Mutable pointer to [va, va+len) if it fits entirely in a region; otherwise nullptr.
     std::uint8_t* ptr(std::uint64_t va, std::uint32_t len) {
         for (std::size_t i = 0; i < snaps_.size(); ++i) {
             std::uint64_t b = snaps_[i].cab.base_ptr;
@@ -85,8 +85,8 @@ public:
         fora_ = true;
         return nullptr;
     }
-    // Compara a shadow resultante contra o PÓS capturado de cada região.
-    // true = todas as regiões batem. preenche *difs com o nº de regiões divergentes.
+    // Compares the resulting shadow against the captured POST of each region.
+    // true = all regions match. fills *difs with the number of diverging regions.
     bool confere(int* difs) const {
         int d = 0;
         for (std::size_t i = 0; i < snaps_.size(); ++i)
@@ -102,7 +102,7 @@ private:
     bool fora_ = false;
 };
 
-// Contexto entregue a cada reimpl.
+// Context handed to each reimpl.
 struct Ctx {
     const tr::HdlrReg& reg;
     const std::uint8_t* msg;
@@ -112,14 +112,14 @@ struct Ctx {
     const std::vector<SnapParsed>& snaps;
 };
 
-// Reimpl de SNAP: aplica o efeito do handler na shadow (escreve por VA absoluta).
+// SNAP reimpl: applies the handler effect on the shadow (writes by absolute VA).
 using ReimplSnap = std::function<void(Shadow&, const Ctx&)>;
-// Reimpl de EVENTO (trampolim): dado args[4], devolve o ret esperado.
+// EVENT reimpl (trampoline): given args[4], returns the expected ret.
 using ReimplEvento = std::function<std::uint64_t(const std::uint64_t (&)[4])>;
 
-// ---- registros de reimpl (preenchidos conforme cada handler é decodificado) -
-// Vazios por ora: todo opcode/alvo cai em "pendente" (cobertura), nunca validado
-// em silêncio. REG_SNAP(opcode, lambda) / REG_EVENTO(alvo_va, lambda) adicionam.
+// ---- reimpl registries (filled as each handler is decoded) -
+// Empty for now: every opcode/target falls into "pending" (coverage), never silently
+// validated. REG_SNAP(opcode, lambda) / REG_EVENTO(alvo_va, lambda) add them.
 std::map<std::uint32_t, ReimplSnap>& regSnaps() {
     static std::map<std::uint32_t, ReimplSnap> m;
     return m;
@@ -129,13 +129,13 @@ std::map<std::uint64_t, ReimplEvento>& regEventos() {
     return m;
 }
 
-// Reimpls REAIS derivados do disasm do F2 (r12=msg) + handler (ver docs).
-// Setters finos de 1 região: valor = u32 em msg+off_val; escrita em singleton+off_dst.
-// A região do singleton é o único Snap que muda; escrevemos na 1ª região que
-// comporte off_dst+4. Hipótese grounded no disasm — a própria validação confirma
-// (dif = incorreto). Confirmar na 1ª captura v2 com esses opcodes.
+// REAL reimpls derived from the disasm of F2 (r12=msg) + handler (see docs).
+// Thin 1-region setters: value = u32 at msg+off_val; write to singleton+off_dst.
+// The singleton region is the only Snap that changes; we write to the 1st region that
+// holds off_dst+4. Hypothesis grounded in the disasm — the validation itself confirms
+// (dif = incorrect). Confirm on the 1st v2 capture with these opcodes.
 namespace {
-// Copia n bytes de msg+off_val para singleton+off_dst (na 1ª região que comporte).
+// Copies n bytes from msg+off_val to singleton+off_dst (in the 1st region that holds them).
 void copia_campo(Shadow& sh, const Ctx& c, std::uint32_t off_val, std::uint32_t off_dst,
                  std::uint32_t n) {
     if (c.msg_tam < off_val + n) return;
@@ -150,16 +150,16 @@ struct ReimplsReais {
         regSnaps()[211] = [](Shadow& sh, const Ctx& c) { copia_campo(sh, c, 0xc, 0x40, 4); };
         // op 210 KillCount: ecx=[r12+0x8]->get_singleton; [sing+0x60..0x6c]=msg[0xc..0x18] (3×u32)
         regSnaps()[210] = [](Shadow& sh, const Ctx& c) { copia_campo(sh, c, 0xc, 0x60, 12); };
-        // op 256 TimedEvent: NÃO é setter — aloca nó de heap e insere em lista encadeada
-        //   (copia msg[0x8..0x18] no nó, inc contador, atualiza head/tail). Endereço do nó
-        //   varia por execução → não replayável byte-a-byte por região fixa. DEFER (fase posterior).
+        // op 256 TimedEvent: NOT a setter — allocates a heap node and inserts into a linked list
+        //   (copies msg[0x8..0x18] into the node, increments counter, updates head/tail). The node address
+        //   varies per run → not replayable byte for byte by a fixed region. DEFER (later phase).
     }
 } g_reais;
 }  // namespace
 
 #ifdef HDLR_SELFTEST
-// Reimpl de teste: opcode 0x1234 escreve o u32 0xCAFEBABE em base_ptr+0x120 da
-// 1ª região; alvo 0xAABB soma args[0]+args[1]. Exercita os dois caminhos de compare.
+// Test reimpl: opcode 0x1234 writes the u32 0xCAFEBABE at base_ptr+0x120 of the
+// 1st region; target 0xAABB adds args[0]+args[1]. Exercises both compare paths.
 struct SelfTestReg {
     SelfTestReg() {
         regSnaps()[0x1234] = [](Shadow& sh, const Ctx& c) {
@@ -201,10 +201,10 @@ int main(int argc, char** argv) {
         return 2;
     }
 
-    // --- parse de todos os registros ---
+    // --- parse of all records ---
     std::vector<RegParsed> regs;
     for (;;) {
-        if (pos == d.size()) break;  // fim limpo
+        if (pos == d.size()) break;  // clean end
         RegParsed r{};
         if (!pega(d, pos, &r.hdr, sizeof r.hdr)) {
             std::fprintf(stderr, "traço truncado no HdlrReg #%zu (offset %zu)\n", regs.size(), pos);
@@ -252,7 +252,7 @@ int main(int argc, char** argv) {
         regs.push_back(std::move(r));
     }
 
-    // --- resumo estável (sempre) ---
+    // --- stable summary (always) ---
     std::map<std::uint32_t, long> por_opcode;
     std::uint32_t msg_tam_min = ~0u, msg_tam_max = 0;
     long com_efeito = 0;
@@ -274,10 +274,10 @@ int main(int argc, char** argv) {
         return 0;
     }
 
-    // --- validação §Efeito (genérica) ---
-    // Por opcode: amostras com efeito, validados (todas as regiões batem), difs, pendentes.
-    // sn_msgobj/sn_ext: região alterada é o próprio objeto da msg (base==msg_ptr)
-    // ou um objeto externo (base!=msg_ptr) — categorias semânticas distintas (REC2).
+    // --- §Effect validation (generic) ---
+    // Per opcode: samples with effect, validated (all regions match), difs, pending.
+    // sn_msgobj/sn_ext: changed region is the msg object itself (base==msg_ptr)
+    // or an external object (base!=msg_ptr) — distinct semantic categories (REC2).
     struct Tot {
         long amostras = 0, validados = 0, difs = 0, pendente_snap = 0, fora = 0;
         long sn_msgobj = 0, sn_ext = 0;
@@ -286,7 +286,7 @@ int main(int argc, char** argv) {
     long ev_tot = 0, ev_ok = 0, ev_dif = 0, ev_pend = 0;
 
     for (auto& r : regs) {
-        // Eventos (trampolins): args[4] → ret.
+        // Events (trampolines): args[4] → ret.
         for (const auto& ev : r.eventos) {
             ev_tot++;
             auto it = regEventos().find(ev.alvo_va);
@@ -294,7 +294,7 @@ int main(int argc, char** argv) {
             std::uint64_t ret = it->second(ev.args);
             (ret == ev.ret) ? ev_ok++ : ev_dif++;
         }
-        // Snaps (efeito em memória): reimpl sobre a shadow (PRÉ) vs PÓS.
+        // Snaps (effect in memory): reimpl over the shadow (PRE) vs POST.
         if (r.hdr.n_snaps == 0) continue;
         Tot& t = porop[r.hdr.opcode];
         t.amostras++;
@@ -330,5 +330,5 @@ int main(int argc, char** argv) {
     if (snap_dif || ev_dif)
         std::printf("\nATENÇÃO: há DIVERGÊNCIAS (snap difs=%ld, evento difs=%ld) — reimpl incorreto "
                     "ou efeito não modelado.\n", snap_dif, ev_dif);
-    return 0;  // parse/execução ok; difs são reportados, não erro de processo.
+    return 0;  // parse/run ok; difs are reported, not a process error.
 }

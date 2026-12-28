@@ -1,4 +1,4 @@
-// Fase 3 TXT-3: ver include/d3priv/txt_c.hpp. Fiel ao assembly, inclusive nas peculiaridades.
+// Phase 3 TXT-3: see include/d3priv/txt_c.hpp. Faithful to the assembly, including its quirks.
 #include "d3priv/txt_c.hpp"
 
 #include "d3priv/txt_a.hpp"
@@ -16,7 +16,7 @@ using i64 = std::int64_t;
 
 const char* acha(const char* conjunto, char c) noexcept { return std::strchr(conjunto, c); }
 
-// soma/subtração em 32 bits com volta, como os registradores da original
+// 32-bit add/subtract with wraparound, like the original's registers
 i32 soma32(i32 a, i32 b) noexcept { return static_cast<i32>(static_cast<u32>(a) + static_cast<u32>(b)); }
 
 struct SaidaData {
@@ -81,7 +81,7 @@ void fmt_copia_literal(Escritor* e) noexcept {
             else e->fmt = nullptr;
             break;
         }
-        // *f == 0: formato acabou; *f == '%': parou num especificador
+        // *f == 0: format exhausted; *f == '%': stopped at a specifier
         if (!*f) e->fmt = nullptr;
     }
     if (!e->fmt) {
@@ -258,7 +258,7 @@ u64 fmt_data_hora(char* dst, u64 cap, const char* fmt, const TempoCalendario* t)
                 s.num(static_cast<i32>(a % 60), 2);
                 break;
             }
-            default: break;  // especificador desconhecido some
+            default: break;  // unknown specifier disappears
         }
     }
     if (cap) dst[s.pos < cap ? s.pos : cap - 1] = 0;
@@ -375,7 +375,7 @@ void float_texto_apara_zeros(char* s, i32 n) noexcept {
 u64 str_copia_ou_null(char* dst, u64 cap, const char* src) noexcept {
     const char* s = src ? src : "{null}";
     const u64 n = std::strlen(s);
-    if (cap) {  // a original testa cap, não dst
+    if (cap) {  // the original tests cap, not dst
         const u64 k = cap - 1 < n ? cap - 1 : n;
         std::memcpy(dst, s, k);
         dst[k] = 0;

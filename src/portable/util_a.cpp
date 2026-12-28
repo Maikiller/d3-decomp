@@ -1,4 +1,4 @@
-// Fase 3 SWEEP-1: ver include/d3priv/util_a.hpp. Compilar com -ffp-contract=off.
+// Phase 3 SWEEP-1: see include/d3priv/util_a.hpp. Compile with -ffp-contract=off.
 #include "d3priv/util_a.hpp"
 
 #include "d3priv/col_b.hpp"  // ret2d_largura / ret2d_altura
@@ -37,11 +37,11 @@ T bits(u64 v) noexcept {
 
 u32 rot(u32 x, int k) noexcept { return (x << k) | (x >> (32 - k)); }
 
-// rng -> float em [0,1]: (float)u32 * 2^-32
+// rng -> float in [0,1]: (float)u32 * 2^-32
 float rng_f(u32* r) noexcept { return static_cast<float>(rng_mwc(r)); }
 constexpr float k2m32 = 0x1p-32f;
 
-// minss / maxss: devolvem o 2o operando quando nao ordenado
+// minss / maxss: return the 2nd operand when unordered
 template <class T>
 T mins(T a, T b) noexcept { return a < b ? a : b; }
 template <class T>
@@ -60,8 +60,8 @@ u64 combina(u64 seed, u64 v) noexcept {
     return seed ^ (v + 0x9e3779b9ull + (seed << 6) + (seed >> 2));
 }
 
-// Nucleo de hashlittle/hashlittle2 (Bob Jenkins, dominio publico). Em x86
-// little-endian os caminhos alinhado e desalinhado dao o mesmo valor.
+// Core of hashlittle/hashlittle2 (Bob Jenkins, public domain). On little-endian
+// x86 the aligned and unaligned paths give the same value.
 void lookup3(const u8* k, std::size_t len, u32& a, u32& b, u32& c) noexcept {
     while (len > 12) {
         a += le<u32>(k);
@@ -133,12 +133,12 @@ u32 hash_jenkins_lookup2(const u8* k, u32 len, u32 init) noexcept {
         k += 12;
         n -= 12;
     }
-    c += n;  // a original soma o RESTO (n < 12), nao o comprimento total como no lookup2
+    c += n;  // the original adds the REMAINDER (n < 12), not the total length as in lookup2
     u8 t[12] = {};
     std::memcpy(t, k, n);
     a += le<u32>(t);
     b += le<u32>(t, 4);
-    c += le<u32>(t, 8) << 8;  // o byte baixo de c e do comprimento
+    c += le<u32>(t, 8) << 8;  // the low byte of c is the length
     mix2(a, b, c);
     return c;
 }
@@ -157,7 +157,7 @@ u32 hash_lookup3_le(const void* k, std::size_t len, u32 init) noexcept {
 }
 
 u32 mt19937_next(u32* s) noexcept {
-    u32* const w = s + 1;  // atual [0,624), proximo [624,1248)
+    u32* const w = s + 1;  // current [0,624), next [624,1248)
     u32 idx = s[0];
     if (idx == 624) {
         for (int i = 0; i < 624; i++) w[624 + i] = mt_torce(w[i], w[i + 1], w[397 + i]);
@@ -282,7 +282,7 @@ float curva_amostra_aleatoria(const void* c, u32* rs) noexcept {
 }
 
 float rng_base_mais_faixa(u32* r, float base, float faixa) noexcept {
-    if (!(faixa < 0.0f || faixa > 0.0f)) return base;  // zero ou NaN: nao consome
+    if (!(faixa < 0.0f || faixa > 0.0f)) return base;  // zero or NaN: does not consume
     return rng_f(r) * k2m32 * faixa + base;
 }
 
@@ -480,7 +480,7 @@ i32 rect_ou_circulo_contem(const void* m, const float* p) noexcept {
         const float h = ret2d_altura(r);
         const float cy = (r[3] + r[1]) * 0.5f - p[1];
         const float cx = (r[2] + r[0]) * 0.5f - p[0];
-        return !(cy * cy + cx * cx > h * h * 0.25f);  // NaN conta como dentro
+        return !(cy * cy + cx * cx > h * h * 0.25f);  // NaN counts as inside
     }
     const float x = p[0];
     if (!(x >= r[0]) || x > r[2]) return 0;
@@ -538,7 +538,7 @@ void media_movel_insere(void* m, const double* v) noexcept {
     gr(m, 4, n);
     const i32 c2 = le<i32>(m);
     const i32 cnt = n <= c2 ? n : c2;
-    // Somas em 4 vias como o laco SSE original: (v0+v2) + (v1+v3), depois a cauda.
+    // 4-way sums as in the original SSE loop: (v0+v2) + (v1+v3), then the tail.
     double via[4] = {0.0, 0.0, 0.0, 0.0};
     i32 i = 0;
     if (cnt >= 4)

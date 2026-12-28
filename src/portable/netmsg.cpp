@@ -1,20 +1,20 @@
-// Tabela extraída do D3_280_x64.exe (switch de 0x1408a6e00: bytes em 0x1408a8c60,
-// saltos em 0x1408a8894). Cada caso lê um global de tipo; aqui fica o VALOR dele
-// no exe (como RVA) e o tamanho. {0, 0} = opcode sem tipo (caso padrão).
+// Table extracted from D3_280_x64.exe (switch of 0x1408a6e00: bytes at 0x1408a8c60,
+// jumps at 0x1408a8894). Each case reads a type global; here goes its VALUE
+// in the exe (as RVA) and the size. {0, 0} = opcode without type (default case).
 #include "d3priv/netmsg.hpp"
 
 namespace d3priv {
 namespace {
 
 constexpr std::uintptr_t kBase = 0x140000000ull;
-constexpr std::uintptr_t kRvaNome = 0xfc6ead;  // string vazia, igual em todos os casos
+constexpr std::uintptr_t kRvaNome = 0xfc6ead;  // empty string, the same in all cases
 
 struct Info {
     std::uint32_t rva_tipo;
     std::uint16_t tam;
 };
 
-// índice = opcode - 1
+// index = opcode - 1
 constexpr Info kInfo[] = {
     {0x1406930, 0x0424}, {0x1406930, 0x0424}, {0x1406030, 0x000c}, {0x1401190, 0x0020}, {0x1405d30, 0x0034},
     {0x1401190, 0x0020}, {0x1405d30, 0x0034}, {0x14011f0, 0x000c}, {0x14011f0, 0x000c}, {0x14011f0, 0x000c},

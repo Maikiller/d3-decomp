@@ -1,7 +1,7 @@
-// CLI dos nossos hashes de nome, para o teste diferencial contra a original.
-// Lê linhas "MODO HEX" de stdin (MODO = "min" p/ hash_nome_minusculo ou "plain"
-// p/ hash_nome; HEX = bytes da C-string, SEM o terminador, todos != 00) e imprime
-// o hash em 8 hex por linha. HEX vazio = string vazia.
+// CLI of our name hashes, for the differential test against the original.
+// Reads "MODE HEX" lines from stdin (MODE = "min" for hash_nome_minusculo or "plain"
+// for hash_nome; HEX = bytes of the C string, WITHOUT the terminator, all != 00) and prints
+// the hash in 8 hex per line. Empty HEX = empty string.
 
 #include "d3priv/hash_nome.hpp"
 

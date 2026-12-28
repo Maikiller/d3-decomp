@@ -1,10 +1,10 @@
-// Valida os 14 codificadores de bits (Fase 2, lote 2d) contra as originais do exe.
-//  (A) diferencial: mesmo buffer (mesmo endereco) e mesmo stream para original e nossa;
-//      compara buffer inteiro + guardas, stream e retorno.
-//  (B) ida-e-volta: grava e le com os decoders do lote 1 (original e nosso).
-//  (C) caminhos de abort (estouro / fora da faixa), em fork, com memoria compartilhada.
-// Uso: enc_runner <exe> [N] [--seed S] [--filhos F] [--half-exaustivo]
-// Compilar (da raiz): g++ -std=c++20 -O2 -Iinclude tools/enc_runner.cpp src/portable/bits.cpp
+// Validates the 14 bit encoders (Phase 2, batch 2d) against the exe originals.
+//  (A) differential: same buffer (same address) and same stream for original and ours;
+//      compares the whole buffer + guards, stream and return.
+//  (B) round trip: writes and reads with the batch 1 decoders (original and ours).
+//  (C) abort paths (overflow / out of range), in a fork, with shared memory.
+// Usage: enc_runner <exe> [N] [--seed S] [--filhos F] [--half-exaustivo]
+// Compile (from the root): g++ -std=c++20 -O2 -Iinclude tools/enc_runner.cpp src/portable/bits.cpp
 #include "d3priv/bits.hpp"
 
 #include <sys/mman.h>
@@ -38,8 +38,8 @@ constexpr std::uint64_t kLogDec = 0x140170f40ull;
 constexpr std::uint64_t kRegistro = 0x140171830ull;
 constexpr std::uint64_t kAbort = 0x140176250ull;
 constexpr std::size_t kGuarda = 16;
-constexpr std::size_t kMax = 256;                 // bytes uteis do buffer
-constexpr std::size_t kTot = kMax + 2 * kGuarda;  // com guardas
+constexpr std::size_t kMax = 256;                 // useful bytes of the buffer
+constexpr std::size_t kTot = kMax + 2 * kGuarda;  // with guards
 constexpr int kSaidaAbort = 42;
 
 int MS vazio_stub(void*, void*, void*, void*) { return 0; }
@@ -142,7 +142,7 @@ std::uint32_t bits_de(float f) {
 }
 std::uint64_t mascara(std::uint64_t n) { return n >= 64 ? ~0ull : (1ull << n) - 1; }
 
-// ---------------- operacoes de gravacao ----------------
+// ---------------- write operations ----------------
 
 enum Op {
     DEF_POS,
@@ -171,7 +171,7 @@ struct Args {
     CampoDesc d;
 };
 
-// executa a operacao no stream; nossa=false chama a original. Devolve o retorno (0 se void).
+// runs the operation on the stream; nossa=false calls the original. Returns the return value (0 if void).
 int grava(bool nossa, const Args& a, BitStream* s) {
     const auto v32 = static_cast<std::uint32_t>(a.v);
     const auto i32 = static_cast<std::int32_t>(v32);
@@ -235,7 +235,7 @@ int grava(bool nossa, const Args& a, BitStream* s) {
 
 void desc_lixo(Rng& rng, CampoDesc& d) { rng.fill(&d, sizeof d); }
 
-// int: min<=v<=max quando 0x10 (bordas com peso).
+// int: min<=v<=max when 0x10 (weighted edges).
 void gen_int(Rng& rng, Args& a) {
     desc_lixo(rng, a.d);
     a.d.bits = static_cast<std::int16_t>(rng.ate(32));
@@ -253,11 +253,11 @@ void gen_int(Rng& rng, Args& a) {
 
 bool na_faixa(float v, float mn, float mx) { return (v >= mn) && !(v > mx); }
 
-// float: com 0x10, v respeita o predicado da original (bordas com peso).
+// float: with 0x10, v respects the original's predicate (weighted edges).
 void gen_float(Rng& rng, Args& a, int bits) {
     desc_lixo(rng, a.d);
     a.d.bits = static_cast<std::int16_t>(bits);
-    a.d.flags = static_cast<unsigned char>(rng.u());  // 0x10/0x80 e lixo nos demais
+    a.d.flags = static_cast<unsigned char>(rng.u());  // 0x10/0x80 and garbage in the others
     for (;;) {
         std::uint32_t mn = rng.floatbits(), mx = rng.floatbits(), v = rng.floatbits();
         if (f_de(mn) > f_de(mx)) std::swap(mn, mx);
@@ -279,7 +279,7 @@ void gen_float(Rng& rng, Args& a, int bits) {
     }
 }
 
-// quantos bits a operacao grava a partir de pos (para caber no limite).
+// how many bits the operation writes from pos (to fit within the limit).
 std::uint64_t custo(const Args& a, std::uint64_t pos) {
     const std::uint64_t al = (8 - (pos & 7)) & 7;
     switch (a.op) {
@@ -324,9 +324,9 @@ void gen(Rng& rng, Op op, Args& a) {
     }
 }
 
-// ---------------- (A) diferencial ----------------
+// ---------------- (A) differential ----------------
 
-std::uint8_t* g_tot;  // buffer com guardas (memoria compartilhada)
+std::uint8_t* g_tot;  // buffer with guards (shared memory)
 std::uint8_t* g_buf;  // = g_tot + kGuarda
 
 void inicia(BitStream& s, const BitStreamVtbl* vt, std::size_t n, std::uint64_t pos) {
@@ -347,7 +347,7 @@ bool mesmo_stream(const BitStream& a, const BitStream& b) {
            a.pos_bits == b.pos_bits;
 }
 
-// aplica a operacao nos dois lados a partir do estado atual de g_tot/stream.
+// applies the operation on both sides from the current state of g_tot/stream.
 bool passo(const std::string& nome, long id, const Args& a, BitStream& s) {
     std::uint8_t antes[kTot], depois_o[kTot];
     std::memcpy(antes, g_tot, kTot);
@@ -369,7 +369,7 @@ bool passo(const std::string& nome, long id, const Args& a, BitStream& s) {
     return !campo;
 }
 
-// sorteia limite e pos de modo que a operacao caiba (ou que int/float devolva 0).
+// picks limit and pos so that the operation fits (or int/float returns 0).
 void posiciona(Rng& rng, const Args& a, std::size_t& n, std::uint64_t& pos) {
     for (;;) {
         n = rng.ate(kMax);
@@ -377,10 +377,10 @@ void posiciona(Rng& rng, const Args& a, std::size_t& n, std::uint64_t& pos) {
         pos = rng.ate(lim);
         if ((rng.u() & 7) == 0) pos = lim - std::min<std::uint64_t>(lim, rng.ate(72));
         if (pos + custo(a, pos) <= lim) return;
-        // bytes BE so confere o limite no inicio de cada byte: desalinhado, o ultimo passa
-        // de `lim` em pos sem abortar (o byte escrito ainda e dentro do buffer).
+        // BE bytes only checks the limit at the start of each byte: unaligned, the last one goes
+        // past `lim` in pos without aborting (the written byte is still inside the buffer).
         if (a.op == BYTES_BE && a.n && pos + a.n - 8 < lim) return;
-        // sem espaco em int/float: retorno 0, sem efeito (seguro no processo principal)
+        // no space in int/float: return 0, no effect (safe in the main process)
         if ((a.op == INTMM || a.op == FLOAT) &&
             pos + static_cast<std::uint64_t>(a.d.bits) > lim)
             return;
@@ -395,7 +395,7 @@ void diferencial(Rng& rng, long N) {
             std::size_t n;
             std::uint64_t pos;
             posiciona(rng, a, n, pos);
-            // bytes BE: metade alinhado, metade desalinhado (passada extra)
+            // BE bytes: half aligned, half unaligned (extra pass)
             if (a.op == BYTES_BE && (rng.u() & 1)) {
                 pos &= ~7ull;
                 if (pos + a.n > n * 8) pos = 0, n = kMax;
@@ -406,7 +406,7 @@ void diferencial(Rng& rng, long N) {
             passo(std::string("A ") + kNome[op], i, a, s);
         }
     }
-    // gravar com n em 33..64 (o deslocamento da a volta)
+    // write with n in 33..64 (the offset wraps around)
     for (long i = 0; i < N; i++) {
         Args a;
         gen(rng, GRAVAR, a);
@@ -416,7 +416,7 @@ void diferencial(Rng& rng, long N) {
         inicia(s, g_venc, kMax, rng.ate(kMax * 8 - 64));
         passo("A 18a0d0 gravar n=33..64", i, a, s);
     }
-    // sequencias de 1..16 operacoes no mesmo stream
+    // sequences of 1..16 operations on the same stream
     for (long i = 0; i < N; i++) {
         lixo_inicial(rng);
         BitStream s;
@@ -432,7 +432,7 @@ void diferencial(Rng& rng, long N) {
     }
 }
 
-// float_para_half: retorno (ponteiro) e valor.
+// float_para_half: return (pointer) and value.
 bool half_um(std::uint32_t x) {
     using F = std::uint16_t*(MS*)(std::uint16_t*, float);
     std::uint16_t ho = 0xa5a5, hn = 0xa5a5;
@@ -461,7 +461,7 @@ void half_testes(Rng& rng, long N, bool exaustivo) {
     }
 }
 
-// ---------------- (B) ida-e-volta ----------------
+// ---------------- (B) round trip ----------------
 
 struct Lido {
     int ret = 0;
@@ -490,7 +490,7 @@ Lido le(bool nossa, const Args& a, BitStream* s) {
         case G32: r.ret = ca0(32); r.u = t; break;
         case GRAVAR: r.ret = ca0(a.n); r.u = t; break;
         case ALINHAR: r.ret = alinha(); break;
-        case FECHAR: {  // le o padding (deve ser zero) sem passar do byte
+        case FECHAR: {  // reads the padding (must be zero) without going past the byte
             r.ret = ca0((8 - (s->pos_bits & 7)) & 7);
             r.u = t;
             break;
@@ -539,7 +539,7 @@ Lido le(bool nossa, const Args& a, BitStream* s) {
     return r;
 }
 
-// gera um caso com ida-e-volta definida (dominio de l2-enc.md).
+// generates a case with a defined round trip (domain of l2-enc.md).
 void gen_volta(Rng& rng, Op op, Args& a, std::uint64_t& pos) {
     gen(rng, op, a);
     switch (op) {
@@ -549,7 +549,7 @@ void gen_volta(Rng& rng, Op op, Args& a, std::uint64_t& pos) {
                 if (b == 0) b = 1;
             break;
         case INTMM: {
-            if (a.d.flags & 0x10) {  // (max-min) cabe em d.bits
+            if (a.d.flags & 0x10) {  // (max-min) fits in d.bits
                 const std::uint32_t amp =
                     static_cast<std::uint32_t>(rng.u() & mascara(a.d.bits));
                 const std::int64_t mn =
@@ -569,7 +569,7 @@ void gen_volta(Rng& rng, Op op, Args& a, std::uint64_t& pos) {
     }
 }
 
-// valor que o decoder deve devolver.
+// value the decoder must return.
 bool confere(const Args& a, const Lido& r) {
     switch (a.op) {
         case DEF_POS:
@@ -589,7 +589,7 @@ bool confere(const Args& a, const Lido& r) {
             std::uint16_t h;
             d3priv::float_para_half(&h, f_de(v));
             const float t = d3priv::half_para_float(&h);
-            // o decoder testa a faixa no valor truncado
+            // the decoder tests the range on the truncated value
             if ((a.d.flags & 0x10) && !na_faixa(t, a.d.min_f(), a.d.max_f()))
                 return r.ret == 2 && r.u == 0;
             return r.ret == 0 && r.u == bits_de(t);
@@ -598,14 +598,14 @@ bool confere(const Args& a, const Lido& r) {
     }
 }
 
-// grava o programa (com quem = gw), fecha o byte, le com cada decoder.
+// writes the program (with whom = gw), closes the byte, reads with each decoder.
 void programa(const std::string& nome, long id, std::vector<Args>& prog, std::uint64_t ini) {
     for (int gw = 0; gw < 2; gw++) {
         BitStream s;
         inicia(s, g_venc, kMax, ini);
         std::vector<std::uint64_t> antes, depois;
         for (const Args& a : prog) {
-            if (a.op == DEF_POS) {  // def_pos: salta para a.n e grava 32 bits ali
+            if (a.op == DEF_POS) {  // def_pos: jumps to a.n and writes 32 bits there
                 grava(gw, Args{DEF_POS, a.n, 0, {}, {}}, &s);
                 antes.push_back(s.pos_bits);
                 grava(gw, Args{G32, a.v, 0, {}, {}}, &s);
@@ -630,7 +630,7 @@ void programa(const std::string& nome, long id, std::vector<Args>& prog, std::ui
                 if (!confere(prog[k], l))
                     campo = "valor";
                 else if (prog[k].op != FECHAR && r.pos_bits != depois[k])
-                    campo = "pos";  // fechar_byte nao anda; o resto anda igual
+                    campo = "pos";  // fechar_byte does not advance; the rest advances the same
                 else if (prog[k].op == FECHAR && r.vtbl != g_vdec)
                     campo = "stream";
             }
@@ -657,14 +657,14 @@ void ida_e_volta(Rng& rng, long N) {
             programa(std::string("B ") + kNome[op], i, p, pos);
         }
     }
-    for (long i = 0; i < N; i++) {  // programas de 1..16 operacoes
+    for (long i = 0; i < N; i++) {  // programs of 1..16 operations
         lixo_inicial(rng);
         const std::uint64_t ini = rng.ate(64);
         std::uint64_t pos = ini;
         std::vector<Args> p;
         const int n = 1 + static_cast<int>(rng.ate(15));
         for (int k = 0; k < n; k++) {
-            // sem DEF_POS/FECHAR: nao compoem um fluxo sequencial
+            // without DEF_POS/FECHAR: they do not compose a sequential stream
             const Op op = ops[1 + rng.u() % 11];
             if (op == FECHAR) continue;
             std::uint64_t q = pos;
@@ -679,13 +679,13 @@ void ida_e_volta(Rng& rng, long N) {
     }
 }
 
-// ---------------- (C) abort, em fork ----------------
+// ---------------- (C) abort, in a fork ----------------
 
 struct Comp {
     BitStream s;
     std::uint8_t tot[kTot];
 };
-Comp* g_comp;  // MAP_SHARED: sobrevive ao _exit do filho
+Comp* g_comp;  // MAP_SHARED: survives the child's _exit
 
 int roda_filho(bool nossa, const Args& a, std::size_t n, std::uint64_t pos,
                const std::uint8_t* ini) {
@@ -723,7 +723,7 @@ void filho_caso(const std::string& nome, long id, Rng& rng, const Args& a, std::
 }
 
 void aborts(Rng& rng, long F) {
-    // estouro de buffer nas primitivas que escrevem
+    // buffer overflow in the primitives that write
     static const Op ops[] = {ALINHAR, G32, GRAVAR, BYTES_BE, STRING, BOOL, BLOB, G64, FECHAR};
     for (Op op : ops) {
         for (long i = 0; i < F; i++) {
@@ -736,20 +736,20 @@ void aborts(Rng& rng, long F) {
                 lim = n * 8;
                 pos = lim - std::min<std::uint64_t>(lim, rng.ate(40));
                 if (op == ALINHAR || op == FECHAR) pos = lim + 1 + rng.ate(20);
-                if (op == BYTES_BE) pos &= ~7ull;  // desalinhado pode terminar sem abortar
+                if (op == BYTES_BE) pos &= ~7ull;  // unaligned may finish without aborting
             } while (!(op == ALINHAR || op == FECHAR ? (pos & 7) != 0
                                                      : pos + custo(a, pos) > lim));
-            // alinhar com pos >= limite e desalinhado: estoura
+            // aligning with pos >= limit and unaligned: overflows
             filho_caso(std::string("C estouro ") + kNome[op], i, rng, a, n, pos);
         }
     }
-    for (long i = 0; i < F; i++) {  // bytes BE com n fora de multiplo de 8
+    for (long i = 0; i < F; i++) {  // BE bytes with n not a multiple of 8
         Args a;
         gen(rng, BYTES_BE, a);
         a.n = rng.ate(32) * 8 + 1 + rng.ate(6);
         filho_caso("C 18a170 n nao multiplo de 8", i, rng, a, rng.ate(64), 0);
     }
-    for (long i = 0; i < F; i++) {  // int fora da faixa
+    for (long i = 0; i < F; i++) {  // int out of range
         Args a;
         gen_int(rng, a);
         a.op = INTMM;
@@ -758,14 +758,14 @@ void aborts(Rng& rng, long F) {
             a.d.min_i = static_cast<std::int32_t>(rng.u());
             a.d.max_i = static_cast<std::int32_t>(rng.u());
             a.v = static_cast<std::uint32_t>(rng.u());
-            if (rng.u() & 1)  // logo alem da borda
+            if (rng.u() & 1)  // just past the edge
                 a.v = (rng.u() & 1) ? static_cast<std::uint32_t>(a.d.min_i) - 1
                                     : static_cast<std::uint32_t>(a.d.max_i) + 1;
         } while (static_cast<std::int32_t>(a.v) >= a.d.min_i &&
                  static_cast<std::int32_t>(a.v) <= a.d.max_i);
         filho_caso("C 188c20 fora da faixa", i, rng, a, 64, rng.ate(256));
     }
-    for (long i = 0; i < F; i++) {  // float fora da faixa
+    for (long i = 0; i < F; i++) {  // float out of range
         Args a;
         gen_float(rng, a, 32);
         a.op = FLOAT;
@@ -781,7 +781,7 @@ void aborts(Rng& rng, long F) {
         a.v = v;
         filho_caso("C 188a60 fora da faixa", i, rng, a, 64, rng.ate(256));
     }
-    for (long i = 0; i < F; i++) {  // float com bits < 32 no fim do buffer: estoura
+    for (long i = 0; i < F; i++) {  // float with bits < 32 at the end of the buffer: overflows
         Args a;
         gen_float(rng, a, static_cast<int>(rng.ate(31)));
         a.op = FLOAT;

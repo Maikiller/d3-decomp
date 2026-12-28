@@ -1,5 +1,5 @@
-// Fase 3 SWEEP-2: ver include/d3priv/util_b.hpp. Compilar com -ffp-contract=off.
-// A ordem das operacoes em float e a ordem de leitura/escrita seguem o assembly.
+// Phase 3 SWEEP-2: see include/d3priv/util_b.hpp. Compile with -ffp-contract=off.
+// The order of the float operations and the read/write order follow the assembly.
 #include "d3priv/util_b.hpp"
 
 #include "d3priv/anim_c.hpp"  // acos_aprox (0x14017d510)
@@ -39,7 +39,7 @@ void W(void* p, i64 o, float v) noexcept { gr<float>(p, o, v); }
 u8* desl(void* p, i64 o) noexcept { return static_cast<u8*>(p) + o; }
 const u8* desl(const void* p, i64 o) noexcept { return static_cast<const u8*>(p) + o; }
 
-// minss / maxss: devolvem o 2o operando quando nao ordenado
+// minss / maxss: return the 2nd operand when unordered
 float mins(float a, float b) noexcept { return a < b ? a : b; }
 float maxs(float a, float b) noexcept { return a > b ? a : b; }
 float clamp01(float x) noexcept { return x >= 0.0f ? mins(x, 1.0f) : 0.0f; }
@@ -55,7 +55,7 @@ constexpr i64 kVert = 0x54;
 
 }  // namespace
 
-// ---- texto / bits ----
+// ---- text / bits ----
 std::int64_t i32_para_texto(char* out, u64 cap, i32 v) noexcept {
     const bool neg = v < 0;
     u32 m = neg ? 0u - static_cast<u32>(v) : static_cast<u32>(v);
@@ -76,7 +76,7 @@ std::int64_t i32_para_texto(char* out, u64 cap, i32 v) noexcept {
 
 bool bits_copia_para_buffer(void* b, u32 bitpos, u32 nbits, const u8* src) noexcept {
     if (bitpos + nbits > le<u32>(b, 8)) return false;
-    auto dados = [b]() { return le<u8*>(b); };  // relido a cada acesso
+    auto dados = [b]() { return le<u8*>(b); };  // reread on each access
     const u32 off = bitpos & 7;
     const u8 masc = static_cast<u8>((1u << off) - 1);
     u32 idx = bitpos >> 3;
@@ -119,10 +119,10 @@ bool bits_copia_para_buffer(void* b, u32 bitpos, u32 nbits, const u8* src) noexc
     return true;
 }
 
-// ---- pano ----
+// ---- cloth ----
 std::int32_t pano_normal_de_vertice(void* p, i32 i, float* out) noexcept {
     const i64 base = static_cast<i64>(i) * 32;
-    auto soma = [p](i64 o, int c) {  // (a[c] + b[c]) do vertice em o
+    auto soma = [p](i64 o, int c) {  // (a[c] + b[c]) of the vertex in o
         return F(p, o + 0xc88 + 4 * c) + F(p, o + 0xc7c + 4 * c);
     };
     const float cx = soma(base, 0) * 0.5f, cy = soma(base, 1) * 0.5f, cz = soma(base, 2) * 0.5f;
@@ -191,7 +191,7 @@ std::int32_t pano_normal_de_vertice(void* p, i32 i, float* out) noexcept {
 }
 
 void pano_area_normal(void* p, i32 i, float* out) noexcept {
-    float t[3] = {0, 0, 0};  // a original nao inicializa; so importa com n >= 2
+    float t[3] = {0, 0, 0};  // the original does not initialize; only matters with n >= 2
     pano_normal_de_vertice(p, i, t);
     const i64 o = static_cast<i64>(i) * 32;
     const float ez = F(p, o + 0xc90) - F(p, o + 0xc84);
@@ -347,7 +347,7 @@ void transform_aplica(const void* s, void* obj, const float* de, const float* pa
     W(obj, 0x1ac, r2[1]);
 }
 
-// ---- geometria ----
+// ---- geometry ----
 void segmento_prepara(void* p) noexcept {
     const float ax = F(p, 0x10);
     float dx = F(p, 0x1c) - ax;
@@ -423,7 +423,7 @@ std::int32_t no_vizinho_no_raio(const void* a, const void* b) noexcept {
     if (kEps >= F(e, 0x2c)) return 0;
     const float x = F(a, 0x34) - F(b, 8);
     const float y = F(a, 0x38) - F(b, 0xc);
-    return !(y * y + x * x >= F(a, 0x28)) ? 1 : 0;  // comiss/setb: NaN conta
+    return !(y * y + x * x >= F(a, 0x28)) ? 1 : 0;  // comiss/setb: NaN counts
 }
 
 std::int32_t triangulo_interseccao(const float* p0, const float* p1, const float* a,
@@ -468,10 +468,10 @@ std::int32_t triangulo_interseccao(const float* p0, const float* p1, const float
     return 1;
 }
 
-// ---- numero / tempo / rng ----
+// ---- number / time / rng ----
 double fracao_de_pontuacao(double x0, double x1, const void* s) noexcept {
     const double d38 = le<double>(s, 0x38);
-    if (!(d38 < 0.0 || d38 > 0.0)) return 146.41000000000008;  // ucomisd/jne: 0 ou NaN
+    if (!(d38 < 0.0 || d38 > 0.0)) return 146.41000000000008;  // ucomisd/jne: 0 or NaN
     const double lim = x1 * 1000000.0;
     double a = le<double>(s, 0x10);
     if (a > lim)
@@ -633,9 +633,9 @@ void rng_par_normalizado(u32* r, const float* t, float* ponto, float* normal) no
     }
 }
 
-// ---- imagem ----
+// ---- image ----
 namespace {
-// soma saturada de cor[0xc..0xe] no RGB do pixel (leitura antecipada como no asm)
+// saturated add of cor[0xc..0xe] into the pixel RGB (early read as in the asm)
 void soma_rgb(u8* px, const void* cor) noexcept {
     auto sat = [](u32 s) { return static_cast<u8>(s < 0xff ? s : 0xff); };
     u32 atual = px[0];
@@ -694,7 +694,7 @@ void imagem_soma_saturada_b(const void* s, u8* img, float t, const void* cor) no
     }
 }
 
-// ---- fita ----
+// ---- ribbon ----
 void fita_emite_vertices(const void* f, void* verts, const void* xf, float t) noexcept {
     i32 i = le<i32>(f, 0x48);
     if (i > le<i32>(f, 0x4c)) return;
@@ -730,7 +730,7 @@ void fita_caixa_envolvente(const void* f, void* m) noexcept {
         for (i64 g = 0; g < grupos; g++) {
             const u8* p = verts + g * 4 * kVert;
             for (int c = 0; c < 3; c++) {
-                // 1o vertice do grupo: v e o 1o operando; os demais: o acumulado
+                // 1st vertex of the group: v is the 1st operand; the others: the accumulator
                 mn[c] = mins(F(p, 4 * c), mn[c]);
                 mx[c] = maxs(F(p, 4 * c), mx[c]);
                 for (int k = 1; k < 4; k++) {
@@ -891,10 +891,10 @@ void fita_tangentes(i32 nseg, const float* segs, i32 primeiro, i32 fim, void* ve
 }
 
 namespace {
-// um elo (0x18): i32 a, b; float w, t1, t2, mistura. d = B - A.
+// one link (0x18): i32 a, b; float w, t1, t2, blend. d = B - A.
 struct Elo {
     u8 *a, *b;
-    float dx, dy, dz, w, fator;  // fator = 2w / (|d|^2 + w)
+    float dx, dy, dz, w, fator;  // factor = 2w / (|d|^2 + w)
 };
 Elo le_elo(u8* verts, const u8* e) noexcept {
     Elo r;
@@ -908,7 +908,7 @@ Elo le_elo(u8* verts, const u8* e) noexcept {
     r.fator = (r.w + r.w) / den;
     return r;
 }
-// passes 2 e 3: escala d por f e depois aplica t1 em A e -t2 em B
+// passes 2 and 3: scales d by f and then applies t1 to A and -t2 to B
 void aplica_elo(Elo& x, float f, float t1, float t2n) noexcept {
     x.dx *= f;
     x.dy *= f;
@@ -1063,7 +1063,7 @@ std::uint32_t envelope_por_amplitude(void* m, const float* in, float* out, u32 n
     return 0;
 }
 
-// ---- animacao ----
+// ---- animation ----
 namespace {
 float chave_no(const u8* no, const float* valores, u32 i) noexcept {  // 0x140587220
     const i64 o = static_cast<i64>(i) * 12;
@@ -1200,7 +1200,7 @@ void curva_anim_avalia(i32 idx, const void* p, const float* valores, void* ctx, 
                 idx = filho(no, 1);
                 x = 1.0f;
                 break;
-            default:  // tipo 4 ou fora de 1..7: nada e escrito
+            default:  // type 4 or outside 1..7: nothing is written
                 return;
         }
     }
@@ -1218,7 +1218,7 @@ void curva_anim_avalia(i32 idx, const void* p, const float* valores, void* ctx, 
 }
 
 namespace {
-// indice da 1a chave com quadro >= frame, a partir da dica (busca da original)
+// index of the 1st key with quadro >= frame, from the hint (original's search)
 i32 busca_chave(const u8* k, i64 passo, i32 n, i32 dica, i32 frame) noexcept {
     const i32 h = dica < n ? dica : n;
     i32 i = 0;
@@ -1227,10 +1227,10 @@ i32 busca_chave(const u8* k, i64 passo, i32 n, i32 dica, i32 frame) noexcept {
     while (i < n && le<i32>(k, i * passo) < frame) i++;
     return i;
 }
-bool vale(const void* c, i64 o, i32 frame) noexcept {  // o: campo do inverso de dt
+bool vale(const void* c, i64 o, i32 frame) noexcept {  // o: field of the inverse of dt
     return le<u32>(c, o) != 0 && frame >= le<i32>(c, o - 8) && frame <= le<i32>(c, o - 4);
 }
-// grava quadro0, (float)quadro0, quadro1, 1/(q1-q0)
+// stores quadro0, (float)quadro0, quadro1, 1/(q1-q0)
 void grava_intervalo(void* c, i64 base, const u8* k0, const u8* k1) noexcept {
     const i32 q0 = le<i32>(k0);
     const i32 dq = static_cast<i32>(le<u32>(k1) - static_cast<u32>(q0));
@@ -1264,7 +1264,7 @@ void curva_anim_interpola(float* out, void* c, const void* tr, u32 j, float temp
     const u8* ta = le<const u8*>(tr, 0xa0);
     const i64 oj = static_cast<i64>(j) * 24;
 
-    // posicao
+    // position
     if (!vale(c, 0x10, frame)) {
         const i32 n = le<i32>(ta, oj) - 1;
         const u8* k = le<const u8*>(ta, oj + 0x10);
@@ -1286,7 +1286,7 @@ void curva_anim_interpola(float* out, void* c, const void* tr, u32 j, float temp
         W(out, 0x18, z);
         W(out, 0x14, y);
     }
-    // rotacao
+    // rotation
     if (!vale(c, 0x3c, frame)) {
         const i32 n = le<i32>(tb, oj) - 1;
         const u8* k = le<const u8*>(tb, oj + 0x10);
@@ -1310,7 +1310,7 @@ void curva_anim_interpola(float* out, void* c, const void* tr, u32 j, float temp
         W(out, 4, q[1] * inv);
         W(out, 8, q[2] * inv);
     }
-    // escala
+    // scale
     if (!vale(c, 0x70, frame)) {
         const i32 n = le<i32>(tc, oj) - 1;
         const u8* k = le<const u8*>(tc, oj + 0x10);

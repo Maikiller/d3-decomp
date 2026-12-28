@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Consolida docs/F3B-alvos-rede.csv: alvos da captura de rede com estado (Fase 3b/B1).
+"""Consolidates docs/F3B-alvos-rede.csv: targets of the stateful network capture (Phase 3b/B1).
 
-Fontes (gerar antes `python3 tools/f1_m3b_mensagens.py`, que cria work/m3b-*.csv):
-  - work/m3b-dispatch-handlers.csv  (handlers recv por opcode)
-  - work/m3b-opcode-classe.csv      (opcode -> classe/RTTI da mensagem)
-  - src/portable/online_svc.cpp     (getters OnlineService ja portados)
+Sources (generate first `python3 tools/f1_m3b_mensagens.py`, which creates work/m3b-*.csv):
+  - work/m3b-dispatch-handlers.csv  (recv handlers per opcode)
+  - work/m3b-opcode-classe.csv      (opcode -> class/RTTI of the message)
+  - src/portable/online_svc.cpp     (OnlineService getters already ported)
 
-Os RVAs dos handlers vem da extracao capstone da jump-table do proprio D3_280_x64.exe;
-as ancoras estruturais foram conferidas no objdump (ver docs/F3B-alvos-rede.md).
+The handler RVAs come from the capstone extraction of the jump table of D3_280_x64.exe itself;
+the structural anchors were checked in objdump (see docs/F3B-alvos-rede.md).
 
-Uso: python3 tools/f3b_alvos_rede.py   (na raiz do repo)
+Usage: python3 tools/f3b_alvos_rede.py   (at the repo root)
 """
 import csv, re, os, glob
 from collections import Counter

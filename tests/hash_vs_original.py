@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Diferencial dos hashes de nome: roda as funções REAIS do exe no Unicorn e
-compara com as nossas (hash_cli).
+"""Differential of the name hashes: runs the REAL exe functions on Unicorn and
+compares them with ours (hash_cli).
 
-  0x14017da10  hash_nome            (modo "plain")
-  0x140189aa0  hash_nome_minusculo  (modo "min")
+  0x14017da10  hash_nome            (mode "plain")
+  0x140189aa0  hash_nome_minusculo  (mode "min")
 
-Sem D3_EXE ou sem Unicorn, sai 77 (ctest marca PULADO). Qualquer diferença é falha.
+Without D3_EXE or without Unicorn, exits 77 (ctest marks SKIPPED). Any difference is a failure.
 
-Uso: hash_vs_original.py <caminho_hash_cli>
+Usage: hash_vs_original.py <caminho_hash_cli>
 Env:  D3_EXE = Diablo III64.exe (SHA 753d5f79...).
 """
 import os
@@ -24,17 +24,17 @@ SKIP = 77
 
 def inputs():
     casos = []
-    casos.append(b"")                                   # vazio
-    for b in range(1, 256):                             # 1 caractere, todos os 255 valores
+    casos.append(b"")                                   # empty
+    for b in range(1, 256):                             # 1 character, all 255 values
         casos.append(bytes([b]))
-    for ch in b"@AZ[`az{":                              # bordas de caixa
+    for ch in b"@AZ[`az{":                              # case edges
         casos.append(bytes([ch]))
     casos.append(b"HP_leftWeapon")
     casos.append(b"HP_rightWeapon")
-    casos.append(b"The quick brown Fox 123 !@#")        # texto longo misto
+    casos.append(b"The quick brown Fox 123 !@#")        # long mixed text
     casos.append(bytes(range(0x80, 0x100)))             # bytes >= 0x80
     rnd = random.Random(20261222)
-    for _ in range(300):                                # sorteados (sem 0x00 no meio)
+    for _ in range(300):                                # random (no 0x00 in the middle)
         n = rnd.randint(1, 40)
         casos.append(bytes(rnd.randint(1, 255) for _ in range(n)))
     return casos
@@ -54,7 +54,7 @@ def main():
 
     casos = inputs()
 
-    # NOSSA, em lote: uma linha "modo hex" por caso e por modo.
+    # OURS, in batch: one "mode hex" line per case and per mode.
     linhas = []
     for modo in ("plain", "min"):
         for d in casos:

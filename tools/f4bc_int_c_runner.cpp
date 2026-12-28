@@ -1,21 +1,21 @@
-// F4BC runner — TIER B ENCADEADO int, frente C. Molde arena em f4b_arena.hpp.
-// Auto-contido: edite SÓ este arquivo + o seu CSV docs/data/f4bc-int-c.csv.
+// F4BC runner — CHAINED TIER B int, front C. Arena template in f4b_arena.hpp.
+// Self-contained: edit ONLY this file + its CSV docs/data/f4bc-int-c.csv.
 //
-// ENCADEADO = a função faz deref de um ponteiro CARREGADO de uma base que NÃO é
-// o próprio arg (ex.: p = [rcx+0x10]; usa [p+0x8]). Para validar na arena, no
-// lambda `setup` escreva um ponteiro VÁLIDO dentro da arena no offset de onde a
-// função carrega, p/ o deref cair numa região mapeada. Ex.:
-//   roda("nome", N, seed,
+// CHAINED = the function derefs a pointer LOADED from a base that is NOT
+// the arg itself (e.g. p = [rcx+0x10]; uses [p+0x8]). To validate in the arena, in
+// the `setup` lambda write a VALID pointer inside the arena at the offset the
+// function loads from, so that the deref falls in a mapped region. E.g.:
+//   roda("name", N, seed,
 //        [](Rng& r, char* m){ wq(m, R0+0x10, end_de(m+R1)); /* [obj+0x10] -> R1 */
 //                             preenche_aleatorio(r, m+R1, 0x80); },
 //        [&](char* m){ o(m+R0); return fecha(m); },
 //        [&](char* m){ nossa(m+R0); return fecha(m); });
-// Regras (docs/f4-layout.md): PROIBIDO chamar a original / inline asm / truque;
-// ordem FP = ordem do disasm; int = comparação estrita (hash do buffer).
-// Normalize ponteiros p/ dentro do buffer via fecha()/norm_self (ver f4b_int_a_runner).
-// Disasm (exe r-------- do d3rea):
+// Rules (docs/f4-layout.md): FORBIDDEN to call the original / inline asm / tricks;
+// FP order = disasm order; int = strict comparison (buffer hash).
+// Normalize pointers into the buffer via fecha()/norm_self (see f4b_int_a_runner).
+// Disasm (exe r-------- of d3rea):
 //   objdump -d --start-address=0xVA --stop-address=0x(VA+tam) D3_280_x64.exe
-//   uso: f4bc_int_c_runner <exe> [N]
+//   usage: f4bc_int_c_runner <exe> [N]
 #include "f4b_arena.hpp"
 
 using namespace f4b;
@@ -50,8 +50,8 @@ u64 fecha(char* m, const void* ret = nullptr) {
     return estrito(m, (r >= b && r < b + kBuf) ? r - b : r);
 }
 
-// ---- arena grande (mesma semântica do roda(): buffer inteiro + retorno, estrito) ----
-// Necessária p/ elementos de stride até 0x2e0 e campos em +0xc38.
+// ---- large arena (same semantics as roda(): whole buffer + return, strict) ----
+// Needed for elements with stride up to 0x2e0 and fields at +0xc38.
 constexpr int kG = 8192;
 constexpr int G1 = 0x1000, G2 = 0x1800;
 
@@ -73,9 +73,9 @@ inline u32 be32(const char* p) { return (be24(p) << 8) | g8(p, 3); }
 inline void pbe32(char* p, u32 v) { p8(p, 0, v >> 24); p8(p, 1, v >> 16); p8(p, 2, v >> 8); p8(p, 3, v); }
 inline u32 rnd(Rng& r, u32 n) { return static_cast<u32>(r.g() % n); }
 
-// ATENÇÃO: original e reimpl rodam no MESMO endereço (w), restaurado entre as
-// duas. O roda() do header copia base->mo/mn, e ponteiros gravados pelo setup
-// continuam apontando p/ base: escrita via ponteiro não é comparada.
+// NOTE: original and reimpl run at the SAME address (w), restored between the
+// two. The header's roda() copies base->mo/mn, and pointers written by setup
+// keep pointing into base: a write through the pointer is not compared.
 template <int K = kG, class Setup, class Orig, class Nossa>
 void rodaG(const char* nome, long N, u64 seed, Setup setup, Orig o, Nossa nv) {
     Rng rng(seed);
@@ -109,9 +109,9 @@ void rodaG(const char* nome, long N, u64 seed, Setup setup, Orig o, Nossa nv) {
     std::printf("%-16s casos=%ld difs=%ld %s\n", nome, casos, difs, difs == 0 ? "OK" : "XX");
 }
 
-// ---- reimpls portáveis (preencher) ----
+// ---- portable reimpls (fill in) ----
 
-// --- família "free-list sobre vetor de registros" (stride S, id em +D) ---
+// --- "free-list over record array" family (stride S, id at +D) ---
 void lista_livre(char* o, long S, long D) {
     i32 b = gi32(o, 0x18);
     const i32 a = gi32(o, 0x14);
@@ -185,21 +185,21 @@ const Lista kListas[] = {
     {"lista_e49da0", 0x140e49da0, 0x180, 0}, {"lista_e49f10", 0x140e49f10, 0x1e0, 0},
 };
 
-// --- IDCT inteira (colunas): aritmética mod 2^32, shift aritmético ---
+// --- whole integer IDCT (columns): mod 2^32 arithmetic, arithmetic shift ---
 inline u32 sar(u32 v, int n) { return static_cast<u32>(static_cast<i32>(v) >> n); }
 inline u8 satura(u32 soma) {
     u32 v = sar(soma, 0x12);
     if (v > 0xff) v = sar(~v, 0x1f) & 0xff;
     return static_cast<u8>(v);
 }
-// e[k] parte par, q[k] parte ímpar: saída k = e+q, saída 7-k = e-q (passo 8 bytes).
+// e[k] even part, q[k] odd part: output k = e+q, output 7-k = e-q (8-byte step).
 void escreve8(char* out, const u32 e[4], const u32 q[4]) {
     for (int k = 0; k < 4; k++) {
         p8(out, k * 8, satura(e[k] + q[k] + 0x2020000u));
         p8(out, (7 - k) * 8, satura(e[k] - q[k] + 0x2020000u));
     }
 }
-// ímpar de 3 entradas (z2, z6) -> q0..q3
+// odd of 3 inputs (z2, z6) -> q0..q3
 void impar26(u32 z2, u32 z6, u32 q[4]) {
     const u32 t = (z2 + z6) * 0x25a1u;
     const u32 c = t - z6 * 0x3ec5u;
@@ -210,7 +210,7 @@ void impar26(u32 z2, u32 z6, u32 q[4]) {
     q[2] = m + x6;
     q[3] = c + x2;
 }
-// ímpar de 4 entradas (z2=[0x20], z6, zA)
+// odd of 4 inputs (z2=[0x20], z6, zA)
 void impar26a(u32 z2, u32 z6, u32 zA, u32 q[4]) {
     const u32 x2 = z2 * 0xffffe333u;
     const u32 s = z2 + zA;
@@ -287,7 +287,7 @@ void idct8(char* out, const char* in) {  // ea4f10
     q[3] = zE * 0x98eu + c + x2;
     escreve8(out, e, q);
 }
-void idct_w4(char* out, const char* in) {  // ea5130: entrada int16, saída int32
+void idct_w4(char* out, const char* in) {  // ea5130: int16 input, int32 output
     auto w = [&](int k) { return static_cast<u32>(static_cast<i32>(static_cast<std::int16_t>(g16(in, k)))); };
     const u32 z0 = w(0) << 13, z2 = w(2), z4 = w(4), z6 = w(6);
     const u32 a = z4 * 0x1151u, b = z4 * 0x187eu + a;
@@ -300,7 +300,7 @@ void idct_w4(char* out, const char* in) {  // ea5130: entrada int16, saída int3
     }
 }
 
-// --- buscas binárias em tabelas big-endian (cmap) ---
+// --- binary searches in big-endian tables (cmap) ---
 u64 busca11(char* t, u32 c) {  // dae600
     u32 lo = 0, hi = be32(t);
     char* v = t + 4;
@@ -340,7 +340,7 @@ u64 busca5(char* t, u32 c) {  // dae4a0
     }
     return 0;
 }
-// formato 12 (dae080) / 13 (dae300): próximo código com glifo != 0
+// format 12 (dae080) / 13 (dae300): next code with glyph != 0
 void prox_grupo(char* o, bool fmt13) {
     u32 c = g32(o, 0x2c);
     if (c < 0xffffffffu) {
@@ -377,7 +377,7 @@ void prox_grupo(char* o, bool fmt13) {
     p8(o, 0x28, 0);
 }
 
-// --- cópias com recorte (UTF-16 LE/BE e UTF-8) ---
+// --- clipped copies (UTF-16 LE/BE and UTF-8) ---
 void copia16(const char** src, const char* fim, char** dst, const char* dfim, bool be) {
     const char* s = *src;
     if (fim - s > static_cast<std::int64_t>((end_de(dfim) - end_de(*dst)) & ~1ull)) {
@@ -411,7 +411,7 @@ void copia8(const char** src, const char* fim, char** dst, const char* dfim) {  
     *dst = d;
 }
 
-// --- diversos ---
+// --- misc ---
 inline char* rnd_nulo(char* m) { return (g8(m, 0x10) & 0xf) == 0 ? nullptr : m; }
 u64 hex4(char* obj, char** ref, u64 erro) {  // ebf9f0
     u32 v = 0;
@@ -554,7 +554,7 @@ void vtbl_e78c60(char* o) {
     p64(o, 0, 0x141204738ull);
 }
 
-// --- lote 2 ---
+// --- batch 2 ---
 inline u32 meio(u32 v) { return static_cast<u32>(static_cast<i32>(v) / 2); }  // cdq; sub; sar 1
 
 u64 busca_flag(const char* o, char* cod) {  // da2840
@@ -632,7 +632,7 @@ void zonas(char* o, u32 pos, u32 alt, char* out) {  // da4290
         } while (--m != 0);
     }
 }
-void filtro_floor(char* o) {  // da8560 (sar: arredonda p/ baixo)
+void filtro_floor(char* o) {  // da8560 (sar: rounds down)
     auto g = [&](int k) { return g32(o, k); };
     auto w = [&](int k, u32 v) { p32(o, k, v); };
     u32 r8 = g(0x18), edx = g(0x10);
@@ -685,7 +685,7 @@ void filtro_floor(char* o) {  // da8560 (sar: arredonda p/ baixo)
     eax = sar(eax, 1);
     w(0x1c, eax);
 }
-void filtro_trunc(char* o) {  // db21a0 (divisão truncada)
+void filtro_trunc(char* o) {  // db21a0 (truncated division)
     auto g = [&](int k) { return g32(o, k); };
     auto w = [&](int k, u32 v) { p32(o, k, v); };
     u32 r11 = g(8), r9 = g(0x18), r10 = g(0x10);
@@ -1329,7 +1329,7 @@ void run2(long N, u64 seed) {
                   p32(m, 0x18, rnd(r, 33));
                   pp(m, 8, m + 0x100);
                   pp(m, 0x10, m + 0x100 + rnd(r, 24));
-                  // nós 0..3 internos (filho sempre de índice maior), 4..11 folhas
+                  // nodes 0..3 internal (child always with a higher index), 4..11 leaves
                   auto no = [&](u32 k) { return m + 0x200 + 0x100 * k; };
                   for (u32 k = 0; k < 12; k++) {
                       const u32 bits = k < 4 ? (k == 0 && rnd(r, 16) == 0 ? 0 : 1 + rnd(r, 4)) : 0;
@@ -1452,7 +1452,7 @@ void run2(long N, u64 seed) {
                   pp(m, 0, m + 0x100);
                   pp(m, 8, m + 0x1000);
                   cap = rnd(r, 48) * 2;
-                  // fim só é atingido por igualdade: ou longe (dst para antes) ou no fim de sequência
+                  // end is only reached by equality: either far (dst stops before) or at end of sequence
                   u32 pos = 0, alvo = rnd(r, 40);
                   for (u32 c = 0; c < 256; c++) p8(m, 0x890 + c, c < 0x80 ? rnd(r, 5) : (c >= 0xf0 ? 7 : c >= 0xe0 ? 6 : c >= 0xc0 ? 5 : rnd(r, 9)));
                   len = 0x800;
@@ -1550,10 +1550,10 @@ void run2(long N, u64 seed) {
 }
 
 
-// ---- transformadas sem desvio (lote 3) ----
-// Geradas por tradução linha a linha do disasm p/ C++ portável em forma SSA
-// (cada vN é um valor de registrador/spill; loads e stores na ordem original).
-// Sem asm e sem chamar a original; a prova é o diff deste runner.
+// ---- branchless transforms (batch 3) ----
+// Generated by line-by-line translation of the disasm into portable C++ in SSA form
+// (each vN is a register/spill value; loads and stores in the original order).
+// No asm and without calling the original; the proof is this runner's diff.
 inline const char* EN(u64 a) { return reinterpret_cast<const char*>(a); }
 inline char* EW(u64 a) { return reinterpret_cast<char*>(a); }
 inline u64 L8(u64 a) { return g8(EN(a)); }
@@ -6141,7 +6141,7 @@ void run3(long N, u64 seed) {
         auto f = reinterpret_cast<F>(ar.at(t.va));
         rodaG(t.nome, N, seed,
               [](Rng& r, char* m) {
-                  // entrada int16 em +0x1000: aleatória, pequena ou esparsa
+                  // int16 input at +0x1000: random, small or sparse
                   const u32 modo = rnd(r, 4);
                   if (modo == 0) return;
                   for (int k = 0; k < 0x200; k += 2) {
@@ -6153,7 +6153,7 @@ void run3(long N, u64 seed) {
                   }
               },
               [&](char* m) {
-                  // dc21a0/dc2340: 2 args (saída, entrada); demais: (saída, saída, entrada)
+                  // dc21a0/dc2340: 2 args (output, input); others: (output, output, input)
                   const bool dois = t.va < 0x140e00000;
                   f(end_de(m + 0x100), end_de(m + (dois ? 0x1000 : 0x800)), end_de(m + 0x1000), 0);
                   return u64{0};
@@ -6165,7 +6165,7 @@ void run3(long N, u64 seed) {
               });
     }
     {
-        // filtro de borda: (pixels, stride, tabela centrada)
+        // edge filter: (pixels, stride, centered table)
         auto f = reinterpret_cast<F>(ar.at(0x140dba380));
         u64 passo = 0;
         rodaG("t_dba380", N, seed,
@@ -6181,8 +6181,8 @@ void run3(long N, u64 seed) {
     }
 }
 
-// --- lote 4 ---
-constexpr int kX = 0x8000;  // objetos com campos até +0x3578
+// --- batch 4 ---
+constexpr int kX = 0x8000;  // objects with fields up to +0x3578
 
 u64 acha_par(char* o, char* it, const char* key) {  // df1440
     char* b = gp(o, 8);
@@ -6341,7 +6341,7 @@ inline u8 sat8(u32 v) {
     if (v > 0xff) v = sar(~v, 0x1f) & 0xff;
     return static_cast<u8>(v);
 }
-// ycc -> rgba: tabelas em obj+0x2570 (c1->R), 0x2970 (c2->B), 0x2d70/0x3170 (G)
+// ycc -> rgba: tables at obj+0x2570 (c1->R), 0x2970 (c2->B), 0x2d70/0x3170 (G)
 struct Croma {
     u32 r, g, b;
     Croma(const char* o, u32 c1, u32 c2)
@@ -6513,7 +6513,7 @@ void limita_kraft(char* a, i32 cont, i32 lim) {  // e9a720
         }
     } while (--resta != 0);
 }
-// família strtol: classe de dígitos por base + tabela de valores
+// strtol family: digit class per base + value table
 inline bool e_digito(u8 c, int base) {
     if (base == 8) return c >= '0' && c <= '7';
     if (c >= '0' && c <= '9') return true;
@@ -6680,7 +6680,7 @@ void run4(long N, u64 seed) {
                   lim = static_cast<i32>(1 + rnd(r, 8));
                   cont = static_cast<i32>(rnd(r, 8)) - 2;
                   for (int k = 0; k <= 0x20; k++) p32(m, 4 * k, rnd(r, 8) == 0 ? rnd(r, 4) : 0);
-                  p32(m, 4, 2 + rnd(r, 4));  // soma de Kraft >= 1<<lim (senão o laço é ~2^32)
+                  p32(m, 4, 2 + rnd(r, 4));  // Kraft sum >= 1<<lim (otherwise the loop is ~2^32)
               },
               [&](char* m) { f(m, cont, lim); return u64{0}; },
               [&](char* m) { limita_kraft(m, cont, lim); return u64{0}; });
@@ -6714,10 +6714,10 @@ void run4(long N, u64 seed) {
     }
 }
 
-// --- lote 5 ---
+// --- batch 5 ---
 inline u32 be16(const char* p) { return (static_cast<u32>(g8(p)) << 8) | g8(p, 1); }
 
-// T = trie constante do .rdata (0x1411c4c60), passada como dado (não é código)
+// T = constant trie from .rdata (0x1411c4c60), passed as data (it is not code)
 u64 nome_unicode(const char* p, const char* fim, const char* T) {  // da29c0
     if (p == nullptr || end_de(p) >= end_de(fim)) return 0;
     i32 c = static_cast<signed char>(*p++);
@@ -6935,7 +6935,7 @@ void zonas_blue(const char* o, char* pts, u32 cont, i32 folga, i32 dir) {  // da
         q += 0x40;
     } while (--cont != 0);
 }
-// dropout do rasterizador (monocromático); largo=false: bitmap comum; true: variante com faixa suja
+// rasterizer dropout (monochrome); largo=false: plain bitmap; true: variant with dirty band
 void dropout(char* o, u16 x, i32 y1, i32 y2, const char* seg, const char* seg2, bool largo) {  // da7910/da8620
     const u32 passo = g32(o, 4);
     const u32 mask = 0u - passo;
@@ -7151,7 +7151,7 @@ void run5(long N, u64 seed) {
                   p32(m, 0, np);
                   pp(m, 8, m + 0x400);
                   pp(m, 0x10, m + 0x100);
-                  // anéis: fatias contíguas dos pontos
+                  // rings: contiguous slices of the points
                   u32 ini = 0, nc = 0;
                   const u32 modo = 2 + rnd(r, 3);
                   while (ini < np) {
@@ -7175,7 +7175,7 @@ void run5(long N, u64 seed) {
               [&](char* m) { f(m); return u64{0}; },
               [&](char* m) { marca_extremos(m); return u64{0}; });
     }
-    // parâmetros das zonas (compartilhado por da4be0)
+    // zone parameters (shared by da4be0)
     {
         using F = void(MS*)(char*, char*);
         auto f = reinterpret_cast<F>(va(0x140da4be0));
@@ -7259,7 +7259,7 @@ void run5(long N, u64 seed) {
                   y1 = static_cast<i32>(rnd(r, 40 * passo)) - static_cast<i32>(4 * passo);
                   y2 = rnd(r, 4) == 0 ? static_cast<i32>(rnd(r, 40 * passo)) - static_cast<i32>(4 * passo)
                                       : y1 + static_cast<i32>(rnd(r, passo + 2)) - static_cast<i32>(passo + 1) / 2 - 1;
-                  // metade: cai exatamente na condição de dropout (teto(y1) == passo + piso(y2))
+                  // half: lands exactly on the dropout condition (ceil(y1) == step + floor(y2))
                   if (rnd(r, 2)) y2 = y1 - static_cast<i32>(1 + rnd(r, passo));
                   char* s1 = m + 0x200;
                   char* s2 = m + 0x240;
@@ -7352,7 +7352,7 @@ void run5(long N, u64 seed) {
     }
 }
 
-// --- lote 6 ---
+// --- batch 6 ---
 u64 kern_par(const char* o, u32 esq, u32 dir) {  // da9d60
     const char* p = gp(o, 0x400);
     const char* fim = p + g32(o, 0x408);
@@ -7569,7 +7569,7 @@ void lista_codificados(char* o) {  // dbecf0
     }
     p64(o, 0x188, total);
 }
-inline u8 recorta(u32 soma) {  // soma = a+b (32 bits): satura em [0,255]
+inline u8 recorta(u32 soma) {  // sum = a+b (32 bits): saturates to [0,255]
     u8 c = static_cast<u8>(soma);
     if (static_cast<i32>(soma) > 0xff) c = 0xff;
     const u8 d = static_cast<u8>((soma >> 31) - 1);
@@ -7673,7 +7673,7 @@ void quantiza(char* o, i32 croma) {  // e9b730
         p16(out, i * 2, r);
     }
 }
-void comprimentos_min(char* a, i32 n) {  // e99740 (Huffman de redundância mínima, in-place)
+void comprimentos_min(char* a, i32 n) {  // e99740 (minimum redundancy Huffman, in-place)
     if (n == 0) return;
     if (n == 1) { p32(a, 0, 1); return; }
     auto ler = [&](std::int64_t i) { return g32(a, i * 8); };
@@ -7927,7 +7927,7 @@ void run6(long N, u64 seed) {
         u32 od = 0;
         auto prep = [&](Rng& r, char* m) {
             st = static_cast<i32>(rnd(r, 65)) - 16;
-            od = rnd(r, 4) == 0 ? 0x400 + rnd(r, 32) - 16 : 0x1000;  // às vezes sobrepõe a predição
+            od = rnd(r, 4) == 0 ? 0x400 + rnd(r, 32) - 16 : 0x1000;  // sometimes overlaps the prediction
             if (rnd(r, 2))
                 for (int k = 0; k < 0x80; k += 2) p16(m, 0x1800 + k, static_cast<u16>(rnd(r, 601) - 300));
         };
@@ -8000,7 +8000,7 @@ void run6(long N, u64 seed) {
                   for (int i = 0; i < 48; i++) {
                       p32(m, 8 * i, k);
                       k += rnd(r, passo);
-                      if (passo > 20) k += k / 2;  // árvores profundas
+                      if (passo > 20) k += k / 2;  // deep trees
                       if (k > 0x1000000) k = 0x1000000;
                   }
               },
@@ -8042,7 +8042,7 @@ void run6(long N, u64 seed) {
     }
 }
 
-void t_e98e90(u64 a_rcx) {  // 2 lacos de 4 iteracoes desenrolados
+void t_e98e90(u64 a_rcx) {  // 2 unrolled loops of 4 iterations
     const u64 v1 = a_rcx;
     const u64 v3 = a_rcx + 0x8ull;
     const u64 v4 = v3;
@@ -9631,7 +9631,7 @@ void t_e98e90(u64 a_rcx) {  // 2 lacos de 4 iteracoes desenrolados
     S32(v1433 + 0xa4ull, static_cast<u64>(static_cast<u32>(v1470)));
 }
 
-// --- lote 7 ---
+// --- batch 7 ---
 inline void troca_se_menor(char* a, char* b) {  // if (*b < *a) swap
     const u32 va_ = g32(a), vb = g32(b);
     if (static_cast<i32>(vb) < static_cast<i32>(va_)) { p32(b, 0, va_); p32(a, 0, vb); }
@@ -9790,7 +9790,7 @@ void run(long N, u64 seed) {
         auto f = reinterpret_cast<VCC>(ar.at(d.va));
         rodaG(d.nome, N, seed,
               [](Rng& r, char* m) {
-                  // metade dos casos: coeficientes pequenos (exercita a faixa sem saturar)
+                  // half of the cases: small coefficients (exercises the range without saturating)
                   const u32 modo = rnd(r, 4);
                   if (modo == 0) return;
                   for (int k = 0; k < 0x100; k += 4) {
@@ -9826,7 +9826,7 @@ void run(long N, u64 seed) {
                   chave = rnd(r, 4) == 0 ? rnd(r, k + 20) : alvo;
                   if (rnd(r, 32) == 0) chave = static_cast<u32>(r.g());
               },
-              // só o caso em que o retorno é um valor (dae400/4a0) ou ponteiro (dae600)
+              // only the case where the return is a value (dae400/4a0) or pointer (dae600)
               [&](char* m) { const u64 x = f(m, chave); return b.passo == 5 ? (x & 0xffffffffu) : x; },
               [&](char* m) { return b.fn(m, chave); });
     }
@@ -9855,7 +9855,7 @@ void run(long N, u64 seed) {
               [&](char* m) { prox_grupo(m, fmt13 != 0); return u64{0}; });
     }
 
-    // cópias: célula src@0x00, célula dst@0x08, dados em 0x40 (src) e 0x200 (dst)
+    // copies: src cell@0x00, dst cell@0x08, data at 0x40 (src) and 0x200 (dst)
     {
         using CP = void(MS*)(void*, void*, const char*, void*, const char*);
         struct Copia { const char* nome; u64 va; int tipo; };
@@ -9869,7 +9869,7 @@ void run(long N, u64 seed) {
                       len = rnd(r, 40);
                       cap = rnd(r, 48);
                       if (c.tipo != 2) { len &= ~1u; if (rnd(r, 4) != 0) cap &= ~1u; else cap |= 1u; }
-                      // destino ímpar não termina por igualdade: só com folga sobre a origem
+                      // odd destination does not terminate by equality: only with slack over the source
                       if (c.tipo != 2 && (cap & 1u) && cap <= len) cap = len + 3;
                       pp(m, 0, m + 0x40);
                       pp(m, 8, m + 0x200);
@@ -9963,7 +9963,7 @@ void run(long N, u64 seed) {
         u32 qual = 0;
         rodaG("desliga_e508f0", N, seed,
               [&](Rng& r, char* m) {
-                  // nós em 0x100 + i*0x40; cabeças em 0x400 + i*0x40; dono em 0
+                  // nodes at 0x100 + i*0x40; heads at 0x400 + i*0x40; owner at 0
                   auto no = [&](bool nulo) -> char* {
                       if (nulo && rnd(r, 3) == 0) return nullptr;
                       return m + 0x100 + 0x40 * rnd(r, 4);

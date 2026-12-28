@@ -1,9 +1,9 @@
-// Fase 3 DOMINO classe D: diferencial das puras que passam por assert contra as originais do
-// exe mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64). Base: domino_runner.
-// Uso: domino_d_runner <exe> [N] [--seed S] [--so <trecho-do-nome>]
-//   N casos por funcao (padrao 300000) + N/2 extremos.
-// Preparacao: roda os inicializadores das constantes SIMD e liga a flag 14185e970 (assert
-// vira no-op), entao os geradores tambem exercitam os caminhos com entrada invalida.
+// Phase 3 DOMINO class D: differential of the pure functions that go through assert against the originals of the
+// exe mapped at 0x140000000 (ms_abi + mmap, Linux x86-64). Base: domino_runner.
+// Usage: domino_d_runner <exe> [N] [--seed S] [--so <name-fragment>]
+//   N cases per function (default 300000) + N/2 extremes.
+// Preparation: runs the initializers of the SIMD constants and turns on flag 14185e970 (assert
+// becomes no-op), so the generators also exercise the paths with invalid input.
 #include "d3priv/domino_d.hpp"
 
 #include <sys/mman.h>
@@ -51,10 +51,10 @@ struct Arena {
             std::memcpy(base + r(s + 12), &d[r(s + 20)], std::min(r(s + 8), r(s + 16)));
         }
         if (mprotect(base, r(op + 56), PROT_READ | PROT_WRITE | PROT_EXEC) != 0) return false;
-        // globais SIMD: os inicializadores 140109fd0..14010a100 (movaps/movaps/ret)
+        // SIMD globals: initializers 140109fd0..14010a100 (movaps/movaps/ret)
         for (u64 va = 0x140109fd0; va <= 0x14010a100; va += 0x10)
             reinterpret_cast<void (MS*)()>(at(va))();
-        *static_cast<u8*>(at(0x14185e970)) = 1;  // assert vira no-op
+        *static_cast<u8*>(at(0x14185e970)) = 1;  // assert becomes no-op
         return mprotect(base, r(op + 56), PROT_READ | PROT_EXEC) == 0;
     }
 };
@@ -92,9 +92,9 @@ struct Args {
     int a = 0, b = 0, c = 0;
     float f = 0;
     int np = 0;
-    int p[512];             // palavras com ponteiro (guardado como deslocamento em bytes)
+    int p[512];             // words with a pointer (stored as a byte offset)
     int usado = 1024;
-    int ign = 0, nign = 0;  // palavras fora da comparacao (lixo de pilha do original)
+    int ign = 0, nign = 0;  // words excluded from the comparison (stack garbage of the original)
     void ptr(float* m, int palavra, int alvo) {
         const u64 v = static_cast<u64>(alvo) * 4;
         std::memcpy(m + palavra, &v, 8);
@@ -105,8 +105,8 @@ struct Args {
 long g_total_difs = 0;
 const char* g_filtro = nullptr;
 
-// Os dois lados rodam no MESMO buffer (w), entao ponteiros gravados comparam direto.
-// float_ok: NaN nos dois lados com bits diferentes e tolerado.
+// Both sides run on the SAME buffer (w), so written pointers compare directly.
+// float_ok: NaN on both sides with different bits is tolerated.
 template <class Gera, class Orig, class Nossa>
 void roda(const char* nome, long N, u64 seed, Gera gera, Orig o, Nossa nv, bool float_ok) {
     if (g_filtro && !std::strstr(nome, g_filtro)) return;
@@ -159,7 +159,7 @@ void roda(const char* nome, long N, u64 seed, Gera gera, Orig o, Nossa nv, bool 
     std::fflush(stdout);
 }
 
-// ---------------------------------------------------------------- geradores
+// ---------------------------------------------------------------- generators
 float fv(Rng& r, float a, float b) {
     if (r.extremo && r.n(8) == 0) return r.especial();
     if (r.n(64) == 0) return 0.0f;
@@ -171,7 +171,7 @@ void fl(Rng& r, float* m, int palavra, int np, float esc) {
         for (int k = 0; k < np; k++) m[palavra + k] = static_cast<float>(r.n(5) - 2);
 }
 u8* by(float* m, int palavra) { return reinterpret_cast<u8*>(m + palavra); }
-// quaternion (quase sempre unitario)
+// quaternion (almost always unit)
 void quat(Rng& r, float* m, int palavra) {
     float q[4], s = 0;
     for (float& v : q) { v = r.uni(-1, 1); s += v * v; }
@@ -181,7 +181,7 @@ void quat(Rng& r, float* m, int palavra) {
     if (r.extremo && r.n(8) == 0) m[palavra + r.n(4)] = r.especial();
 }
 
-// lacos de vertices (prisma de k lados ou tetraedro) -> half-edges {?, vertice, ?, prox}
+// vertex loops (prism of k sides or tetrahedron) -> half-edges {?, vertex, ?, next}
 struct Topo {
     int nv, nf, ne;
     int face_edge[16];
@@ -229,12 +229,12 @@ Topo topologia(Rng& r) {
     }
     return t;
 }
-// polytope: struct @b, verts @b+64, planos @b+256, face->aresta @b+400, arestas @b+440 (ate b+700)
+// polytope: struct @b, verts @b+64, planes @b+256, face->edge @b+400, edges @b+440 (up to b+700)
 Topo polytope(Rng& r, float* m, Args& x, int b) {
     const Topo t = topologia(r);
     fl(r, m, b, 32, 10.0f);
     fl(r, m, b + 64, 4 * 24, 10.0f);
-    // planos de um convexo em torno da origem
+    // planes of a convex around the origin
     for (int i = 0; i < 16; i++) {
         float n[3], s = 0;
         for (float& v : n) { v = r.uni(-1, 1); s += v * v; }
@@ -256,14 +256,14 @@ Topo polytope(Rng& r, float* m, Args& x, int b) {
         e[4 * i + 1] = t.vert[i];
         e[4 * i + 3] = t.prox[i];
     }
-    // contagens: as vezes menores que o real (exercita o caminho do assert)
+    // counts: sometimes smaller than the real one (exercises the assert path)
     poe<i32>(m, b + 16, r.n(12) == 0 ? r.n(t.nv + 1) : t.nv);
     poe<i32>(m, b + 17, r.n(16) == 0 ? r.n(t.nf + 1) : t.nf);
     poe<i32>(m, b + 18, r.n(12) == 0 ? r.n(t.ne + 1) : t.ne);
     return t;
 }
 
-// anel de half-edges: {+0 vertice*, +8 face*, +0x18 prox, +0x20 gemea}, 12 palavras cada
+// half-edge ring: {+0 vertex*, +8 face*, +0x18 next, +0x20 twin}, 12 words each
 void anel(float* m, Args& x, int e0, int n) {
     for (int i = 0; i < n; i++) x.ptr(m, e0 + 12 * i + 6, e0 + 12 * ((i + 1) % n));
 }
@@ -280,7 +280,7 @@ void testes(long N, u64 seed) {
     namespace d = d3priv::domino;
     using V = void*;
     using C = const void*;
-    // -------------------------------------------------- matematica / shapes
+    // -------------------------------------------------- math / shapes
     {
         typedef MS V (*T)(V, C, C, float);
         auto g = GEN {
@@ -342,7 +342,7 @@ void testes(long N, u64 seed) {
                  fl(r, m, 0, 16, 20.f);
                  m[3] = fv(r, 0, 5);
                  const int k = r.n(12);
-                 if (k < 3) {  // degenerada / alinhada ao eixo Y (ramos alternativos)
+                 if (k < 3) {  // degenerate / aligned with the Y axis (alternative branches)
                      for (int i = 0; i < 4; i++) m[8 + i] = m[4 + i];
                      if (k == 1) m[9] -= r.uni(0, 3);
                      if (k == 2) { m[9] += r.uni(0, 3); m[8] += r.uni(-1e-4f, 1e-4f); }
@@ -402,7 +402,7 @@ void testes(long N, u64 seed) {
                  quat(r, m, 900);
                  fl(r, m, 904, 4, 3.f);
                  fl(r, m, 920, 8, 12.f);  // p1, p2
-                 for (int k = 0; k < 4; k++) {  // p2 perto do centro
+                 for (int k = 0; k < 4; k++) {  // p2 near the center
                      if (r.n(2)) m[924 + k] = m[904 + k] + r.uni(-1, 1);
                  }
                  const float mf = fv(r, -0.1f, 1.5f), raio = r.n(2) ? 0.f : fv(r, 0, 1);
@@ -418,7 +418,7 @@ void testes(long N, u64 seed) {
              GEN {
                  fl(r, m, 0, 64, 10.f);
                  fl(r, m, 64, 12, 20.f);
-                 if (r.n(16) == 0)  // triangulo degenerado
+                 if (r.n(16) == 0)  // degenerate triangle
                      for (int k = 0; k < 4; k++) m[72 + k] = m[68 + k];
                  (void)x;
              },
@@ -513,7 +513,7 @@ void testes(long N, u64 seed) {
              LADO { d::dmTreeMesh_slot14(m, m + 256, x.a, m + 320); return 0; }, true);
     }
     // -------------------------------------------------- hull builder
-    // hull @0; faces @800+28i; vertices de conflito @1100+12i; arestas @1300+12i
+    // hull @0; faces @800+28i; conflict vertices @1100+12i; edges @1300+12i
     {
         typedef MS void (*T)(V);
         roda("e4fe40_limpa_faces", N, seed,
@@ -583,7 +583,7 @@ void testes(long N, u64 seed) {
              LADO { ORIG(T, 0x140e50170)(m, m + x.a); return 0; },
              LADO { d::hull_descarta_face(m, m + x.a); return 0; }, false);
     }
-    // cadeia de conflitos em hull+0xc38 (vertices 8..15), agrupada por face
+    // conflict chain at hull+0xc38 (vertices 8..15), grouped by face
     static const auto cadeia = [](Rng& r, float* m, Args& x, int nf, bool cabecas) {
         const int n = r.n(9);
         if (!n) poe<u64>(m, 782, 0);
@@ -651,7 +651,7 @@ void testes(long N, u64 seed) {
              LADO { (void)x; ORIG(T, 0x140e50980)(m); return 0; },
              LADO { (void)x; d::hull_nova_face(m); return 0; }, false);
     }
-    // dois aneis: face A @800, face B @828; arestas @1300 e @1400
+    // two rings: face A @800, face B @828; edges @1300 and @1400
     static const auto dois_aneis = [](Rng& r, float* m, Args& x) {
         for (int k = 0; k < 2; k++) {
             const int e = 1300 + 100 * k, n = 3 + r.n(4);
@@ -659,7 +659,7 @@ void testes(long N, u64 seed) {
             anel(m, x, e, n);
             for (int i = 0; i < n; i++) {
                 x.ptr(m, e + 12 * i, 64 + 4 * r.n(8));
-                if (r.n(8) == 0) x.ptr(m, e + 12 * i + 8, 64);  // gemea ja ligada -> assert
+                if (r.n(8) == 0) x.ptr(m, e + 12 * i + 8, 64);  // twin already linked -> assert
                 else poe<u64>(m, e + 12 * i + 8, 0);
             }
         }

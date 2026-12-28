@@ -1,4 +1,4 @@
-// Fase 3 MOV-A. Contrato e proveniência: d3priv/mov_a.hpp.
+// Phase 3 MOV-A. Contract and provenance: d3priv/mov_a.hpp.
 
 #include "d3priv/mov_a.hpp"
 
@@ -19,7 +19,7 @@ namespace {
 
 constexpr float f32(std::uint32_t u) noexcept { return std::bit_cast<float>(u); }
 
-// Constantes da .rdata (bits exatos).
+// .rdata constants (exact bits).
 constexpr float kEps = f32(0x358637bd);      // 1e-6   (0x140fcd918)
 constexpr float kPi = f32(0x40490fdb);       // 0x140fce508
 constexpr float kMeioPi = f32(0x3fc90fdb);   // 0x140fce504
@@ -27,7 +27,7 @@ constexpr float k3MeioPi = f32(0x4096cbe4);  // 0x140fce50c
 constexpr float kDoisPi = f32(0x40c90fdb);   // 0x140fce510
 constexpr float k16Pi = f32(0x42490fdb);     // 0x140fce514
 
-// atan(w) para |w| <= 1: polinômio de 0x140fce4dc..4f8, já multiplicado por w.
+// atan(w) for |w| <= 1: polynomial of 0x140fce4dc..4f8, already multiplied by w.
 float atan_poli(float w) noexcept {
     const float w2 = w * w;
     float p = w2 * f32(0x3caaae5f);
@@ -41,10 +41,10 @@ float atan_poli(float w) noexcept {
     return p * w;
 }
 
-// Trecho repetido (inline) em 17d5e0, 18c760 e 4e3f60.
+// Repeated snippet (inline) in 17d5e0, 18c760 and 4e3f60.
 float normaliza_0_2pi(float a) noexcept {
     float r = -k16Pi;
-    bool sobe = true;  // NaN e a < -16pi: começa em -16pi
+    bool sobe = true;  // NaN and a < -16pi: starts at -16pi
     if (a >= -k16Pi) {
         r = a < k16Pi ? a : k16Pi;  // MINSS
         sobe = !(r >= 0.0f);
@@ -70,7 +70,7 @@ float atan2_0_2pi(float y, float x) noexcept {
         r = kMeioPi - atan_poli(1.0f / z);
     else if (z >= -1.0f)
         r = atan_poli(z);
-    else  // z < -1 ou NaN
+    else  // z < -1 or NaN
         r = -kMeioPi - atan_poli(1.0f / z);
     if (!(x >= 0.0f)) r = r + -kPi;
     return normaliza_0_2pi(r);
@@ -98,7 +98,7 @@ float raiz_quadratica_tempo(float a, float b, float c) noexcept {
     float d = a + a;
     d = d * c;
     d = d + b * b;
-    d = d > 0.0f ? d : 0.0f;  // MAXSS: NaN vira 0
+    d = d > 0.0f ? d : 0.0f;  // MAXSS: NaN becomes 0
     return (menos_b - std::sqrt(d)) / a;
 }
 
@@ -220,7 +220,7 @@ int vec3_id_igual(const void* a, const void* b) noexcept {
     std::memcpy(va, pa, 12);
     std::memcpy(vb, pb, 12);
     for (int i = 0; i < 3; i++)
-        if (vb[i] < va[i] || vb[i] > va[i]) return 0;  // NaN não é nem < nem >
+        if (vb[i] < va[i] || vb[i] > va[i]) return 0;  // NaN is neither < nor >
     return 1;
 }
 

@@ -32,23 +32,23 @@ def is_leaf(va,sz):
         if ins.mnemonic in BR:
             mm=re.search(r'0x([0-9a-f]+)',ins.op_str)
             if mm and not (va<=int(mm.group(1),16)<va+sz): return False
-    if seen<sz-16 or not insns: return False   # disassemblou ~tudo
-    # TERMINACAO: a ultima instrucao real (fora de padding int3/nop) tem de ser ret
+    if seen<sz-16 or not insns: return False   # disassembled ~everything
+    # TERMINATION: the last real instruction (outside int3/nop padding) has to be ret
     last=insns[-1]
     while last.mnemonic in ('int3','nop') and len(insns)>1:
         insns.pop(); last=insns[-1]
     return last.mnemonic in TERM
 leaf=[]
-# 1) primarias pdata nao-matched, TAMANHO AUTORITATIVO da pdata
+# 1) non-matched pdata primaries, size AUTHORITATIVE from pdata
 for va,sz in pd.items():
     if va in matched or va in chained: continue
     if is_leaf(va,sz): leaf.append((va,sz))
-# 2) nao-pdata (slots) nao-matched: tamanho = ate proximo start
+# 2) non-matched non-pdata (slots): size = up to the next start
 for va in starts:
     if va in pd or va in chained or va in matched: continue
     i=bisect.bisect_right(starts,va); nxt=starts[i] if i<len(starts) else va+256
     sz=min(nxt-va,2048)
-    # aparar padding final cc/90
+    # trim final cc/90 padding
     o=off(va-IB)
     if o:
         while sz>2 and b[o+sz-1] in (0xcc,0x90): sz-=1

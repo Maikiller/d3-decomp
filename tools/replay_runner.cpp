@@ -1,14 +1,14 @@
-// Replay offline de um traço da Fase 3b (formato em include/d3priv/trace.hpp):
-// chama a NOSSA d3priv:: com as entradas gravadas e compara com o que a original
-// devolveu.
+// Offline replay of a Phase 3b trace (format in include/d3priv/trace.hpp):
+// calls OUR d3priv:: with the recorded inputs and compares with what the original
+// returned.
 //
-// Uso: replay_runner <arq.bin> [sha_hex]
-// sha_hex (64 hex) = SHA-256 esperado do exe; só é checado se o traço tiver
-// sha_exe não-zero (traço sintético grava zeros).
-// Saída: 0 = sem diferenças; 1 = há diferenças; 2 = traço inválido/truncado/vazio
-// ou com função sem adaptador (nada é dado como validado em silêncio), ou uso
-// errado; 3 = traço de outro exe (sha_exe diverge).
-// Compilar (da raiz): g++ -std=c++20 -O2 -Iinclude -I. tools/replay_runner.cpp
+// Usage: replay_runner <arq.bin> [sha_hex]
+// sha_hex (64 hex) = expected SHA-256 of the exe; only checked if the trace has a
+// non-zero sha_exe (a synthetic trace records zeros).
+// Exit: 0 = no differences; 1 = there are differences; 2 = invalid/truncated/empty trace
+// or with a function without adapter (nothing is silently taken as validated), or wrong
+// usage; 3 = trace from another exe (sha_exe differs).
+// Compile (from the root): g++ -std=c++20 -O2 -Iinclude -I. tools/replay_runner.cpp
 //   src/portable/crc32.cpp src/portable/netmsg.cpp
 //   src/portable/online_svc.cpp -o /tmp/replay_runner
 #include "d3priv/crc32.hpp"
@@ -29,12 +29,12 @@ namespace {
 namespace tr = d3priv::trace;
 
 constexpr long kMaxDifsListadas = 10;
-constexpr std::uint32_t kMaxBlob = 64u << 20;  // barra tam absurdo de arquivo corrompido
+constexpr std::uint32_t kMaxBlob = 64u << 20;  // rejects the absurd tam of a corrupted file
 
-// Resultado de UM registro. falha=nullptr: retorno e saídas conferem.
+// Result of ONE record. falha=nullptr: return and outputs match.
 struct Res {
     const char* falha = nullptr;
-    std::uint64_t obtido = 0;  // retorno da nossa (0 se nem chegou a ser chamada)
+    std::uint64_t obtido = 0;  // our return (0 if it was not even called)
 };
 
 template <class T>
@@ -55,7 +55,7 @@ Res roda_crc32(const tr::Reg& reg, tr::Contexto& ctx) {
 }
 
 Res roda_msginfo(const tr::Reg& reg, tr::Contexto& ctx) {
-    // Mesmas sentinelas do trace_synth: saída não escrita também tem de coincidir.
+    // Same sentinels as trace_synth: an unwritten output also has to match.
     const void* tipo = reinterpret_cast<const void*>(~std::uintptr_t{0});
     std::int32_t tam = -1;
     const char* nome = nullptr;
@@ -73,8 +73,8 @@ Res roda_msginfo(const tr::Reg& reg, tr::Contexto& ctx) {
     return {nullptr, obtido};
 }
 
-// Getter escalar de OnlineService:: (arg 0 = this). Off = offset lido, só para
-// recusar blob curto; a largura comparada vem do tipo de retorno da nossa função.
+// OnlineService:: scalar getter (arg 0 = this). Off = offset read, only to
+// reject a short blob; the compared width comes from the return type of our function.
 template <auto Fn, std::uint32_t Off>
 Res roda_getter(const tr::Reg& reg, tr::Contexto& ctx) {
     using T = decltype(Fn(nullptr));
@@ -85,8 +85,8 @@ Res roda_getter(const tr::Reg& reg, tr::Contexto& ctx) {
     return {obtido == static_cast<T>(reg.ret_int) ? nullptr : "retorno", obtido};
 }
 
-// Predicado de OnlineService::. Arg = argumento que aponta o objeto lido; Tam =
-// offset + largura do campo, para recusar blob curto. bool volta em AL.
+// OnlineService:: predicate. Arg = argument that points to the object read; Tam =
+// offset + field width, to reject a short blob. bool returns in AL.
 template <auto Fn, std::uint32_t Tam, int Arg>
 Res roda_pred(const tr::Reg& reg, tr::Contexto& ctx) {
     std::uint32_t tam = 0;
@@ -96,9 +96,9 @@ Res roda_pred(const tr::Reg& reg, tr::Contexto& ctx) {
     return {obtido == (reg.ret_int & 1) ? nullptr : "retorno", obtido};
 }
 
-// Getter que retorna um ponteiro this+off (lea rax,[rcx+off]). Valida o OFFSET:
-// (nosso_ret - self) == (ret_real - self_real). self_real vem de args_int[1] (o
-// capturador o grava), pois ret_int (real) e args_int[0] (normalizado) nao casam.
+// Getter that returns a pointer this+off (lea rax,[rcx+off]). Validates the OFFSET:
+// (our_ret - self) == (real_ret - real_self). self_real comes from args_int[1] (the
+// capturer records it), since ret_int (real) and args_int[0] (normalized) do not match.
 template <auto Fn>
 Res roda_getter_ptr(const tr::Reg& reg, tr::Contexto& ctx) {
     std::uint32_t tam = 0;
@@ -110,7 +110,7 @@ Res roda_getter_ptr(const tr::Reg& reg, tr::Contexto& ctx) {
     return {off_nosso == off_jogo ? nullptr : "offset", off_nosso};
 }
 
-// Tabela de despacho func_rva -> adaptador (um por assinatura).
+// Dispatch table func_rva -> adapter (one per signature).
 struct Adaptador {
     std::uint32_t func_rva;
     const char* nome;
@@ -136,7 +136,7 @@ constexpr Adaptador kDispatch[] = {
      roda_pred<d3priv::os_social_campo_b0_3dw_ne0, 0xbc, 0>},
     {0x677430, "os_guild_campo_10_eq0_ou_2f8_ne0",
      roda_pred<d3priv::os_guild_campo_10_eq0_ou_2f8_ne0, 0x308, 0>},
-    // Lote B: getters que retornam ponteiro this+off (valida o offset via args_int[1]).
+    // Batch B: getters that return pointer this+off (validates the offset via args_int[1]).
     {0x616100, "os_party_ptr_a40", roda_getter_ptr<d3priv::os_party_ptr_a40>},
     {0x63a1c0, "os_social_ptr_568", roda_getter_ptr<d3priv::os_social_ptr_568>},
     {0x6b2fc0, "os_store_ptr_2f0", roda_getter_ptr<d3priv::os_store_ptr_2f0>},
@@ -147,7 +147,7 @@ bool le(std::ifstream& in, T& v) {
     return static_cast<bool>(in.read(reinterpret_cast<char*>(&v), sizeof v));
 }
 
-// Exatamente 64 dígitos hex -> 32 bytes.
+// Exactly 64 hex digits -> 32 bytes.
 bool le_sha(const char* hex, std::uint8_t (&sha)[32]) {
     if (std::strlen(hex) != 64) return false;
     const auto digito = [](char c) {

@@ -1,5 +1,5 @@
-// PURAS-CORE lote 4: ver include/d3priv/ui_a.hpp.
-// A ordem de leitura/escrita segue o assembly.
+// PURE-CORE batch 4: see include/d3priv/ui_a.hpp.
+// Read/write order follows the assembly.
 #include "d3priv/ui_a.hpp"
 
 #include "core_pool.hpp"
@@ -17,7 +17,7 @@ void copia_u32(void* d, i64 od, const void* s, i64 os) noexcept { gr<u32>(d, od,
 void nome_copia(void* d, const void* nome) noexcept {
     nome_define(d, le<u64>(nome), reinterpret_cast<const char*>(desl(nome, 8)));
 }
-// Lista circular vazia {0, self, self, 0} e a variante com contagem.
+// Empty circular list {0, self, self, 0} and the variant with a count.
 void lista4(void* p, i64 o) noexcept {
     u8* q = desl(p, o);
     gr<u64>(q, 0, 0);
@@ -124,13 +124,13 @@ void widget_copia_margens_b(void* d, const void* s) noexcept {
     gr<u32>(d, 0xa80, 0);
 }
 void* widget_base_inicia(void* p) noexcept {
-    gr<u64>(p, 0, 0x14105ed98ull);  // vtable do exe
+    gr<u64>(p, 0, 0x14105ed98ull);  // exe vtable
     gr<u64>(p, 0x20, 0);
     gr<u32>(p, 0x28, 0);
     return p;
 }
 
-// ---- chaves ----
+// ---- keys ----
 u32 fnv1a_id96(const void* p) noexcept {
     u32 h = 0x811c9dc5u;
     for (i64 k = 0; k < 12; k++) h = (h ^ le<u8>(p, k)) * 0x1000193u;
@@ -156,7 +156,7 @@ bool texto_vista_difere(const void* vista, const char* s) noexcept {
     return le<u64>(vista, 8) != n || std::memcmp(le<const void*>(vista, 0), s, n) != 0;
 }
 
-// ---- objetivos ----
+// ---- objectives ----
 const void* passos_busca(const void* c, const void* id96) noexcept {
     const u8* e = le<const u8*>(c, 0x20);
     for (u64 n = le<u64>(c, 0x28); n != 0; n--, e += 0x18)
@@ -224,7 +224,7 @@ i32 nivel_indice(i32 nivel) noexcept {
     return nivel >= 0 && nivel <= 400 && nivel % 100 == 0 ? nivel / 100 + 1 : -1;
 }
 
-// ---- registros POD ----
+// ---- POD records ----
 void quarteto_define(void* p, u32 a, u32 b, u32 c, u32 d) noexcept {
     gr<u32>(p, 0, a);
     gr<u32>(p, 4, b);
@@ -301,7 +301,7 @@ void alvo_de_msg(void* o, const void* m) noexcept {
     if (D(m, 0x10) & 8) copia_u32(o, 0xc, m, 0x28);
 }
 
-// ---- nomes ----
+// ---- names ----
 void nome_define(void* n, u64 p, const char* s) noexcept {
     gr<u64>(n, 0, p);
     str_copy_n(reinterpret_cast<char*>(desl(n, 8)), s, 0x200);
@@ -353,10 +353,10 @@ void* nomeado_5609e0(void* o, const void* nome, u8 b) noexcept {
     return o;
 }
 
-// ---- estado com mascara de alteracao ----
+// ---- state with change mask ----
 void* estado_alvo(const void* c, void* out) noexcept {
     const bool tem = (D(c, 0x50) >> 10 & 1) != 0;
-    // Com alvo, a original tambem grava em out+0xc 4 bytes nao inicializados da pilha.
+    // With a target, the original also writes 4 uninitialized stack bytes to out+0xc.
     gr<u64>(out, 0, tem ? le<u64>(c, 0xb0) : 0);
     gr<u32>(out, 8, tem);
     return out;
@@ -426,7 +426,7 @@ i32 mascara_situacao(const void* o) noexcept {
     return !(b & 1) && (b & 2) ? 3 : 0;
 }
 
-// ---- colecoes ----
+// ---- collections ----
 void* hash_u64_busca(const void* tab, void* out, const u64* chave) noexcept {
     const u64 k = *chave;
     return hash_busca(tab, out, fmix64(k), [k](const void* n) { return le<u64>(n, 8) == k; });
@@ -514,11 +514,11 @@ void* pool_14_proximo(const void* p, u16* it, void** cur) noexcept {
     return pool::proximo_blocos<Blocos14>(p, it, cur);
 }
 
-// ---- predicados ----
+// ---- predicates ----
 bool tipo_52e500(i32 v) noexcept { return (v >= 10 && v <= 12) || v == 16 || v == 17; }
 bool tipo_5300a0(i32 v) noexcept { return v == 3 || v == 4 || v == 0x15 || v == 0x16; }
 
-// ---- construtores ----
+// ---- constructors ----
 void* servico_52b250_inicia(void* p, const void* dono) noexcept {
     gr<u64>(p, 0, 0x1410600d8ull);
     gr<const void*>(p, 8, dono);

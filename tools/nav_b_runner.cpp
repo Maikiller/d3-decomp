@@ -1,7 +1,7 @@
-// Frente nav_b: diferencial das puras 0x860000-0x8affff contra o exe mapeado em
-// 0x140000000 (ms_abi + mmap, Linux x86-64). Adaptado de tools/utila_runner.cpp.
-// Uso: nav_b_runner <exe> [N] [--seed S] [--so trecho]
-// Ponteiros vao no buffer como deslocamento (~0 = nulo), lista Args::p.
+// nav_b front: differential of the pure functions 0x860000-0x8affff against the exe mapped at
+// 0x140000000 (ms_abi + mmap, Linux x86-64). Adapted from tools/utila_runner.cpp.
+// Usage: nav_b_runner <exe> [N] [--seed S] [--so trecho]
+// Pointers go in the buffer as an offset (~0 = null), listed in Args::p.
 #include "d3priv/nav_b.hpp"
 
 #include <sys/mman.h>
@@ -34,7 +34,7 @@ MS void* memmove_host(void* d, const void* s, std::size_t n) { return std::memmo
 struct Arena {
     char* base = nullptr;
     void* at(u64 va) const { return base + (va - 0x140000000ull); }
-    // thunk "jmp qword ptr [rip+d]" -> RVA do slot da IAT
+    // thunk "jmp qword ptr [rip+d]" -> RVA of the IAT slot
     u32 iat_de(u32 rva) const {
         i32 d;
         std::memcpy(&d, base + rva + 2, 4);
@@ -110,7 +110,7 @@ struct Args {
     float f[4] = {};
     double g[3] = {};
     int np = 0;
-    int p[512];  // palavras que contem ponteiro (guardado como deslocamento em bytes)
+    int p[512];  // words that contain a pointer (stored as a byte offset)
     int usado = 512;
     void ptr(float* m, int palavra, int alvo_palavra) {
         poe<u64>(m, palavra, static_cast<u64>(alvo_palavra) * 4);
@@ -199,7 +199,7 @@ void roda(const char* nome, long N, u64 seed, Gera gera, Orig o, Nossa nv, Nan m
     std::fflush(stdout);
 }
 
-// ---- geradores ----
+// ---- generators ----
 u32 rnd32(Rng& r) { return r.n(8) == 0 ? (r.n(2) ? 0u : ~0u) : r.w(); }
 void lixo(Rng& r, float* m, int palavra, int np) {
     for (int k = 0; k < np; k++) poe(m, palavra + k, rnd32(r));
@@ -210,10 +210,10 @@ float fv(Rng& r, float a, float b) {
     if (r.n(6) == 0) return static_cast<float>(r.n(9) - 4) * 2.5f;
     return r.uni(a, b);
 }
-// finito sempre: usado onde NaN/inf fariam o original rodar "para sempre"
+// always finite: used where NaN/inf would make the original run "forever"
 float ff(Rng& r, float a, float b) {
     if (r.n(5) == 0) return static_cast<float>(r.n(static_cast<int>((b - a) / 2.5f) + 1)) * 2.5f + a;
-    if (r.n(12) == 0) {  // vizinho de uma fronteira de celula
+    if (r.n(12) == 0) {  // neighbor of a cell boundary
         u32 u = static_cast<u32>(0x40200000u * 1u) + static_cast<u32>(r.n(5) - 2);
         return f_de(u);
     }
@@ -231,7 +231,7 @@ u64 rel(const void* p, const void* base) {
 
 void testes(long N, u64 seed) {
     using namespace d3priv;
-    // ---- lista de ids ----
+    // ---- id list ----
     {
         typedef MS void (*T)(void*);
         roda("lista_ids_reinicia", N, seed,
@@ -261,7 +261,7 @@ void testes(long N, u64 seed) {
              [](Rng& r, float* m, Args& x) { x.usado = 64; lixo(r, m, 0, 64); },
              AMBOS(ORIG(T, 0x14086a3d0)(m); return 0, campos_zera_8(m); return 0), ESTRITO);
     }
-    // ---- hash / mapas / busca ----
+    // ---- hash / maps / search ----
     {
         typedef MS u32 (*T)(i32, const char*);
         auto g = [](Rng& r, float* m, Args& x) {
@@ -285,7 +285,7 @@ void testes(long N, u64 seed) {
                  lixo(r, m, 0, 256);
                  const u32 mask = static_cast<u32>((1 << r.n(4)) - 1);
                  poe<u32>(m, 0, mask);
-                 x.ptr(m, 4, 16);  // baldes
+                 x.ptr(m, 4, 16);  // buckets
                  u32 chave[12];
                  int cabeca[8];
                  for (int k = 0; k < 8; k++) cabeca[k] = -1;
@@ -340,7 +340,7 @@ void testes(long N, u64 seed) {
         roda("mapeia_codigo_14", N, seed, g,
              AMBOS(return ORIG(T, 0x14087f170)(x.a), return mapeia_codigo_14(x.a)), ESTRITO);
     }
-    // ---- inicializadores ----
+    // ---- initializers ----
     {
         typedef MS void (*T)(void*, void*);
         auto g = [](int pal) {
@@ -375,7 +375,7 @@ void testes(long N, u64 seed) {
              [](Rng& r, float* m, Args& x) { x.usado = 48; lixo(r, m, 0, 48); },
              AMBOS(ORIG(T, 0x14089a000)(m); return 0, inicia_registro_90(m); return 0), ESTRITO);
     }
-    // ---- vetores de 0x78 ----
+    // ---- arrays of 0x78 ----
     {
         typedef MS void (*T)(void*, void*);
         roda("zera_elementos_78", N / 2, seed,
@@ -390,8 +390,8 @@ void testes(long N, u64 seed) {
                  x.usado = 600;
                  lixo(r, m, 0, 600);
                  x.a = r.n(7);
-                 x.b = r.n(3) == 0 ? r.n(100) : 300;  // destino (as vezes sobreposto)
-                 x.c = r.n(4) == 0 ? r.n(30) : 0;     // fim nao multiplo
+                 x.b = r.n(3) == 0 ? r.n(100) : 300;  // destination (sometimes overlapping)
+                 x.c = r.n(4) == 0 ? r.n(30) : 0;     // end not a multiple
              },
              AMBOS(return rel(ORIG(T, 0x1408867f0)(m + 8, m + 8 + 30 * x.a + x.c, m + x.b), m),
                    return rel(copia_elementos_78(m + 8, m + 8 + 30 * x.a + x.c, m + x.b), m)),
@@ -414,7 +414,7 @@ void testes(long N, u64 seed) {
                                               reinterpret_cast<std::uint64_t**>(m + 300)), m)),
              ESTRITO);
     }
-    // ---- tabelas fixas ----
+    // ---- fixed tables ----
     auto chave_de = [](u64 va, int n, int passo) {
         return [=](Rng& r, float*, Args& x) {
             u32 k;
@@ -478,7 +478,7 @@ void testes(long N, u64 seed) {
              AMBOS(return ORIG(T, 0x1408885f0)(m, em<u32>(m, 24)),
                    return static_cast<u32>(sorteio_ponderado(m, em<u32>(m, 24)))), ESTRITO);
     }
-    // ---- regioes ----
+    // ---- regions ----
     auto g_reg = [](Rng& r, float* m, Args& x) {
         x.usado = 400;
         const int n = r.n(9);
@@ -510,7 +510,7 @@ void testes(long N, u64 seed) {
              AMBOS(return ORIG(T, 0x14089fc00)(m, m + 300, m + 302, em<const void*>(m, 340)),
                    return regioes_que_contem(m, m + 300, m + 302, em<const void*>(m, 340))), ESTRITO);
     }
-    // ---- arvore: 6 nos de 48 palavras; +0x70 pai, +0x78 n, +0x80 filhos[8] ----
+    // ---- tree: 6 nodes of 48 words; +0x70 parent, +0x78 n, +0x80 children[8] ----
     auto g_arv = [](Rng& r, float* m, Args& x) {
         x.usado = 6 * 48;
         lixo(r, m, 0, 6 * 48);
@@ -545,7 +545,7 @@ void testes(long N, u64 seed) {
              AMBOS(ORIG(T, 0x14089fa40)(m + 48 * x.a); return 0,
                    no_desmonta(m + 48 * x.a); return 0), ESTRITO);
     }
-    // ---- navegacao ----
+    // ---- navigation ----
     {
         typedef MS u32 (*T)(const void*, const u32*, u32, u32, const float*, float*, u32*, float*);
         roda("caixa_mais_proxima", N, seed,
@@ -582,7 +582,7 @@ void testes(long N, u64 seed) {
                                                               m + 920, em<u32>(m, 924), m + 928))),
              FLOAT);
     }
-    // grade: obj+0x58 -> g (palavra 32); celulas em 100 (6 bytes), triangulos em 600, bitmap 900
+    // grid: obj+0x58 -> g (word 32); cells at 100 (6 bytes), triangles at 600, bitmap 900
     auto g_grade = [](Rng& r, float* m, Args& x) {
         x.usado = 960;
         lixo(r, m, 0, 960);
@@ -606,8 +606,8 @@ void testes(long N, u64 seed) {
             std::memcpy(B(m, 600) + 4 * k, t, 4);
         }
         for (int k = 0; k < 4; k++) m[870 + k] = fv(r, -10, 30);
-        x.a = static_cast<int>(r.w() & (r.n(2) ? 7 : 0xffff));  // inclui
-        x.b = static_cast<int>(r.w() & (r.n(2) ? 7 : 0xffff));  // exclui
+        x.a = static_cast<int>(r.w() & (r.n(2) ? 7 : 0xffff));  // includes
+        x.b = static_cast<int>(r.w() & (r.n(2) ? 7 : 0xffff));  // excludes
         x.c = r.n(2) ? 0x10 : static_cast<int>(r.w() & ~0x10u);
         x.d = r.n(64);
     };
@@ -672,7 +672,7 @@ void testes(long N, u64 seed) {
              AMBOS(return cru(ORIG(T, 0x1408a4360)(m, x.a, x.b)),
                    return cru(altura_celula(m, x.a, x.b))), ESTRITO, RF);
     }
-    // mapa+0x60 -> hm (palavra 40): +0x40 w, +0x44 h, +0x60 celulas {altura, flags} (palavra 100)
+    // mapa+0x60 -> hm (word 40): +0x40 w, +0x44 h, +0x60 cells {height, flags} (word 100)
     {
         typedef MS u32 (*T)(const float*, const float*, const void*, std::uint16_t, std::uint16_t,
                             u32, float*);
@@ -699,13 +699,13 @@ void testes(long N, u64 seed) {
                  m[401] = ff(r, -5, ly + 5);
                  m[404] = ff(r, -5, lx + 5);
                  m[405] = ff(r, -5, ly + 5);
-                 if (r.n(3) == 0) {  // segmento curto (dentro de 1-2 celulas)
+                 if (r.n(3) == 0) {  // short segment (within 1-2 cells)
                      m[404] = m[400] + r.uni(-3, 3);
                      m[405] = m[401] + r.uni(-3, 3);
                  }
                  if (r.n(10) == 0) m[404] = m[400];
                  if (r.n(10) == 0) m[405] = m[401];
-                 if (r.n(20) == 0) m[404] = std::nextafter(m[400], r.n(2) ? 1e9f : -1e9f);  // nunca NaN
+                 if (r.n(20) == 0) m[404] = std::nextafter(m[400], r.n(2) ? 1e9f : -1e9f);  // never NaN
                  m[402] = base + r.uni(-8, 8);
                  m[406] = r.n(5) == 0 ? m[402] : base + r.uni(-8, 8);
                  if (r.extremo && r.n(10) == 0) m[r.n(2) ? 402 : 406] = r.especial();

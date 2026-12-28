@@ -1,6 +1,6 @@
-// PURAS-CORE lote 4: diferencial das folhas de ui_a contra as originais do exe
-// mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64). Criterio: ver core_harness.hpp.
-// Uso: ui_a_runner <exe> [N] [--seed S] [--so nome] [--jobs J]
+// PURE-CORE batch 4: differential of the ui_a leaves against the exe originals
+// mapped at 0x140000000 (ms_abi + mmap, Linux x86-64). Criterion: see core_harness.hpp.
+// Usage: ui_a_runner <exe> [N] [--seed S] [--so nome] [--jobs J]
 #include "d3priv/ui_a.hpp"
 
 #include "core_harness.hpp"
@@ -20,8 +20,8 @@ u32 fnv(const void* p, int n) {
     for (int k = 0; k < n; k++) h = (h ^ static_cast<const u8*>(p)[k]) * 0x1000193u;
     return h;
 }
-// {n_baldes, baldes} na palavra w; baldes em wb (ate 8), nos em wn com passo palavras.
-// chave(no) grava a chave em no + 2 e devolve o hash.
+// {n_buckets, buckets} at word w; buckets at wb (up to 8), nodes at wn with stride in words.
+// chave(no) writes the key at no + 2 and returns the hash.
 template <class C>
 int gera_tab(Rng& r, float* m, Args& x, int w, int wb, int wn, int passo, int nmax, C chave) {
     const int nb = 1 << r.n(4), n = r.n(nmax + 1);
@@ -48,13 +48,13 @@ void texto(Rng& r, float* m, int w, int nmax) {
     for (int k = 0; k < n; k++) c[k] = static_cast<char>(1 + r.n(255));
     c[n] = '\0';
 }
-void nome(Rng& r, float* m, int w) {  // {ptr, char[0x200]}: ptr so e copiado
+void nome(Rng& r, float* m, int w) {  // {ptr, char[0x200]}: ptr is only copied
     poe<u64>(m, w, r.g());
     texto(r, m, w + 2, r.n(10) == 0 ? 512 : 24);
 }
 void suja(Rng& r, float* m, Args& x, int n) { x.usado = n + 4; bytes_rand(r, m, 0, n); }
 
-// {no, balde, fim} em 300: relativo ao buffer; sem baldes a saida e so n * 8, comparada crua.
+// {node, bucket, end} at 300: relative to the buffer; without buckets the output is just n * 8, compared raw.
 u64 trio(float* m) {
     u64 h = 0;
     for (int k = 0; k < 3; k++) {
@@ -120,7 +120,7 @@ void testes(long N, u64 seed) {
         CASO("texto_vista_difere", N, g3, ESTRITO, INT, ORIG(T, 0x140569900)(m, em<char>(m, 10)), texto_vista_difere(m, em<char>(m, 10)));
     }
     {
-        auto g = [](Rng& r, float* m, Args& x) {  // c 0, id 12, passos 20
+        auto g = [](Rng& r, float* m, Args& x) {  // c 0, id 12, steps 20
             const int n = r.n(6), modo = r.n(3);
             poe<u32>(m, 6, static_cast<u32>(r.n(4) ? 1 : r.n(4)));
             x.ptr(m, 8, 20);
@@ -198,7 +198,7 @@ void testes(long N, u64 seed) {
              rel(m, evento_monta(m, em<u64>(m, 20), em<u64>(m, 22), em<u32>(m, 24), m + 26, m + 30)));
     }
     {
-        constexpr int A = 300, B = 440;  // nomes em A e B
+        constexpr int A = 300, B = 440;  // names at A and B
         auto g = [](Rng& r, float* m, Args& x) {
             x.usado = 580;
             bytes_rand(r, m, 0, 290);
@@ -218,7 +218,7 @@ void testes(long N, u64 seed) {
         CASO("nomeado_55e070", N / 4, g, ESTRITO, INT, rel(m, ORIG(T2N, 0x14055e070)(m, m + A, m + B)), rel(m, nomeado_55e070(m, m + A, m + B)));
         CASO("nomeado_5609e0", N / 4, g, ESTRITO, INT, rel(m, ORIG(TB, 0x1405609e0)(m, m + A, static_cast<u8>(x.a))), rel(m, nomeado_5609e0(m, m + A, static_cast<u8>(x.a))));
         typedef MS i32 (*TS)(const void*, void*);
-        auto g2 = [](Rng& r, float* m, Args& x) {  // c 0, out 20, itens 160
+        auto g2 = [](Rng& r, float* m, Args& x) {  // c 0, out 20, items 160
             x.usado = 160 + 130 * 3 + 4;
             bytes_rand(r, m, 0, 158);
             for (int i = 0; i < 3; i++) nome(r, m, 160 + 130 * i);
@@ -266,7 +266,7 @@ void testes(long N, u64 seed) {
         CASO("estado_bit_d8", N, g, ESTRITO, INT, ORIG(TB, 0x1405244e0)(m, static_cast<u32>(x.b)), estado_bit_d8(m, static_cast<u32>(x.b)));
         CASO("estado_define_bit_d8", N, g, ESTRITO, INT, (ORIG(TUU, 0x140525a80)(m, static_cast<u32>(x.b), static_cast<u32>(x.a)), 0), (estado_define_bit_d8(m, static_cast<u32>(x.b), static_cast<u32>(x.a)), 0));
         CASO("estado_define_bit_f4", N, g, ESTRITO, INT, (ORIG(TUU, 0x140524440)(m, static_cast<u32>(x.b), static_cast<u32>(x.a)), 0), (estado_define_bit_f4(m, static_cast<u32>(x.b), x.a), 0));
-        // out+0xc recebe lixo da pilha na original quando ha alvo: fora da comparacao.
+        // out+0xc receives stack garbage in the original when there is a target: excluded from the comparison.
         CASO("estado_alvo", N, g, ESTRITO, INT, ([&] { const u64 v = rel(m, ORIG(P2, 0x140523c50)(m, m + 130)); poe<u32>(m, 133, 0); return v; }()),
              ([&] { const u64 v = rel(m, estado_alvo(m, m + 130)); poe<u32>(m, 133, 0); return v; }()));
         CASO("estado_define_alvo", N, g, ESTRITO, INT, (ORIG(V2, 0x1405248d0)(m, m + 100), 0), (estado_define_alvo(m, em<u64>(m, 100)), 0));
@@ -277,7 +277,7 @@ void testes(long N, u64 seed) {
         CASO("mascara_situacao", N, g, ESTRITO, INT, ORIG(I1, 0x140529a10)(m), mascara_situacao(m));
     }
     {
-        // chaves de busca em 0 (u64/u32) e 4 (id96); objeto em 10; baldes 400; nos 420
+        // search keys at 0 (u64/u32) and 4 (id96); object at 10; buckets 400; nodes 420
         #define TAB(nome_, off, chave_, eo, en)                                                  \
             CASO(nome_, N, ([](Rng& r, float* m, Args& x) {                                      \
                 x.usado = 700;                                                                   \
@@ -303,14 +303,14 @@ void testes(long N, u64 seed) {
             (hash_id96_busca(m + 10, m + 300, m + 4), trio(m)));
         TAB("mapa_30_valor", 0x30, K64, rel(m, ORIG(P2, 0x140529b50)(m + 10, m)), rel(m, mapa_30_valor(m + 10, em<u64>(m, 0))));
         TAB("mapa_contem_o_atual", 0x58, K64, (poe<u64>(m, 14, pega<u64>(m, 0)), ORIG(I1, 0x140527720)(m + 10)), (poe<u64>(m, 14, pega<u64>(m, 0)), mapa_contem_o_atual(m + 10)));
-        auto gi = [](Rng& r, float* m, Args& x) {  // o 0, a 10, b 30, chave 6
+        auto gi = [](Rng& r, float* m, Args& x) {  // o 0, a 10, b 30, key 6
             x.usado = 700;
             x.ptr(m, 2, 10); x.ptr(m, 10 + 0x48 / 4, 40);
             const int n = gera_tab(r, m, x, 40 + 0x58 / 4, 400, 420, 8, 10, [&](int no) -> u64 { K64 });
             poe<u64>(m, 6, n && r.n(3) ? pega<u64>(m, 420 + 8 * r.n(n) + 2) : sorteia(r));
         };
         CASO("mapa_indireto_contem", N, gi, ESTRITO, INT, ORIG(I2, 0x140529fd0)(m, m + 6), mapa_indireto_contem(m, em<u64>(m, 6)));
-        // 535cc0: tab em +8, chave em +0x508, valor (qualquer u64) em no+0x10
+        // 535cc0: tab at +8, key at +0x508, value (any u64) at node+0x10
         auto g5 = [](Rng& r, float* m, Args& x) {
             x.usado = 700;
             const int n = gera_tab(r, m, x, 2, 400, 420, 8, 10, [&](int no) -> u64 { poe<u64>(m, no + 4, r.g()); K32 });
@@ -323,7 +323,7 @@ void testes(long N, u64 seed) {
             poe<u32>(m, 0, n && r.n(3) ? pega<u32>(m, 920 + 8 * r.n(n) + 2) : static_cast<u32>(sorteia(r)));
         };
         CASO("conjunto_u32_contem", N, g6, ESTRITO, INT, ORIG(B2, 0x1405731d0)(m, m), conjunto_u32_contem(m, em<u32>(m, 0)));
-        // 529e10: mapa u64 em +0x70, cada valor e outra tabela id96 (nb/baldes em no+0x10)
+        // 529e10: u64 map at +0x70, each value is another id96 table (nb/buckets at node+0x10)
         auto g7 = [](Rng& r, float* m, Args& x) {
             x.usado = 1100;
             id96(r, m, 4);
@@ -339,7 +339,7 @@ void testes(long N, u64 seed) {
         CASO("mapa_70_contem_id96", N, g7, ESTRITO, INT, ORIG(I3, 0x140529e10)(m + 10, m, m + 4), mapa_70_contem_id96(m + 10, em<u64>(m, 0), m + 4));
     }
     {
-        // vetor em 120; itens = valores pequenos usados como ponteiro opaco
+        // array at 120; items = small values used as opaque pointer
         auto g = [](Rng& r, float* m, Args& x) {
             for (int i = 0; i < 12; i++) poe<u64>(m, 120 + 2 * i, static_cast<u64>(r.n(7)));
             const u64 n = static_cast<u64>(r.n(12));
@@ -373,7 +373,7 @@ void testes(long N, u64 seed) {
         t_proximo("pool_14_proximo", N, seed, 0x14052c110, pool_14_proximo, 5, true, 8);
     }
     {
-        // Construtores: as palavras que recebem ponteiro para o proprio objeto entram em x.p.
+        // Constructors: the words that receive a pointer to the object itself go into x.p.
         auto g52b = [](Rng& r, float* m, Args& x) {
             suja(r, m, x, 0x100 / 4 + 4);
             x.ptr(m, 2, 0);

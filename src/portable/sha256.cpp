@@ -1,4 +1,4 @@
-// SHA-256 (implementação). Contrato: include/d3priv/sha256.hpp.
+// SHA-256 (implementation). Contract: include/d3priv/sha256.hpp.
 
 #include "d3priv/sha256.hpp"
 
@@ -72,7 +72,7 @@ Sha256Digest Sha256::finish() noexcept {
     while (have_ != 56) update(&pad, 1);
     std::uint8_t len_be[8];
     for (int i = 0; i < 8; ++i) len_be[i] = static_cast<std::uint8_t>(bits >> (56 - i * 8));
-    update(len_be, 8);  // completa o bloco e processa
+    update(len_be, 8);  // completes the block and processes it
     Sha256Digest out{};
     for (int i = 0; i < 8; ++i) {
         out[i * 4 + 0] = static_cast<std::uint8_t>(h_[i] >> 24);

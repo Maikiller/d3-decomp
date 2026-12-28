@@ -1,7 +1,7 @@
 #pragma once
 
-// Apoio aos detours gerados (tabela.inc) — portável, para também ser usado pelo
-// teste do gerador no Linux. Os detours ficam em namespace d3priv::win.
+// Support for the generated detours (tabela.inc) — portable, so that the generator
+// test on Linux can also use it. The detours live in namespace d3priv::win.
 
 #include <bit>
 #include <cstddef>
@@ -15,8 +15,8 @@ namespace d3priv::win {
 using d3priv::Entry;
 using d3priv::Mode;
 
-// Marca a função nossa ativa nesta thread enquanto o detour roda e restaura a
-// anterior ao sair (RAII). O handler de queda lê essa marca.
+// Marks our function as active on this thread while the detour runs and restores the
+// previous one on exit (RAII). The crash handler reads this mark.
 struct MarcaAtiva {
     const char* anterior;
     explicit MarcaAtiva(const char* nome) noexcept : anterior(d3priv::report().current()) {
@@ -34,7 +34,7 @@ inline void registra_dif(Entry* e, const char* nome) noexcept {
     if (dif <= 5) d3priv::report().line("%s DIFERE (bits)", nome);
 }
 
-// Duas regiões [p,p+sp) e [q,q+sq) se tocam?
+// Do two regions [p,p+sp) and [q,q+sq) touch?
 inline bool sobrepoe(const void* p, std::size_t sp, const void* q, std::size_t sq) noexcept {
     const auto a = static_cast<const char*>(p);
     const auto b = static_cast<const char*>(q);

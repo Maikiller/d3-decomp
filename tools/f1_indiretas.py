@@ -1,37 +1,37 @@
 #!/usr/bin/env python3
-"""Fase 1 — arestas de chamada INDIRETA (ponteiro e vtable) do Diablo III 2.8.0 x64.
+"""Phase 1 — INDIRECT call edges (pointer and vtable) of Diablo III 2.8.0 x64.
 
-Saida: mesmo formato de chamadas.tsv (endereco<TAB>alvos separados por espaco), so funcoes com alvo.
+Output: same format as chamadas.tsv (address<TAB>targets separated by space), only functions with a target.
 
-Duas fontes, contadas separadamente:
-  rea      resolve_native_call_targets em cada ponto de chamada indireta (so referencias que o
-           Ghidra ja tem). inspect_native_dispatch_metadata nao serve: e de Objective-C/Swift.
-  estatico fluxo de dados por funcao (capstone) sobre os bytes lidos pelo REA:
-             ponteiro  call/jmp por ponteiro de funcao gravado na imagem, ou registrador carregado
-                       com endereco de funcao;
-             vtable    chamada virtual em `this` (funcao que e virtual de classe do RTTI) ou em
-                       objeto que acabou de receber a vtable (construtor).
-           Sao CANDIDATOS estaticos: a subclasse pode sobrescrever o slot em tempo de execucao.
+Two sources, counted separately:
+  rea      resolve_native_call_targets at each indirect call point (only references that
+           Ghidra already has). inspect_native_dispatch_metadata does not help: it is for Objective-C/Swift.
+  estatico per-function data flow (capstone) over the bytes read by REA:
+             ponteiro  call/jmp through a function pointer stored in the image, or a register loaded
+                       with a function address;
+             vtable    virtual call on `this` (function that is a virtual of an RTTI class) or on
+                       an object that has just received the vtable (constructor).
+           They are static CANDIDATES: the subclass may override the slot at run time.
 
-Mede o ganho repetindo a medida de docs/F1-mapa.md (esconder metade de FMOD e protobuf).
+Measures the gain by repeating the measure of docs/F1-mapa.md (hide half of FMOD and protobuf).
 """
 import argparse, collections, json, os, re, struct, sys
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import f1_mapa as M   # REA, catalogo, RTTI, propagacao (python -I nao poe tools/ no path)
+import f1_mapa as M   # REA, catalog, RTTI, propagation (python -I does not put tools/ on the path)
 
 VOLATEIS = ("rax", "rcx", "rdx", "r8", "r9", "r10", "r11")
 
 
-# ---------------------------------------------------------------- imagem do exe (via REA)
+# ---------------------------------------------------------------- exe image (via REA)
 class Imagem:
     def __init__(self, rea):
         self.rea = rea
-        h = self.le(M.IB, 0x400)          # o bloco de cabecalho mapeado so tem 0x400
+        h = self.le(M.IB, 0x400)          # the mapped header block only has 0x400
         pe = struct.unpack_from("<I", h, 0x3c)[0]
         nsec, opt = struct.unpack_from("<H", h, pe + 6)[0], struct.unpack_from("<H", h, pe + 20)[0]
-        # diretorio 12 = IAT: chamada por ela sai do executavel
+        # directory 12 = IAT: a call through it leaves the executable
         rva, tam = struct.unpack_from("<II", h, pe + 24 + 112 + 12 * 8)
         self.iat = (M.IB + rva, M.IB + rva + tam)
         self.sec = []
@@ -40,7 +40,7 @@ class Imagem:
             nome = h[o:o + 8].rstrip(b"\0").decode("ascii", "replace")
             vsize, va, raw = struct.unpack_from("<III", h, o + 8)
             if nome in (".text", ".rdata", ".data"):
-                n = vsize if nome != ".data" else min(vsize, raw)   # .bss nao tem valor inicial
+                n = vsize if nome != ".data" else min(vsize, raw)   # .bss has no initial value
                 self.sec.append((M.IB + va, nome, self.le(M.IB + va, n)))
 
     def le(self, a, n):
@@ -64,7 +64,7 @@ class Imagem:
         return struct.unpack("<Q", d)[0] if len(d) == 8 else None
 
 
-# ---------------------------------------------------------------- catalogo / desmontagem
+# ---------------------------------------------------------------- catalog / disassembly
 def faixas_por_funcao(caminho):
     fx, atual = collections.defaultdict(list), None
     for l in open(caminho):
@@ -102,9 +102,9 @@ class Desmontador:
         return ins
 
 
-# ---------------------------------------------------------------- fluxo de dados
-# Valores: ("this",) | ("c", endereco da imagem) | ("vp", frozenset de vtables) | ("fn", frozenset de alvos)
-# Chaves do estado: registrador de 64 bits, ("s", deslocamento na pilha) e "vt" (vtable gravada em this).
+# ---------------------------------------------------------------- data flow
+# Values: ("this",) | ("c", image address) | ("vp", frozenset of vtables) | ("fn", frozenset of targets)
+# State keys: 64-bit register, ("s", stack offset) and "vt" (vtable stored in this).
 class Resolvedor:
     def __init__(self, img, dis, funcs, classes, max_alvos):
         self.img, self.dis, self.funcs, self.max = img, dis, funcs, max_alvos
@@ -119,13 +119,13 @@ class Resolvedor:
         return frozenset(self.slots[v][i] for v in vts if off >= 0 and not off % 8 and i < len(self.slots[v]))
 
     def endereco(self, i, m):
-        """Endereco absoluto de um operando de memoria rip-relativo, senao None."""
+        """Absolute address of a rip-relative memory operand, otherwise None."""
         if m.base == self.dis.x86.X86_REG_RIP and not m.index:
             return i.address + i.size + m.disp
         return None
 
     def carrega(self, i, m, est):
-        """Valor de um `mov reg, qword [mem]`."""
+        """Value of a `mov reg, qword [mem]`."""
         a = self.endereco(i, m)
         if a is not None:
             p = self.img.ptr(a)
@@ -209,7 +209,7 @@ class Resolvedor:
                 est[destino] = novo
 
     def funcao(self, f, faixas):
-        """[(ponto de chamada, tipo, alvos)] e todos os pontos de chamada indireta fora da IAT."""
+        """[(call site, type, targets)] and all indirect call sites outside the IAT."""
         x = self.dis.x86
         ins = self.dis(self.img, faixas)
         if not ins:
@@ -245,10 +245,10 @@ class Resolvedor:
         if f in self.vts_de:
             ini = {"rcx": ("this",), "vt": frozenset(self.vts_de[f])}
         elif any(i.mnemonic == "lea" and self.endereco(i, i.operands[1].mem) in self.slots for i in ins):
-            ini = {"rcx": ("this",)}                  # provavel construtor: a vtable vem da gravacao
+            ini = {"rcx": ("this",)}                  # likely constructor: the vtable comes from the write
         entrada = {ordem[0]: ini}
         fila, visitas = [ordem[0]], collections.Counter()
-        while fila:                                     # ponto fixo; juncao = o que e igual nos dois lados
+        while fila:                                     # fixed point; join = what is equal on both sides
             b = fila.pop()
             visitas[b] += 1
             est = dict(entrada[b])
@@ -260,26 +260,26 @@ class Resolvedor:
                     entrada[s] = dict(novo)
                     fila.append(s)
         achados = []
-        for b in ordem:                                 # blocos so alcancados por tabela: estado vazio
+        for b in ordem:                                 # blocks only reached through a table: empty state
             est = dict(entrada.get(b, {}))
             for i in blocos[b]:
                 self.passo(i, est, achados)
         return achados, pontos
 
 
-# ---------------------------------------------------------------- REA: um ponto de chamada
+# ---------------------------------------------------------------- REA: one call site
 def resolve_rea(rea, ponto):
     try:
         r = rea._call("resolve_native_call_targets", {"address": hex(ponto)})
         r = r.get("normalized_result", r)
         return ponto, [int(t["address"], 16) for t in r["targets"] if t["address"].startswith("0x")]
-    except Exception as e:      # conta e reporta: uma falha nao derruba a exportacao
+    except Exception as e:      # count and report: one failure does not take down the export
         return ponto, e
 
 
-# ---------------------------------------------------------------- medida
+# ---------------------------------------------------------------- measurement
 def carrega_conf(caminho):
-    """Evidencia direta do mapa (tudo que nao veio da propagacao): addr -> (grupo, rotulo)."""
+    """Direct evidence from the map (everything that did not come from propagation): addr -> (group, label)."""
     import csv
     with open(caminho, newline="") as s:
         return {int(l["endereco"], 16): (l["grupo"], l["nome"]) for l in csv.DictReader(s)
@@ -299,7 +299,7 @@ def mede(titulo, tam, conf, callers):
     print(f"  mapa inteiro: {len(hip)} hipoteses por propagacao, {sum(tam[f] for f in hip)} bytes")
 
 
-# ---------------------------------------------------------------- principal
+# ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ghidra", default="work/ghidra.txt")
@@ -323,7 +323,7 @@ def main():
     print(f"RTTI: {len(classes)} vtables", file=sys.stderr)
 
     res = Resolvedor(img, Desmontador(), funcs, classes, a.max_alvos)
-    arestas = collections.defaultdict(set)       # (origem, alvo) -> {fontes}
+    arestas = collections.defaultdict(set)       # (source, target) -> {sources}
     dono, sites_tipo = {}, collections.Counter()
     for f in sorted(funcs):
         achados, pontos = res.funcao(f, faixas[f])
@@ -351,7 +351,7 @@ def main():
             achados = json.load(open(f_cache))
         else:
             achados = consulta()
-            if not falhas:                       # cache so de rodada completa
+            if not falhas:                       # cache of complete runs only
                 json.dump(achados, open(f_cache, "w"))
         n = 0
         for p, alvos in achados.items():
@@ -364,7 +364,7 @@ def main():
         for p, e in falhas[:5]:
             print("falha", hex(p), e, file=sys.stderr)
 
-    # auto-chamada nao informa nada e travaria a propagacao (a funcao esperaria por ela mesma)
+    # self-call says nothing and would stall the propagation (the function would wait for itself)
     arestas = {k: v for k, v in arestas.items() if k[0] != k[1]}
     saida = collections.defaultdict(list)
     for o, t in sorted(arestas):

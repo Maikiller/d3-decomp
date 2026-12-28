@@ -1,6 +1,6 @@
-// PURAS-CORE lote 1: diferencial das folhas de pano_a contra as originais do exe
-// mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64). Criterio: ver core_harness.hpp.
-// Uso: pano_a_runner <exe> [N] [--seed S] [--so nome] [--jobs J]
+// PURE-CORE batch 1: differential of the pano_a leaves against the exe originals
+// mapped at 0x140000000 (ms_abi + mmap, Linux x86-64). Criterion: see core_harness.hpp.
+// Usage: pano_a_runner <exe> [N] [--seed S] [--so nome] [--jobs J]
 #include "d3priv/pano_a.hpp"
 
 #include "core_harness.hpp"
@@ -10,7 +10,7 @@ namespace {
 
 using namespace d3priv;
 
-// u64 em [16, 16 + 2*n); chaves com muitas repeticoes em parte dos casos
+// u64 at [16, 16 + 2*n); keys with many repetitions in part of the cases
 void gera_u64(Rng& r, float* m, Args& x, int nmin, int nmax) {
     x.a = nmin + r.n(nmax - nmin + 1);
     const int faixa = r.n(4);
@@ -29,7 +29,7 @@ void gera_curva(Rng& r, float* m, Args& x, int cab, int nos) {
     x.ptr(m, cab + 8, nos);
     vec(r, m, nos, 27, 100.0f);
 }
-void gera_caixa(Rng& r, float* m, int w) {  // min e max em +0xf8 e +0x104
+void gera_caixa(Rng& r, float* m, int w) {  // min and max at +0xf8 and +0x104
     for (int k = 0; k < 3; k++) {
         m[w + 62 + k] = fv(r, -20, 5);
         m[w + 65 + k] = m[w + 62 + k] + fv(r, 0, 20);
@@ -62,13 +62,13 @@ void testes(long N, u64 seed) {
     t_zera("pool_27c_zera", N, seed, 0x1404e6840, pool_27c_zera, 0x27c / 4, false, 8);
     t_libera("pool_27c_libera", N, seed, 0x1404e6a70, pool_27c_libera, 0x27c / 4, false, 8);
 
-    // ---- ordenacao ----
+    // ---- sorting ----
     {
         typedef MS void (*T)(u64*, u64*, i64, u8);
         roda("ordena_u64", N, seed,
              [](Rng& r, float* m, Args& x) {
                  gera_u64(r, m, x, 0, r.n(3) == 0 ? 400 : 80);
-                 x.i = r.n(3) == 0 ? r.n(4) : x.a;  // limite baixo cai no heapsort
+                 x.i = r.n(3) == 0 ? r.n(4) : x.a;  // low limit falls into heapsort
              },
              [](float* m, const Args& x) -> u64 {
                  ORIG(T, 0x1404dc520)(em<u64>(m, 16), em<u64>(m, 16) + x.a, x.i, 0); return 0; },
@@ -104,8 +104,8 @@ void testes(long N, u64 seed) {
         auto g = [](Rng& r, float* m, Args& x) {
             gera_u64(r, m, x, 1, 50);
             poe<u64>(m, 0, r.n(2) ? static_cast<u64>(r.n(1000)) : r.g());
-            x.b = r.n(x.a);                      // buraco
-            x.c = r.n(2) ? 0 : r.n(x.b + 1);     // topo
+            x.b = r.n(x.a);                      // hole
+            x.c = r.n(2) ? 0 : r.n(x.b + 1);     // top
         };
         roda("heap_sobe_u64", N, seed, g,
              [](float* m, const Args& x) -> u64 { ORIG(T, 0x1404dc860)(em<u64>(m, 16), x.c, x.b, em<u64>(m, 0), 0); return 0; },
@@ -115,7 +115,7 @@ void testes(long N, u64 seed) {
              [](float* m, const Args& x) -> u64 { heap_ajusta_u64(em<u64>(m, 16), x.b, x.a, em<u64>(m, 0)); return 0; }, ESTRITO);
     }
 
-    // ---- animacao / particula ----
+    // ---- animation / particle ----
     {
         typedef MS void (*T)(void*);
         auto g = [](Rng& r, float* m, Args&) { bytes_rand(r, m, 0, 16); };
@@ -213,7 +213,7 @@ void testes(long N, u64 seed) {
              [](float*, const Args& x) -> u64 { return tipo_0_ou_5(x.a); }, ESTRITO);
     }
 
-    // ---- memoria / geometria de tela ----
+    // ---- memory / screen geometry ----
     {
         typedef MS void* (*T)(const void*, const void*, void*);
         roda("copia_faixa_128", N, seed,
@@ -221,8 +221,8 @@ void testes(long N, u64 seed) {
                  x.usado = 900;
                  bytes_rand(r, m, 0, 900);
                  x.a = r.n(5);
-                 x.b = r.n(4) == 0 ? r.n(74) : 0;       // sobra nao multipla
-                 x.c = r.n(3) == 0 ? r.n(150) : 450;    // destino (pode sobrepor)
+                 x.b = r.n(4) == 0 ? r.n(74) : 0;       // non-multiple remainder
+                 x.c = r.n(3) == 0 ? r.n(150) : 450;    // destination (may overlap)
              },
              [](float* m, const Args& x) -> u64 { return rel(m, ORIG(T, 0x1404e62f0)(m, m + 74 * x.a + x.b, m + x.c)); },
              [](float* m, const Args& x) -> u64 { return rel(m, copia_faixa_128(m, m + 74 * x.a + x.b, m + x.c)); }, ESTRITO);
@@ -267,7 +267,7 @@ void testes(long N, u64 seed) {
              [](float* m, const Args& x) -> u64 { return static_cast<u32>(tri_buffer_le(m, x.a, m + 8)); }, ESTRITO);
     }
 
-    // ---- instancia de modelo ----
+    // ---- model instance ----
     {
         typedef MS void (*T)(void*, const void*, const float*);
         roda("instancia_testa_frustum", N, seed,
@@ -291,7 +291,7 @@ void testes(long N, u64 seed) {
     {
         typedef MS void (*T)(void*, const void*, const void*, u64, const void*, const void*, const float*,
                              i32, const void*, u32, u64);
-        // out 0..128 (0x1b8), a 128 (0x1e4), mat 256 (0x2f0), s 450, geo 480 (0x190), mundo 600, ossos 620
+        // out 0..128 (0x1b8), a 128 (0x1e4), mat 256 (0x2f0), s 450, geo 480 (0x190), world 600, bones 620
         roda("instancia_prepara_desenho", N, seed,
              [](Rng& r, float* m, Args& x) {
                  x.usado = 680;
@@ -335,15 +335,15 @@ void testes(long N, u64 seed) {
                  if (r.n(10)) x.ptr(m, 6, 20); else poe<u64>(m, 6, 0);
                  x.ptr(m, 20 + 18, 80);
                  poe<i32>(m, 20 + 20, n);
-                 x.a = r.n(30) - 5;  // negativo le antes da tabela, como a original
+                 x.a = r.n(30) - 5;  // negative reads before the table, like the original
              },
              [](float* m, const Args& x) -> u64 { return ORIG(T, 0x1404f17a0)(m, x.a); },
              [](float* m, const Args& x) -> u64 { return tabela_valor(m, x.a); }, ESTRITO);
     }
     {
         typedef MS i32 (*T)(const void*, u64);
-        // baldes 40.., nos 80.. {prox, chave}. O encadeamento usa o hash certo (nossa funcao de
-        // teste) em parte dos nos e balde qualquer nos demais.
+        // buckets 40.., nodes 80.. {next, key}. The chaining uses the right hash (our test
+        // function) in part of the nodes and any bucket in the others.
         roda("conjunto_u64_contem", N, seed,
              [](Rng& r, float* m, Args& x) {
                  const int nb = 1 << r.n(4), n = r.n(12);
@@ -417,7 +417,7 @@ void testes(long N, u64 seed) {
                  std::memcpy(m + 30, m, 84);
                  static const u32 passo[] = {0, 1, 2, ~0u, ~1u, 0x80000000u, 0x80000001u, 0x7fffffffu};
                  poe<u32>(m, 46, pega<u32>(m, 16) + passo[r.n(8)]);
-                 if (r.n(2)) {  // uma palavra diferente
+                 if (r.n(2)) {  // one different word
                      const int k = r.n(21);
                      if (r.n(3) == 0) poe<u32>(m, 30 + k, 0x7fc00000u);
                      else poe<u32>(m, 30 + k, pega<u32>(m, 30 + k) + 1);

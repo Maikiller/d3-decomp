@@ -1,8 +1,8 @@
-// Frente nav_a: diferencial das puras 0x830000-0x85ffff contra as originais do exe
-// mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64). Infra copiada de utila_runner.
-// Uso: nav_a_runner <exe> [N] [--seed S] [--so <trecho-do-nome>]
-//   N casos por funcao (padrao 300000) + N/2 extremos.
-// Dependencias injetadas na IAT: memset e memcmp do host (usadas pelas originais).
+// nav_a front: differential of the pure functions 0x830000-0x85ffff against the exe originals
+// mapped at 0x140000000 (ms_abi + mmap, Linux x86-64). Infra copied from utila_runner.
+// Usage: nav_a_runner <exe> [N] [--seed S] [--so <name-fragment>]
+//   N cases per function (default 300000) + N/2 extremes.
+// Dependencies injected into the IAT: host memset and memcmp (used by the originals).
 #include "d3priv/nav_a.hpp"
 
 #include <sys/mman.h>
@@ -98,7 +98,7 @@ struct Args {
     float f[4] = {};
     double g[3] = {};
     int np = 0;
-    int p[24];  // palavras que contem ponteiro (guardado como deslocamento em bytes)
+    int p[24];  // words that contain a pointer (stored as a byte offset)
     int usado = 512;
     void ptr(float* m, int palavra, int alvo_palavra) {
         poe<u64>(m, palavra, static_cast<u64>(alvo_palavra) * 4);
@@ -182,11 +182,11 @@ void roda(const char* nome, long N, u64 seed, Gera gera, Orig o, Nossa nv, Nan m
     std::fflush(stdout);
 }
 
-// ---- geradores ----
+// ---- generators ----
 void bytes_rand(Rng& r, float* m, int palavra, int np) {
     for (int k = 0; k < np; k++) poe(m, palavra + k, r.n(16) == 0 ? (r.n(2) ? 0u : ~0u) : r.w());
 }
-// float no dominio; nos extremos troca alguns por especiais
+// float within the domain; in the extremes swaps some for specials
 float fv(Rng& r, float a, float b) {
     if (r.extremo && r.n(5) == 0) return r.especial();
     if (r.n(64) == 0) return 0.0f;
@@ -196,7 +196,7 @@ void vec(Rng& r, float* m, int palavra, int np, float esc) {
     for (int k = 0; k < np; k++) m[palavra + k] = fv(r, -esc, esc);
     if (r.n(12) == 0) for (int k = 0; k < np; k++) m[palavra + k] = static_cast<float>(r.n(5) - 2);
 }
-u32 borda(Rng& r) {  // u32 com muitos valores pequenos / limites
+u32 borda(Rng& r) {  // u32 with many small values / limits
     switch (r.n(6)) {
         case 0: return static_cast<u32>(r.n(64));
         case 1: return ~0u - static_cast<u32>(r.n(4));
@@ -223,7 +223,7 @@ u64 desloc(const void* p, const float* m) {
 #define ORIG(T, va) reinterpret_cast<T>(ar.at(va))
 #define OR [](float* m, const Args& x) -> u64
 #define GEN [](Rng& r, float* m, Args& x)
-// funcao void(void*) que so mexe na memoria apontada (rcx = buffer)
+// void(void*) function that only touches the pointed memory (rcx = buffer)
 #define TESTA_INIT(nome, va, fn, gen)                                                            \
     roda(nome, N, seed, gen,                                                                     \
          OR { (void)x; typedef MS void (*T)(void*); ORIG(T, va)(m); return 0; },                 \
@@ -233,7 +233,7 @@ void testes(long N, u64 seed) {
     using namespace d3priv;
     auto g_lixo = GEN { (void)x; lixo(r, m, 0, 128); };
 
-    // ---- conteineres / slots ----
+    // ---- containers / slots ----
     {
         typedef MS i32 (*T)(const void*, u32);
         roda("830990 vetor_u32_contem", N, seed,
@@ -262,7 +262,7 @@ void testes(long N, u64 seed) {
         typedef MS void* (*T)(void*);
         auto g = GEN {
             lixo(r, m, 0, 64);
-            x.ptr(m, 6, 8);  // qword +0x18 recebe ponteiro interno
+            x.ptr(m, 6, 8);  // qword +0x18 receives an internal pointer
         };
         roda("8321b0 lista_inicia_48", N, seed, g,
              OR { (void)x; return desloc(ORIG(T, 0x1408321b0)(m), m); },
@@ -298,7 +298,7 @@ void testes(long N, u64 seed) {
         roda("83b5d0 copia_registro_dc", N, seed,
              GEN {
                  lixo(r, m, 0, 200);
-                 x.a = r.n(4) == 0 ? r.n(60) : 100;  // origem sobreposta ou nao
+                 x.a = r.n(4) == 0 ? r.n(60) : 100;  // source overlapping or not
                  x.b = r.n(4) == 0 ? r.n(60) : 0;
              },
              OR { return desloc(ORIG(T, 0x14083b5d0)(m + x.b, m + x.a), m); },
@@ -322,7 +322,7 @@ void testes(long N, u64 seed) {
         typedef MS const u8* (*T)(const u8*, const u8*, const void*);
         roda("83fdd0 acha_por_nome", N, seed,
              GEN {
-                 // itens em [0,60) (10 palavras), chave em 80, textos em 128
+                 // items at [0,60) (10 words), key at 80, texts at 128
                  lixo(r, m, 0, 128);
                  for (int k = 0; k < 96; k++)
                      reinterpret_cast<char*>(m + 128)[k] = static_cast<char>(r.n(3) ? 'a' : 'a' + r.n(2));
@@ -347,7 +347,7 @@ void testes(long N, u64 seed) {
              GEN {
                  lixo(r, m, 0, 256);
                  const int n = r.n(7);
-                 x.ptr(m, 6, 16);                              // obj+0x18: vetor
+                 x.ptr(m, 6, 16);                              // obj+0x18: array
                  poe<i32>(m, 8, r.n(10) == 0 ? -r.n(5) : n);   // obj+0x20
                  for (int k = 0; k < 6; k++) {
                      const int item = 64 + 16 * k;
@@ -372,7 +372,7 @@ void testes(long N, u64 seed) {
              OR { return ORIG(T, 0x14083f920)(em<i32>(m, 0), em<i32>(m, x.a), em<u32>(m, 16)); },
              OR { return todos_bits_ligados(em<i32>(m, 0), em<i32>(m, x.a), em<u32>(m, 16)); }, ESTRITO);
     }
-    // ---- grade / geometria ----
+    // ---- grid / geometry ----
     {
         typedef MS i32 (*T)(const i32*, i32, i32);
         roda("837ae0 grade_indice", N, seed,
@@ -394,7 +394,7 @@ void testes(long N, u64 seed) {
                  if (d == 0 || d == -1) d = 7;
                  poe<i32>(m, 0, d);
                  x.a = static_cast<i32>(borda(r));
-                 // sobreposicao resto == divisor so quando o resto nao vira 0/-1
+                 // overlap remainder == divisor only when the remainder does not become 0/-1
                  const bool sob = r.n(8) == 0 && x.a % d != 0 && x.a % d != -1;
                  x.b = sob ? 0 : 4;
                  x.c = r.n(6) == 0 ? x.b : 8;
@@ -443,7 +443,7 @@ void testes(long N, u64 seed) {
         typedef MS i32 (*T)(const float*, const float*, float*, float*);
         roda("8399b0 raio_quad", N, seed,
              GEN {
-                 // quadrilatero perto do plano z=0; raio vindo de cima
+                 // quadrilateral near the plane z=0; ray coming from above
                  static const float q[4][2] = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
                  for (int k = 0; k < 4; k++) {
                      m[3 * k] = q[k][0] * r.uni(0.2f, 3.0f) + r.uni(-0.5f, 0.5f);
@@ -455,7 +455,7 @@ void testes(long N, u64 seed) {
                  m[22] = r.n(3) == 0 ? r.uni(0, 3) : r.uni(3, 30);
                  if (r.n(8) == 0) vec(r, m, 16, 7, 5.0f);
                  if (r.extremo && r.n(3) == 0) m[r.n(2) ? r.n(12) : 16 + r.n(7)] = r.especial();
-                 x.a = r.n(5) == 0 ? 0 : 1;  // ponto nulo
+                 x.a = r.n(5) == 0 ? 0 : 1;  // null point
              },
              OR { return static_cast<u32>(ORIG(T, 0x1408399b0)(m, m + 16, m + 32, x.a ? m + 36 : nullptr)); },
              OR { return static_cast<u32>(raio_quad(m, m + 16, m + 32, x.a ? m + 36 : nullptr)); }, FLOAT);
@@ -479,7 +479,7 @@ void testes(long N, u64 seed) {
              OR { ORIG(T, 0x140834dd0)(m, m + 4, m + x.a); return 0; },
              OR { vec3_sub(m, m + 4, m + x.a); return 0; }, FLOAT);
     }
-    // ---- predicados / codigos ----
+    // ---- predicates / codes ----
     {
         typedef MS i32 (*T)(const u8*, const u8*);
         roda("8378b0 pode_interagir", N, seed,
@@ -607,7 +607,7 @@ void testes(long N, u64 seed) {
              OR { (void)x; return static_cast<u32>(ORIG(T, 0x140834e00)(m, m + 8)); },
              OR { (void)x; return static_cast<u32>(campo_c_igual(m, m + 8)); }, ESTRITO);
     }
-    // ---- hash / chave ----
+    // ---- hash / key ----
     {
         typedef MS u32 (*T)(const void*);
         auto g = GEN { (void)x; lixo(r, m, 0, 4); };
@@ -638,7 +638,7 @@ void testes(long N, u64 seed) {
              OR { (void)m; return ORIG(T, 0x140841f90)(x.a, x.b, x.c); },
              OR { (void)m; return chave_monta(x.a, x.b, x.c); }, ESTRITO);
     }
-    // ---- acessores ----
+    // ---- accessors ----
     auto g_elem = GEN {
         lixo(r, m, 0, 64);
         vec(r, m, 16, 32, 100.0f);

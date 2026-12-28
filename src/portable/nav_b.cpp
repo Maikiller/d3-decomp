@@ -1,5 +1,5 @@
-// Frente nav_b: ver include/d3priv/nav_b.hpp. Compilar com -ffp-contract=off.
-// A ordem das operacoes em float e a ordem de leitura/escrita seguem o assembly.
+// nav_b front: see include/d3priv/nav_b.hpp. Compile with -ffp-contract=off.
+// The order of the float operations and the read/write order follow the assembly.
 #include "d3priv/nav_b.hpp"
 
 #include "d3priv/rnd_b.hpp"   // rng_mwc (0x140189c10)
@@ -38,7 +38,7 @@ void W(void* p, i64 o, float v) noexcept { gr<float>(p, o, v); }
 u8* desl(void* p, i64 o) noexcept { return static_cast<u8*>(p) + o; }
 const u8* desl(const void* p, i64 o) noexcept { return static_cast<const u8*>(p) + o; }
 
-// minss / maxss: devolvem o 2o operando quando nao ordenado
+// minss / maxss: return the 2nd operand when unordered
 float mins(float a, float b) noexcept { return a < b ? a : b; }
 float maxs(float a, float b) noexcept { return a > b ? a : b; }
 
@@ -48,7 +48,7 @@ u32 hash33(const char* s) noexcept {
     return h;
 }
 
-// floor por cvttss2si + "comiss 0; jae" (NaN decrementa o indefinido -> INT_MAX)
+// floor via cvttss2si + "comiss 0; jae" (NaN decrements the indefinite -> INT_MAX)
 i32 celula_de(float v) noexcept {
     u32 t = static_cast<u32>(_mm_cvttss_si32(_mm_set_ss(v)));
     if (!(v >= 0.0f)) t -= 1u;
@@ -59,7 +59,7 @@ i32 limita(i32 v, i32 n) noexcept {
     const i32 max = static_cast<i32>(static_cast<u32>(n) - 1u);
     return v > max ? max : v;
 }
-// floorf inline do compilador (mantem NaN / indefinido)
+// compiler's inline floorf (keeps NaN / indefinite)
 float piso(float v) noexcept {
     i32 t = _mm_cvttss_si32(_mm_set_ss(v));
     if (t == INT32_MIN) return v;
@@ -71,7 +71,7 @@ float piso(float v) noexcept {
     return static_cast<float>(t);
 }
 
-// 0x1408f4260: empurra o ponto para fora pela face mais proxima
+// 0x1408f4260: pushes the point outward through the nearest face
 i32 caixa_empurra(float* c, const float* mn, const float* mx) noexcept {
     const float x = c[0], y = c[1];
     const float x3 = F(mx, 0) - x, x2 = x - F(mn, 0);
@@ -89,7 +89,7 @@ i32 caixa_empurra(float* c, const float* mn, const float* mx) noexcept {
     c[0] = novo;
     return !(x3 > x2) ? 2 : 1;
 }
-// 0x1408f4340: ponto da caixa mais proximo de pt (x, y, raio)
+// 0x1408f4340: point of the box closest to pt (x, y, radius)
 i32 caixa_circulo(const float* pt, const float* mn, const float* mx, float* d2,
                   float* c) noexcept {
     float cx = F(mn, 0);
@@ -108,7 +108,7 @@ i32 caixa_circulo(const float* pt, const float* mn, const float* mx, float* d2,
 
 }  // namespace
 
-// ---- lista de ids / blocos ----
+// ---- id list / blocks ----
 void lista_ids_reinicia(void* o) noexcept {
     gr<u32>(o, 0x800, 0);
     gr<u32>(o, 0x1208, 0);
@@ -148,7 +148,7 @@ void campos_zera_8(void* o) noexcept {
     for (i64 k : {0x18, 0x20, 0x28, 0x48, 0x68, 0x70, 0x78}) gr<u64>(o, k, 0);
 }
 
-// ---- hash / mapas / busca ----
+// ---- hash / maps / search ----
 std::uint32_t hash_nome_54(std::int32_t i, const char* base) noexcept {
     return hash33(base + 8 + static_cast<i64>(i) * 0x54);
 }
@@ -195,7 +195,7 @@ std::uint32_t mapeia_codigo_14(std::uint32_t v) noexcept {
     return v > 13 ? 0 : t[v];
 }
 
-// ---- inicializadores ----
+// ---- initializers ----
 void inicia_bloco_1060(void* p) noexcept {
     std::memset(p, 0, 0x1060);
     u8* e = desl(p, 0x20);
@@ -267,7 +267,7 @@ void inicia_registro_90(void* p) noexcept {
     gr<u32>(p, 0x8c, 0);
 }
 
-// ---- vetores de 0x78 ----
+// ---- arrays of 0x78 ----
 void zera_elementos_78(void* ini, void* fim) noexcept {
     for (u8* p = static_cast<u8*>(ini); p != fim; p += 0x78) std::memset(p, 0, 0x78);
 }
@@ -293,7 +293,7 @@ void* coleta_campo_68(void* out, const void* ini, const void* fim, std::uint64_t
     return out;
 }
 
-// ---- tabelas ----
+// ---- tables ----
 const std::uint8_t* tabela_busca_34(std::int32_t chave, const std::uint8_t* tab) noexcept {
     for (int k = 0; k < 19; k++)
         if (le<i32>(tab, k * 0x34) == chave) return tab + k * 0x34 + 4;
@@ -353,7 +353,7 @@ std::int32_t sorteio_ponderado(const void* obj, std::uint32_t* rng) noexcept {
     return -1;
 }
 
-// ---- regioes / arvore ----
+// ---- regions / tree ----
 const void* regiao_no_ponto(const void* cont, const float* p) noexcept {
     const u32 n = le<u32>(cont, 0x78);
     for (u32 k = 0; k < n; k++) {
@@ -406,7 +406,7 @@ void no_desmonta(void* no) noexcept {
     no_muda_pai(no, nullptr);
 }
 
-// ---- navegacao / raios ----
+// ---- navigation / rays ----
 std::int32_t caixa_mais_proxima(const void* obj, const std::uint32_t* mascara,
                                 std::uint32_t palavras, std::uint32_t total, const float* pt,
                                 float* dist, std::uint32_t* quem, float* ponto) noexcept {

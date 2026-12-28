@@ -1,16 +1,16 @@
-// F4B runner da frente TIER B FLAT int — LOTE A (primeiras ~56 do pool int).
-// Molde: harness arena reusável em f4b_arena.hpp. Auto-contido (zero colisão
-// com as outras frentes: edite SÓ este arquivo e o CSV docs/data/f4b-flat-int.csv).
+// F4B runner of the TIER B FLAT int front — BATCH A (first ~56 of the int pool).
+// Template: reusable arena harness in f4b_arena.hpp. Self-contained (zero collision
+// with the other fronts: edit ONLY this file and the CSV docs/data/f4b-flat-int.csv).
 //
-// COMO ADICIONAR UMA FUNÇÃO (pool: docs/data/f4b-flat-int.csv, metade de cima):
-//  1. objdump da função (via .pdata begin/end) e decodifique a semântica.
-//  2. reimplemente PORTÁVEL em C++ aqui (função estática local reimpl_<nome>).
-//     Regra anti-cheat: nada de chamar a original / inline asm / truque. Ordem FP
-//     = ordem do disassembly. Para int, comparação estrita.
-//  3. acrescente um bloco em run() chamando roda(...) com original vs reimpl.
-//  4. compile (cmake --build build --target f4b_int_a_runner) e rode como d3rea;
-//     só marque status=feito no CSV quando difs=0 em 3 sementes.
-//   uso: f4b_int_a_runner <exe> [N]
+// HOW TO ADD A FUNCTION (pool: docs/data/f4b-flat-int.csv, upper half):
+//  1. objdump of the function (via .pdata begin/end) and decode the semantics.
+//  2. reimplement PORTABLY in C++ here (local static function reimpl_<nome>).
+//     Anti-cheat rule: no calling the original / inline asm / tricks. FP order
+//     = disassembly order. For int, strict comparison.
+//  3. add a block in run() calling roda(...) with original vs reimpl.
+//  4. compile (cmake --build build --target f4b_int_a_runner) and run as d3rea;
+//     only mark status=feito in the CSV when difs=0 on 3 seeds.
+//   usage: f4b_int_a_runner <exe> [N]
 #include "f4b_arena.hpp"
 
 using namespace f4b;
@@ -22,7 +22,7 @@ using V1R = void*(MS*)(void*);
 using V2V = void*(MS*)(void*, u64);
 using VB2 = u8(MS*)(void*, void*);
 
-// ---- reimpls portáveis ----
+// ---- portable reimpls ----
 
 inline void wq(char* p, int off, u64 v) { std::memcpy(p + off, &v, 8); }
 inline void wd(char* p, int off, u32 v) { std::memcpy(p + off, &v, 4); }
@@ -33,7 +33,7 @@ inline u64 end_de(const void* p) { return reinterpret_cast<u64>(p); }
 // lea rax,[rip+VA]; mov [rcx+OFF],rax
 template <u64 VA, int OFF = 0>
 void reimpl_vtbl1(char* p) { wq(p, OFF, end_de(ar.at(VA))); }
-// duas gravações de vtable em sequência (derivada -> base)
+// two vtable writes in sequence (derived -> base)
 template <u64 VA1, u64 VA2>
 void reimpl_vtbl2(char* p) {
     wq(p, 0, end_de(ar.at(VA1)));
@@ -54,7 +54,7 @@ char* reimpl_self_0_8(char* p) { wq(p, 0x0, end_de(p)); wq(p, 0x8, end_de(p)); r
 char* reimpl_zero_0_8_ret(char* p) { wq(p, 0x0, 0); wq(p, 0x8, 0); return p; }
 void reimpl_zero_250_238_218(char* p) { wq(p, 0x250, 0); wq(p, 0x238, 0); wq(p, 0x218, 0); }
 void reimpl_zero_40_28_10(char* p) { wq(p, 0x40, 0); wq(p, 0x28, 0); wq(p, 0x10, 0); }
-// setne al: só o byte baixo do retorno é definido
+// setne al: only the low byte of the return is defined
 u8 reimpl_ne_q(const char* a, const char* b) { return rq(a, 0) != rq(b, 0); }
 char* reimpl_zera_bytes_0_50(char* p) { wb(p, 0x0, 0); wb(p, 0x50, 0); return p; }
 void reimpl_vazio_c(char* p) {
@@ -111,16 +111,16 @@ void reimpl_dec_zera(char* p) {
     if (v == 0) { wq(p, 0x158, 0); wq(p, 0x170, 0); wq(p, 0x188, 0); }
 }
 
-// ---- comparação estrita ----
-// roda() tolera NaN==NaN em palavras de 4 bytes; int exige byte a byte, então
-// cada lado devolve um hash (FNV-1a) do retorno + buffer inteiro.
+// ---- strict comparison ----
+// roda() tolerates NaN==NaN in 4-byte words; int requires byte by byte, so
+// each side returns a hash (FNV-1a) of the return + whole buffer.
 u64 estrito(const char* m, u64 ret) {
     u64 h = 0xcbf29ce484222325ull ^ ret;
     h *= 0x100000001b3ull;
     for (int i = 0; i < kBuf; i++) h = (h ^ static_cast<u8>(m[i])) * 0x100000001b3ull;
     return h;
 }
-// Ponteiros p/ dentro do próprio buffer (self) -> offset, pois os lados diferem.
+// Pointers into the buffer itself (self) -> offset, since the sides differ.
 void norm_self(char* m) {
     const u64 b = end_de(m);
     for (int k = 0; k < kBuf; k += 8) {
@@ -154,7 +154,7 @@ void caso_ret(long N, u64 seed, const char* nome, u64 va, char* (*nv)(char*)) {
         [&](char* m) { const void* r = o(m + R0); return fecha(m, r); },
         [&](char* m) { const void* r = nv(m + R0); return fecha(m, r); });
 }
-// void*(obj*, valor) — rdx é valor (não ponteiro), sorteado do buffer em R2
+// void*(obj*, value) — rdx is a value (not a pointer), drawn from the buffer at R2
 void caso_val(long N, u64 seed, const char* nome, u64 va, char* (*nv)(char*, u64)) {
     auto o = reinterpret_cast<V2V>(ar.at(va));
     roda(
@@ -162,8 +162,8 @@ void caso_val(long N, u64 seed, const char* nome, u64 va, char* (*nv)(char*, u64
         [&](char* m) { const void* r = o(m + R0, rq(m, R2)); return fecha(m, r); },
         [&](char* m) { const void* r = nv(m + R0, rq(m, R2)); return fecha(m, r); });
 }
-// obj grande: offsets passam de kBuf. O objeto começa 0x100 antes da janela
-// comparada; o prefixo é sentinela e não pode ser tocado.
+// large obj: offsets go past kBuf. The object starts 0x100 before the compared
+// window; the prefix is a sentinel and cannot be touched.
 template <class F>
 u64 janela(char* m, F f) {
     constexpr int kPre = 0x100;
@@ -198,7 +198,7 @@ void run(long N, u64 seed) {
     caso_ret(N, seed, "zero_140146900", 0x140146900ull, reimpl_zero_0_8_ret);
     caso_void(N, seed, "vtbl2_140175e50", 0x140175e50ull, reimpl_vtbl2<0x140fcdfb0ull, 0x140fc8060ull>);
     caso_void(N, seed, "vtbl2_140180790", 0x140180790ull, reimpl_vtbl2<0x140fce668ull, 0x140fce620ull>);
-    {  // 0x1401b30d0: void(obj*) com offsets 0x218..0x250
+    {  // 0x1401b30d0: void(obj*) with offsets 0x218..0x250
         auto o = reinterpret_cast<V1>(ar.at(0x1401b30d0ull));
         roda(
             "zero_1401b30d0", N, seed, [](Rng&, char*) {},
@@ -206,7 +206,7 @@ void run(long N, u64 seed) {
             [&](char* m) { return janela(m, [](char* p) { reimpl_zero_250_238_218(p); }); });
     }
     caso_void(N, seed, "vtbl2_1401bbec0", 0x1401bbec0ull, reimpl_vtbl2<0x140fe5c58ull, 0x140fe5c18ull>);
-    {  // 0x1401bf7a0: u8(u64*, u64*) — metade iguais, parte difere em 1 bit
+    {  // 0x1401bf7a0: u8(u64*, u64*) — half equal, part differs in 1 bit
         auto o = reinterpret_cast<VB2>(ar.at(0x1401bf7a0ull));
         roda(
             "ne_1401bf7a0", N, seed,
@@ -245,7 +245,7 @@ void run(long N, u64 seed) {
     caso_ret(N, seed, "hdr8_140924530", 0x140924530ull, reimpl_hdr8_um);
     caso_ret(N, seed, "lista_140a93580", 0x140a93580ull, reimpl_lista_self);
     caso_ret(N, seed, "lista_140ada3b0", 0x140ada3b0ull, reimpl_lista_self);
-    {  // 0x140ae8a70: void(obj*) — contador em +0x140; força chegar a zero
+    {  // 0x140ae8a70: void(obj*) — counter at +0x140; forces it to reach zero
         auto o = reinterpret_cast<V1>(ar.at(0x140ae8a70ull));
         roda(
             "dec_140ae8a70", N, seed,

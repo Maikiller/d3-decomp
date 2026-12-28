@@ -1,6 +1,6 @@
-// Frente mini: diferencial das puras de 0x140360000-0x14036ffff contra as originais do exe
-// mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64). Copia adaptada de utila_runner.cpp.
-// Uso: mini_runner <exe> [N] [--seed S] [--so <trecho>] [--mutantes]
+// mini front: differential of the pure functions of 0x140360000-0x14036ffff against the exe originals
+// mapped at 0x140000000 (ms_abi + mmap, Linux x86-64). Adapted copy of utila_runner.cpp.
+// Usage: mini_runner <exe> [N] [--seed S] [--so <fragment>] [--mutantes]
 #include "d3priv/mini.hpp"
 
 #include <sys/mman.h>
@@ -91,7 +91,7 @@ struct Args {
     float f[4] = {};
     double g[3] = {};
     int np = 0;
-    int p[24];  // palavras que contem ponteiro (guardado como deslocamento em bytes)
+    int p[24];  // words that contain a pointer (stored as a byte offset)
     int usado = 512;
     void ptr(float* m, int palavra, int alvo_palavra) {
         poe<u64>(m, palavra, static_cast<u64>(alvo_palavra) * 4);
@@ -176,7 +176,7 @@ long roda1(const char* nome, long N, u64 seed, Gera gera, Orig o, Nossa nv, Nan 
     return difs;
 }
 
-// roda a impl; com --mutantes troca pela mutante, que TEM de divergir
+// runs the impl; with --mutantes swaps in the mutant, which MUST diverge
 template <class Gera, class Orig, class Nossa, class Mut>
 void roda(const char* nome, long N, u64 seed, Gera gera, Orig o, Nossa nv, Mut mut, Nan modo,
           Ret rm = INT) {
@@ -191,13 +191,13 @@ void roda(const char* nome, long N, u64 seed, Gera gera, Orig o, Nossa nv, Mut m
     if (d >= 0) std::printf("  mutante %s: %s\n", nome, d ? "acusado" : "SOBREVIVEU");
 }
 
-// ---- geradores ----
+// ---- generators ----
 void sujo(Rng& r, float* m, int palavra, int np) {
     for (int k = 0; k < np; k++) poe(m, palavra + k, r.n(16) == 0 ? (r.n(2) ? 0u : ~0u) : r.w());
 }
 u32 pequeno(Rng& r) { return r.n(4) == 0 ? r.w() : static_cast<u32>(r.n(8)) - 1u; }
 
-// float no dominio; nos extremos troca alguns por especiais
+// float within the domain; in the extremes swaps some for specials
 float fv(Rng& r, float a, float b) {
     if (r.extremo && r.n(5) == 0) return r.especial();
     if (r.n(64) == 0) return 0.0f;
@@ -205,10 +205,10 @@ float fv(Rng& r, float a, float b) {
 }
 #define ORIG(T, va) reinterpret_cast<T>(ar.at(va))
 
-// palavra = deslocamento em bytes / 4
+// word = offset in bytes / 4
 constexpr int w(int off) { return off / 4; }
 
-// grade: struct na palavra 0, celulas na palavra 64
+// grid: struct at word 0, cells at word 64
 void grade(Rng& r, float* m, Args& x, int nx, int ny) {
     u8* cel = reinterpret_cast<u8*>(m + 64);
     const int modo = r.n(4);
@@ -231,7 +231,7 @@ void testes(long N, u64 seed) {
              },
              [](float* m, const Args&) -> u64 { return cru(ORIG(T, 0x140361110)(m)); },
              [](float* m, const Args&) -> u64 { return cru(grade_fracao_ff(m)); },
-             [](float* m, const Args&) -> u64 {  // conta != 0 em vez de == 0xff
+             [](float* m, const Args&) -> u64 {  // counts != 0 instead of == 0xff
                  const int n = pega<i32>(m, w(0x30)), l = pega<i32>(m, w(0x34));
                  int c = 0;
                  for (int k = 0; n > 0 && k < n * l; k++) c += reinterpret_cast<u8*>(m + 64)[k] != 0;
@@ -255,14 +255,14 @@ void testes(long N, u64 seed) {
             p[1] = mn[1] + (mn[3] - mn[1]) * r.uni(-0.2f, 1.2f);
             if (r.n(8) == 0) p[r.n(2)] = mn[r.n(4)];
             if (r.extremo && r.n(3) == 0) p[r.n(2)] = r.especial();
-            x.a = r.n(16) == 0;  // g nulo
+            x.a = r.n(16) == 0;  // null g
         };
         roda("3617e0 grade_celula_marcada", N, seed, g,
              [](float* m, const Args& x) -> u64 {
                  return static_cast<u32>(ORIG(T, 0x1403617e0)(m + 400, x.a ? nullptr : m)); },
              [](float* m, const Args& x) -> u64 {
                  return static_cast<u32>(grade_celula_marcada(m + 400, x.a ? nullptr : m)); },
-             [](float* m, const Args& x) -> u64 {  // sem celulas -> 0
+             [](float* m, const Args& x) -> u64 {  // no cells -> 0
                  if (!x.a && !pega<u64>(m, w(0x28))) return 0;
                  return static_cast<u32>(grade_celula_marcada(m + 400, x.a ? nullptr : m)); },
              ESTRITO);
@@ -293,7 +293,7 @@ void testes(long N, u64 seed) {
              },
              [](float* m, const Args&) -> u64 { return static_cast<u32>(ORIG(T, 0x140361b70)(m, m + 128)); },
              [](float* m, const Args&) -> u64 { return static_cast<u32>(mapa_objeto_aceito(m, m + 128)); },
-             [](float* m, const Args&) -> u64 {  // esquece o tipo 0x46
+             [](float* m, const Args&) -> u64 {  // forgets type 0x46
                  if (pega<u32>(m, w(0x1b8)) == 0x46) {
                      u32 v = pega<u32>(m, w(0x1b8));
                      poe<u32>(m, w(0x1b8), 0u);
@@ -306,7 +306,7 @@ void testes(long N, u64 seed) {
     }
     {
         typedef MS void* (*T)(void*);
-        // auto-ponteiros: o gerador os declara em Args::p para voltarem a deslocamento
+        // self-pointers: the generator declares them in Args::p so they turn back into offsets
         auto g = [](Rng& r, float* m, Args& x) {
             sujo(r, m, 0, 100);
             x.ptr(m, w(0x38), r.n(96));
@@ -319,12 +319,12 @@ void testes(long N, u64 seed) {
              [](float* m, const Args&) -> u64 {
                  const u32 antes = pega<u32>(m, w(0x70));
                  const u64 res = mapa_estado_constroi(m) == m;
-                 poe(m, w(0x70), antes);  // "esquece" uma escrita
+                 poe(m, w(0x70), antes);  // "forgets" one write
                  return res; },
              ESTRITO);
     }
     {
-        // nos de 0x50 bytes a partir da palavra 32
+        // 0x50-byte nodes from word 32 on
         typedef MS void* (*T)(const void*, u32);
         auto g = [](Rng& r, float* m, Args& x) {
             sujo(r, m, 0, 256);
@@ -347,7 +347,7 @@ void testes(long N, u64 seed) {
                  return s_desl(m, ORIG(T, 0x1403646e0)(m, static_cast<u32>(x.i))); },
              [](float* m, const Args& x) -> u64 {
                  return s_desl(m, lista_busca_por_id(m, static_cast<u32>(x.i))); },
-             [](float* m, const Args& x) -> u64 {  // compara so 16 bits do id
+             [](float* m, const Args& x) -> u64 {  // compares only 16 bits of the id
                  for (char* n = reinterpret_cast<char*>(pega<u64>(m, w(0x10))); n;) {
                      u32 id; u64 prox;
                      std::memcpy(&id, n + 8, 4);
@@ -371,21 +371,21 @@ void testes(long N, u64 seed) {
                  ORIG(T1, 0x140364bf0)(m, static_cast<u32>(x.i), static_cast<u32>(x.j)); return 0; },
              [](float* m, const Args& x) -> u64 {
                  marcador_modo1(m, static_cast<u32>(x.i), static_cast<u32>(x.j)); return 0; },
-             [](float* m, const Args& x) -> u64 {  // a/b trocados
+             [](float* m, const Args& x) -> u64 {  // a/b swapped
                  marcador_modo1(m, static_cast<u32>(x.j), static_cast<u32>(x.i)); return 0; },
              ESTRITO);
         roda("364c00 marcador_modo2", N, seed, g,
              [](float* m, const Args& x) -> u64 {
                  ORIG(T2, 0x140364c00)(m, static_cast<u32>(x.i)); return 0; },
              [](float* m, const Args& x) -> u64 { marcador_modo2(m, static_cast<u32>(x.i)); return 0; },
-             [](float* m, const Args& x) -> u64 {  // escreve tambem +0x60
+             [](float* m, const Args& x) -> u64 {  // also writes +0x60
                  marcador_modo1(m, static_cast<u32>(x.i), static_cast<u32>(x.i));
                  poe<u32>(m, w(0x3c), 2u); return 0; },
              ESTRITO);
     }
     {
-        // c[0..), nos (palavra 32, passo 20), grupos (128, passo 96), cabecas (700, passo 2),
-        // itens (800, passo 420)
+        // c[0..), nodes (word 32, stride 20), groups (128, stride 96), heads (700, stride 2),
+        // items (800, stride 420)
         typedef MS i32 (*T)(const void*);
         roda("364c10 lista_tem_item_valido", N, seed,
              [](Rng& r, float* m, Args& x) {
@@ -423,7 +423,7 @@ void testes(long N, u64 seed) {
              },
              [](float* m, const Args&) -> u64 { return static_cast<u32>(ORIG(T, 0x140364c10)(m)); },
              [](float* m, const Args&) -> u64 { return static_cast<u32>(lista_tem_item_valido(m)); },
-             [](float* m, const Args&) -> u64 {  // olha so o 1o no
+             [](float* m, const Args&) -> u64 {  // looks only at the 1st node
                  const u64 n = pega<u64>(m, w(0x10));
                  if (!n) return 0;
                  char* no = reinterpret_cast<char*>(n);

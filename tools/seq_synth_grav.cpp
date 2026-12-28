@@ -1,11 +1,11 @@
-// Gera um traço SEQ de ENVIO (msg_gravar, versao 2) SINTÉTICO, cobrindo os caminhos
-// do msg_gravar_com: encode ok/erro/rollback, casos especiais A e B (com e sem
-// espaço), opcode 0x50 e 0x51 (vazio, ok, falha no meio). Serve para validar o
-// orquestrador offline (seq_replay_grav deve dar 0 diferenças) e para checar que uma
-// mutação é acusada. sha_exe vai zerado (traço sintético).
+// Generates a SYNTHETIC SEND SEQ trace (msg_gravar, version 2), covering the paths
+// of msg_gravar_com: encode ok/error/rollback, special cases A and B (with and without
+// space), opcode 0x50 and 0x51 (empty, ok, failure in the middle). Serves to validate the
+// orchestrator offline (seq_replay_grav must give 0 differences) and to check that a
+// mutation is flagged. sha_exe goes zeroed (synthetic trace).
 //
-// Uso: seq_synth_grav <saida.bin>
-// Compilar (da raiz): cmake --build <dir> --target seq_synth_grav
+// Usage: seq_synth_grav <saida.bin>
+// Compile (from the root): cmake --build <dir> --target seq_synth_grav
 #include "d3priv/trace_seq.hpp"
 
 #include <cstdint>
@@ -28,10 +28,10 @@ struct Cenario {
     std::uintptr_t tipo_va;
     std::int32_t enc_r;
     std::uint64_t pos_ini, pos_enc, limite;
-    std::uint32_t n;          // msg[8] (casos A/B)
+    std::uint32_t n;          // msg[8] (cases A/B)
     std::int32_t cnt;         // msg[0xC] (opcode 0x51)
-    std::int32_t attr_falha;  // índice do attr que retorna 0; -1 = nenhum
-    std::int32_t attr_ret;    // retorno dos attrs que não falham
+    std::int32_t attr_falha;  // index of the attr that returns 0; -1 = none
+    std::int32_t attr_ret;    // return of the attrs that do not fail
 };
 
 tr::SeqEvento ev(std::uint8_t tipo, std::uint64_t a, std::uint64_t b, std::uint64_t c,
@@ -53,7 +53,7 @@ void escreve(std::ofstream& out, const Cenario& c) {
     p32(0xC, static_cast<std::uint32_t>(c.cnt));
 
     std::vector<tr::SeqEvento> evs;
-    evs.push_back(ev(tr::kEvGMI, c.tipo_va, kMsgTam, 1, 0));  // ret_gmi/tam/nome ignorados
+    evs.push_back(ev(tr::kEvGMI, c.tipo_va, kMsgTam, 1, 0));  // ret_gmi/tam/nome ignored
     evs.push_back(ev(tr::kEvFRR, c.tipo_va, 0, 0));
     evs.push_back(ev(tr::kEvENC, c.tipo_va, static_cast<std::uint64_t>(c.enc_r), c.pos_enc));
 
@@ -66,7 +66,7 @@ void escreve(std::ofstream& out, const Cenario& c) {
             const std::uint64_t off = (c.tipo_va == kTipoA) ? 0xC : 0x10;
             if (livres < c.n) {
                 ret_final = 0;
-                pos_fim = c.pos_ini;  // rollback, sem WBLOB
+                pos_fim = c.pos_ini;  // rollback, without WBLOB
             } else {
                 const std::uint64_t pw = c.pos_enc + static_cast<std::uint64_t>(c.n) * 8;
                 evs.push_back(ev(tr::kEvWBLOB, off, c.n, pw));
@@ -107,7 +107,7 @@ void escreve(std::ofstream& out, const Cenario& c) {
                 }
             }
         } else {
-            ret_final = 1;  // tipo normal, opcode normal
+            ret_final = 1;  // normal type, normal opcode
             pos_fim = c.pos_enc;
         }
     } else if (c.enc_r != 0) {
@@ -152,37 +152,37 @@ int main(int argc, char** argv) {
     out.write(reinterpret_cast<const char*>(&cab), sizeof cab);
 
     long n = 0;
-    const std::uint64_t limites_grandes = 1u << 20;  // muito espaço
+    const std::uint64_t limites_grandes = 1u << 20;  // lots of space
     for (int rep = 0; rep < 500; rep++) {
         const std::uint64_t pi = 64 + static_cast<std::uint64_t>(rep) * 13;
         const std::uint64_t pe = pi + 128 + (rep % 7) * 37;
-        // encode normal ok
+        // normal encode ok
         escreve(out, {0x10, kTipoNormal, 1, pi, pe, limites_grandes, 0, 0, -1, 1}); n++;
-        // encode retorna código != 0 e != 1 (propagado)
+        // encode returns code != 0 and != 1 (propagated)
         escreve(out, {0x11, kTipoNormal, 5, pi, pe, limites_grandes, 0, 0, -1, 1}); n++;
-        // encode retorna 0 -> rollback
+        // encode returns 0 -> rollback
         escreve(out, {0x12, kTipoNormal, 0, pi, pe, limites_grandes, 0, 0, -1, 1}); n++;
-        // caso A com espaço
+        // case A with space
         escreve(out, {0x23, kTipoA, 1, pi, pe, limites_grandes,
                       static_cast<std::uint32_t>(4 + (rep % 9)), 0, -1, 1}); n++;
-        // caso A sem espaço (limite curto)
+        // case A without space (short limit)
         escreve(out, {0x24, kTipoA, 1, pi, pe, pe + 8, 64, 0, -1, 1}); n++;
-        // caso B com espaço
+        // case B with space
         escreve(out, {0x30, kTipoB, 1, pi, pe, limites_grandes,
                       static_cast<std::uint32_t>(8 + (rep % 5)), 0, -1, 1}); n++;
-        // caso B sem espaço
+        // case B without space
         escreve(out, {0x31, kTipoB, 1, pi, pe, pe + 8, 100, 0, -1, 1}); n++;
         // opcode 0x50 ok
         escreve(out, {0x50, kTipoNormal, 1, pi, pe, limites_grandes, 0, 0, -1, 1}); n++;
-        // opcode 0x50 attr falha
+        // opcode 0x50 attr fails
         escreve(out, {0x50, kTipoNormal, 1, pi, pe, limites_grandes, 0, 0, 0, 1}); n++;
-        // opcode 0x51 vazio
+        // opcode 0x51 empty
         escreve(out, {0x51, kTipoNormal, 1, pi, pe, limites_grandes, 0, 0, -1, 1}); n++;
-        // opcode 0x51 com cnt atributos, todos ok
+        // opcode 0x51 with cnt attributes, all ok
         escreve(out, {0x51, kTipoNormal, 1, pi, pe, limites_grandes, 0, 1 + (rep % 6), -1, 1}); n++;
-        // opcode 0x51 falha no meio
+        // opcode 0x51 fails in the middle
         escreve(out, {0x51, kTipoNormal, 1, pi, pe, limites_grandes, 0, 5, 2, 1}); n++;
-        // opcode 0x50 mas encode != 1 (nao entra no caso; propaga)
+        // opcode 0x50 but encode != 1 (does not enter the case; propagates)
         escreve(out, {0x50, kTipoNormal, 7, pi, pe, limites_grandes, 0, 0, -1, 1}); n++;
     }
 

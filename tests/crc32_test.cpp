@@ -1,9 +1,9 @@
-// Teste do nosso CRC-32, fora do jogo. Prova que a lógica é a variante padrão
-// (refletida, init 0xFFFFFFFF, xorout 0xFFFFFFFF) com vetores conhecidos e casos
-// de borda. A igualdade bit a bit com a função ORIGINAL (0x140c24b70) é fechada
-// depois: pela desmontagem do REA e pelo contador do modo "comparar" no jogo.
+// Test of our CRC-32, outside the game. Proves the logic is the standard variant
+// (reflected, init 0xFFFFFFFF, xorout 0xFFFFFFFF) with known vectors and edge
+// cases. Bit-for-bit equality with the ORIGINAL function (0x140c24b70) is closed
+// later: by the REA disassembly and by the counter of "compare" mode in game.
 //
-// Compila no host (g++/clang/MSVC), sem dependência do Windows.
+// Compiles on the host (g++/clang/MSVC), with no Windows dependency.
 
 #include "d3priv/crc32.hpp"
 
@@ -28,18 +28,18 @@ std::uint32_t crc(const std::string& s) {
 }  // namespace
 
 int main() {
-    // Vetores canônicos do CRC-32/ISO-HDLC.
+    // Canonical vectors of CRC-32/ISO-HDLC.
     check(crc("123456789") == 0xCBF43926u, "vetor 123456789");
     check(crc("") == 0x00000000u, "string vazia");
     check(crc("a") == 0xE8B7BE43u, "um caractere");
     check(crc("The quick brown fox jumps over the lazy dog") == 0x414FA339u, "frase");
 
-    // Tamanho 0 devolve a semente; ponteiro nulo com tamanho 0 é seguro.
+    // Size 0 returns the seed; null pointer with size 0 is safe.
     check(d3priv::crc32_update(0x12345678u, nullptr, 0) == 0x12345678u, "len 0 preserva semente");
     check(d3priv::crc32(nullptr, 0) == 0x00000000u, "crc de nada = 0");
 
-    // Encadeamento zlib: começa em 0 e passa o retorno de um pedaço como semente
-    // do próximo; igual a processar o buffer inteiro de uma vez.
+    // zlib chaining: starts at 0 and passes the return of one chunk as the seed
+    // of the next; same as processing the whole buffer at once.
     {
         const std::string all = "abcdefghijklmnopqrstuvwxyz0123456789";
         const std::uint32_t whole = d3priv::crc32_update(0u, all.data(), all.size());
@@ -48,7 +48,7 @@ int main() {
         check(whole == b, "update encadeado == inteiro");
     }
 
-    // Entradas sorteadas: a conveniência bate com um laço de referência independente.
+    // Random inputs: the convenience matches an independent reference loop.
     {
         std::mt19937 rng(12345);
         std::uniform_int_distribution<int> byte(0, 255), size(0, 4096);

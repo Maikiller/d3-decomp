@@ -1,12 +1,12 @@
-// Fase 3 COL-1: diferencial das 21 funcoes de colisao/geometria contra as
-// originais do exe mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64).
-// Uso: cola_runner <exe> [N] [--seed S]
-//   N casos dirigidos (~80%) + brutos (~20%) por funcao (padrao 400000) + N/2 extremos.
-// Compilar (da raiz): g++ -std=c++20 -O2 -ffp-contract=off -fno-math-errno
+// Phase 3 COL-1: differential of the 21 collision/geometry functions against the
+// originals of the exe mapped at 0x140000000 (ms_abi + mmap, Linux x86-64).
+// Usage: cola_runner <exe> [N] [--seed S]
+//   N directed (~80%) + raw (~20%) cases per function (default 400000) + N/2 extremes.
+// Compile (from the root): g++ -std=c++20 -O2 -ffp-contract=off -fno-math-errno
 //   -Iinclude tools/cola_runner.cpp src/portable/{col_a,mov_b,math_anim}.cpp
 //
-// Cada caso monta um buffer unico de floats (entradas + saidas), copia para os
-// dois lados e compara o buffer INTEIRO e o retorno (ponteiro: offset).
+// Each case builds a single float buffer (inputs + outputs), copies it to
+// both sides and compares the WHOLE buffer and the return (pointer: offset).
 #include "d3priv/col_a.hpp"
 
 #include <sys/mman.h>
@@ -82,7 +82,7 @@ struct Rng {
         s = std::sqrt(s);
         for (int i = 0; i < n_; i++) p[i] /= s;
     }
-    // fator ao redor de 1 (limite exato, vizinhos e folga)
+    // factor around 1 (exact limit, neighbors and slack)
     float perto() {
         switch (n(5)) {
             case 0: return 1.0f;
@@ -108,8 +108,8 @@ struct Stats {
 
 long g_total_difs = 0;
 
-// gera(rng, mem) monta o caso; o/nv chamam e devolvem o retorno; hit diz se o
-// caso "acertou" (usa a saida da original); tipo_hit 0 = sem fracao.
+// gera(rng, mem) builds the case; o/nv call and return the return value; hit says whether the
+// case "hit" (uses the original's output); tipo_hit 0 = no fraction.
 template <class Gera, class Orig, class Nossa, class Hit>
 void roda(const char* nome, long N, std::uint64_t seed, Gera gera, Orig o, Nossa nv, Hit hit,
           bool com_hit = true) {
@@ -159,7 +159,7 @@ void roda(const char* nome, long N, std::uint64_t seed, Gera gera, Orig o, Nossa
     std::printf("\n");
 }
 
-// Saida disjunta na maioria; em ~12% sobreposta as entradas.
+// Disjoint output in most; in ~12% overlapping the inputs.
 int saida(Rng& r, int normal, int hi) { return r.n(8) == 0 ? r.n(hi + 1) : normal; }
 int talvez_nulo(Rng& r, int o) { return r.n(8) == 0 ? NUL : o; }
 
@@ -185,7 +185,7 @@ void caixa(Rng& r, float* b, float m = 100.0f) {
     }
 }
 
-// k por eixo: metade dos casos todo dentro; inclui +-1 exato
+// k per axis: half of the cases fully inside; includes exact +-1
 void ponto_na_caixa(Rng& r, const float* b, float* p) {
     const bool dentro = r.n(2) == 0;
     for (int i = 0; i < 3; i++) {
@@ -195,7 +195,7 @@ void ponto_na_caixa(Rng& r, const float* b, float* p) {
     }
 }
 
-// Frustum = caixa girada (normais para fora). c, eixos e extensoes devolvidos.
+// Frustum = rotated box (outward normals). c, axes and extents returned.
 struct Fr { float c[3], ax[3][3], e[3]; };
 Fr frustum(Rng& r, float* fr) {
     Fr f;
@@ -206,7 +206,7 @@ Fr frustum(Rng& r, float* fr) {
                            {2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)},
                            {2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)}};
     std::memcpy(f.ax, M, sizeof M);
-    if (r.n(6) == 0) {  // alinhado aos eixos: normais com 0 e -0
+    if (r.n(6) == 0) {  // axis-aligned: normals with 0 and -0
         for (int i = 0; i < 3; i++)
             for (int j = 0; j < 3; j++) f.ax[i][j] = i == j ? 1.0f : 0.0f;
     }
@@ -234,14 +234,14 @@ void ponto_no_frustum(Rng& r, const Fr& f, float* p) {
     }
 }
 
-// Triangulo + raio[7] mirado num ponto baricentrico (bordas e eps inclusive).
+// Triangle + ray[7] aimed at a barycentric point (edges and eps included).
 void raio_tri(Rng& r, float* raio, float* tri) {
     const float esc = r.n(2) ? 10.0f : 50.0f;
     r.vec(tri, 9, esc);
     r.vec(raio, 3, esc);
     r.vec(raio + 3, 3, esc);
     raio[6] = r.uni(0, 3);
-    if (r.n(32) == 0) std::memcpy(tri + 6, tri + 3 * r.n(2), 12);  // degenerado
+    if (r.n(32) == 0) std::memcpy(tri + 6, tri + 3 * r.n(2), 12);  // degenerate
     if (bruto(r)) return;
     float u = r.uni(0, 1), v = r.uni(0, 1);
     if (u + v > 1) { u = 1 - u; v = 1 - v; }
@@ -250,17 +250,17 @@ void raio_tri(Rng& r, float* raio, float* tri) {
         case 1: v = r.uni(-3e-4f, 3e-4f); break;
         case 2: v = 1 - u + r.uni(-3e-4f, 3e-4f); break;
         case 3: u = static_cast<float>(r.n(2)); v = 0; break;
-        case 4: u = r.uni(-0.5f, 1.5f); v = r.uni(-0.5f, 1.5f); break;  // fora
+        case 4: u = r.uni(-0.5f, 1.5f); v = r.uni(-0.5f, 1.5f); break;  // outside
         default: break;
     }
     float k = r.uni(0.1f, 3.0f);
-    if (r.n(10) == 0) k = -k;  // triangulo atras
+    if (r.n(10) == 0) k = -k;  // triangle behind
     for (int i = 0; i < 3; i++) {
         const float p = tri[i] + u * (tri[3 + i] - tri[i]) + v * (tri[6 + i] - tri[i]);
         if (r.n(64) == 0) raio[i] = p;
         raio[3 + i] = (p - raio[i]) * k;
     }
-    // orienta p/ face da frente (det > 0) na maioria
+    // orients towards the front face (det > 0) in most
     const float e1[3] = {tri[3] - tri[0], tri[4] - tri[1], tri[5] - tri[2]};
     const float e2[3] = {tri[6] - tri[0], tri[7] - tri[1], tri[8] - tri[2]};
     const float* d = raio + 3;
@@ -276,7 +276,7 @@ void raio_tri(Rng& r, float* raio, float* tri) {
     }
 }
 
-// raio (dim 2 ou 3) mirado perto de uma esfera/circulo; devolve t estimado.
+// ray (dim 2 or 3) aimed close to a sphere/circle; returns estimated t.
 float raio_bola(Rng& r, float* raio, float* bola, int dim) {
     r.vec(bola, dim, 50);
     bola[dim] = r.uni(0, 10);
@@ -302,7 +302,7 @@ float raio_bola(Rng& r, float* raio, float* bola, int dim) {
     return len;
 }
 
-// raio[7] contra caixa: origem dentro em 1/4, componentes de dir nulas/minimas
+// ray[7] against box: origin inside in 1/4, dir components null/minimal
 void raio_caixa(Rng& r, float* raio, float* b) {
     caixa(r, b, 50);
     const bool dentro = r.n(4) == 0;
@@ -310,7 +310,7 @@ void raio_caixa(Rng& r, float* raio, float* b) {
     for (int i = 0; i < 3; i++) {
         raio[i] = dentro ? b[i] + r.uni(-1, 1) * b[3 + i] : r.uni(-100, 100);
         alvo[i] = b[i] + (r.n(10) == 0 ? (r.n(2) ? 1.0f : -1.0f) : r.uni(-1.3f, 1.3f)) * b[3 + i];
-        if (r.n(12) == 0) raio[i] = alvo[i];  // dir nula no eixo
+        if (r.n(12) == 0) raio[i] = alvo[i];  // null dir on the axis
     }
     float len = 0;
     for (int i = 0; i < 3; i++) { raio[3 + i] = alvo[i] - raio[i]; len += raio[3 + i] * raio[3 + i]; }
@@ -339,7 +339,7 @@ using U = std::uintptr_t;
 U u32(int v) { return static_cast<std::uint32_t>(v); }
 auto eh1 = [](float*, const Args&, U r) { return r == 1; };
 
-// assinaturas repetidas
+// repeated signatures
 template <class Gera, class F>
 void roda2(const char* nome, long N, std::uint64_t seed, std::uint64_t va, F nossa, Gera g) {
     auto o = orig<I2>(va);
@@ -487,7 +487,7 @@ void run(long N, std::uint64_t seed) {
               }
               if (bruto(r)) lixo(r, b, 4);
               else if (r.n(2))
-                  for (int i = 0; i < 2; i++) {  // sobrepostos (ou encostados)
+                  for (int i = 0; i < 2; i++) {  // overlapping (or touching)
                       b[i] = r.n(8) == 0 ? a[2 + i] : r.uni(a[i], a[2 + i]);
                       b[2 + i] = b[i] + r.uni(0, 15);
                   }
@@ -532,7 +532,7 @@ void run(long N, std::uint64_t seed) {
         const float k = pl[0] * alvo[0] + pl[1] * alvo[1] + pl[2] * alvo[2] + pl[3];
         for (int i = 0; i < 3; i++) q[3 + i] = alvo[i] - k * pl[i] - q[i];
         if (r.n(2) == 0)
-            for (int i = 0; i < 3; i++) q[3 + i] = -q[3 + i];  // aponta p/ longe
+            for (int i = 0; i < 3; i++) q[3 + i] = -q[3 + i];  // points away
         if (r.n(10) == 0) q[3 + r.n(3)] = r.n(2) ? 0.0f : r.uni(-1e-7f, 1e-7f);
         if (r.n(32) == 0) q[3] = q[4] = q[5] = 0.0f;
         if (bruto(r)) lixo(r, q, 6);
@@ -612,7 +612,7 @@ void run(long N, std::uint64_t seed) {
 
     {
         auto o = orig<R3>(0x140eb4a90);
-        // "acerto" = ponto dentro da capsula (projetado na superficie)
+        // "hit" = point inside the capsule (projected onto the surface)
         roda("eb4a90 ponto_mais_proximo_capsula", N, seed,
              [](Rng& r, float* m) {
                  float *c = m + A, *p = m + B;
@@ -638,7 +638,7 @@ void run(long N, std::uint64_t seed) {
              [](float* m, const Args& x) {
                  return reinterpret_cast<U>(d::ponto_mais_proximo_capsula(m + x.a, m + x.b, m + x.c));
              },
-             // so vale com saida disjunta
+             // only valid with disjoint output
              [](float* m, const Args& x, U) {
                  return x.b == OUT && std::memcmp(m + x.b, m + x.c, 12) != 0;
              });

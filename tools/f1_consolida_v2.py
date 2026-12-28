@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""Mapa v2: base funcoes-v1 + camadas (reg_type/fields=gerado, p2 assinaturas, orfaos agrupados, p1 propagado).
-Só sobrepõe nas funções ainda "nao sei". Uso: python3 -I tools/f1_consolida_v2.py. Sem ferramenta de RE."""
+"""Map v2: base funcoes-v1 + layers (reg_type/fields=generated, p2 signatures, grouped orphans, p1 propagated).
+Only overrides functions still "nao sei". Usage: python3 -I tools/f1_consolida_v2.py. No RE tool."""
 import csv
 from collections import Counter
 
 base = list(csv.DictReader(open("mapa/funcoes-v1.csv")))
 
-# camada reg_type/fields -> gerado (máquina de descritor/reflexão, nome forte)
+# reg_type/fields layer -> generated (descriptor/reflection machine, strong name)
 regtype = set()
 for r in csv.DictReader(open("docs/data/f1-ref-func-nomeadas-tab.csv")):
     nm = r.get("nome_sugerido", "")
     if nm.startswith("reg_type_") or nm.startswith("fields_"):
         regtype.add(r["funcao"])
 
-# p2 assinaturas em massa -> biblioteca/gerado
+# p2 mass signatures -> library/generated
 p2 = {}
 for r in csv.DictReader(open("work/cat/assinaturas-massa.csv")):
     lib = r["biblioteca"].strip()
     p2[r["endereco"]] = ("gerado" if "gerado" in lib else "biblioteca", lib, r["confianca"].strip())
 
-# orfaos agrupados
+# grouped orphans
 def grp_orfao(g):
     g = g.strip()
     if g.startswith("lib:"):
@@ -35,7 +35,7 @@ for r in csv.DictReader(open("work/cat/orfaos-agrupados.csv")):
     if g:
         orf[r["funcao"]] = (g, nome)
 
-# p1 propagado
+# p1 propagated
 p1 = {}
 for r in csv.DictReader(open("work/cat/ancora-propagado.csv")):
     g = r.get("grupo_novo", "").strip()

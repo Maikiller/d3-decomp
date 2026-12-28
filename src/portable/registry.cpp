@@ -1,4 +1,4 @@
-// Registro de funções (implementação). Contrato: include/d3priv/registry.hpp.
+// Function registry (implementation). Contract: include/d3priv/registry.hpp.
 
 #include "d3priv/registry.hpp"
 

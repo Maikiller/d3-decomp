@@ -1,4 +1,4 @@
-// Fase 3 TXT-4. Ver include/d3priv/txt_d.hpp.
+// Phase 3 TXT-4. See include/d3priv/txt_d.hpp.
 #include "d3priv/txt_d.hpp"
 
 #include <cstring>
@@ -24,7 +24,7 @@ i32 tres(T a, T b) noexcept {
     return a < b ? -1 : a > b ? 1 : 0;
 }
 
-// subtração com estouro definido
+// subtraction with defined overflow
 i32 sub32(u32 a, u32 b) noexcept { return static_cast<i32>(a - b); }
 
 u8 baixa(u8 c) noexcept { return c >= 'A' && c <= 'Z' ? static_cast<u8>(c + 0x20) : c; }
@@ -37,7 +37,7 @@ u64 prefixo_hex(const char* s) noexcept {
     return i;
 }
 
-// igualdade sem caixa ASCII até o NUL; ref em minúsculas
+// ASCII case-insensitive equality up to NUL; ref in lowercase
 bool igual_sem_caixa(const char* s, const char* ref) noexcept {
     for (;; s++, ref++) {
         if (baixa(static_cast<u8>(*s)) != static_cast<u8>(*ref)) return false;
@@ -53,7 +53,7 @@ std::int32_t view_compara(const char* a, u64 na, u64 de, u64 n, const char* b, u
     const u64 comum = nb < resto ? nb : resto;
     if (comum) {
         const int r = std::memcmp(a + de, b, comum);
-        if (r) return r < 0 ? -1 : 1;  // a CRT da original devolve -1/1
+        if (r) return r < 0 ? -1 : 1;  // the original's CRT returns -1/1
     }
     return sub32(static_cast<u32>(resto), static_cast<u32>(nb));
 }
@@ -177,7 +177,7 @@ i32 cmp_ptr_i32(const void* a, const void* b) noexcept {
 i32 cmp_ptr_u32(const void* a, const void* b) noexcept {
     return tres(le<u32>(le<const void*>(a)), le<u32>(le<const void*>(b)));
 }
-// comparações com NaN são falsas -> 0, como o comiss + seta
+// comparisons with NaN are false -> 0, like comiss + seta
 i32 cmp_ptr_f32(const void* a, const void* b) noexcept {
     return cmp_f32(le<const void*>(a), le<const void*>(b));
 }

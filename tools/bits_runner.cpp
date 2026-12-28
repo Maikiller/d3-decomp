@@ -1,6 +1,6 @@
-// Valida as primitivas de leitura de bits (Fase 2, lote 1) contra as originais do exe.
-// Uso: bits_runner <exe> [N] [--seed S]
-// Compilar (da raiz): g++ -std=c++20 -O2 -Iinclude tools/bits_runner.cpp src/portable/bits.cpp
+// Validates the bit reading primitives (Phase 2, batch 1) against the exe originals.
+// Usage: bits_runner <exe> [N] [--seed S]
+// Compile (from the root): g++ -std=c++20 -O2 -Iinclude tools/bits_runner.cpp src/portable/bits.cpp
 #include "d3priv/bits.hpp"
 
 #include <sys/mman.h>
@@ -57,7 +57,7 @@ struct Arena {
             const std::size_t s = op + so + 40 * i;
             std::memcpy(base + r(s + 12), &d[r(s + 20)], std::min(r(s + 8), r(s + 16)));
         }
-        // desvia o log 0x140170f40 para o stub: movabs rax,imm64; jmp rax
+        // redirects the log 0x140170f40 to the stub: movabs rax,imm64; jmp rax
         unsigned char* p = reinterpret_cast<unsigned char*>(at(kLog));
         std::uint64_t alvo = reinterpret_cast<std::uint64_t>(&log_stub);
         p[0] = 0x48;
@@ -102,7 +102,7 @@ void falha(const char* fn, const char* campo, std::uint64_t seed_caso) {
     ++g_difs;
 }
 
-// compara retorno + saída + estado do stream + log; registra 1 dif por caso
+// compares return + output + stream state + log; records 1 diff per case
 bool cmp(const char* fn, std::uint64_t id, int ro, int rn, const BitStream& so, const BitStream& sn,
          const void* oo, const void* on, std::size_t nout, std::uint64_t logo) {
     ++g_casos;
@@ -164,7 +164,7 @@ void run(long N, std::uint64_t seed) {
 
     std::uint8_t buf[kBuf];
 
-    // iniciar
+    // start
     for (long i = 0; i < N; i++) {
         std::size_t n = rng.nbytes();
         BitStream so, sn;
@@ -177,7 +177,7 @@ void run(long N, std::uint64_t seed) {
         cmp("iniciar", i, 0, 0, so, sn, nullptr, nullptr, 0, g_orig_log);
     }
 
-    // alinhar
+    // align
     for (long i = 0; i < N; i++) {
         std::size_t n = rng.nbytes();
         rng.fill(buf, n);
@@ -226,7 +226,7 @@ void run(long N, std::uint64_t seed) {
     };
     leitura("ca0", o_ca0, &d3priv::bits_ler, 0);
     leitura("d40", o_d40, &d3priv::bits_ler_bytes_be, 1);
-    // d40 com n fora de multiplo de 8
+    // d40 with n not a multiple of 8
     for (long i = 0; i < N; i++) {
         std::size_t n = rng.nbytes();
         rng.fill(buf, n);
@@ -262,7 +262,7 @@ void run(long N, std::uint64_t seed) {
         cmp("bool", i, ro, rn, so, sn, &oo, &on, 4, g_orig_log);
     }
 
-    // blob e string
+    // blob and string
     for (long i = 0; i < N; i++) {
         std::size_t n = rng.nbytes();
         rng.fill(buf, n);
@@ -283,12 +283,12 @@ void run(long N, std::uint64_t seed) {
     for (long i = 0; i < N; i++) {
         std::size_t n = rng.nbytes();
         rng.fill(buf, n);
-        // vies: plantar zero as vezes
+        // bias: plant zero sometimes
         if ((rng.u() & 3) == 0 && n > 0) buf[rng.u() % n] = 0;
         BitStream so, sn;
         prep(so, buf, n);
         prep(sn, buf, n);
-        std::uint64_t p = (rng.u() % (n + 2)) * 8;  // alinhado, string alinha mesmo
+        std::uint64_t p = (rng.u() % (n + 2)) * 8;  // aligned, string really aligns
         so.pos_bits = sn.pos_bits = p;
         std::uint64_t len = rng.u() % 33;
         char oo[kOut + 1], on[kOut + 1];
@@ -300,7 +300,7 @@ void run(long N, std::uint64_t seed) {
         cmp("string", i, ro, rn, so, sn, oo, on, kOut + 1, g_orig_log);
     }
 
-    // half exaustivo
+    // exhaustive half
     for (std::uint32_t h = 0; h < 0x10000; h++) {
         std::uint16_t hv = static_cast<std::uint16_t>(h);
         reset_log();
@@ -310,7 +310,7 @@ void run(long N, std::uint64_t seed) {
         if (std::memcmp(&fo, &fn, 4) != 0) falha("half", "bits", h);
     }
 
-    // int_minmax e float
+    // int_minmax and float
     for (long i = 0; i < N; i++) {
         std::size_t n = rng.nbytes();
         rng.fill(buf, n);
@@ -322,10 +322,10 @@ void run(long N, std::uint64_t seed) {
         CampoDesc d;
         std::memset(&d, 0, sizeof d);
         d.bits = static_cast<std::int16_t>(rng.u() % 33);
-        d.flags = static_cast<unsigned char>(rng.u() & 0x90);  // 0x10 e/ou 0x80 (ignorado no int)
+        d.flags = static_cast<unsigned char>(rng.u() & 0x90);  // 0x10 and/or 0x80 (ignored in int)
         d.min_i = static_cast<std::int32_t>(rng.u());
         d.max_i = static_cast<std::int32_t>(rng.u());
-        if (rng.u() & 1) {  // as vezes min<=max coerente
+        if (rng.u() & 1) {  // sometimes min<=max coherent
             if (d.min_i > d.max_i) std::swap(d.min_i, d.max_i);
         }
         std::int32_t oo = -1, on = -1;
@@ -357,7 +357,7 @@ void run(long N, std::uint64_t seed) {
         cmp("float", i, ro, rn, so, sn, &oo, &on, 4, g_orig_log);
     }
 
-    // Lote 2: clones escalares do slot +0x108 (self ignorado nos escalares).
+    // Batch 2: scalar clones of slot +0x108 (self ignored in the scalars).
     using FcF = int(__attribute__((ms_abi))*)(void*, float*, const CampoDesc*, BitStream*);
     using FcI = int(__attribute__((ms_abi))*)(void*, std::int32_t*, const CampoDesc*, BitStream*);
     using FcU = int(__attribute__((ms_abi))*)(void*, std::uint32_t*, const CampoDesc*, BitStream*);
@@ -399,11 +399,11 @@ void run(long N, std::uint64_t seed) {
             reset_log();
             int ro = 0, rn = 0;
             std::size_t nout = 4;
-            if (kind == 0) {  // float (com half)
+            if (kind == 0) {  // float (with half)
                 gen_df(d);
                 ro = orig<FcF>(va)(&so, reinterpret_cast<float*>(oo), &d, &so);
                 rn = d3priv::dt_float(&sn, reinterpret_cast<float*>(on), &d, &sn);
-            } else if (kind == 6) {  // float raw (sem half; 732150)
+            } else if (kind == 6) {  // raw float (without half; 732150)
                 std::memset(&d, 0, sizeof d);
                 d.bits = 32;
                 d.flags = (rng.u() & 1) ? 0x10 : 0;
@@ -416,7 +416,7 @@ void run(long N, std::uint64_t seed) {
                 gen_di(d);
                 ro = orig<FcI>(va)(&so, reinterpret_cast<std::int32_t*>(oo), &d, &so);
                 rn = d3priv::dt_int(&sn, reinterpret_cast<std::int32_t*>(on), &d, &sn);
-            } else if (kind == 2) {  // uint sem minmax
+            } else if (kind == 2) {  // uint without minmax
                 gen_di(d);
                 d.flags = static_cast<unsigned char>(rng.u() & 0xff);
                 ro = orig<FcU>(va)(&so, reinterpret_cast<std::uint32_t*>(oo), &d, &so);
@@ -454,7 +454,7 @@ void run(long N, std::uint64_t seed) {
     clone_fp("dt_word:6f8460", 0x1406f8460, 4);
     clone_fp("dt_int64:6f81f0", 0x1406f81f0, 5);
 
-    // DT_FLAG (6f8190): le 1 bit, liga/desliga bit flag_bit(+0x60) de *out
+    // DT_FLAG (6f8190): reads 1 bit, sets/clears bit flag_bit(+0x60) of *out
     {
         using Ff = int(__attribute__((ms_abi))*)(void*, std::uint32_t*, const CampoDesc*, BitStream*);
         for (long i = 0; i < N; i++) {
@@ -476,7 +476,7 @@ void run(long N, std::uint64_t seed) {
         }
     }
 
-    // DT_CHARARRAY (6f7f60): len=ca0(bits); se len>=max_count(+0x44) erro 2; senao blob(len)
+    // DT_CHARARRAY (6f7f60): len=ca0(bits); if len>=max_count(+0x44) error 2; otherwise blob(len)
     {
         using Fca = int(__attribute__((ms_abi))*)(void*, char*, const CampoDesc*, BitStream*);
         for (long i = 0; i < N; i++) {
@@ -501,7 +501,7 @@ void run(long N, std::uint64_t seed) {
         }
     }
 
-    // sequencias: 1..16 operacoes folha no mesmo stream
+    // sequences: 1..16 leaf operations on the same stream
     for (long i = 0; i < N; i++) {
         std::size_t n = rng.nbytes();
         rng.fill(buf, n);

@@ -23,8 +23,8 @@ OURS=$(printf '%s' "$RAW" | python3 -I "$REPO/tools/match/_parse.py" "$SZ")
 RES=$(python3 -I "$REPO/tools/match/_cmp.py" "$ORIG" "${OURS:-00}" "$VA" 2>/dev/null)
 case "$RES" in
   EXACT|STRUCT*)
-    # Guarda: não truncar/alterar .bin de função já casada EXACT no ledger
-    # (worker com size errado sobrescrevia .bin já correto). Recusa se diferir.
+    # Guard: do not truncate/change the .bin of a function already matched EXACT in the ledger
+    # (a worker with the wrong size overwrote an already correct .bin). Refuses if it differs.
     if ! python3 -I - "$REPO" "${VA#0x}" "$ORIG" <<'GUARD'
 import sys,os,csv
 repo,va,orig=sys.argv[1],sys.argv[2],sys.argv[3]

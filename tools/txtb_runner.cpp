@@ -1,8 +1,8 @@
-// Fase 3 TXT-2: diferencial de caminho/string/parse (include/d3priv/txt_b.hpp) contra as
-// originais do exe mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64).
-// Uso: txtb_runner <exe> [N] [--seed S] [--so nome]
-// Método do txta_runner: cada lado roda sobre a sua cópia de uma arena idêntica; compara
-// retorno (ponteiro = deslocamento na arena) e a arena inteira (escrita a mais, aliasing).
+// Phase 3 TXT-2: differential of path/string/parse (include/d3priv/txt_b.hpp) against the
+// originals of the exe mapped at 0x140000000 (ms_abi + mmap, Linux x86-64).
+// Usage: txtb_runner <exe> [N] [--seed S] [--so nome]
+// Method of txta_runner: each side runs over its own copy of an identical arena; compares
+// return (pointer = offset in the arena) and the whole arena (extra write, aliasing).
 #include "d3priv/txt_b.hpp"
 
 #include <sys/mman.h>
@@ -67,11 +67,11 @@ F orig(u64 va) {
     return reinterpret_cast<F>(g_exe + (va - kBase));
 }
 
-// Arena: X (entrada 1) 64.., Y (entrada 2) 1024.., Z (saídas) 2048.., ponteiros de
-// saída 3200.., e do 3328 ao fim zeros (toda leitura sem limite termina ali).
+// Arena: X (input 1) 64.., Y (input 2) 1024.., Z (outputs) 2048.., output
+// pointers 3200.., and zeros from 3328 to the end (every unbounded read ends there).
 constexpr std::size_t kTam = 4096;
 constexpr std::size_t X = 64, Y = 1024, Z = 2048, P = 3200, FIM = 3328;
-alignas(16) u8 A[kTam], B[kTam], M[kTam];  // original, nossa, molde
+alignas(16) u8 A[kTam], B[kTam], M[kTam];  // original, ours, template
 
 struct Rng {
     std::mt19937_64 g;
@@ -120,8 +120,8 @@ i64 rel(const void* p, const u8* base) {
     return p ? static_cast<i64>(reinterpret_cast<const u8*>(p) - base) : -999999;
 }
 
-// caso(g, lado_original, base) monta os argumentos a partir de uma cópia do Rng,
-// de modo que os dois lados recebam exatamente os mesmos.
+// caso(g, original_side, base) builds the arguments from a copy of the Rng,
+// so that both sides receive exactly the same ones.
 template <class Gera, class Chama>
 void roda(const char* nome, long N, u64 seed, Gera gera, Chama chama) {
     if (g_filtro && std::strcmp(g_filtro, nome)) return;
@@ -158,12 +158,12 @@ void roda(const char* nome, long N, u64 seed, Gera gera, Chama chama) {
 
 #define O(tipo, va) const auto o = orig<tipo>(va)
 
-// ---- geradores ----
+// ---- generators ----
 
-// caminho: pedaços com '/', '\', pontos, UNC, drive; às vezes bytes altos
+// path: pieces with '/', '\', dots, UNC, drive; sometimes high bytes
 std::size_t caminho(Rng& g, u8* d, std::size_t alvo) {
     std::size_t n = 0;
-    if (alvo && g.p(8)) {  // só separadores
+    if (alvo && g.p(8)) {  // separators only
         while (n < alvo % 9) d[n++] = g.p(50) ? '/' : '\\';
     } else if (alvo && g.p(10)) {
         return cstr(g, d, alvo);
@@ -225,7 +225,7 @@ T* em(u8* a, std::size_t off) {
     return off ? reinterpret_cast<T*>(a + off) : nullptr;
 }
 
-// ponteiro devolvido: arena = deslocamento; "" fora da arena (NULL na entrada) = -2
+// returned pointer: arena = offset; "" outside the arena (NULL on input) = -2
 i64 rel_s(const char* p, const u8* a) {
     if (!p) return -999999;
     const u8* q = reinterpret_cast<const u8*>(p);
@@ -233,7 +233,7 @@ i64 rel_s(const char* p, const u8* a) {
     return *p ? -3 : -2;
 }
 
-// ponteiro gravado em arena vira deslocamento (A e B têm endereços diferentes)
+// pointer written in the arena becomes an offset (A and B have different addresses)
 void normaliza_ptr(u8* a, std::size_t off) {
     u64 v;
     std::memcpy(&v, a + off, 8);
@@ -244,13 +244,13 @@ void normaliza_ptr(u8* a, std::size_t off) {
     }
 }
 
-// número em texto: espaço, sinal, prefixo, dígitos/limites/estouro, lixo
+// number in text: space, sign, prefix, digits/limits/overflow, garbage
 void numero(Rng& g, u8* d) {
     std::string s;
     static const char esp[] = " \t\n\v\f\r";
     if (g.p(30))
         for (u64 i = 1 + g.r(4); i; i--) s += esp[g.r(6)];
-    if (g.p(3)) s += g.p(50) ? '\x08' : '\x0e';  // vizinhos que NÃO são espaço
+    if (g.p(3)) s += g.p(50) ? '\x08' : '\x0e';  // neighbors that are NOT space
     if (g.p(45)) s += g.p(60) ? '-' : '+';
     if (g.p(3)) s += g.p(50) ? '-' : ' ';
     static const char* const pref[] = {"", "", "", "0", "0x", "0X", "00", "0b", "x"};
@@ -258,7 +258,7 @@ void numero(Rng& g, u8* d) {
     static const char digs[] = "0123456789abcdefghijklmnopqrstuvwxyz";
     switch (g.r(5)) {
         case 0:
-        case 1: {  // limite +-2 em alguma base
+        case 1: {  // limit +-2 in some base
             static const u64 lim[] = {0x7fffffffull, 0x80000000ull, 0xffffffffull,
                                       0x7fffffffffffffffull, 0x8000000000000000ull, ~0ull};
             u64 v = lim[g.r(std::size(lim))] + g.r(5) - 2;
@@ -273,7 +273,7 @@ void numero(Rng& g, u8* d) {
             if (g.p(20)) s += digs[g.r(10)];
             break;
         }
-        case 2:  // longo (estouro)
+        case 2:  // long (overflow)
             for (u64 i = 15 + g.r(60); i; i--) s += digs[g.r(g.p(70) ? 10 : 16)];
             break;
         default: {
@@ -325,7 +325,7 @@ void run(long N, u64 seed) {
             return orig_ ? o(x, y) : static_cast<u8>(d::str_igual(x, y));
         });
     }
-    // str/rstr com guarda
+    // str/rstr with guard
     {
         struct C { std::size_t h, a; u64 n; };
         auto gera = [](Rng& g) {
@@ -375,7 +375,7 @@ void run(long N, u64 seed) {
         roda("str_chr_n", N, seed, gera, chama(orig<F>(0x14010fd70), &d::str_chr_n));
         roda("str_rchr_n", N, seed, gera, chama(orig<F>(0x14010ff30), &d::str_rchr_n));
     }
-    // caminho: só leitura
+    // path: read-only
     {
         auto gera = [](Rng& g) {
             caminho(g, M + X, g.len());
@@ -411,7 +411,7 @@ void run(long N, u64 seed) {
             return rel_s(orig_ ? o(s, c.n) : d::caminho_ultimo_separador(s, c.n), a);
         });
     }
-    // caminho: escrita
+    // path: write
     {
         struct C { std::size_t s; i32 cap; char sep; };
         O(void(MS*)(char*, i32, char), 0x140110210);
@@ -444,7 +444,7 @@ void run(long N, u64 seed) {
         auto gera = [](Rng& g) {
             const std::size_t len = caminho(g, M + X, g.len());
             C c{X, Z + g.r(32), cap32(g, len)};
-            if (g.p(15)) {  // sobreposição; cap limitado (cópia para frente se realimenta)
+            if (g.p(15)) {  // overlap; limited cap (forward copy feeds itself)
                 c.src = Y;
                 const std::size_t l2 = caminho(g, M + Y, g.len());
                 c.dst = Y + g.r(17) - 8;
@@ -462,7 +462,7 @@ void run(long N, u64 seed) {
             };
         };
         using F = char*(MS*)(const char*, char*, i32);
-        // o retorno é o próprio dst (ou NULL), nunca uma string literal
+        // the return is dst itself (or NULL), never a string literal
         roda("caminho_copia_barra", N, seed, gera,
              chama(orig<F>(0x140110520), &d::caminho_copia_barra_invertida));
         roda("caminho_normaliza", N, seed, gera,
@@ -477,11 +477,11 @@ void run(long N, u64 seed) {
             C c{Z + g.r(32), X, Y, 0};
             c.cap = cap32(g, g.p(50) ? lb + ls : lb);
             if (g.p(30)) c.cap = 700;
-            if (g.p(10)) {  // base é o próprio destino
+            if (g.p(10)) {  // base is the destination itself
                 caminho(g, M + c.dst, g.len());
                 c.base = c.dst;
             } else if (!(g.p(70))) {
-                caminho(g, M + c.dst, g.len());  // destino com lixo terminado
+                caminho(g, M + c.dst, g.len());  // destination with terminated garbage
             }
             if (c.cap == 0) M[c.dst + g.r(64)] = 0;
             if (g.p(3)) c.base = 0;
@@ -516,7 +516,7 @@ void run(long N, u64 seed) {
             return 0;
         });
     }
-    // conjunto / cat / prefixo / token
+    // set / cat / prefix / token
     {
         struct C { char c; };
         O(i32(MS*)(char, const char*), 0x140178a30);
@@ -543,7 +543,7 @@ void run(long N, u64 seed) {
                 case 3: c.cap = tot + 1; break;
                 case 4: c.cap = tot + 2; break;
                 case 5: c.cap = tot ? tot - 1 : 0; break;
-                case 6:  // cap acima de 32 bits: a conta truncada vira negativa ou pequena
+                case 6:  // cap above 32 bits: the truncated math becomes negative or small
                     c.cap = g.p(50) ? ~0ull - g.r(3) : (1ull << 32) * (1 + g.r(3)) + g.r(ld + ls + 4) - 1;
                     enorme = true;
                     break;
@@ -557,7 +557,7 @@ void run(long N, u64 seed) {
                 case 4: c.n = INT32_MAX; break;
                 default: c.n = static_cast<i32>(g.r(ls + 4));
             }
-            if (!enorme && g.p(10)) {  // src dentro de dst, escrita limitada
+            if (!enorme && g.p(10)) {  // src inside dst, bounded write
                 c.src = Z + g.r(ld + 1);
                 c.cap = std::min<u64>(c.cap, 600);
                 if (c.n < 0) c.n = -1;
@@ -593,7 +593,7 @@ void run(long N, u64 seed) {
             }
             C c{Z + g.r(16), X, Y};
             if (g.p(50)) std::swap(c.a, c.b);
-            if (g.p(15)) c.out = (g.p(50) ? X : Y) + g.r(5) - 2;  // out sobre uma das entradas
+            if (g.p(15)) c.out = (g.p(50) ? X : Y) + g.r(5) - 2;  // out over one of the inputs
             return c;
         }, [&](C c, u8* a, bool orig_) -> i64 {
             char* out = reinterpret_cast<char*>(a + c.out);
@@ -626,7 +626,7 @@ void run(long N, u64 seed) {
                 case 5: c.cap = ~0u - static_cast<u32>(g.r(2)); enorme = true; break;
                 default: c.cap = 600;
             }
-            if (g.p(12)) {  // in-place; destino à frente só com cap pequeno
+            if (g.p(12)) {  // in-place; destination ahead only with small cap
                 c.out = X - g.r(3);
                 if (!enorme && c.cap <= 600 && g.p(50)) c.out = X + g.r(4);
             }
@@ -658,7 +658,7 @@ void run(long N, u64 seed) {
         auto gera = [](Rng& g) {
             numero(g, M + X);
             C c{static_cast<u32>(base_parse(g)), 0, g.p(85), g.p(10)};
-            if (!c.base) c.base = 10;  // 0 = divisão por zero nas duas
+            if (!c.base) c.base = 10;  // 0 = division by zero in both
             static const u64 m[] = {0, 1, 9, 10, 35, 255, 0x7fffffffull, 0x80000000ull,
                                     0xffffffffull, 0x7fffffffffffffffull, 0x8000000000000000ull, ~0ull};
             c.max = g.p(70) ? m[g.r(std::size(m))] : g.u() >> g.r(64);

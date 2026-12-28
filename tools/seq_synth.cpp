@@ -1,9 +1,9 @@
-// Gera um traço SEQ sintético (formato em include/d3priv/trace_seq.hpp) que percorre os
-// caminhos de msg_ler (src/portable/netmotor.cpp). Consumido pelo tools/seq_replay.cpp.
-// Não precisa do exe: os eventos são escritos a partir da lógica esperada do motor.
+// Generates a synthetic SEQ trace (format in include/d3priv/trace_seq.hpp) that walks the
+// paths of msg_ler (src/portable/netmotor.cpp). Consumed by tools/seq_replay.cpp.
+// Does not need the exe: the events are written from the expected logic of the engine.
 //
-// Uso: seq_synth <saida.bin>
-// Compilar (da raiz): cmake --build <dir> --target seq_synth
+// Usage: seq_synth <saida.bin>
+// Compile (from the root): cmake --build <dir> --target seq_synth
 #include "d3priv/trace_seq.hpp"
 
 #include <cstddef>
@@ -21,7 +21,7 @@ namespace tr = d3priv::trace;
 constexpr int kRodadas = 500;
 constexpr std::uint64_t kBaseImagem = 0x140000000ull;
 constexpr std::uint64_t kTipoNeutro = 0x140aa0000ull;
-constexpr std::uint64_t kTipoExtraA = 0x141405790ull;  // *(0x141405398), igual a netmotor.cpp
+constexpr std::uint64_t kTipoExtraA = 0x141405790ull;  // *(0x141405398), same as netmotor.cpp
 constexpr std::uint64_t kTipoExtraB = 0x1414057f0ull;  // *(0x1414053a0)
 constexpr std::uint64_t kNomeVa = 0x140fc6eadull;
 constexpr std::uint32_t kTam = 0x40;
@@ -31,7 +31,7 @@ constexpr int kMaxAtributos = 16;
 struct Registro {
     tr::SeqReg reg{};
     std::vector<tr::SeqEvento> eventos;
-    std::vector<std::uint8_t> snapshot;  // vai logo após o evento DEC
+    std::vector<std::uint8_t> snapshot;  // goes right after the DEC event
 
     void evento(tr::EvTipo tipo, std::uint64_t a, std::uint64_t b = 0, std::uint64_t c = 0,
                 std::uint64_t d = 0) {
@@ -44,7 +44,7 @@ struct Registro {
         eventos.push_back(ev);
     }
 
-    // GMI + FRR + DEC, o começo comum; pos_bits_fim = posição após o decode.
+    // GMI + FRR + DEC, the common start; pos_bits_fim = position after decode.
     void corpo(std::uint64_t tipo, int r, std::uint64_t pos_pos) {
         evento(tr::kEvGMI, tipo, kTam, 1, kNomeVa);
         evento(tr::kEvFRR, tipo);
@@ -54,7 +54,7 @@ struct Registro {
         reg.limite_bits = pos_pos + 8 * 0x10000;
     }
 
-    // Folhas após o decode: a posição do stream avança a partir da última.
+    // Leaves after decode: the stream position advances from the last one.
     void blob(std::uint64_t off, std::uint32_t n, int ret) {
         reg.pos_bits_fim += 8ull * n;
         evento(tr::kEvBLOB, off, n, reg.pos_bits_fim, static_cast<std::uint32_t>(ret));
@@ -67,7 +67,7 @@ struct Registro {
         reg.ret_final = ret;
     }
 
-    // limite_bits com exatamente `livres` bytes após a posição (arredondada) do decode.
+    // limite_bits with exactly `livres` bytes after the (rounded) position of decode.
     void limita(std::uint64_t livres) {
         reg.limite_bits = (((reg.pos_bits_fim + 7) >> 3) + livres) * 8;
     }
@@ -100,12 +100,12 @@ enum Caminho {
     kOp51,
     kExtraAGrande,  // total > 0x8000
     kExtraBGrande,
-    kExtraASemEspaco,  // stream sem n bytes livres
+    kExtraASemEspaco,  // stream without n free bytes
     kExtraBSemEspaco,
-    kExtraAErro,  // bits_ler_blob devolve != 0
+    kExtraAErro,  // bits_ler_blob returns != 0
     kExtraBErro,
-    kOp50Erro,  // attr_ler devolve != 0
-    kOp51Erro,  // para no primeiro atributo que falha
+    kOp50Erro,  // attr_ler returns != 0
+    kOp51Erro,  // stops at the first attribute that fails
     kNumCaminhos,
 };
 
@@ -114,7 +114,7 @@ Registro monta(Caminho c, std::mt19937& rng) {
     x.snapshot.assign(kTam, 0);
     x.reg.pos_bits_ini = rng() % 100000;
     const std::uint64_t pos = x.reg.pos_bits_ini + 1 + rng() % 4096;
-    const std::uint32_t opcode = 1 + rng() % 0x4f;  // sem tratamento especial
+    const std::uint32_t opcode = 1 + rng() % 0x4f;  // no special handling
     x.reg.opcode = opcode;
     const std::uint32_t n = rng() % (kMaxBlob + 1);
 
@@ -147,18 +147,18 @@ Registro monta(Caminho c, std::mt19937& rng) {
             const std::uint32_t nn = grande       ? kMaxBlob + 1 + rng() % 0x10000
                                      : sem_espaco ? 1 + n % kMaxBlob
                                                   : n;
-            // Caso B: msg[0] do decode é sobrescrito pelo motor com tam antes de ser lido.
+            // Case B: msg[0] from decode is overwritten by the engine with tam before being read.
             if (!a) x.poe<std::uint16_t>(0, static_cast<std::uint16_t>(rng()));
             x.poe<std::uint32_t>(8, nn);
             x.corpo(a ? kTipoExtraA : kTipoExtraB, 0, pos);
             if (grande) {
-                x.limita(nn);  // cabe no stream: o 2 vem só do total
+                x.limita(nn);  // fits in the stream: the 2 comes only from total
                 x.reg.ret_final = 2;
             } else if (sem_espaco) {
                 x.limita(rng() % nn);
                 x.reg.ret_final = 2;
             } else {
-                x.limita(nn + (rng() % 2 ? rng() % 16 : 0));  // inclui o limite exato
+                x.limita(nn + (rng() % 2 ? rng() % 16 : 0));  // includes the exact limit
                 const bool erro = c == kExtraAErro || c == kExtraBErro;
                 x.blob(a ? 0xC : 0x10, nn, erro ? 1 + static_cast<int>(rng() % 5) : 0);
             }
@@ -204,7 +204,7 @@ int main(int argc, char** argv) {
         return 2;
     }
 
-    tr::SeqCabecalho cab{};  // sha_exe zerado: traço sintético
+    tr::SeqCabecalho cab{};  // sha_exe zeroed: synthetic trace
     std::memcpy(cab.magic, "D3SEQ\0\0\0", sizeof cab.magic);
     cab.versao = 1;
     cab.base_imagem = kBaseImagem;

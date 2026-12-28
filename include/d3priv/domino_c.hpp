@@ -1,6 +1,6 @@
 #pragma once
-// Frente domino_c: Domino classe C (matemática SIMD). Endereços no comentário.
-// Ponteiros crus: os layouts vêm de work/domino/reconhecimento.md (nomes são suposição).
+// domino_c front: Domino class C (SIMD math). Addresses in the comment.
+// Raw pointers: the layouts come from work/domino/reconhecimento.md (names are assumptions).
 #include <cstdint>
 #include <immintrin.h>
 

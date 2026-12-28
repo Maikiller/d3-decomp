@@ -1,6 +1,6 @@
-// Frente geom: diferencial das puras de 0x8e0000-0x8fffff contra as originais do exe
-// mapeado em 0x140000000 (ms_abi + mmap). Copia adaptada de tools/utila_runner.cpp.
-// Uso: geom_runner <exe> [N] [--seed S] [--so <trecho-do-nome>]
+// geom front: differential of the pure functions of 0x8e0000-0x8fffff against the exe originals
+// mapped at 0x140000000 (ms_abi + mmap). Adapted copy of tools/utila_runner.cpp.
+// Usage: geom_runner <exe> [N] [--seed S] [--so <name-fragment>]
 #include "d3priv/geom.hpp"
 
 #include <sys/mman.h>
@@ -96,7 +96,7 @@ struct Args {
     float f[4] = {};
     double g[3] = {};
     int np = 0;
-    int p[24];  // palavras que contem ponteiro (guardado como deslocamento em bytes)
+    int p[24];  // words that contain a pointer (stored as a byte offset)
     int usado = 512;
     void ptr(float* m, int palavra, int alvo_palavra) {
         poe<u64>(m, palavra, static_cast<u64>(alvo_palavra) * 4);
@@ -180,11 +180,11 @@ void roda(const char* nome, long N, u64 seed, Gera gera, Orig o, Nossa nv, Nan m
     std::fflush(stdout);
 }
 
-// ---- geradores ----
+// ---- generators ----
 void bytes_rand(Rng& r, float* m, int palavra, int np) {
     for (int k = 0; k < np; k++) poe(m, palavra + k, r.n(16) == 0 ? (r.n(2) ? 0u : ~0u) : r.w());
 }
-// float no dominio; nos extremos troca alguns por especiais
+// float within the domain; in the extremes swaps some for specials
 float fv(Rng& r, float a, float b) {
     if (r.extremo && r.n(5) == 0) return r.especial();
     if (r.n(64) == 0) return 0.0f;
@@ -224,13 +224,13 @@ u64 contagem(Rng& r) {
     switch (r.n(6)) {
         case 0: return 0;
         case 1: return 1;
-        case 2: return r.g();  // inclui o bit 63
+        case 2: return r.g();  // includes bit 63
         case 3: return ~0ull - static_cast<u64>(r.n(3));
         default: return static_cast<u64>(r.n(100000));
     }
 }
 
-// ---- geradores da frente geom ----
+// ---- generators of the geom front ----
 u32 poucos(Rng& r) {
     static const u32 v[] = {0, 1, 2, 3, 6, 7, 255, 256, 0x23, 0x80, 0xffffffffu};
     return r.n(4) == 0 ? r.w() : v[r.n(11)];
@@ -239,7 +239,7 @@ void lixo(Rng& r, float* m, Args& x, int palavras) {
     x.usado = palavras;
     for (int k = 0; k < palavras; k++) poe(m, k, r.w());
 }
-// struct de variante (0x28 bytes) em palavra p
+// variant struct (0x28 bytes) at word p
 void variante(Rng& r, float* m, int p) {
     for (int k = 0; k < 16; k++) poe(m, p + k, r.w());
     u64 q = (static_cast<u64>(r.n(4)) << 56) | (r.n(2) ? 0ull : (r.g() & 0x00ffffffffffffffull));
@@ -251,7 +251,7 @@ void variante(Rng& r, float* m, int p) {
     poe(m, p + 8, poucos(r));                           // +0x20
     poe(m, p + 9, r.n(3) == 0 ? r.w() : (r.n(2) ? 0u : poucos(r)));      // +0x24
 }
-// retangulo + varredura: circ@0 delta@4 dir@8 mn@12 mx@16 t@20 out@24
+// rectangle + sweep: circ@0 delta@4 dir@8 mn@12 mx@16 t@20 out@24
 void cena2d(Rng& r, float* m, Args& x) {
     const float x0 = fv(r, -10, 10), y0 = fv(r, -10, 10);
     const float wx = fv(r, 0, r.n(4) == 0 ? 2.0f : 20.0f), wy = fv(r, 0, r.n(4) == 0 ? 2.0f : 20.0f);
@@ -270,7 +270,7 @@ void cena2d(Rng& r, float* m, Args& x) {
     m[8] = len > 0 ? dx / len : 0.0f;
     m[9] = len > 0 ? dy / len : 0.0f;
     x.f[0] = r.n(10) == 0 ? fv(r, -1e-6f, 2e-6f) : (r.n(5) == 0 ? fv(r, 0, 30) : len);
-    if (r.n(8) == 0) {  // inteiros: chegada exata na borda (t == 1) e empates
+    if (r.n(8) == 0) {  // integers: exact arrival at the edge (t == 1) and ties
         for (int k : {0, 1, 2, 4, 5, 12, 13, 16, 17}) m[k] = std::nearbyint(m[k]);
         if (r.n(2)) m[4] = (r.n(2) ? m[12] - m[2] : m[16] + m[2]) - m[0];
         else m[5] = (r.n(2) ? m[13] - m[2] : m[17] + m[2]) - m[1];
@@ -283,13 +283,13 @@ void cena2d(Rng& r, float* m, Args& x) {
 #define ORIG(T, va) reinterpret_cast<T>(ar.at(va))
 #define W(k) (m + (k))
 
-// void f(void*) sobre lixo aleatorio
+// void f(void*) over random garbage
 #define ZERA(NOME, VA, PAL)                                                                  \
     roda(#NOME, N, seed, [](Rng& r, float* m, Args& x) { lixo(r, m, x, PAL); },              \
          [](float* m, const Args&) -> u64 { typedef MS void (*T)(void*);                     \
              ORIG(T, VA)(m); return 0; },                                                    \
          [](float* m, const Args&) -> u64 { NOME(m); return 0; }, ESTRITO)
-// void* f(void*): devolve o proprio ponteiro
+// void* f(void*): returns the pointer itself
 #define CTOR(NOME, VA, PAL)                                                                  \
     roda(#NOME, N, seed, [](Rng& r, float* m, Args& x) { lixo(r, m, x, PAL); },              \
          [](float* m, const Args&) -> u64 { typedef MS char* (*T)(void*);                    \
@@ -310,7 +310,7 @@ void cena2d(Rng& r, float* m, Args& x) {
          [](float* m, const Args&) -> u64 { typedef MS u8 (*T)(const void*);                 \
              return ORIG(T, VA)(m); },                                                       \
          [](float* m, const Args&) -> u64 { return NOME(m); }, ESTRITO)
-// u8 f(const void*, u64* out), v pode ser nulo
+// u8 f(const void*, u64* out), v may be null
 #define CAMPO(NOME, VA)                                                                      \
     roda(#NOME, N, seed,                                                                     \
          [](Rng& r, float* m, Args& x) { x.usado = 32; variante(r, m, 0);                    \
@@ -325,7 +325,7 @@ void cena2d(Rng& r, float* m, Args& x) {
 void testes(long N, u64 seed) {
     using namespace d3priv;
     using F = float;
-    // ---- geometria ----
+    // ---- geometry ----
     {
         typedef MS i32 (*T)(const void*, void*, void*, const void*, const void*, const F*, F,
                             const F*, i32, const F*, i32, F, F, F*);
@@ -468,7 +468,7 @@ void testes(long N, u64 seed) {
              [](float* m, const Args& x) -> u64 { ORIG(T, 0x1408f6ef0)(W(x.a), m); return 0; },
              [](float* m, const Args& x) -> u64 { obb_aabb(W(x.a), m); return 0; }, FLOAT);
     }
-    // ---- conteineres ----
+    // ---- containers ----
     {
         // c@0 (+0x108 n, +0x120 slots) it@100 (+0 idx, +8 cur) slots@128
         auto g = [](Rng& r, float* m, Args& x) {
@@ -521,7 +521,7 @@ void testes(long N, u64 seed) {
              [](float* m, const Args& x) -> u64 { return static_cast<u32>(arvore_tem_chave(x.a, m)); },
              ESTRITO);
     }
-    // ---- zeradores / campos ----
+    // ---- zeroers / fields ----
     ZERA(zera_8e1120, 0x1408e1120, 32);
     ZERA(zera_8e1130, 0x1408e1130, 64);
     ZERA(marca_bit1_8e7ad0, 0x1408e7ad0, 16);
@@ -582,7 +582,7 @@ void testes(long N, u64 seed) {
          [](float* m, const Args& x) -> u64 { typedef MS void (*T)(void*, void*, const void*, void*);
              ORIG(T, 0x1408f6e30)(nullptr, nullptr, m, W(x.a)); return 0; },
          [](float* m, const Args& x) -> u64 { copia_vec3_raio30(m, W(x.a)); return 0; }, ESTRITO);
-    // ---- construtores ----
+    // ---- constructors ----
     CTOR(constroi_8e8cd0, 0x1408e8cd0, 48);
     CTOR(constroi_8e8da0, 0x1408e8da0, 32);
     CTOR(constroi_8e8e00, 0x1408e8e00, 24);
@@ -604,7 +604,7 @@ void testes(long N, u64 seed) {
          [](float* m, const Args& x) -> u64 {
              return static_cast<char*>(constroi_8fd4a0(m, x.a)) - reinterpret_cast<char*>(m) + 1; },
          ESTRITO);
-    // ---- variante ----
+    // ---- variant ----
     roda("variante_grava", N, seed,
          [](Rng& r, float* m, Args& x) { x.usado = 16; variante(r, m, 0);
              x.a = static_cast<int>(poucos(r)); x.i = static_cast<i64>(r.g()); x.j = static_cast<i64>(r.g()); },

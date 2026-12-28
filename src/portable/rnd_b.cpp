@@ -1,6 +1,6 @@
-// Fase 3 RND-2: ver include/d3priv/rnd_b.hpp. Compilar sem contração em FMA.
-// Os `!(a >= b)` reproduzem o sentido de comiss + salto (NaN incluído).
-// Acessos a structs usam memcpy: tipos misturados podem se sobrepor.
+// Phase 3 RND-2: see include/d3priv/rnd_b.hpp. Compile without FMA contraction.
+// The `!(a >= b)` reproduce the sense of comiss + jump (NaN included).
+// Struct accesses use memcpy: mixed types may overlap.
 
 #include "d3priv/rnd_b.hpp"
 
@@ -14,7 +14,7 @@ namespace {
 
 constexpr float kEps = 9.999999974752427e-07f;  // 0x358637bd
 
-// maxss/minss: devolvem o 2º operando quando não ordenado.
+// maxss/minss: return the 2nd operand when unordered.
 inline float maxss(float a, float b) noexcept { return a > b ? a : b; }
 inline float minss(float a, float b) noexcept { return a < b ? a : b; }
 
@@ -177,7 +177,7 @@ std::int32_t raio_ret2d(const float* o, const float* d, const float* mn, const f
     return face;
 }
 
-// ---- distância / escalares ----
+// ---- distance / scalars ----
 
 float dist3(const float* a, const float* b) noexcept {
     const float dz = b[2] - a[2], dx = b[0] - a[0], dy = b[1] - a[1];
@@ -195,7 +195,7 @@ float dist2d(const float* a, const float* b) noexcept {
 }
 
 float rampa_lerp(float t, const float* r) noexcept {
-    if (!(t < 0.0f || t > 0.0f)) return 0.0f;  // zero ou NaN (ucomiss)
+    if (!(t < 0.0f || t > 0.0f)) return 0.0f;  // zero or NaN (ucomiss)
     float s = 0.0f;
     const float dur = r[14];
     if (dur > kEps) {
@@ -351,7 +351,7 @@ __m128 floor_ps4(__m128 x) noexcept {
     return _mm_or_ps(_mm_and_ps(x, grande), _mm_andnot_ps(grande, r));
 }
 
-// ---- grade / retângulo / UI ----
+// ---- grid / rectangle / UI ----
 
 void mundo_para_celula(const void* g, const float* p, void* out) noexcept {
     const float x = (ff(p, 0) - ff(g, 0x10)) / (ff(g, 0x18) - ff(g, 0x10)) *
@@ -432,12 +432,12 @@ void ui_monta_quad(void* verts, const float* ret, const void* uv1, const void* u
     }
 }
 
-// ---- vértices / matriz / câmera ----
+// ---- vertices / matrix / camera ----
 
 void skin_transforma_pontos(const float* src, std::int32_t n, const void* idx, const float* pal,
                             float* dst) noexcept {
-    // A original desenrola em 4; cada componente relê a origem depois das
-    // escritas anteriores (vale para src == dst).
+    // The original unrolls by 4; each component rereads the source after the
+    // previous writes (valid for src == dst).
     for (std::int64_t i = 0; i < n; i++) {
         const float* s = src + 3 * i;
         float* d = dst + 3 * i;
@@ -455,16 +455,16 @@ float* mat4_copia(float* out, const float* m) noexcept {
 
 namespace {
 
-// projeção[0] e [5] escalados.
+// projection[0] and [5] scaled.
 void camera_ajusta(float* proj, const float* escala) noexcept {
     proj[0] = escala[0] * proj[0];
     proj[5] = escala[1] * proj[5];
 }
 
-// deslocamento (se não nulo) multiplicado à direita.
+// offset (if not null) multiplied on the right.
 void camera_desloca(float* proj, const float* desloc) noexcept {
     const float x = desloc[0];
-    // ucomiss: NaN conta como zero.
+    // ucomiss: NaN counts as zero.
     if (!(x < 0.0f || x > 0.0f) && !(desloc[1] < 0.0f || desloc[1] > 0.0f)) return;
     float t[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
     t[13] = desloc[1];
@@ -497,7 +497,7 @@ void camera_monta_perspectiva(float* cam, float fovy, float aspecto, float zn, f
     float* proj = cam + 100;
     mat4_perspectiva(base, fovy, aspecto, zn, zf, 1, tanf_fn);
     const std::uint32_t n = le<std::uint32_t>(cam, 0x230);
-    if (n != 0) {  // grade n x n de subpixels
+    if (n != 0) {  // n x n grid of subpixels
         const std::uint32_t i = le<std::uint32_t>(cam, 0x22c);
         const std::uint32_t col = i % n, lin = i / n;
         const float fn = static_cast<float>(n);
@@ -524,7 +524,7 @@ void camera_monta_perspectiva(float* cam, float fovy, float aspecto, float zn, f
     cam[34] = perto * escala[1] * aspecto / escala[0];
 }
 
-// ---- serialização / RNG / hash / texto ----
+// ---- serialization / RNG / hash / text ----
 
 float variante_para_f32(const void* v) noexcept {
     switch (ii(v, 0x20)) {
@@ -597,7 +597,7 @@ std::uint64_t u64_be_le(const std::uint8_t* p) noexcept {
 
 std::int32_t utf32_para_utf16(std::uint32_t cp, std::uint16_t* out, std::uint32_t* est) noexcept {
     std::uint32_t e = *est;
-    if (e & 0x3000000u) {  // segunda metade do par
+    if (e & 0x3000000u) {  // second half of the pair
         e &= 0xccffffffu;
         *est = e;
         *out = static_cast<std::uint16_t>((e & 0x3ff) | 0xdc00);

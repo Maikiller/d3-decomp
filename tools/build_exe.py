@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-# Fase 1 builder: templa no original e injeta os bytes compilados por NOS (matched).
-# 0 override -> reproduz byte-identico. matched identico -> continua byte-identico.
+# Phase 1 builder: templates on the original and injects the bytes compiled by US (matched).
+# 0 overrides -> reproduces byte-identical. identical matched -> stays byte-identical.
 import hashlib,csv,struct,os,sys
 ORIG=os.environ.get('D3_ORIG','D3_280_x64.exe')
 REPO=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 base=bytearray(open(ORIG,'rb').read())
 orig=bytes(base); orig_sha=hashlib.sha256(orig).hexdigest()
-# PE parse p/ rva->file offset
+# PE parse for rva->file offset
 e=struct.unpack_from('<I',base,0x3c)[0]; nsec=struct.unpack_from('<H',base,e+6)[0]
 optsz=struct.unpack_from('<H',base,e+20)[0]; sb=e+24+optsz; IB=0x140000000
 secs=[]

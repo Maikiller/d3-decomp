@@ -1,4 +1,4 @@
-// PURAS-CORE: geradores e testes dos pools com id, comuns aos runners de lote.
+// PURE-CORE: generators and tests of the pools with id, common to the batch runners.
 #pragma once
 
 #include "core_harness.hpp"
@@ -7,13 +7,13 @@ namespace {
 
 constexpr u32 kLivre = ~0u;
 
-// Pool: cabecalho na palavra 0, elementos a partir da 128. passo em palavras; blocos: ids
-// coerentes (16 bits baixos = indice). x.a = n, x.b = indice sorteado, x.i = id de consulta.
+// Pool: header at word 0, elements from 128 on. stride in words; blocks: coherent
+// ids (low 16 bits = index). x.a = n, x.b = random index, x.i = query id.
 constexpr int kElem = 128;
 int pos_elem(const Args& x, int passo, bool blocos, int i) {
     if (!blocos) return kElem + i * passo;
     const int b = i >> x.c;
-    return kElem + (((b ^ x.d) << x.c) + (i & ((1 << x.c) - 1))) * passo;  // blocos fora de ordem
+    return kElem + (((b ^ x.d) << x.c) + (i & ((1 << x.c) - 1))) * passo;  // blocks out of order
 }
 void gera_pool(Rng& r, float* m, Args& x, int passo, bool blocos, int nmax) {
     const int n = 1 + r.n(nmax);
@@ -33,7 +33,7 @@ void gera_pool(Rng& r, float* m, Args& x, int passo, bool blocos, int nmax) {
         x.usado = kElem + n * passo;
     }
     int maior = 0xffff;
-    const int modo = r.n(4);  // 0 = quase vazio
+    const int modo = r.n(4);  // 0 = nearly empty
     for (int i = 0; i < n; i++) {
         const bool livre = modo == 0 ? r.n(5) != 0 : r.n(3) == 0;
         const int e = pos_elem(x, passo, blocos, i);
@@ -53,7 +53,7 @@ void gera_pool(Rng& r, float* m, Args& x, int passo, bool blocos, int nmax) {
 }
 void gera_iter(Rng& r, float* m, Args& x, int passo, bool blocos, int nmax) {
     gera_pool(r, m, x, passo, blocos, nmax);
-    if (r.n(3) == 0) {  // inicio
+    if (r.n(3) == 0) {  // start
         poe<u32>(m, 100, 0xabcdffffu);
         x.b = 0;
     } else {

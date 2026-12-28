@@ -1,4 +1,4 @@
-// PURAS-CORE: pool de objetos com id (layout em include/d3priv/pano_a.hpp). Interno.
+// PURE-CORE: pool of objects with id (layout in include/d3priv/pano_a.hpp). Internal.
 #ifndef D3PRIV_CORE_POOL_HPP
 #define D3PRIV_CORE_POOL_HPP
 

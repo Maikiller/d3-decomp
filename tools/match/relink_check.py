@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-# Fase 4 — piloto de relink (resolvedor de referencias).
-# Prova se, dado o mapa de simbolos (VA de cada alvo), a resolucao das relocations
-# do NOSSO .obj reproduz os bytes finais do original -> STRUCT vira EXACT.
+# Phase 4 — relink pilot (reference resolver).
+# Proves whether, given the symbol map (VA of each target), resolving the relocations
+# of OUR .obj reproduces the final bytes of the original -> STRUCT becomes EXACT.
 #
-# Uso: relink_check.py <obj> <va_hex> <size> [--symmap arq] [--orig exe]
-# Resolve so simbolos VA-encoded (sub_/f_/g_/d_/i_/...<9 hex>); outros via --symmap
-# (linhas "nome,0xVA"). Compara os <size> bytes resolvidos com o original no VA.
+# Usage: relink_check.py <obj> <va_hex> <size> [--symmap arq] [--orig exe]
+# Resolves only VA-encoded symbols (sub_/f_/g_/d_/i_/...<9 hex>); others via --symmap
+# ("name,0xVA" lines). Compares the <size> resolved bytes with the original at the VA.
 import sys, struct, os, re, argparse
 
 IB = 0x140000000
-# casa VA tanto em nome simples (sub_1400fe0f0) quanto mangle C++ (?sub_1400fe0f0@@...)
+# matches the VA both in a plain name (sub_1400fe0f0) and in a C++ mangle (?sub_1400fe0f0@@...)
 RE_VA = re.compile(r'_(1[0-9a-fA-F]{8})(?:@|$)')
 
 # IMAGE_REL_AMD64_*
@@ -32,7 +32,7 @@ def parse_coff(data):
         vs, va, rs, prd, prel, pln, nrel, nln = struct.unpack_from('<IIIIIIHH', data, o+8)
         chars = struct.unpack_from('<I', data, o+36)[0]
         secs.append(dict(idx=i+1, name=name, rawsize=rs, praw=prd, preloc=prel, nreloc=nrel))
-    # string table (apos symbols)
+    # string table (after symbols)
     stroff = psym + nsym*18
     def symname(raw):
         if raw[:4] == b'\x00\x00\x00\x00':
@@ -40,7 +40,7 @@ def parse_coff(data):
             end = data.index(b'\x00', stroff+off)
             return data[stroff+off:end].decode('latin1')
         return raw.rstrip(b'\x00').decode('latin1')
-    syms = [None]*nsym          # indexado pelo indice BRUTO (inclui slots aux)
+    syms = [None]*nsym          # indexed by the RAW index (includes aux slots)
     i = 0
     while i < nsym:
         o = psym + i*18
@@ -55,8 +55,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('obj'); ap.add_argument('va'); ap.add_argument('size', type=int)
     ap.add_argument('--symmap'); ap.add_argument('--orig', default=os.environ.get('D3_ORIG','D3_280_x64.exe'))
-    ap.add_argument('--writebin')   # caminho p/ gravar .bin (bytes originais) no EXACT-RELINK
-    ap.add_argument('--auto', action='store_true')  # deriva VA de refs nao-VA a partir do original (com guarda de consistencia)
+    ap.add_argument('--writebin')   # path to write the .bin (original bytes) on EXACT-RELINK
+    ap.add_argument('--auto', action='store_true')  # derives the VA of non-VA refs from the original (with a consistency guard)
     a = ap.parse_args()
     func_va = int(a.va, 16)
     size = a.size
@@ -68,19 +68,19 @@ def main():
             n,v = ln.split(',',1); symmap[n.strip()] = int(v.strip(),16)
     data = open(a.obj,'rb').read()
     secs, syms = parse_coff(data)
-    # acha a secao .text$mn (ou .text) e o offset da nossa funcao
+    # finds the .text$mn (or .text) section and the offset of our function
     sub = 'sub_%x' % func_va
     fsym = next((s for s in syms if s and s['name']==sub), None)
     if fsym is None:
-        # fallback: 1a funcao em .text
+        # fallback: 1st function in .text
         fsym = next((s for s in syms if s and s['sec']>0 and secs[s['sec']-1]['name'].startswith('.text')), None)
     if fsym is None:
         print('FAIL no_func_symbol'); return 3
     sec = secs[fsym['sec']-1]
     raw = data[sec['praw']:sec['praw']+sec['rawsize']]
-    foff = fsym['value']            # offset da funcao na secao
+    foff = fsym['value']            # offset of the function in the section
     ours = bytearray(raw[foff:foff+size])
-    # le o original ANTES (auto-mode deriva VA dele)
+    # reads the original FIRST (auto-mode derives VA from it)
     base = open(a.orig,'rb').read()
     e = struct.unpack_from('<I', base, 0x3c)[0]
     nsec = struct.unpack_from('<H', base, e+6)[0]
@@ -96,10 +96,10 @@ def main():
         return None
     foff_orig = rva2off(func_va - IB)
     orig = base[foff_orig:foff_orig+size]
-    # aplica relocations que caem dentro da nossa funcao
+    # applies relocations that fall inside our function
     unresolved = []
     applied = []
-    auto_syms = {}          # nome -> VA derivado (guarda de consistencia intra-funcao)
+    auto_syms = {}          # name -> derived VA (intra-function consistency guard)
     auto_conflict = []
     def inrange(v): return IB <= v < IB+sizeofimage
     for r in range(sec['nreloc']):
@@ -110,7 +110,7 @@ def main():
         tgt = sym_va(sname, symmap)
         site = rva - foff
         if tgt is None and a.auto and site+4 <= size:
-            # deriva o VA-alvo do deslocamento gravado no ORIGINAL neste site
+            # derives the target VA from the displacement stored in the ORIGINAL at this site
             if rtyp in (REL32,REL32_1,REL32_2,REL32_3,REL32_4,REL32_5):
                 odisp = struct.unpack_from('<i', orig, site)[0]
                 addend = struct.unpack_from('<i', ours, site)[0]
@@ -137,7 +137,7 @@ def main():
         if tgt is None:
             unresolved.append(sname); continue
         if rtyp in (REL32,REL32_1,REL32_2,REL32_3,REL32_4,REL32_5):
-            addend = struct.unpack_from('<i', ours, site)[0]   # COFF: addend gravado no campo
+            addend = struct.unpack_from('<i', ours, site)[0]   # COFF: addend stored in the field
             field_va = func_va + site
             next_va = field_va + rtyp            # 4 + (rtyp-4)
             val = tgt + addend - next_va
@@ -158,7 +158,7 @@ def main():
         else:
             unresolved.append('%s(type %d)'%(sname,rtyp))
     ok = bytes(ours)==bytes(orig)
-    # em auto-mode, conflito de consistencia invalida o match (fonte usou 1 simbolo p/ 2 VAs)
+    # in auto-mode, a consistency conflict invalidates the match (source used 1 symbol for 2 VAs)
     if a.auto and auto_conflict:
         ok = False
     if ok and a.writebin and not unresolved:
@@ -172,7 +172,7 @@ def main():
     if auto_conflict: print('  AUTO-CONFLITO:', ', '.join(auto_conflict))
     if unresolved: print('  UNRESOLVED:', ', '.join(unresolved))
     if not ok:
-        # mostra primeiro byte divergente
+        # shows the first diverging byte
         for i,(x,y) in enumerate(zip(ours,orig)):
             if x!=y: print('  1o diff @+%d: nosso=%02x orig=%02x' % (i,x,y)); break
         print('  nosso:', bytes(ours).hex())

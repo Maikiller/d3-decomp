@@ -1,21 +1,21 @@
-// F4BC runner — TIER B ENCADEADO int, frente B. Molde arena em f4b_arena.hpp.
-// Auto-contido: edite SÓ este arquivo + o seu CSV docs/data/f4bc-int-b.csv.
+// F4BC runner — CHAINED TIER B int, front B. Arena template in f4b_arena.hpp.
+// Self-contained: edit ONLY this file + its CSV docs/data/f4bc-int-b.csv.
 //
-// ENCADEADO = a função faz deref de um ponteiro CARREGADO de uma base que NÃO é
-// o próprio arg (ex.: p = [rcx+0x10]; usa [p+0x8]). Para validar na arena, no
-// lambda `setup` escreva um ponteiro VÁLIDO dentro da arena no offset de onde a
-// função carrega, p/ o deref cair numa região mapeada. Ex.:
-//   roda("nome", N, seed,
+// CHAINED = the function derefs a pointer LOADED from a base that is NOT
+// the arg itself (e.g. p = [rcx+0x10]; uses [p+0x8]). To validate in the arena, in
+// the `setup` lambda write a VALID pointer inside the arena at the offset the
+// function loads from, so that the deref falls in a mapped region. E.g.:
+//   roda("name", N, seed,
 //        [](Rng& r, char* m){ wq(m, R0+0x10, end_de(m+R1)); /* [obj+0x10] -> R1 */
 //                             preenche_aleatorio(r, m+R1, 0x80); },
 //        [&](char* m){ o(m+R0); return fecha(m); },
 //        [&](char* m){ nossa(m+R0); return fecha(m); });
-// Regras (docs/f4-layout.md): PROIBIDO chamar a original / inline asm / truque;
-// ordem FP = ordem do disasm; int = comparação estrita (hash do buffer).
-// Normalize ponteiros p/ dentro do buffer via fecha()/norm_self (ver f4b_int_a_runner).
-// Disasm (exe r-------- do d3rea):
+// Rules (docs/f4-layout.md): FORBIDDEN to call the original / inline asm / tricks;
+// FP order = disasm order; int = strict comparison (buffer hash).
+// Normalize pointers into the buffer via fecha()/norm_self (see f4b_int_a_runner).
+// Disasm (exe r-------- of d3rea):
 //   objdump -d --start-address=0xVA --stop-address=0x(VA+tam) D3_280_x64.exe
-//   uso: f4bc_int_b_runner <exe> [N]
+//   usage: f4bc_int_b_runner <exe> [N]
 #include "f4b_arena.hpp"
 
 using namespace f4b;
@@ -50,9 +50,9 @@ u64 fecha(char* m, const void* ret = nullptr) {
     return estrito(m, (r >= b && r < b + kBuf) ? r - b : r);
 }
 
-// ---- infra local ----
-// Ponteiros da arena: o setup grava P(off) (marcado) e cada lado chama reloc(m),
-// pois setup roda num buffer "base" e orig/reimpl rodam em cópias.
+// ---- local infra ----
+// Arena pointers: setup writes P(off) (tagged) and each side calls reloc(m),
+// because setup runs on a "base" buffer and orig/reimpl run on copies.
 constexpr u64 kTag = 0x7A5A000000000000ull;
 inline u64 P(int off) { return kTag | static_cast<u64>(off); }
 void reloc(char* m) {
@@ -68,7 +68,7 @@ inline void wd(char* p, int off, u32 v) { S<u32>(p + off, v); }
 inline void wh(char* p, int off, std::uint16_t v) { S<std::uint16_t>(p + off, v); }
 inline int rn(Rng& r, int n) { return static_cast<int>(r.g() % static_cast<u64>(n)); }
 
-// Callbacks para chamadas indiretas (vtable/fnptr): registram os args.
+// Callbacks for indirect calls (vtable/fnptr): record the args.
 char* g_b = nullptr;
 u64 g_log = 0;
 u64 nrm(u64 v) { const u64 b = end_de(g_b); return (v >= b && v < b + kBuf) ? v - b + 0x1000 : v; }
@@ -80,7 +80,7 @@ MS u64 st3b(u64 a, u64 b, u64 c, u64 d) { lg(a); lg(b); lg(static_cast<u32>(c));
 void arma(char* m) { g_b = m; g_log = 0xcbf29ce484222325ull; reloc(m); }
 u64 fim(char* m, u64 ret) { const u64 l = g_log; return fecha(m, reinterpret_cast<void*>(ret)) ^ l; }
 
-// ---- reimpls portáveis ----
+// ---- portable reimpls ----
 
 char* n_b7fb30(char* o) {
     S<u64>(o, 0); S<u64>(o + 8, 0); S<u64>(o + 0x18, 0);
@@ -174,7 +174,7 @@ u64 n_c5b860(const u8* p, u64 len, u64* out) {
     return acc;
 }
 
-// insertion sort: menor(v, anterior) => desloca
+// insertion sort: less(v, previous) => shift
 template <class Less>
 void isort8(char* first, char* last, Less menor) {
     char* r9 = first + 8;
@@ -294,7 +294,7 @@ void n_d8f400(char* o, std::int32_t x, std::int32_t y, u8 fl) {
     S<std::uint16_t>(s + 2, static_cast<std::uint16_t>(L<std::uint16_t>(s + 2) + 1));
 }
 
-// hash map encadeado por índices: retorna {idx, &slot}
+// hash map chained by indices: returns {idx, &slot}
 template <class Eq>
 char* chain_find(const char* m, char* out, u64 slot0, Eq eq) {
     char* r10 = LP(m) + slot0 * 4;
@@ -583,7 +583,7 @@ u64 n_d82350(const char* o, u32 key, u32 col) {
 }
 
 // ---- setups ----
-// árvore: nós em 0x40*i (i=1..6), filhos sempre com índice maior.
+// tree: nodes at 0x40*i (i=1..6), children always with a higher index.
 void set_tree(Rng& r, char* m) {
     wq(m, 0, r.g() % 8 ? P(0x40) : 0);
     for (int i = 1; i <= 6; i++) {
@@ -596,11 +596,11 @@ void set_tree(Rng& r, char* m) {
         m[b + 0x2a] = static_cast<char>(r.g() % 3 == 0 ? r.g() : 0);
     }
 }
-void set_strs(Rng& r, char* p, int n) {  // string curta, alfabeto pequeno, NUL garantido
+void set_strs(Rng& r, char* p, int n) {  // short string, small alphabet, NUL guaranteed
     for (int i = 0; i < n; i++) p[i] = static_cast<char>("ab\0\x80" "c"[rn(r, 5)]);
     p[n - 1] = 0;
 }
-// mapa: buckets@R1, next@R1+0x40, entries@R2; chave@0x40; saída@0x60.
+// map: buckets@R1, next@R1+0x40, entries@R2; key@0x40; output@0x60.
 void set_map(Rng& r, char* m, int stride, int nb) {
     wq(m, 0, P(R1)); wq(m, 8, P(R2)); wq(m, 0x10, P(R1 + 0x40));
     wd(m, 0x20, 1u << rn(r, nb == 8 ? 4 : 3));
@@ -617,7 +617,7 @@ void set_map(Rng& r, char* m, int stride, int nb) {
     wq(m, 0x48, static_cast<u64>(rn(r, 2)));
 }
 
-// ---- lote 2 ----
+// ---- batch 2 ----
 int low_ch(int c) { return static_cast<u32>(c - 0x41) <= 0x19 ? c + 0x20 : c; }
 bool ieq(const char* a, const char* b) {
     for (;; a++, b++) {
@@ -626,7 +626,7 @@ bool ieq(const char* a, const char* b) {
         if (!x) return true;
     }
 }
-// tabela .rdata 0x141175a50: {"http", 0x141100754}, {"https", 0x141175a70}
+// .rdata table 0x141175a50: {"http", 0x141100754}, {"https", 0x141175a70}
 u64 n_baddf0(const char* in) {
     static const char* const nm[2] = {"http", "https"};
     static const u64 val[2] = {0x141100754ull, 0x141175a70ull};
@@ -667,7 +667,7 @@ void n_d976f0(char* o) {
     o[0x30] = 0;
 }
 
-// CRC16 (poly 0x8005, MSB) — mesma tabela de 0x14141f260
+// CRC16 (poly 0x8005, MSB) — same table as 0x14141f260
 u32 crc16_tab(u32 i) {
     u32 c = i << 8;
     for (int b = 0; b < 8; b++) c = (c & 0x8000) ? ((c << 1) ^ 0x8005) : (c << 1);
@@ -1182,7 +1182,7 @@ const char* n_bafae0(const char* a, const char* b, const char* c, const char* fl
     return lt(kb, kc) ? c : b;
 }
 
-// ---- setups lote 2 ----
+// ---- batch 2 setups ----
 void set_url(Rng& r, char* p) {
     const int n = rn(r, 7);
     static const char* const w[] = {"http", "https", "HTTP", "hTtPs"};
@@ -1197,9 +1197,9 @@ void set_stream(Rng& r, char* m) {
     wd(m, 0x14, static_cast<u32>(rn(r, 58) - 1));
 }
 
-// obj deslocado p/ campos > kBuf: buffer lateral por lado (d7c730/d7c5f0)
+// obj shifted for fields > kBuf: side buffer per side (d7c730/d7c5f0)
 
-// ---- lote 3 ----
+// ---- batch 3 ----
 void n_b75380(char* o, const u8* src, u64 n) {
     u64 w = L<u64>(o + 0x20) + L<u64>(o + 0x10);
     const u64 lim = L<u64>(o + 0x18) + L<u64>(o + 0x10);
@@ -1238,7 +1238,7 @@ u64 n_ae22b0(const char* m, const char* kp) {
     return r ? r + 0x18 : 0;
 }
 
-// hex-ASCII -> bytes (tabela .rdata 0x1411c3690: 0-9, A-Z/a-z = 10..35, resto -1)
+// hex-ASCII -> bytes (.rdata table 0x1411c3690: 0-9, A-Z/a-z = 10..35, rest -1)
 std::int32_t alnum_val(u32 c) {
     if (c >= '0' && c <= '9') return static_cast<std::int32_t>(c - '0');
     if (c >= 'A' && c <= 'Z') return static_cast<std::int32_t>(c - 'A' + 10);
@@ -1270,7 +1270,7 @@ u32 n_da0ab0(char** sp, const char* end, char* dst, u64 n) {
     return out;
 }
 
-// sift-down de heap (estilo zlib pqdownheap)
+// heap sift-down (zlib pqdownheap style)
 void n_c2ad60(char* o, const char* freq, std::int32_t k0) {
     const std::int32_t len0 = L<std::int32_t>(o + 0x149c);
     std::int64_t k = k0;
@@ -1295,7 +1295,7 @@ void n_c2ad60(char* o, const char* freq, std::int32_t k0) {
     S<std::int32_t>(o + k * 4 + 0xba8, static_cast<std::int32_t>(v));
 }
 
-// mediana de 3; flag@+0x10 = menor que tudo, chave u32@+4
+// median of 3; flag@+0x10 = less than everything, u32 key@+4
 const char* n_bb74d0(const char* a, const char* b, const char* c) {
     auto lt = [](const char* x, const char* y) {
         const bool fx = x[0x10] != 0, fy = y[0x10] != 0;
@@ -1357,7 +1357,7 @@ void n_d97420(char* st, const u8* src, const u8* end) {
     if (mask != 0x80) *d = static_cast<char>(acc);
 }
 
-// CORDIC vetorização (atan .rdata 0x1411be670)
+// CORDIC vectoring (atan .rdata 0x1411be670)
 void n_d72940(char* v) {
     static const u32 tab[22] = {0x1a90a7, 0xe0947, 0x72001, 0x3938b, 0x1ca38, 0xe52a, 0x7297, 0x394c,
         0x1ca6, 0xe53, 0x729, 0x395, 0x1ca, 0xe5, 0x73, 0x39, 0x1d, 0xe, 0x7, 0x4, 0x2, 0x1};

@@ -1,8 +1,8 @@
 #!/bin/bash
 # relink_batch.sh <lista_de_nomes> <out_csv>
-# Para cada sub_<va> da lista: compila .obj na host Windows de build (C; fallback C++), resolve
-# relocations (relink_check) e, no EXACT-RELINK, grava o .bin. Escreve <out_csv>:
-#   va,size,resultado(EXACT-RELINK|DIFERE|FALHA),relocs,nota
+# For each sub_<va> of the list: compiles .obj on the Windows build host (C; fallback C++), resolves
+# relocations (relink_check) and, on EXACT-RELINK, writes the .bin. Writes <out_csv>:
+#   va,size,result(EXACT-RELINK|DIFERE|FALHA),relocs,note
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 LIST="$1"; OUT="$2"; AG="${3:-relink}"
 PD=/tmp/d3/pdata_sz.txt
@@ -17,7 +17,7 @@ while read nome; do
   [ -z "$sz" ] && { echo "$va,,FALHA,,sem_size" >>"$OUT"; fail=$((fail+1)); continue; }
   [ -f "$cf" ] || { echo "$va,$sz,FALHA,,sem_c" >>"$OUT"; fail=$((fail+1)); continue; }
   obj="$OBJDIR/${va}.obj"
-  # tenta C; se nao compilar, C++
+  # tries C; if it does not compile, C++
   bash "$REPO/tools/match/fetch_obj.sh" "$AG" "$cf" "$obj" "/O2 /GS- /c" >/dev/null 2>&1
   [ -f "$obj" ] || bash "$REPO/tools/match/fetch_obj.sh" "$AG" "$cf" "$obj" "/O2 /TP /GS- /c" >/dev/null 2>&1
   [ -f "$obj" ] || { echo "$va,$sz,FALHA,,no_obj" >>"$OUT"; fail=$((fail+1)); continue; }

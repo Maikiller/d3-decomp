@@ -1,8 +1,8 @@
-// Fase 3 TXT-4: diferencial de view/nomes/ca6xxx/comparadores (include/d3priv/txt_d.hpp) contra as
-// originais do exe mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64).
-// Uso: txtd_runner <exe> [N] [--seed S] [--so nome]
-// Método do txtc_runner: cada lado roda sobre a sua cópia de uma arena idêntica; compara
-// retorno (ponteiro = deslocamento na arena) e a arena inteira.
+// Phase 3 TXT-4: differential of view/names/ca6xxx/comparators (include/d3priv/txt_d.hpp) against the
+// originals of the exe mapped at 0x140000000 (ms_abi + mmap, Linux x86-64).
+// Usage: txtd_runner <exe> [N] [--seed S] [--so nome]
+// Method of txtc_runner: each side runs over its own copy of an identical arena; compares
+// return (pointer = offset in the arena) and the whole arena.
 #include "d3priv/txt_d.hpp"
 
 #include <sys/mman.h>
@@ -30,7 +30,7 @@ using i64 = std::int64_t;
 namespace {
 
 constexpr u64 kBase = 0x140000000ull;
-// como a CRT da original: -1/0/1
+// like the original's CRT: -1/0/1
 int MS memcmp_stub(const void* a, const void* b, std::size_t n) {
     const int r = std::memcmp(a, b, n);
     return r < 0 ? -1 : r > 0 ? 1 : 0;
@@ -59,7 +59,7 @@ bool carrega(const char* caminho) {
         const std::size_t s = op + so + 40 * i;
         std::memcpy(g_exe + r(s + 12), &d[r(s + 20)], std::min(r(s + 8), r(s + 16)));
     }
-    // thunks "jmp [rip+x]" -> preenche a entrada da IAT de cada um
+    // thunks "jmp [rip+x]" -> fills the IAT entry of each one
     const std::pair<u64, void*> iat[] = {
         {0x140c7438cull, reinterpret_cast<void*>(&memcmp_stub)},
     };
@@ -78,11 +78,11 @@ F orig(u64 va) {
     return reinterpret_cast<F>(g_exe + (va - kBase));
 }
 
-// Arena: X (entrada 1) 64.., Y (entrada 2) 1024.., Z (saídas) 2048.., ponteiros de
-// saída 3200.., e do 3328 ao fim zeros (toda leitura sem limite termina ali).
+// Arena: X (input 1) 64.., Y (input 2) 1024.., Z (outputs) 2048.., output
+// pointers 3200.., and zeros from 3328 to the end (every unbounded read ends there).
 constexpr std::size_t kTam = 4096;
 constexpr std::size_t X = 64, Y = 1024, Z = 2048, P = 3200, FIM = 3328;
-alignas(16) u8 A[kTam], B[kTam], M[kTam];  // original, nossa, molde
+alignas(16) u8 A[kTam], B[kTam], M[kTam];  // original, ours, template
 
 struct Rng {
     std::mt19937_64 g;
@@ -131,8 +131,8 @@ i64 rel(const void* p, const u8* base) {
     return p ? static_cast<i64>(reinterpret_cast<const u8*>(p) - base) : -999999;
 }
 
-// caso(g, lado_original, base) monta os argumentos a partir de uma cópia do Rng,
-// de modo que os dois lados recebam exatamente os mesmos.
+// caso(g, original_side, base) builds the arguments from a copy of the Rng,
+// so that both sides receive exactly the same ones.
 template <class Gera, class Chama>
 void roda(const char* nome, long N, u64 seed, Gera gera, Chama chama) {
     if (g_filtro && std::strcmp(g_filtro, nome)) return;
@@ -169,7 +169,7 @@ void roda(const char* nome, long N, u64 seed, Gera gera, Chama chama) {
 
 #define O(tipo, va) const auto o = orig<tipo>(va)
 
-// ---- geradores ----
+// ---- generators ----
 
 template <class T>
 T* em(u8* a, std::size_t off) {
@@ -204,7 +204,7 @@ i32 n32(Rng& g, std::size_t len) {
     }
 }
 
-// par de strings: iguais, um prefixo do outro, uma mutação, caixa trocada ou independentes
+// pair of strings: equal, one a prefix of the other, one mutation, swapped case or independent
 void par(Rng& g, std::size_t& la, std::size_t& lb) {
     la = cstr(g, M + X, g.p(85) ? g.r(20) : g.len());
     if (g.p(20)) {
@@ -229,7 +229,7 @@ void par(Rng& g, std::size_t& la, std::size_t& lb) {
     }
 }
 
-// agulha tirada do palheiro (às vezes mutada), vazia, maior ou aleatória
+// needle taken from the haystack (sometimes mutated), empty, longer or random
 std::size_t agulha(Rng& g, std::size_t n) {
     std::size_t m;
     if (g.p(75) && n) {
@@ -247,7 +247,7 @@ std::size_t agulha(Rng& g, std::size_t n) {
 
 const char* cc(const u8* a, std::size_t off) { return reinterpret_cast<const char*>(a + off); }
 
-// ponteiro gravado em arena vira deslocamento (A e B têm endereços diferentes)
+// pointer written in the arena becomes an offset (A and B have different addresses)
 void normaliza_ptr(u8* a, std::size_t off) {
     u64 v;
     std::memcpy(&v, a + off, 8);
@@ -278,7 +278,7 @@ void run_views(long N, u64 seed) {
             par(g, la, lb);
             const u64 na = g.p(80) ? la : g.r(la + 1);
             const u64 nb = g.p(80) ? lb : g.r(lb + 1);
-            // de > na não é validado pela original; aqui fica pouco além, dentro da arena
+            // de > na is not validated by the original; here it stays just beyond, inside the arena
             const u64 de = g.p(55) ? 0 : g.p(90) ? g.r(na + 1) : na + g.r(4);
             return C{na, de, limite_n(g, na), nb};
         }, [&](C c, u8* a, bool orig_) -> i64 {
@@ -314,7 +314,7 @@ void run_views(long N, u64 seed) {
             const std::size_t lm = agulha(g, l);
             const u64 n = g.p(80) ? l : g.r(l + 1);
             u64 de = g.p(50) ? 0 : g.p(80) ? g.r(n + 2) : limite_n(g, n);
-            // m enorme só com de=0: senão de+m dá a volta e a original lê sem limite
+            // huge m only with de=0: otherwise de+m wraps around and the original reads without limit
             u64 m = g.p(85) ? lm : g.r(lm + 1);
             if (g.p(3)) de = 0, m = ~0ull - g.r(3);
             return C{n, de, m};
@@ -342,7 +342,7 @@ void run_tabelas(long N, u64 seed) {
             C c{Z, Z + 4, X};
             if (g.p(5)) c.mx = c.mn;  // aliasing
             if (g.p(5)) c.it = 0;
-            if (g.p(3) && n) c.mn = X + 16 * g.r(n);  // saída sobre um item
+            if (g.p(3) && n) c.mn = X + 16 * g.r(n);  // output over an item
             return c;
         }, [&](C c, u8* a, bool orig_) -> i64 {
             i32* mn = em<i32>(a, c.mn);
@@ -355,7 +355,7 @@ void run_tabelas(long N, u64 seed) {
         struct C { u64 addr; };
         O(const void*(MS*)(const void*, u64), 0x140177b90);
         roda("faixa_busca", N, seed, [](Rng& g) {
-            // tabela no começo da arena: 7 itens de 0x230 cabem em 4096
+            // table at the start of the arena: 7 items of 0x230 fit in 4096
             const u32 n = static_cast<u32>(g.r(8));
             poe32(0, n);
             const u64 centro = g.p(20) ? ~0ull - g.r(64) : g.r(1000) + (g.p(30) ? 1ull << 32 : 0);
@@ -466,7 +466,7 @@ void run_strings(long N, u64 seed) {
         roda("str_rchr_b", N, seed, [](Rng& g) {
             const std::size_t n = cstr(g, M + X, g.len());
             if (g.p(70) && n) return static_cast<i32>(static_cast<signed char>(M[X + g.r(n)]));
-            // inclui 0 e valores sem sinal (0x80..0xff nunca casam)
+            // includes 0 and unsigned values (0x80..0xff never match)
             return g.p(20) ? 0 : g.p(70) ? static_cast<i32>(g.r(512)) - 256 : static_cast<i32>(g.u());
         }, [&](i32 c, u8* a, bool orig_) -> i64 {
             return rel(orig_ ? o(cc(a, X), c) : d::str_rchr_b(cc(a, X), c), a);
@@ -505,7 +505,7 @@ u32 chave(Rng& g) {
     return g.p(70) ? v[g.r(std::size(v))] : static_cast<u32>(g.u());
 }
 
-// dois structs de 0x40 bytes em X e Y, campos quase sempre empatados
+// two 0x40-byte structs at X and Y, fields almost always tied
 void run_cmp(long N, u64 seed) {
     namespace d = d3priv;
     using F = i32(MS*)(const void*, const void*);

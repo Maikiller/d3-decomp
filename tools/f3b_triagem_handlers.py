@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Triagem dos recv handlers de rede por forma do codigo (setter_fino / thunk_forwarder / complexo).
+"""Triage of network recv handlers by code shape (setter_fino / thunk_forwarder / complexo).
 
-Uso: python3 tools/f3b_triagem_handlers.py [--exe EXE] [--ghidra GHIDRA] [--dis VA]
-Grava docs/data/f3b-handlers-triagem.csv. O binario e apenas lido.
+Usage: python3 tools/f3b_triagem_handlers.py [--exe EXE] [--ghidra GHIDRA] [--dis VA]
+Writes docs/data/f3b-handlers-triagem.csv. The binary is only read.
 """
 import argparse, collections, csv, struct, sys
 from pathlib import Path
@@ -12,8 +12,8 @@ from capstone import x86
 
 RAIZ = Path(__file__).resolve().parent.parent
 BASE = 0x140000000
-MAX_INSN = 40      # acima disso nunca e setter/thunk
-MAX_ESCRITAS = 8   # "poucas" escritas
+MAX_INSN = 40      # above this it is never a setter/thunk
+MAX_ESCRITAS = 8   # "few" writes
 ENTRADAS = ('rcx', 'rdx', 'r8', 'r9', 'xmm0', 'xmm1', 'xmm2', 'xmm3')
 VOLATEIS = ('rax', 'rcx', 'rdx', 'r8', 'r9', 'r10', 'r11') + tuple(f'xmm{i}' for i in range(6))
 MOVS = ('mov', 'movzx', 'movsx', 'movsxd', 'movss', 'movsd', 'movd', 'movq', 'movaps', 'movups')
@@ -49,7 +49,7 @@ def limites(caminho):
             if p[0] == 'F':
                 atual = int(p[1], 16)
             elif p[0] == 'R':
-                faixas[atual].append((int(p[1], 16), int(p[2], 16)))  # fim exclusivo
+                faixas[atual].append((int(p[1], 16), int(p[2], 16)))  # exclusive end
     return faixas
 
 
@@ -64,7 +64,7 @@ def desmontar(md, pe, faixas):
 
 
 def analisar(md, insns, faixas):
-    """Passada linear com origem de cada registrador: nome de entrada, 'imm:x', 'ret', 'msg' ou None."""
+    """Linear pass with the origin of each register: input name, 'imm:x', 'ret', 'msg' or None."""
     def r64(reg):
         n = md.reg_name(reg)
         for cheio, partes in (('rax', 'eax ax al ah'), ('rbx', 'ebx bx bl bh'), ('rcx', 'ecx cx cl ch'),
@@ -76,7 +76,7 @@ def analisar(md, insns, faixas):
             return n.rstrip('dwb')
         return n
 
-    orig = {r: (r, None) for r in ENTRADAS}   # reg -> (origem, nome na largura usada)
+    orig = {r: (r, None) for r in ENTRADAS}   # reg -> (origin, name at the width used)
     pilha = {}
     a = dict(transf=[], indiretas=0, desvios=0, lacos=0, escritas=[], outras=[], leas=[])
     dentro = lambda va: any(i <= va < f for i, f in faixas)
@@ -109,7 +109,7 @@ def analisar(md, insns, faixas):
         if m == 'lea' and src.mem.base == x86.X86_REG_RIP:
             a['leas'].append(ins.address + ins.size + src.mem.disp)
 
-        # origem do valor lido
+        # origin of the value read
         val = (None, None)
         if src is not None and m in MOVS:
             if src.type == x86.X86_OP_IMM:
@@ -157,7 +157,7 @@ def valor_txt(val):
 
 
 def classificar(a, n):
-    """Retorna (categoria, obs)."""
+    """Returns (category, obs)."""
     calls = [t for t in a['transf'] if t[0] == 'call']
     esc = a['escritas']
     reto = not a['desvios'] and not a['indiretas']

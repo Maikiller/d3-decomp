@@ -1,8 +1,8 @@
 #pragma once
 
-// Leitor de .ini mínimo (seções [x], chave=valor, comentários ; e #), para o
-// d3priv.ini. Chaves e seções sem distinção de caixa; valores preservados e
-// aparados nas pontas.
+// Minimal .ini reader (sections [x], key=value, comments ; and #), for
+// d3priv.ini. Keys and sections are case-insensitive; values preserved and
+// trimmed at the ends.
 
 #include <map>
 #include <optional>
@@ -20,7 +20,7 @@ public:
     [[nodiscard]] std::string get_or(std::string_view section, std::string_view key, std::string_view def) const;
     [[nodiscard]] long get_long(std::string_view section, std::string_view key, long def) const;
     [[nodiscard]] bool get_bool(std::string_view section, std::string_view key, bool def) const;
-    // Todas as chaves de uma seção (nomes já em minúsculas), para o registro de funções.
+    // All keys of a section (names already lowercased), for the function registry.
     [[nodiscard]] const std::map<std::string, std::string>& section(std::string_view name) const;
 
 private:

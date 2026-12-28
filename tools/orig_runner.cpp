@@ -1,11 +1,11 @@
-// Runner nativo genérico: mapeia o exe em 0x140000000, chama a função ORIGINAL de
-// cada linha de src/win/funcoes.lista e compara os bits com a nossa d3priv::.
-// As rotinas por função são geradas (tests/generated/runner_glue.inc).
-// Só serve para funções puras (pureza NATIVO: sem import/gs/.data/call).
+// Generic native runner: maps the exe at 0x140000000, calls the ORIGINAL function of
+// each line of src/win/funcoes.lista and compares the bits with our d3priv::.
+// The per-function routines are generated (tests/generated/runner_glue.inc).
+// Only works for pure functions (NATIVO purity: no import/gs/.data/call).
 //
-// Uso: orig_runner <exe> [N] [--seed S]
-//   N casos comuns por função (padrão 1000000) + N/2 extremos nas que têm float.
-// Compilar (da raiz): g++ -std=c++20 -O2 -ffp-contract=off -fno-math-errno -Iinclude -I.
+// Usage: orig_runner <exe> [N] [--seed S]
+//   N common cases per function (default 1000000) + N/2 extremes for those with float.
+// Compile (from the root): g++ -std=c++20 -O2 -ffp-contract=off -fno-math-errno -Iinclude -I.
 //   tools/orig_runner.cpp src/portable/{math_anim,crc32,hash_nome}.cpp
 #include "d3priv/crc32.hpp"
 #include "d3priv/hash_nome.hpp"
@@ -28,14 +28,14 @@
 
 namespace {
 
-constexpr std::size_t kMaxBytes = 256;  // domínio bytes: 0..256
-constexpr std::size_t kMaxNome = 32;    // domínio nome: 1..31 chars + \0
+constexpr std::size_t kMaxBytes = 256;  // bytes domain: 0..256
+constexpr std::size_t kMaxNome = 32;    // name domain: 1..31 chars + \0
 
 struct Arena {
     char* base = nullptr;
     void* at(std::uint64_t va) const { return base + (va - 0x140000000ull); }
 
-    // Mesma técnica de tests/nativo/math_nativo.cpp: copia as seções p/ o VA real.
+    // Same technique as tests/nativo/math_nativo.cpp: copies the sections to the real VA.
     bool carrega(const char* caminho) {
         std::ifstream f(caminho, std::ios::binary);
         std::vector<char> d((std::istreambuf_iterator<char>(f)), {});
@@ -57,10 +57,10 @@ struct Arena {
     }
 };
 
-// Resultado de UM caso.
+// Result of ONE case.
 struct Res {
     bool dif = false, nan = false;
-    // Bits iguais; NaN dos dois lados com conteúdo diferente só é anotado.
+    // Equal bits; NaN on both sides with different contents is only noted.
     void floats(const float* p, const float* q, int n) {
         for (int i = 0; i < n; i++) {
             if (std::memcmp(p + i, q + i, 4) == 0) continue;
@@ -81,13 +81,13 @@ struct Stats {
 
 struct Rng {
     std::mt19937_64 g;
-    bool extremo = false;  // troca os floats de todos os domínios pelo pool especial
+    bool extremo = false;  // swaps the floats of all domains for the special pool
 
     explicit Rng(std::uint64_t seed) : g(seed) {}
 
     float uniforme(float a, float b) { return std::uniform_real_distribution<float>(a, b)(g); }
 
-    // Metade do pool especial (o mesmo do math_nativo), metade bits quaisquer.
+    // Half from the special pool (the same as math_nativo), half any bits.
     float especial() {
         static const std::uint32_t esp[] = {0, 0x80000000, 0x3f800000, 0xbf800000, 0x7f800000,
             0xff800000, 0x7fc00000, 0x7fc0dead, 0xffc00000, 0x7f800001, 0x7fabcdef, 1, 0x807fffff,
@@ -143,7 +143,7 @@ struct Caso {
     const char* nome;
     const char* dominio;
     void (*roda)(const Arena&, Stats&, long, Rng&);
-    bool floats;  // tem entrada/saída float: roda também a passada de extremos
+    bool floats;  // has float input/output: also runs the extremes pass
 };
 
 #include "tests/generated/runner_glue.inc"
@@ -189,7 +189,7 @@ int main(int argc, char** argv) {
     double segundos = 0;
     for (const Caso& c : CASOS) {
         Stats st;
-        Rng rng(seed);  // por função: reproduz sozinha
+        Rng rng(seed);  // per function: reproduces on its own
         const auto t0 = std::chrono::steady_clock::now();
         c.roda(ar, st, N, rng);
         if (c.floats) {

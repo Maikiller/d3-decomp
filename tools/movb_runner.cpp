@@ -1,13 +1,13 @@
-// Fase 3 MOV-B: diferencial das 8 funções de transform/matriz/interseção contra
-// as originais do exe mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64).
-// Uso: movb_runner <exe> [N] [--seed S]
-//   N casos comuns+dirigidos por função (padrão 1000000) + N/2 extremos.
-// Compilar (da raiz): g++ -std=c++20 -O2 -ffp-contract=off -fno-math-errno
+// Phase 3 MOV-B: differential of the 8 transform/matrix/intersection functions against
+// the originals of the exe mapped at 0x140000000 (ms_abi + mmap, Linux x86-64).
+// Usage: movb_runner <exe> [N] [--seed S]
+//   N common+directed cases per function (default 1000000) + N/2 extremes.
+// Compile (from the root): g++ -std=c++20 -O2 -ffp-contract=off -fno-math-errno
 //   -Iinclude tools/movb_runner.cpp src/portable/{mov_b,math_anim}.cpp
 //
-// Cada caso monta um buffer único de floats (entradas + saídas), copia para os
-// dois lados e compara o buffer INTEIRO: pega escrita fora do lugar, escrita
-// indevida no caminho de erro e diferença de ordem quando há sobreposição.
+// Each case builds a single float buffer (inputs + outputs), copies it to
+// both sides and compares the WHOLE buffer: catches a write out of place, an undue
+// write on the error path and an order difference when there is overlap.
 #include "d3priv/mov_b.hpp"
 
 #include <sys/mman.h>
@@ -67,7 +67,7 @@ struct Rng {
         std::memcpy(&x, &u, 4);
         return x;
     }
-    // Extremos "parciais": mantém o caso estruturado e estraga alguns campos.
+    // "Partial" extremes: keeps the structured case and spoils some fields.
     void estraga(float* p, int n_) {
         if (g() & 1) {
             for (int i = 0; i < n_; i++) p[i] = especial();
@@ -90,7 +90,7 @@ struct Rng {
         t[7] = uni(0.01f, 8.0f);
     }
     void mat4(float* m) {
-        if (g() & 1) {  // rotação + translação
+        if (g() & 1) {  // rotation + translation
             float q[4];
             quat(q);
             const float x = q[0], y = q[1], z = q[2], h = q[3];
@@ -140,7 +140,7 @@ void compara(Stats& s, const char* nome, long caso, const float* mo, const float
 template <class Fn>
 Fn orig(std::uint64_t va) { return reinterpret_cast<Fn>(ar.at(va)); }
 
-// gera(rng, mem) monta o caso e devolve um seletor de argumentos (offsets).
+// gera(rng, mem) builds the case and returns an argument selector (offsets).
 struct Args { int a, b, out, t, p; float esc; };
 
 template <class Gera, class Orig, class Nossa>
@@ -157,7 +157,7 @@ void roda(const char* nome, long N, Rng& rng, Gera gera, Orig o, Nossa nv, bool 
         const std::uintptr_t rn = nv(mn, x);
         std::uintptr_t cro = ro, crn = rn;
         if (cro >= reinterpret_cast<std::uintptr_t>(mo) && cro < reinterpret_cast<std::uintptr_t>(mo + kMem)) {
-            cro -= reinterpret_cast<std::uintptr_t>(mo);  // ponteiro devolvido: compara offset
+            cro -= reinterpret_cast<std::uintptr_t>(mo);  // returned pointer: compares offset
             crn -= reinterpret_cast<std::uintptr_t>(mn);
         }
         compara(s, nome, i, mo, mn, cro, crn);
@@ -176,13 +176,13 @@ void roda(const char* nome, long N, Rng& rng, Gera gera, Orig o, Nossa nv, bool 
     std::printf("\n");
 }
 
-// Saída disjunta na maioria; em ~12% sobreposta às entradas.
+// Disjoint output in most; in ~12% overlapping the inputs.
 int saida(Rng& r, int normal, int lo, int hi) {
     return r.n(8) == 0 ? lo + r.n(hi - lo + 1) : normal;
 }
 
-// Triângulo + raio. Em metade dos casos o raio é dirigido a um ponto do
-// triângulo (inclusive bordas/vértices e vizinhança do eps).
+// Triangle + ray. In half of the cases the ray is directed at a point of the
+// triangle (including edges/vertices and the eps neighborhood).
 void raio_tri(Rng& r, float* raio, float* tri) {
     const float esc = (r.g() & 1) ? 10.0f : 500.0f;
     r.vec(tri, 9, esc);
@@ -193,23 +193,23 @@ void raio_tri(Rng& r, float* raio, float* tri) {
     float u = r.uni(0, 1), v = r.uni(0, 1);
     if (u + v > 1) { u = 1 - u; v = 1 - v; }
     switch (r.n(10)) {
-        case 0: u = r.uni(-3e-4f, 3e-4f); break;             // borda u
-        case 1: v = r.uni(-3e-4f, 3e-4f); break;             // borda v
-        case 2: v = 1 - u + r.uni(-3e-4f, 3e-4f); break;     // borda u+v
-        case 3: u = r.g() & 1; v = 0; break;                 // vértice
+        case 0: u = r.uni(-3e-4f, 3e-4f); break;             // u edge
+        case 1: v = r.uni(-3e-4f, 3e-4f); break;             // v edge
+        case 2: v = 1 - u + r.uni(-3e-4f, 3e-4f); break;     // u+v edge
+        case 3: u = r.g() & 1; v = 0; break;                 // vertex
         default: break;
     }
     float k = r.uni(0.1f, 3.0f);
-    if (r.n(8) == 0) k = -k;                                 // triângulo atrás
+    if (r.n(8) == 0) k = -k;                                 // triangle behind
     for (int i = 0; i < 3; i++) {
         const float p = tri[i] + u * (tri[3 + i] - tri[i]) + v * (tri[6 + i] - tri[i]);
-        if (r.n(64) == 0) raio[i] = p;                       // origem no plano (t~0)
+        if (r.n(64) == 0) raio[i] = p;                       // origin in the plane (t~0)
         raio[3 + i] = (p - raio[i]) * k;
     }
     const float t = 1.0f / k;
     switch (r.n(4)) {
-        case 0: raio[6] = t + r.uni(-3e-4f, 3e-4f); break;   // limite do t máximo
-        case 1: raio[6] = t * r.uni(0.2f, 0.99f); break;     // curto demais
+        case 0: raio[6] = t + r.uni(-3e-4f, 3e-4f); break;   // limit of the maximum t
+        case 1: raio[6] = t * r.uni(0.2f, 0.99f); break;     // too short
         default: raio[6] = std::fabs(t) * r.uni(1.01f, 4.0f); break;
     }
 }
@@ -279,7 +279,7 @@ void run(long N, std::uint64_t seed) {
              r.mat4(m + B);
              if (r.extremo) { r.estraga(m + A, 16); r.estraga(m + B, 16); }
              int o = saida(r, OUT, 0, 48);
-             if (r.n(32) == 0) o = r.n(2) ? A : B;  // in-place exato
+             if (r.n(32) == 0) o = r.n(2) ? A : B;  // exact in-place
              return Args{A, B, o, 0, 0, 0};
          },
          [=](float* m, const Args& x) { return o_mul(m + x.a, m + x.out, m + x.b); },
@@ -291,7 +291,7 @@ void run(long N, std::uint64_t seed) {
         if (r.extremo) { r.estraga(m + A, 7); r.estraga(m + B, 9); }
         Args x{A, B, 0, saida(r, T, 0, 40), P, 0};
         if (r.n(8) == 0) x.p = r.n(41);
-        if (r.n(4) == 0) x.p = -1;  // ponto nulo
+        if (r.n(4) == 0) x.p = -1;  // null point
         return x;
     };
     auto o_seg = orig<FI3>(0x140eaf6f0);
@@ -323,7 +323,7 @@ void run(long N, std::uint64_t seed) {
              r.vec(ray + 2, 2, 1);
              r.vec(c, 2, esc);
              c[2] = r.uni(0, esc);
-             if (r.g() & 1) {  // dirigido: mira um ponto do círculo (ou a tangente)
+             if (r.g() & 1) {  // directed: aims at a point of the circle (or the tangent)
                  const float ang = r.uni(0, 6.2831853f);
                  float rho = c[2] * r.uni(0, 1);
                  if (r.n(8) == 0) rho = c[2] * r.uni(0.999999f, 1.000001f);
@@ -332,8 +332,8 @@ void run(long N, std::uint64_t seed) {
                  const float l = std::sqrt(dx * dx + dy * dy);
                  ray[2] = dx / l;
                  ray[3] = dy / l;
-                 if (r.n(8) == 0) { ray[0] = c[0] + r.uni(-0.5f, 0.5f) * c[2]; ray[1] = c[1]; }  // dentro
-                 if (r.n(8) == 0) { ray[2] = -ray[2]; ray[3] = -ray[3]; }                      // de costas
+                 if (r.n(8) == 0) { ray[0] = c[0] + r.uni(-0.5f, 0.5f) * c[2]; ray[1] = c[1]; }  // inside
+                 if (r.n(8) == 0) { ray[2] = -ray[2]; ray[3] = -ray[3]; }                      // facing away
              }
              if (r.extremo) { r.estraga(ray, 4); r.estraga(c, 3); }
              return Args{A, B, 0, saida(r, T, 0, 36), 0, 0};
@@ -357,12 +357,12 @@ void run(long N, std::uint64_t seed) {
              s1[3] = r.uni(0, esc);
              s2[3] = r.uni(0, esc);
              switch (r.n(8)) {
-                 case 0: std::memcpy(s2, s1, 12); break;  // mesmo centro
-                 case 1:                                  // centros quase iguais (~1e-6)
+                 case 0: std::memcpy(s2, s1, 12); break;  // same center
+                 case 1:                                  // nearly equal centers (~1e-6)
                      for (int i = 0; i < 3; i++) { s1[i] = r.uni(-2e-6f, 2e-6f); s2[i] = r.uni(-2e-6f, 2e-6f); }
                      break;
-                 case 2: s1[3] = s2[3] + r.uni(0, 4 * esc); break;  // s1 contém
-                 case 3: s2[3] = s1[3] + r.uni(0, 4 * esc); break;  // s2 contém
+                 case 2: s1[3] = s2[3] + r.uni(0, 4 * esc); break;  // s1 contains
+                 case 3: s2[3] = s1[3] + r.uni(0, 4 * esc); break;  // s2 contains
                  default: break;
              }
              ctx[24] = r.n(4) == 0 ? 0.0f : r.uni(-1, 100);
@@ -376,7 +376,7 @@ void run(long N, std::uint64_t seed) {
                  s.ramo[s1[3] > s2[3] + len ? 0 : s2[3] > s1[3] + len ? 1 : 2]++;
              }
              int o = saida(r, OUT, 0, 40);
-             if (r.n(32) == 0) o = CTX + 18 + r.n(8);  // saída sobre a margem
+             if (r.n(32) == 0) o = CTX + 18 + r.n(8);  // output over the margin
              return Args{A, B, o, CTX, 0, 0};
          },
          [=](float* m, const Args& x) -> std::uintptr_t {
@@ -388,7 +388,7 @@ void run(long N, std::uint64_t seed) {
          true);
 }
 
-// ---- folhas sobre structs: buffer único em bytes, comparado inteiro ----
+// ---- leaves over structs: single byte buffer, compared entirely ----
 constexpr int kObj = 0x3200;
 using Mem = std::uint8_t*;
 struct ArgsO { int a, b, c; float esc; };
@@ -407,7 +407,7 @@ void roda_obj(const char* nome, long N, Rng& rng, Gera gera, Orig o, Nossa nv, b
     long casos = 0, difs = 0, um = 0;
     for (long i = 0; i < N + N / 2; i++) {
         rng.extremo = i >= N;
-        for (int k = 0; k < 8; k++) poe(base, rng.n(kObj / 8) * 8, rng.g());  // renova o fundo
+        for (int k = 0; k < 8; k++) poe(base, rng.n(kObj / 8) * 8, rng.g());  // renews the background
         const ArgsO x = gera(rng, base);
         std::memcpy(mo, base, sizeof base);
         std::memcpy(mn, base, sizeof base);

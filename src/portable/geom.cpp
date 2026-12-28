@@ -1,6 +1,6 @@
-// Frente geom (0x8e0000-0x8fffff): ver include/d3priv/geom.hpp.
-// Compilar sem contracao em FMA. Os `!(a >= b)` reproduzem comiss + salto (NaN incluido).
-// Acessos a structs usam memcpy: campos podem se sobrepor.
+// geom front (0x8e0000-0x8fffff): see include/d3priv/geom.hpp.
+// Compile without FMA contraction. The `!(a >= b)` reproduce comiss + jump (NaN included).
+// Struct accesses use memcpy: fields may overlap.
 
 #include "d3priv/geom.hpp"
 
@@ -28,7 +28,7 @@ constexpr float kCone = -0.9612619876861572f;     // 0x14111c75c
 constexpr float kConeE = -0.9961950182914734f;    // 0x14111c760
 constexpr float kQuaseUm = 0.9999989867210388f;   // 0x141048f08
 
-// maxss/minss: devolvem o 2o operando quando nao ordenado.
+// maxss/minss: return the 2nd operand when unordered.
 inline float maxss(float a, float b) noexcept { return a > b ? a : b; }
 inline float minss(float a, float b) noexcept { return a < b ? a : b; }
 
@@ -44,7 +44,7 @@ inline void gr(void* p, std::size_t o, T v) noexcept {
 }
 inline float ff(const void* p, std::size_t o) noexcept { return le<float>(p, o); }
 
-// normaliza (x, y) so quando o comprimento passa de eps
+// normalizes (x, y) only when the length exceeds eps
 inline void normaliza2(float& x, float& y) noexcept {
     const float c = std::sqrt(y * y + x * x);
     if (c > kEps) {
@@ -55,7 +55,7 @@ inline void normaliza2(float& x, float& y) noexcept {
 }
 
 struct V2 { float x, y; };
-// tabelas em .data (constantes na imagem): 0x14140d2d0, d2f8, d318, d338
+// tables in .data (constants in the image): 0x14140d2d0, d2f8, d318, d338
 constexpr float kD = 0.7071067690849304f;
 constexpr V2 kEixo[5] = {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 constexpr V2 kPontaA[4] = {{0, 2.5f}, {0, 2.5f}, {0, -2.5f}, {0, -2.5f}};
@@ -64,7 +64,7 @@ constexpr V2 kNormal[4] = {{-kD, -kD}, {kD, -kD}, {-kD, kD}, {kD, kD}};
 
 }  // namespace
 
-// ---- geometria ----
+// ---- geometry ----
 
 std::int32_t circulo_contra_caixa_orientada(const void* a, const void* obj, const void* b,
                                             const float* pos, float raio, const float* w,
@@ -479,7 +479,7 @@ void obb_aabb(float* out, const float* obb) noexcept {
     }
 }
 
-// ---- conteineres ----
+// ---- containers ----
 
 std::uint8_t* slots_proximo(const void* c, std::uint16_t* idx, std::uint8_t** cur) noexcept {
     if (le<u16>(idx, 0) == 0xffff) {
@@ -516,7 +516,7 @@ std::int32_t arvore_tem_chave(std::int32_t chave, const void* obj) noexcept {
     return 0;
 }
 
-// ---- zeradores / campos ----
+// ---- zeroers / fields ----
 
 namespace {
 inline void z64(void* p, std::initializer_list<std::size_t> os) noexcept {
@@ -609,7 +609,7 @@ void copia_vec3_raio30(const void* src, void* dst) noexcept {
     gr<u32>(dst, 0xc, 0x41f00000u);
 }
 
-// ---- construtores ----
+// ---- constructors ----
 
 namespace {
 inline void base(void* p, u64 vtable) noexcept {
@@ -719,7 +719,7 @@ void* constroi_8fd4a0(void* p, std::int32_t tipo) noexcept {
     return p;
 }
 
-// ---- variante ----
+// ---- variant ----
 
 void variante_grava(std::int32_t tipo, std::uint64_t val, std::uint64_t extra,
                     void* dst) noexcept {

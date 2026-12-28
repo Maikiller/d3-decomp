@@ -1,10 +1,10 @@
-// Fase 3 SWEEP-2: diferencial das 33 folhas puras de util_b contra as originais
-// do exe mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64).
-// Uso: utilb_runner <exe> [N] [--seed S] [--so <trecho-do-nome>]
-//   N casos por funcao (padrao 300000) + N/2 extremos.
-// Mesma infraestrutura do utila_runner: buffer unico (entradas + saidas) para os
-// dois lados, comparacao do buffer INTEIRO e do retorno, ponteiros internos como
-// deslocamento em bytes (Args::p). Dependencia injetada igual nos dois: cosf do host.
+// Phase 3 SWEEP-2: differential of the 33 pure leaves of util_b against the originals
+// of the exe mapped at 0x140000000 (ms_abi + mmap, Linux x86-64).
+// Usage: utilb_runner <exe> [N] [--seed S] [--so <name-fragment>]
+//   N cases per function (default 300000) + N/2 extremes.
+// Same infrastructure as utila_runner: single buffer (inputs + outputs) for the
+// two sides, comparison of the WHOLE buffer and of the return, internal pointers as
+// a byte offset (Args::p). Dependency injected equally in both: host cosf.
 #include "d3priv/util_b.hpp"
 
 #include <sys/mman.h>
@@ -97,7 +97,7 @@ struct Args {
     float f[4] = {};
     double g[3] = {};
     int np = 0;
-    int p[96];  // palavras que contem ponteiro (guardado como deslocamento em bytes)
+    int p[96];  // words that contain a pointer (stored as a byte offset)
     int usado = 512;
     void ptr(float* m, int palavra, int alvo_palavra) {
         poe<u64>(m, palavra, static_cast<u64>(alvo_palavra) * 4);
@@ -183,7 +183,7 @@ void roda(const char* nome, long N, u64 seed, Gera gera, Orig o, Nossa nv, Nan m
     std::fflush(stdout);
 }
 
-// ---- geradores ----
+// ---- generators ----
 float fv(Rng& r, float a, float b) {
     if (r.extremo && r.n(8) == 0) return r.especial();
     if (r.n(64) == 0) return 0.0f;
@@ -194,7 +194,7 @@ void vec(Rng& r, float* m, int palavra, int np, float esc) {
     if (r.n(12) == 0)
         for (int k = 0; k < np; k++) m[palavra + k] = static_cast<float>(r.n(3) - 1);
 }
-// base + perturbacao em varias escalas (coincidente, abaixo/acima de 1e-6 e 1e-4)
+// base + perturbation at several scales (coincident, below/above 1e-6 and 1e-4)
 float perto(Rng& r, float base) {
     static const float e[] = {0.0f, 3e-7f, 2e-6f, 5e-5f, 3e-4f, 0.05f, 1.0f, 20.0f};
     return base + e[r.n(8)] * static_cast<float>(r.n(3) - 1);
@@ -231,7 +231,7 @@ u64 contagem(Rng& r) {
     switch (r.n(6)) {
         case 0: return 0;
         case 1: return 1;
-        case 2: return r.g();  // inclui o bit 63
+        case 2: return r.g();  // includes bit 63
         case 3: return ~0ull - static_cast<u64>(r.n(3));
         default: return static_cast<u64>(r.n(100000));
     }
@@ -242,7 +242,7 @@ u64 contagem(Rng& r) {
     [](float* m, const Args& x) -> u64 { (void)x; corpo_o; },  \
     [](float* m, const Args& x) -> u64 { (void)x; corpo_n; }
 
-// vertices do pano (0x1404d1660): n em +0x14, a[3]/b[3] em +0xc7c + 32k
+// cloth vertices (0x1404d1660): n at +0x14, a[3]/b[3] at +0xc7c + 32k
 void g_pano(Rng& r, float* m, Args& x, bool area) {
     x.usado = 5920;
     const int n = area ? 2 + r.n(12) : r.n(14) - 1;
@@ -263,7 +263,7 @@ void g_pano(Rng& r, float* m, Args& x, bool area) {
     x.a = n <= 0 ? 0 : r.n(3) == 0 ? 0 : r.n(n + 1);
 }
 
-// vertice da fita: 21 palavras
+// ribbon vertex: 21 words
 void g_verts(Rng& r, float* m, int base, int nv, float esc) {
     for (int i = 0; i < nv; i++) {
         float* v = m + base + 21 * i;
@@ -274,7 +274,7 @@ void g_verts(Rng& r, float* m, int base, int nv, float esc) {
         poe<i32>(v, 13, r.n(nv));
     }
 }
-// segmentos (0x1c): a, b, raio
+// segments (0x1c): a, b, radius
 void g_segs(Rng& r, float* m, int base, int ns) {
     for (int k = 0; k < ns; k++) {
         float* s = m + base + 7 * k;
@@ -289,7 +289,7 @@ void g_elos(Rng& r, float* m, int base, int n, int nv) {
     for (int k = 0; k < n; k++) {
         float* e = m + base + 6 * k;
         const int ia = r.n(nv);
-        poe<i32>(e, 0, ia);  // ponta repetida (0/0 com w=0) so de vez em quando
+        poe<i32>(e, 0, ia);  // repeated tip (0/0 with w=0) only once in a while
         poe<i32>(e, 1, r.n(12) == 0 ? ia : (ia + 1 + r.n(nv - 1)) % nv);
         e[2] = r.n(4) == 0 ? 0.0f : fv(r, 0, 20);
         e[3] = fv(r, 0, 1);
@@ -298,11 +298,11 @@ void g_elos(Rng& r, float* m, int base, int n, int nv) {
     }
 }
 
-// arvore da curva de animacao (0x140586c70)
+// animation curve tree (0x140586c70)
 void g_arvore(Rng& r, float* m, Args& x) {
     x.usado = 800;
-    x.ptr(m, 8, 600);    // p+0x20: folhas (36 bytes)
-    x.ptr(m, 14, 80);    // p+0x38: nos (0x12c)
+    x.ptr(m, 8, 600);    // p+0x20: leaves (36 bytes)
+    x.ptr(m, 14, 80);    // p+0x38: nodes (0x12c)
     x.ptr(m, 22, 540);   // ctx+0x18
     x.ptr(m, 26, 660);   // ctx+0x28
     x.ptr(m, 30, 720);   // ctx+0x38
@@ -329,7 +329,7 @@ void g_arvore(Rng& r, float* m, Args& x) {
             no[21 + 3 * i] = r.n(12) == 0 ? fv(r, -1, 3) : val;
         }
         poe<u32>(no, 73, r.n(3) == 0 ? static_cast<u32>(r.n(4)) : ~0u);
-        // n pequeno (1: <=1; 6: <=2): a busca so para na chave sentinela (+inf)
+        // small n (1: <=1; 6: <=2): the search only stops at the sentinel key (+inf)
         if ((tipo == 1 || tipo == 6) && r.n(12) == 0) {
             poe<u32>(no, 1, static_cast<u32>(tipo == 1 ? r.n(2) : 1 + r.n(2)));
             poe<i32>(no, 19 + 3 * 8, 17);
@@ -338,14 +338,14 @@ void g_arvore(Rng& r, float* m, Args& x) {
     }
     for (int k = 0; k < 6; k++) {
         float* e = m + 540 + 7 * k;
-        // v = valor de uma chave (exata/quase) para acertar as fronteiras
+        // v = value of a key (exact/almost) to hit the boundaries
         const float* no = m + 80 + 75 * (k < nn ? k : 0);
         const int i = r.n(8);
         e[2] = r.n(3) == 0 ? perto(r, no[21 + 3 * i]) : fv(r, -0.2f, 3);
         poe<u32>(e, 5, static_cast<u32>(r.n(4)));
         poe<u32>(e, 6, static_cast<u32>(r.n(4)));
     }
-    // no tipo 3, ctx+0x18+8 tambem e a fracao; metade em [0,1]
+    // in type 3, ctx+0x18+8 is also the fraction; half in [0,1]
     for (int k = 0; k < nf; k++) poe<i32>(m + 600 + 9 * k, 5, r.n(4) == 0 ? -1 : r.n(4));
     for (int k = 660; k < 760; k++) m[k] = fv(r, -2, 2);
     x.a = r.n(16) == 0 ? static_cast<int>(0x80000000u | static_cast<u32>(r.n(nf))) : 0;
@@ -354,7 +354,7 @@ void g_arvore(Rng& r, float* m, Args& x) {
     x.f[1] = fv(r, 0, 2);
 }
 
-// trilhas da curva (0x140587500)
+// curve tracks (0x140587500)
 void g_trilhas(Rng& r, float* m, Args& x) {
     x.usado = 420;
     x.ptr(m, 100, 120);  // tr+0xa0
@@ -400,7 +400,7 @@ void g_trilhas(Rng& r, float* m, Args& x) {
 
 void testes(long N, u64 seed) {
     using namespace d3priv;
-    // ---- texto / bits ----
+    // ---- text / bits ----
     {
         typedef MS i64 (*T)(char*, u64, i32);
         roda("i32_para_texto", N, seed,
@@ -428,12 +428,12 @@ void testes(long N, u64 seed) {
                  x.b = r.n(8) == 0 ? r.n(8) : r.n(300);
                  const u32 soma = x.a + x.b;
                  poe<u32>(m, 2, r.n(5) == 0 ? soma - 1 : r.n(3) == 0 ? soma : soma + r.n(1000));
-                 x.c = r.n(8) == 0 ? 64 + r.n(200) : 800 + r.n(4);  // src (bytes); as vezes sobre o dst
+                 x.c = r.n(8) == 0 ? 64 + r.n(200) : 800 + r.n(4);  // src (bytes); sometimes over dst
              },
              AMBOS(return ORIG(T, 0x14015ec80)(m, x.a, x.b, em<u8>(m, 0) + x.c),
                    return bits_copia_para_buffer(m, x.a, x.b, em<u8>(m, 0) + x.c)), ESTRITO);
     }
-    // ---- pano ----
+    // ---- cloth ----
     {
         typedef MS i32 (*T)(void*, i32, float*);
         roda("pano_normal_de_vertice", N, seed,
@@ -504,7 +504,7 @@ void testes(long N, u64 seed) {
             vec(r, m, 200, 3, 100);
             vec(r, m, 204, 3, 100);
             vec(r, m, 208, 4, 1);
-            x.a = r.n(10) == 0 ? 65 + r.n(3) : 200;  // "de" sobre a posicao
+            x.a = r.n(10) == 0 ? 65 + r.n(3) : 200;  // "de" over the position
             x.b = r.n(10) == 0 ? 65 + r.n(3) : 204;
         };
         typedef MS void (*T)(const void*, void*, const float*, const float*);
@@ -516,7 +516,7 @@ void testes(long N, u64 seed) {
              AMBOS(ORIG(U, 0x1403d6730)(m, m + 64, m + x.a, m + x.b, m + 208); return 0,
                    transform_aplica(m, m + 64, m + x.a, m + x.b, m + 208); return 0), FLOAT);
     }
-    // ---- geometria ----
+    // ---- geometry ----
     {
         typedef MS void (*T)(void*);
         roda("segmento_prepara", N, seed,
@@ -593,34 +593,34 @@ void testes(long N, u64 seed) {
                  vec(r, m, 0, 3, 10);
                  vec(r, m, 4, 3, 10);
                  const int k = r.n(8);
-                 if (k < 3) {  // segmento atravessa o triangulo
+                 if (k < 3) {  // segment crosses the triangle
                      for (int c = 0; c < 3; c++) {
                          const float g = (m[8 + c] + m[12 + c] + m[16 + c]) / 3.0f;
                          const float d = r.uni(-3, 3);
                          m[c] = g + d;
                          m[4 + c] = g - d;
                      }
-                 } else if (k == 3) {  // degenerado / quase
+                 } else if (k == 3) {  // degenerate / almost
                      for (int c = 0; c < 3; c++) m[16 + c] = perto(r, m[12 + c]);
-                 } else if (k == 4) {  // tudo no plano z=0
+                 } else if (k == 4) {  // everything on the plane z=0
                      m[10] = m[14] = m[18] = 0;
                      m[2] = perto(r, 0);
                      m[6] = perto(r, 0);
                  }
-                 if (k == 5) {  // |normal| na fronteira de 1e-6
+                 if (k == 5) {  // |normal| at the 1e-6 boundary
                      for (int c = 8; c < 19; c++) m[c] = 0;
                      m[13] = 1.0f;
                      u32 u = 0x358637bdu + static_cast<u32>(r.n(9) - 4);
                      poe(m, 18, u);
                  }
-                 x.a = r.n(10) == 0 ? 0 : 24;  // saida sobre p0
+                 x.a = r.n(10) == 0 ? 0 : 24;  // output over p0
              },
              AMBOS(return static_cast<u32>(ORIG(T, 0x1408a3bb0)(m, m + 4, m + 8, m + 12, m + 16,
                                                                 m + 20, m + x.a)),
                    return static_cast<u32>(triangulo_interseccao(m, m + 4, m + 8, m + 12, m + 16,
                                                                  m + 20, m + x.a))), FLOAT);
     }
-    // ---- numero / tempo / rng ----
+    // ---- number / time / rng ----
     {
         typedef MS double (*T)(double, double, const void*);
         roda("fracao_de_pontuacao", N, seed,
@@ -736,7 +736,7 @@ void testes(long N, u64 seed) {
              AMBOS(ORIG(T, 0x140588d80)(em<u32>(m, 0), m + 8, m + x.a, m + x.b); return 0,
                    rng_par_normalizado(em<u32>(m, 0), m + 8, m + x.a, m + x.b); return 0), FLOAT);
     }
-    // ---- imagem ----
+    // ---- image ----
     {
         typedef MS void (*T)(u8*, float, const void*);
         roda("imagem_soma_saturada_a", N, seed,
@@ -767,7 +767,7 @@ void testes(long N, u64 seed) {
                      float v = fv(r, -0.3f, 2.5f);
                      if (r.n(6) == 0) v = (1.0f - t) * 2.0f - static_cast<float>(r.n(2));
                      m[w + 8] = v;
-                     // insere na arvore
+                     // inserts into the tree
                      if (k == 0) { x.ptr(m, 4, w); continue; }
                      int no = 16;
                      for (;;) {
@@ -783,7 +783,7 @@ void testes(long N, u64 seed) {
              AMBOS(ORIG(T, 0x1405d6540)(m, em<u8>(m, 400), x.f[0], m + 720); return 0,
                    imagem_soma_saturada_b(m, em<u8>(m, 400), x.f[0], m + 720); return 0), ESTRITO);
     }
-    // ---- fita ----
+    // ---- ribbon ----
     {
         typedef MS void (*T)(const void*, void*, const void*, float);
         roda("fita_emite_vertices", N, seed,
@@ -808,7 +808,7 @@ void testes(long N, u64 seed) {
                  x.usado = 420;
                  poe<i32>(m, 0, r.n(18) - 1);
                  x.ptr(m, 8, 32);
-                 const bool sinais = r.n(8) == 0;  // +-0 / NaN: ordem dos operandos
+                 const bool sinais = r.n(8) == 0;  // +-0 / NaN: operand order
                  for (int i = 0; i < 17; i++)
                      for (int c = 0; c < 3; c++) {
                          float v = fv(r, -100, 100);
@@ -835,7 +835,7 @@ void testes(long N, u64 seed) {
                      vec(r, f, 0, 4, 2);
                      for (int c = 4; c < 7; c++) poe<i32>(f, c, r.n(8));
                  }
-                 if (r.n(10) == 0) {  // vento ~ velocidade: |r| ~ 0
+                 if (r.n(10) == 0) {  // wind ~ velocity: |r| ~ 0
                      for (int i = 0; i < 8; i++)
                          for (int c = 0; c < 3; c++) m[100 + 21 * i + 9 + c] = perto(r, m[5 + c]);
                  }
@@ -890,7 +890,7 @@ void testes(long N, u64 seed) {
              AMBOS(ORIG(T, 0x1405d2490)(m, m + 200, x.f[0]); return 0,
                    fita_gera_malha(m, m + 200, x.f[0]); return 0), FLOAT);
     }
-    // ---- audio / animacao ----
+    // ---- audio / animation ----
     {
         typedef MS u32 (*T)(void*, const float*, float*, u32, u32, const i32*);
         roda("envelope_por_amplitude", N, seed,

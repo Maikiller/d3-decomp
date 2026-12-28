@@ -7,7 +7,7 @@ namespace d3priv::trace {
 bool Writer::abrir(const char* caminho, const std::uint8_t sha_exe[32],
                    std::uint64_t base_imagem) noexcept {
     std::lock_guard<std::mutex> lk(mtx_);
-    if (arq_) return false;  // já aberto
+    if (arq_) return false;  // already open
     arq_ = std::fopen(caminho, "wb");
     if (!arq_) return false;
 

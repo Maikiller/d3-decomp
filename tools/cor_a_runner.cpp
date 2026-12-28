@@ -1,6 +1,6 @@
-// PURAS-CORE lote 3: diferencial das folhas de cor_a contra as originais do exe
-// mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64). Criterio: ver core_harness.hpp.
-// Uso: cor_a_runner <exe> [N] [--seed S] [--so nome] [--jobs J]
+// PURE-CORE batch 3: differential of the cor_a leaves against the exe originals
+// mapped at 0x140000000 (ms_abi + mmap, Linux x86-64). Criterion: see core_harness.hpp.
+// Usage: cor_a_runner <exe> [N] [--seed S] [--so nome] [--jobs J]
 #include "d3priv/cor_a.hpp"
 
 #include "core_harness.hpp"
@@ -108,7 +108,7 @@ void testes(long N, u64 seed) {
         CASO("camera_evento_inicia", N, g, ESTRITO, INT, rel(m, ORIG(T, 0x14057baf0)(m, m + 40)), rel(m, camera_evento_inicia(m, m + 40)));
     }
     {
-        // a 0, def 16, grupos 40 (9 pal.), faixas 130 (75 pal.), medidores 600 (32), 0x1c 800 (7), 0x28 860 (10)
+        // a 0, def 16, groups 40 (9 pal.), ranges 130 (75 pal.), meters 600 (32), 0x1c 800 (7), 0x28 860 (10)
         auto g = [](Rng& r, float* m, Args& x) {
             x.usado = 940;
             const int n = r.n(6), nf = r.n(6);
@@ -213,7 +213,7 @@ void testes(long N, u64 seed) {
     }
     {
         typedef MS void (*T)(void*, void* const*);
-        auto g = [](Rng& r, float* m, Args& x) {  // lista 0, &no 8, nos 16 + 8k
+        auto g = [](Rng& r, float* m, Args& x) {  // list 0, &node 8, nodes 16 + 8k
             const int n = 1 + r.n(5);
             x.ptr(m, 0, 16); x.ptr(m, 2, 16 + 8 * (n - 1)); x.ptr(m, 8, 16 + 8 * r.n(n));
             for (int k = 0; k < n; k++) {
@@ -249,7 +249,7 @@ void testes(long N, u64 seed) {
     }
     {
         typedef MS void (*T)(const void*, const float*, float, float, float);
-        auto g = [](Rng& r, float* m, Args& x) {  // c 0, cfg 210, ptrs 420, nos 430 (170 cada)
+        auto g = [](Rng& r, float* m, Args& x) {  // c 0, cfg 210, ptrs 420, nos 430 (170 each)
             x.usado = 430 + 170 * 4;
             const int n = r.n(20) == 0 ? -1 : r.n(5);
             m[0x270 / 4] = r.n(2) ? (r.n(2) ? 0.0f : -0.0f) : fv(r, -1, 1);

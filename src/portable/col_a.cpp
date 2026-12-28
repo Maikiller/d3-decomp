@@ -1,6 +1,6 @@
-// Contrato e proveniencia: d3priv/col_a.hpp. Comparacoes reproduzem COMISS:
+// Contract and provenance: d3priv/col_a.hpp. Comparisons reproduce COMISS:
 //   jae = (a >= b); jb = !(a >= b); ja = (a > b); jbe = !(a > b).
-// MINSS a,b = a < b ? a : b ; MAXSS a,b = a > b ? a : b (NaN devolve b).
+// MINSS a,b = a < b ? a : b ; MAXSS a,b = a > b ? a : b (NaN returns b).
 
 #include "d3priv/col_a.hpp"
 #include "d3priv/mov_b.hpp"  // raio_circulo_2d (0x140eaee20)
@@ -27,14 +27,14 @@ constexpr float kEpsLen2 = 9.999999960041972e-13f;   // 0x140fe8934
 inline float mn_ss(float a, float b) noexcept { return a < b ? a : b; }
 inline float mx_ss(float a, float b) noexcept { return a > b ? a : b; }
 
-// copia de 32 bits sem passar por registrador FP (MOV eax)
+// 32-bit copy without going through an FP register (MOV eax)
 inline void copia(float* d, const float* s) noexcept {
     std::uint32_t u;
     std::memcpy(&u, s, 4);
     std::memcpy(d, &u, 4);
 }
 
-// 0x140eafeb0 (helper de raio_aabb): um slab. e = centro - origem.
+// 0x140eafeb0 (helper of raio_aabb): one slab. e = center - origin.
 int slab(float e, float d, float h, float& tmin, float& tmax) noexcept {
     if (std::fabs(d) > kEpsLen) {
         const float inv = 1.0f / d;
@@ -76,7 +76,7 @@ int esfera_toca_aabb(const float* aabb, const float* esf) noexcept {
         acc = acc + d * d;
     }
     const float r2 = esf[3] * esf[3];
-    return !(acc > r2) ? 1 : 0;  // SETBE: nao ordenado = 1
+    return !(acc > r2) ? 1 : 0;  // SETBE: unordered = 1
 }
 
 int esfera_contem_esfera(const float* fora, const float* dentro) noexcept {
@@ -148,7 +148,7 @@ void aabb_cantos(const float* aabb, float* v) noexcept {
     v[2] = z0;
     v[0] = x0;
     v[1] = y0;
-    // rele a caixa depois das tres escritas
+    // rereads the box after the three writes
     const float hy = aabb[4];
     const float z1 = aabb[5] + aabb[2];
     const float x1 = aabb[0] + aabb[3];
@@ -218,7 +218,7 @@ void plano_de_3_pontos(float* pl, const float* p0, const float* p1, const float*
         pl[1] = ny;
         pl[2] = nz;
     }
-    // rele p0 depois de escrever a normal
+    // rereads p0 after writing the normal
     const float d = (nx * p0[0] + ny * p0[1]) + nz * p0[2];
     pl[3] = -d;
 }
@@ -256,7 +256,7 @@ int raio_esfera(const float* raio, const float* esf, float* t) noexcept {
 int raio_esfera_limitado(const float* raio, const float* esf, float* t, float* p) noexcept {
     const float y = raio[1] - esf[1], x = raio[0] - esf[0], z = raio[2] - esf[2];
     const float r2 = esf[3] * esf[3];
-    if (!((y * y + x * x) + z * z > r2)) {  // origem dentro
+    if (!((y * y + x * x) + z * z > r2)) {  // origin inside
         *t = 0.0f;
         if (p) {
             copia(p, raio);
@@ -350,7 +350,7 @@ int segmento_triangulo_uv(const float* seg, const float* tri, float* u, float* v
     const float qx = e1z * sy - e1y * sz;
     const float qz = sx * e1y - sy * e1x;
     const float qy = e1x * sz - sx * e1z;
-    // rele a direcao (e *u) depois de escrever
+    // rereads the direction (and *u) after writing
     const float b = ((qx * seg[3] + qy * seg[4]) + qz * seg[5]) * inv;
     *v = b;
     if (!(b >= -kEps)) return 0;
@@ -403,7 +403,7 @@ float* ponto_mais_proximo_capsula(const float* cap, float* r, const float* p) no
     float ax = bx - p0x, ay = by - p0y, az = cap[5] - p0z;
     const float len2 = (ay * ay + ax * ax) + az * az;
 
-    if (!(len2 >= kEpsLen2)) {  // capsula degenerada: esfera em p0
+    if (!(len2 >= kEpsLen2)) {  // degenerate capsule: sphere at p0
         const float px = p[0], py = p[1], pz = p[2];
         float dx = px - p0x, dy = py - p0y, dz = pz - p0z;
         const float d2 = (dy * dy + dx * dx) + dz * dz;
@@ -446,15 +446,15 @@ float* ponto_mais_proximo_capsula(const float* cap, float* r, const float* p) no
     float ex = px - bx, ey = py - by, ez = pz - cap[5];
     const float s2 = (ey * ay + ex * ax) + ez * az;
     const float rad = cap[6];
-    float cx, cy, cz;  // centro do qual se projeta
+    float cx, cy, cz;  // center from which it projects
 
-    if (!(s1 >= kEpsLen)) {  // tampa p0
+    if (!(s1 >= kEpsLen)) {  // p0 cap
         const float d2 = (dy * dy + dx * dx) + dz * dz;
         if (d2 >= rad * rad) goto fora;
         cx = p0x;
         cy = p0y;
         cz = cap[2];
-    } else if (s2 > -kEpsLen) {  // tampa p1
+    } else if (s2 > -kEpsLen) {  // p1 cap
         const float d2 = (ey * ey + ex * ex) + ez * ez;
         if (d2 >= rad * rad) goto fora;
         dx = ex;
@@ -463,7 +463,7 @@ float* ponto_mais_proximo_capsula(const float* cap, float* r, const float* p) no
         cx = cap[3];
         cy = cap[4];
         cz = cap[5];
-    } else {  // corpo
+    } else {  // body
         cx = ax * s1 + p0x;
         cy = ay * s1 + p0y;
         cz = az * s1 + cap[2];
@@ -492,7 +492,7 @@ float* ponto_mais_proximo_capsula(const float* cap, float* r, const float* p) no
         r[2] = dz;
         return r;
     }
-fora:  // copia p intercalando leitura e escrita, como a original
+fora:  // copies p interleaving read and write, like the original
     copia(r + 1, p + 1);
     copia(r + 2, p + 2);
     r[0] = px;
@@ -528,7 +528,7 @@ int cilindro_toca_esfera(const float* cil, const float* esf) noexcept {
 int raio_circulo_2d_limitado(const float* raio, const float* circ, float* t, float* p) noexcept {
     const float y = raio[1] - circ[1], x = raio[0] - circ[0];
     const float r2 = circ[2] * circ[2];
-    if (!(y * y + x * x > r2)) {  // origem dentro
+    if (!(y * y + x * x > r2)) {  // origin inside
         *t = 0.0f;
         if (p) {
             copia(p, raio);

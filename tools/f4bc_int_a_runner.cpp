@@ -1,21 +1,21 @@
-// F4BC runner — TIER B ENCADEADO int, frente A. Molde arena em f4b_arena.hpp.
-// Auto-contido: edite SÓ este arquivo + o seu CSV docs/data/f4bc-int-a.csv.
+// F4BC runner — CHAINED TIER B int, front A. Arena template in f4b_arena.hpp.
+// Self-contained: edit ONLY this file + its CSV docs/data/f4bc-int-a.csv.
 //
-// ENCADEADO = a função faz deref de um ponteiro CARREGADO de uma base que NÃO é
-// o próprio arg (ex.: p = [rcx+0x10]; usa [p+0x8]). Para validar na arena, no
-// lambda `setup` escreva um ponteiro VÁLIDO dentro da arena no offset de onde a
-// função carrega, p/ o deref cair numa região mapeada. Ex.:
-//   roda("nome", N, seed,
+// CHAINED = the function derefs a pointer LOADED from a base that is NOT
+// the arg itself (e.g. p = [rcx+0x10]; uses [p+0x8]). To validate in the arena, in
+// the `setup` lambda write a VALID pointer inside the arena at the offset the
+// function loads from, so that the deref falls in a mapped region. E.g.:
+//   roda("name", N, seed,
 //        [](Rng& r, char* m){ wq(m, R0+0x10, end_de(m+R1)); /* [obj+0x10] -> R1 */
 //                             preenche_aleatorio(r, m+R1, 0x80); },
 //        [&](char* m){ o(m+R0); return fecha(m); },
 //        [&](char* m){ nossa(m+R0); return fecha(m); });
-// Regras (docs/f4-layout.md): PROIBIDO chamar a original / inline asm / truque;
-// ordem FP = ordem do disasm; int = comparação estrita (hash do buffer).
-// Normalize ponteiros p/ dentro do buffer via fecha()/norm_self (ver f4b_int_a_runner).
-// Disasm (exe r-------- do d3rea):
+// Rules (docs/f4-layout.md): FORBIDDEN to call the original / inline asm / tricks;
+// FP order = disasm order; int = strict comparison (buffer hash).
+// Normalize pointers into the buffer via fecha()/norm_self (see f4b_int_a_runner).
+// Disasm (exe r-------- of d3rea):
 //   objdump -d --start-address=0xVA --stop-address=0x(VA+tam) D3_280_x64.exe
-//   uso: f4bc_int_a_runner <exe> [N]
+//   usage: f4bc_int_a_runner <exe> [N]
 #include "f4b_arena.hpp"
 
 using namespace f4b;
@@ -50,7 +50,7 @@ u64 fecha(char* m, const void* ret = nullptr) {
     return estrito(m, (r >= b && r < b + kBuf) ? r - b : r);
 }
 
-// ---- reimpls portáveis (preencher) ----
+// ---- portable reimpls (fill in) ----
 
 inline u32 rd(const char* p, long off) { u32 v; std::memcpy(&v, p + off, 4); return v; }
 inline void wd(char* p, long off, u32 v) { std::memcpy(p + off, &v, 4); }
@@ -63,10 +63,10 @@ inline char* ptr(u64 a) { return reinterpret_cast<char*>(a); }
 inline u64 sx(u32 v) { return static_cast<u64>(static_cast<std::int64_t>(static_cast<std::int32_t>(v))); }
 constexpr u64 kEstat = 0x800000000000000full;
 
-// ---- harness de buffer FIXO ----
-// Os dois lados rodam em sequência sobre o MESMO buffer estático (re-semeado a
-// cada lado a partir de m), então ponteiros armados/gravados são idênticos e a
-// comparação é estrita sem normalizar. O hash cobre margem antes/depois.
+// ---- FIXED buffer harness ----
+// Both sides run in sequence over the SAME static buffer (re-seeded for
+// each side from m), so set up/written pointers are identical and the
+// comparison is strict without normalizing. The hash covers margin before/after.
 constexpr int kMargem = 0x100;
 constexpr int kObjMax = 0x33000;
 alignas(16) char g_mem[kMargem + kObjMax + kMargem];
@@ -140,7 +140,7 @@ u64 n_14090c8d0(char* o, u32 v) {
     return end_de(o);
 }
 u64 n_14091bde0(char* o) { return n_14090c8d0(o, 0); }
-// std::map/list vazio: {8, 0, 0, 1.0f}
+// empty std::map/list: {8, 0, 0, 1.0f}
 inline void mapa_vazio(char* p) {
     wq(p, 0, 8);
     wq(p, 0x10, 0);
@@ -372,7 +372,7 @@ u32 n_1401f2670(char* o, u32 pos) {
     }
     return soma + pos;
 }
-// bloco alocador embutido (ctor): K = tamanho do elemento
+// embedded allocator block (ctor): K = element size
 inline void bloco_ctor(char* o, u32 k) {
     wq(o, 0, 0);
     wq(o, 8, 0);
@@ -510,7 +510,7 @@ u64 n_140a5f2b0(char* ini, char* fim, char* dst) {
     }
     return end_de(dst);
 }
-// thunk de destrutor com base virtual: regrava 3 vptrs via vbtable
+// destructor thunk with virtual base: rewrites 3 vptrs via vbtable
 template <u64 A, u64 B, u64 C>
 void n_vbase(char* o) {
     wq(o + static_cast<std::int32_t>(rda(rq(o, -0x18) + 4)), -0x18, A);
@@ -518,13 +518,13 @@ void n_vbase(char* o) {
     wq(o + static_cast<std::int32_t>(rda(rq(o, -0x18) + 4)), -0x18, C);
 }
 
-// tabelas/globais da imagem usados por algumas funções: abre RW p/ armar.
+// image tables/globals used by some functions: open RW to set them up.
 char* global_rw(u64 va, std::size_t len) {
     const u64 ini = va & ~0xfffull, fim = (va + len + 0xfff) & ~0xfffull;
     if (mprotect(ar.at(ini), fim - ini, PROT_READ | PROT_WRITE) != 0) std::abort();
     return static_cast<char*>(ar.at(va));
 }
-// path copy trocando o separador A por B
+// path copy replacing separator A with B
 template <u8 A, u8 B>
 u64 n_caminho(const char* src, char* dst, int max) {
     if (!dst || max <= 0) return end_de(dst);
@@ -629,7 +629,7 @@ u32 n_1401345b0(char* a, char* b, int gran, u64 lim) {
     wq(b, 0, static_cast<u64>(fim));
     return ret;
 }
-// troca se y < x (chave i64 + desempate u32); devolve se trocou
+// swaps if y < x (i64 key + u32 tie-break); returns whether it swapped
 inline bool ordena_par(char* x, char* y) {
     const std::int64_t ky = static_cast<std::int64_t>(rq(y, 0)), kx = static_cast<std::int64_t>(rq(x, 0));
     if (!(ky < kx)) {
@@ -648,7 +648,7 @@ void n_1401425e0(char* a, char* b, char* c) {
     ordena_par(a, b);
     if (ordena_par(b, c)) ordena_par(a, b);
 }
-// copia r8d bits a partir do bit edx de *obj p/ dst
+// copies r8d bits from bit edx of *obj to dst
 void n_140156a10(char* o, u32 bit, u32 nbits, u8* dst) {
     u32 i = bit >> 3;
     const u32 sh = bit & 7, n = nbits >> 3;
@@ -701,7 +701,7 @@ u32 n_14016da20(char* s, char* a, char* b) {
     wd(b, 0, d);
     return 1;
 }
-// busca de matches LZ encadeada (hash chain)
+// chained LZ match search (hash chain)
 u64 n_14016f740(u32 lim, u32 pos, u32 cur_match, const u8* cur, u32* ring, u32 idx, u32 janela_,
                 u32 passos, char* out, u32 melhor) {
     u32 delta = cur_match - pos;
@@ -820,7 +820,7 @@ u32 n_1401fa660(char* o, int v, u32 incl_lo, u32 incl_hi) {
     }
     return 0xffffffffu;
 }
-// inserção com passo 4 e depois 1: ordena índices pela chave u32
+// insertion with step 4 and then 1: sorts indices by the u32 key
 void n_1409eeae0(u32* idx, const u32* chave, int lo, int hi) {
     if (lo == hi) return;
     const std::int64_t l = lo;
@@ -893,7 +893,7 @@ u32 n_1402550c0(int reg, int modo, u32 linha, u32 col) {
     const char* p = base + (m + r * 2) * 0x268;
     return (t(p + o1, sh1) || t(p + c2 * 4ull, sh2)) ? 1 : 0;
 }
-// nó sentinela de árvore/lista: {0, self, self, 0, 0}
+// tree/list sentinel node: {0, self, self, 0, 0}
 inline void no_vazio(char* p) {
     wq(p, 0, 0);
     wq(p, 8, end_de(p));
@@ -1118,7 +1118,7 @@ inline u64 fmix(u64 k) {
     k ^= k >> 33;
     return k;
 }
-// unordered_map::find -> iterador {nó, bucket, fim}
+// unordered_map::find -> iterator {node, bucket, end}
 template <class K>
 u64 n_hfind(char* mapa, char* res, const char* chave) {
     const u64 b = rq(mapa, 8);
@@ -1182,7 +1182,7 @@ u8 n_14069d810(char* o, char* k, int k2) {
     return no != 0;
 }
 
-// ---- ctors de stream com base virtual (ramo most-derived + comum) ----
+// ---- stream ctors with virtual base (most-derived + common branch) ----
 inline char* vb(char* o, int em) { return o + static_cast<std::int32_t>(rda(rq(o, em) + 4)); }
 inline void base_ios(char* o, int off) {
     char* v = o + off;
@@ -1191,7 +1191,7 @@ inline void base_ios(char* o, int off) {
     wq(v, 0x10, 0);
     wd(v, 0x18, 0);
 }
-// stringbuf embutido (até o campo de modo)
+// embedded stringbuf (up to the mode field)
 inline void buf_str(char* b, u64 vft) {
     wq(b, 0, 0x140fe5c78ull);
     for (int k = 8; k <= 0x30; k += 8) wq(b, k, 0);
@@ -1200,7 +1200,7 @@ inline void buf_str(char* b, u64 vft) {
     wq(b, 0x38, end_de(b + 0x50));
     wq(b, 0x48, kEstat);
 }
-// lado único (istream/ostream): ctor comum
+// single side (istream/ostream): common ctor
 template <u64 VBT, u64 VFT, int VOFF>
 u64 n_sstream1(char* o, u32 modo, u32 extra8, u32 extra9, bool derivado, int tipo) {
     if (derivado) {
@@ -1226,7 +1226,7 @@ u64 n_sstream1(char* o, u32 modo, u32 extra8, u32 extra9, bool derivado, int tip
     }
     return end_de(o);
 }
-// iostream (duas vbtables em +0 e +0x10)
+// iostream (two vbtables at +0 and +0x10)
 struct VtIo { u64 vbt0, vbt1, ios2, ofs, os, ofs2a, ofs2b, sbuf, sfinal; };
 template <class P>
 u64 n_iostream(char* o, u32 modo, u32 derivado, const VtIo& t, int voff, P fim_buf) {
@@ -1315,7 +1315,7 @@ u64 n_140527a40(char* o, u64 v) {
     wq(o, 0, 0x14105fe58ull);
     wq(o, 8, v);
     for (int k = 0x10; k <= 0xd0; k += 0x20) mapa_vazio(o + k);
-    auto no4 = [](char* p) {  // sentinela de 0x20 bytes
+    auto no4 = [](char* p) {  // 0x20-byte sentinel
         wq(p, 0, 0);
         wq(p, 8, end_de(p));
         wq(p, 0x10, end_de(p));
@@ -1329,7 +1329,7 @@ u64 n_140527a40(char* o, u64 v) {
     }
     return end_de(o);
 }
-// soma de 3 faixas sobre árvores implícitas; tabela global de log
+// sum of 3 ranges over implicit trees; global log table
 void n_14016e300(char* o, u32 idx, u32 n, u32* out) {
     const u32* T = static_cast<const u32*>(ar.at(0x14146a850ull));
     const u32 a = rd(o, 0), c = rd(o, 4);
@@ -1361,7 +1361,7 @@ void n_14016e300(char* o, u32 idx, u32 n, u32* out) {
     for (; i < n; i++) out[i] = soma(o + 0x408, (i - 16) | 0x100) + base2;
 }
 
-// bytes UTF-8 necessários p/ uma string UTF-16 (inclui o NUL)
+// UTF-8 bytes needed for a UTF-16 string (includes the NUL)
 u32 n_14010f800(const char* src, int n, char* lidos) {
     if (n == 0 || !src) {
         if (lidos) wd(lidos, 0, 0);
@@ -1401,7 +1401,7 @@ u32 n_14010f800(const char* src, int n, char* lidos) {
     if (lidos) wd(lidos, 0, static_cast<u32>(static_cast<std::int64_t>(p - ini) >> 1));
     return total;
 }
-// cópia de caminho: o 1o separador visto define o estilo do resto
+// path copy: the 1st separator seen defines the style of the rest
 u64 n_1401105a0(const char* src, char* dst, int max) {
     if (!dst || max <= 0) return 0;
     if (!src || max == 1) {
@@ -1445,7 +1445,7 @@ u64 n_1401105a0(const char* src, char* dst, int max) {
         }
     }
 }
-// taxa (x1000) sobre anel de 0x33 amostras {u64 total, u32 tempo}
+// rate (x1000) over a ring of 0x33 samples {u64 total, u32 time}
 u32 n_140134c00(char* o) {
     auto tempo = [o](u32 k) { return rd(o, 0x28 + 16l * k); };
     auto total = [o](u32 k) { return rq(o, 0x20 + 16 * static_cast<int>(k)); };
@@ -1467,7 +1467,7 @@ u32 n_140134c00(char* o) {
     if (d <= 0 || dt == 0) return 0;
     return static_cast<u32>(d / static_cast<std::int64_t>(dt)) * 1000u;
 }
-// pivô (mediana de 3 / ninther) sobre u64 sem sinal, ordem decrescente
+// pivot (median of 3 / ninther) over unsigned u64, descending order
 inline void ord2(u64* a, u64* b) {
     if (*b > *a) {
         const u64 t = *b;
@@ -1494,7 +1494,7 @@ void n_1401420f0(u64* ini, u64* meio, u64* ult) {
     med3(ult - 2 * s, ult - s, ult);
     med3(ini + s, meio, ult - s);
 }
-// std::_Adjust_heap p/ (chave i64, desempate u32), 16 bytes
+// std::_Adjust_heap for (i64 key, u32 tie-break), 16 bytes
 void n_140143350(char* v, std::int64_t buraco, std::int64_t fundo, const char* val) {
     auto chave = [](const char* p) { return static_cast<std::int64_t>(rq(p, 0)); };
     auto menor = [chave](const char* a, const char* b) {
@@ -1526,7 +1526,7 @@ void n_140143350(char* v, std::int64_t buraco, std::int64_t fundo, const char* v
     }
     copia(i, val);
 }
-// compara dois inteiros grandes deslocados (limbs u32 + offset)
+// compares two shifted big integers (u32 limbs + offset)
 u32 n_14014a100(char* a, char* b) {
     const u64 pa = rq(a, 0), pb = rq(b, 0);
     const u64 na = static_cast<u64>(static_cast<std::int64_t>(rq(a, 8) - pa) >> 2);
@@ -1543,7 +1543,7 @@ u32 n_14014a100(char* a, char* b) {
     }
     return res;
 }
-// escreve nbits de src no bit `pos` do buffer
+// writes nbits of src at bit `pos` of the buffer
 u8 n_14015ec80(char* o, u32 pos, u32 nbits, const u8* src) {
     if (pos + nbits > rd(o, 8)) return 0;
     u32 i = pos >> 3;
@@ -1583,7 +1583,7 @@ u8 n_14015ec80(char* o, u32 pos, u32 nbits, const u8* src) {
     }
     return 1;
 }
-// inverte a cadeia idx -> 0 num vetor de nós de 0x28 bytes
+// reverses the chain idx -> 0 in an array of 0x28-byte nodes
 void n_1401686f0(char* o, char* out, u32 idx) {
     auto no = [o](u32 k) { return o + static_cast<u64>(k) * 0x28; };
     wd(o, 0x32f68, idx);
@@ -1615,13 +1615,13 @@ void n_1401686f0(char* o, char* out, u32 idx) {
     wd(o, 0x32f6c, rd(o, 0x158));
 }
 
-// ---- fixup de inserção rubro-negra (cor no bit 0 do ponteiro pai; 1 = preto) ----
-// nó: {pai|cor, esq@8, dir@0x10}
+// ---- red-black insertion fixup (color in bit 0 of the parent pointer; 1 = black) ----
+// node: {parent|color, left@8, right@0x10}
 void n_140176a70(char* raiz, u64 x) {
     auto M = [](u64 a, int off) -> u64 { return rq(ptr(a), off); };
     auto W = [](u64 a, int off, u64 v) { wq(ptr(a), off, v); };
     auto pai_de = [](u64 v) { return v & ~1ull; };
-    // troca só a parte ponteiro, mantendo a cor do destino
+    // swaps only the pointer part, keeping the destination color
     auto muda_pai = [M, W](u64 no, u64 novo) { W(no, 0, ((M(no, 0) ^ novo) & ~1ull) ^ M(no, 0)); };
     if (x != rq(raiz, 0)) {
         do {
@@ -1642,7 +1642,7 @@ void n_140176a70(char* raiz, u64 x) {
             const int interno = esq ? 0x10 : 8;
             const int externo = esq ? 8 : 0x10;
             if (x == M(p, interno)) {
-                // rotação interna em p: x sobe
+                // inner rotation at p: x goes up
                 const u64 f = M(p, interno);
                 W(p, interno, M(f, externo));
                 const u64 neto = M(f, externo);
@@ -1663,7 +1663,7 @@ void n_140176a70(char* raiz, u64 x) {
                 const u64 q = pai_de(r8);
                 W(q, 0, M(q, 0) | 1);
             }
-            // rotação externa em g
+            // outer rotation at g
             const u64 s = M(g, externo);
             W(g, 0, M(g, 0) & ~1ull);
             W(g, externo, M(s, interno));
@@ -1683,7 +1683,7 @@ void n_140176a70(char* raiz, u64 x) {
     const u64 r = rq(raiz, 0);
     W(r, 0, M(r, 0) | 1);
 }
-// std::mt19937 (layout MSVC: idx + 1248 palavras + dmax)
+// std::mt19937 (MSVC layout: idx + 1248 words + dmax)
 u32 n_1401c0120(char* o) {
     auto mt = [o](u32 k) { return rd(o, 4 + 4l * k); };
     auto set = [o](u32 k, u32 v) { wd(o, 4 + 4l * k, v); };
@@ -1790,7 +1790,7 @@ u32 n_1403a0820(char* a, char* b) {
     return desempata();
 }
 
-// classificação "há quanto tempo" entre duas datas {ano, mês, dia, .., diaSemana@0x1c, diaAno@0x20}
+// "how long ago" classification between two dates {year, month, day, .., weekDay@0x1c, yearDay@0x20}
 u32 n_1404b8e40(char* a, char* b, char* meses, char* dias) {
     auto v = [](const char* p, int off) { return static_cast<int>(rd(p, off)); };
     auto menos = [](int x, int y) { return static_cast<int>(static_cast<u32>(x) - static_cast<u32>(y)); };
@@ -1875,7 +1875,7 @@ u64 n_14092a510(char* o, u32 k1, u32 k2) {
     return f ? f + 0x10 : 0;
 }
 
-// "#[0x????????]" -> hex; senão hash h*33 (minúsculo), recursivo após ':'
+// "#[0x????????]" -> hex; otherwise hash h*33 (lowercase), recursive after ':'
 u32 n_1407d38c0(const char* s) {
     if (s[0] == '#' && static_cast<u32>(std::strlen(s)) == 13 && s[1] == '[' && s[2] == '0' &&
         s[3] == 'x' && s[12] == ']') {
@@ -2007,7 +2007,7 @@ u8 n_140a044b0(u8* out, u64* tam, const u8* in, u64 len) {
     }
     return 1;
 }
-// próximo intervalo contíguo do mapa de caixa Unicode (tabelas em 2 níveis na imagem)
+// next contiguous interval of the Unicode case map (2-level tables in the image)
 u32 n_140a0db50(u32* ch, u32 ult, u32* prim, u32* fim) {
     const u8* img = static_cast<const u8*>(ar.at(0x140000000ull));
     auto rec = [img](u32 c) {
@@ -2053,7 +2053,7 @@ u32 n_140a0db50(u32* ch, u32 ult, u32* prim, u32* fim) {
     *ch = c;
     return 0;
 }
-// quebra de linha (PCRE is_newline) com decodificação UTF-8
+// line break (PCRE is_newline) with UTF-8 decoding
 u32 n_140a1fcc0(const u8* p, int modo, const u8* fim, u32* len, int utf) {
     u32 c = p[0];
     if (utf && c >= 0xc0) {
@@ -2087,9 +2087,9 @@ u32 n_140a1fcc0(const u8* p, int modo, const u8* fim, u32* len, int utf) {
     return 0;
 }
 
-// ---- PCRE (UTF-8 + tabelas UCD constantes da imagem) ----
+// ---- PCRE (UTF-8 + constant UCD tables of the image) ----
 inline const u8* img_rva(u64 rva) { return static_cast<const u8*>(ar.at(0x140000000ull)) + rva; }
-// decodifica um caractere (formato de até 6 bytes) e avança p
+// decodes a character (format of up to 6 bytes) and advances p
 inline u32 utf8_le(const u8*& p) {
     const u32 c = *p++;
     if (c < 0xc0) return c;
@@ -2107,7 +2107,7 @@ inline u32 utf8_le(const u8*& p) {
     p += k;
     return r;
 }
-// registro UCD {.., caseset@3, other_case_delta@4}
+// UCD record {.., caseset@3, other_case_delta@4}
 inline const u8* ucd(u32 c) {
     const u32 idx = (static_cast<u32>(img_rva(0x11475e0)[c >> 7]) << 7) + (c & 0x7f);
     std::uint16_t r;
@@ -2126,7 +2126,7 @@ inline bool igual_sem_caixa(u32 a, u32 d) {
         if (a == v) return true;
     }
 }
-// match_ref: -1 falha, -2 parcial, senão bytes consumidos
+// match_ref: -1 fail, -2 partial, otherwise bytes consumed
 u32 n_140a1d160(int ovi, const u8* eptr, int len, char* md, int caseless) {
     const u64 ov = rq(md, 0x10);
     const std::int64_t off = static_cast<std::int32_t>(rda(ov + static_cast<std::int64_t>(ovi) * 4));
@@ -2161,7 +2161,7 @@ u32 n_140a1d160(int ovi, const u8* eptr, int len, char* md, int caseless) {
     }
     return static_cast<u32>(eptr - ini);
 }
-// quebra de linha olhando para trás (PCRE was_newline)
+// line break looking backwards (PCRE was_newline)
 u32 n_140a1fe70(const u8* ptr_, int modo, const u8* inicio, u32* len, int utf) {
     const u8* q = ptr_ - 1;
     u32 c = *q;
@@ -2187,7 +2187,7 @@ u32 n_140a1fe70(const u8* ptr_, int modo, const u8* inicio, u32* len, int utf) {
     if (c == 0x2028 || c == 0x2029) return um(3);
     return 0;
 }
-// PCRE valid_utf8: 0 = ok, senão código de erro + offset
+// PCRE valid_utf8: 0 = ok, otherwise error code + offset
 u32 n_140a200b0(const u8* str, int tam, u32* erro) {
     if (tam < 0) tam = static_cast<int>(std::strlen(reinterpret_cast<const char*>(str)));
     const u8* extra = img_rva(0x1144e80);
@@ -2236,7 +2236,7 @@ u32 n_140a200b0(const u8* str, int tam, u32* erro) {
     }
     return 0;
 }
-// bit de caixa do 1o caractere (0 = não é um único bit)
+// case bit of the 1st character (0 = not a single bit)
 u32 n_140a22d10(char* md, const u8* p) {
     const u32 utf = rd(md, 0x1ac);
     const u32 lider = p[0];
@@ -2265,7 +2265,7 @@ u32 n_140a22d10(char* md, const u8* p) {
     }
     return x;
 }
-// comparação UTF-8 sem caixa contra md{ref@0x28, fimref@0x18}
+// caseless UTF-8 comparison against md{ref@0x28, fimref@0x18}
 u64 n_140a36b50(const u8* p, char* md, const u8* pfim) {
     const u8* ref = reinterpret_cast<const u8*>(rq(md, 0x28));
     const u8* rfim = reinterpret_cast<const u8*>(rq(md, 0x18));
@@ -2277,7 +2277,7 @@ u64 n_140a36b50(const u8* p, char* md, const u8* pfim) {
     }
     return end_de(ref);
 }
-// chave = (nó - base) / 0x88
+// key = (node - base) / 0x88
 inline int chave_no(u64 no) {
     std::int64_t dif;
     if (rba(no + 0x34) == 0) dif = static_cast<std::int64_t>(no - rqa(rqa(no + 0x40) + 0x30));
@@ -2311,7 +2311,7 @@ void n_140ad3590(u64* v, std::int64_t topo, std::int64_t i, const u64* val) {
     }
     v[i] = *val;
 }
-// grava um code point aleatório (UTF-8) e devolve o nº de bytes
+// writes a random code point (UTF-8) and returns the number of bytes
 inline int poe_utf8(char* d, u32 c) {
     if (c < 0x80) {
         d[0] = static_cast<char>(c);
@@ -2343,7 +2343,7 @@ inline u32 sorteia_cp(Rng& r) {
         default: return fixos[r.g() % 15];
     }
 }
-// par de strings quase iguais sem caixa; devolve tamanhos em bytes
+// pair of strings almost equal caselessly; returns sizes in bytes
 inline void par_utf8(Rng& r, char* a, char* b, int n, int& na, int& nb) {
     na = nb = 0;
     for (int i = 0; i < n; i++) {
@@ -2368,7 +2368,7 @@ u32 n_140582680(char* o, char* h, u32 chave) {
     }
     return 0;
 }
-// preenche a tabela global de custo por faixa de potência de 2
+// fills the global cost table per power-of-2 range
 void n_14016d3b0() {
     u32* T = static_cast<u32*>(ar.at(0x14146a850ull));
     for (int k = 8; k >= 0; k--) {
@@ -2376,7 +2376,7 @@ void n_14016d3b0() {
         for (u32 i = 1u << sh; i < alto; i++) T[i] = (((alto - i) << 6) >> sh) + (static_cast<u32>(k) << 6);
     }
 }
-// bzip2 unRLE_obuf_to_output_FAST (tabelas CRC / rNums constantes da imagem)
+// bzip2 unRLE_obuf_to_output_FAST (constant CRC / rNums tables of the image)
 u8 n_1409e88b0(char* s) {
     const char* crcT = static_cast<const char*>(ar.at(0x14140e900ull));
     const char* rnd = static_cast<const char*>(ar.at(0x14140e100ull));
@@ -2405,7 +2405,7 @@ u8 n_1409e88b0(char* s) {
             wd(s, 0x10, 1);
             u32 togo = rd(s, 0x18);
             const int k0 = static_cast<int>(rd(s, 0x40));
-            // um BZ_GET_FAST + BZ_RAND_UPD_MASK; false = tPos fora do bloco
+            // one BZ_GET_FAST + BZ_RAND_UPD_MASK; false = tPos outside the block
             auto pega = [&](u32& k1) {
                 if (tpos >= lim) return false;
                 const u32 e = rda(rq(s, 0xc50) + tpos * 4ull);
@@ -2434,7 +2434,7 @@ u8 n_1409e88b0(char* s) {
                 } else wd(s, 0x10, rep);
             }
             if (proximo) continue;
-            // 3a leitura (vezes == 3)
+            // 3rd read (vezes == 3)
             if (!pega(k1)) return 1;
             if (usados == fim) continue;
             if (k1 != static_cast<u32>(k0)) {
@@ -2469,7 +2469,7 @@ u8 n_1409e88b0(char* s) {
         return true;
     };
     for (;;) {
-        if (escrever) {  // escreve len cópias de ch
+        if (escrever) {  // writes len copies of ch
             while (livre != 0 && len != 1) {
                 poe();
                 len--;
@@ -2534,7 +2534,7 @@ u8 n_1409e88b0(char* s) {
 
 //@REIMPLS
 void run(long N, u64 seed) {
-    {  // obj=B, [B]=tabela
+    {  // obj=B, [B]=table
         caso("1401bf7c0", N, seed, 0x200,
              [](Rng& r, char* B) { wq(B, 0, end_de(B + 0x100)); wq(B, 0x80, (r.g() % 32) - 16); },
              [](char* B) { return orig<u64, char*, int>(0x1401bf7c0)(B, (int)rq(B, 0x80)); },
@@ -2613,7 +2613,7 @@ void run(long N, u64 seed) {
          },
          [](char* B) { return orig<u64, char*, u64>(0x140177b90)(B, rq(B, 0xff8)); },
          [](char* B) { return n_140177b90(B, rq(B, 0xff8)); });
-    {  // strings curtas em alfabeto pequeno, terminadas em NUL
+    {  // short strings in a small alphabet, NUL-terminated
         auto str = [](Rng& r, char* p, int max) {
             const int n = r.g() % max;
             for (int i = 0; i < n; i++) p[i] = static_cast<char>("ab\x81"[r.g() % 3]);
@@ -2666,7 +2666,7 @@ void run(long N, u64 seed) {
          },
          [](char* B) { orig<void, char*>(0x140179810)(B); return 0; },
          [](char* B) { n_140179810(B); return 0; });
-    {  // vetor de 8 ponteiros p/ registros {id, pos, x, tam, y}
+    {  // array of 8 pointers to records {id, pos, x, size, y}
         auto arm = [](Rng& r, char* B) {
             const u64 n = r.g() % 9;
             wq(B, 0x28, end_de(B + 0x100));
@@ -2741,7 +2741,7 @@ void run(long N, u64 seed) {
          [](Rng& r, char* B) { wq(B, 0x3f8, end_de(B + (r.g() % 8) * 0x20)); },
          [](char* B) { return orig<u64, char*, char*, char*>(0x140a5f2b0)(B, ptr(rq(B, 0x3f8)), B + 0x200); },
          [](char* B) { return n_140a5f2b0(B, ptr(rq(B, 0x3f8)), B + 0x200); });
-    {  // obj=B+0x40; vbtables em B+0x180/0x190
+    {  // obj=B+0x40; vbtables at B+0x180/0x190
         auto arm = [](Rng& r, char* B) {
             wq(B, 0x40 - 0x18, end_de(B + 0x180));
             wq(B, 0x40 - 0x8, end_de(B + 0x190));
@@ -2755,7 +2755,7 @@ void run(long N, u64 seed) {
              [](char* B) { orig<void, char*>(0x140a823a0)(B + 0x40); return 0; },
              [](char* B) { n_vbase<0x14115c4b8ull, 0x141142778ull, 0x14115c4a8ull>(B + 0x40); return 0; });
     }
-    {  // cópia de caminho
+    {  // path copy
         auto arm = [](Rng& r, char* B) {
             const int n = r.g() % 24;
             for (int i = 0; i < n; i++) B[i] = "a/\\b"[r.g() % 4];
@@ -2983,7 +2983,7 @@ void run(long N, u64 seed) {
          },
          [](char* B) { return orig<u8, const u8*, const u8*, const u8*>(0x140a5f630)((u8*)B, (u8*)rq(B, 0x100), (u8*)B + 0x40); },
          [](char* B) { return static_cast<u8>(n_140a5f630((u8*)B, (u8*)rq(B, 0x100), (u8*)B + 0x40)); });
-    {  // tabela global de 6 {ptr,count} armada a cada caso
+    {  // global table of 6 {ptr,count} set up on each case
         char* g = global_rw(0x1416c59e0ull, 0xc0);
         caso("14041c860", N, seed, 0x800,
              [g](Rng& r, char* B) {
@@ -2998,7 +2998,7 @@ void run(long N, u64 seed) {
              [](char* B) { return orig<u64, int>(0x14041c860)((int)rd(B, 0)); },
              [](char* B) { return n_14041c860((int)rd(B, 0)); });
     }
-    {  // bitmaps globais por (registro, modo)
+    {  // global bitmaps per (record, mode)
         char* g = global_rw(0x14162ae80ull, 0x268 * 10);
         caso("1402550c0", N, seed, 0x200,
              [g](Rng& r, char* B) {
@@ -3070,7 +3070,7 @@ void run(long N, u64 seed) {
              n_1408a3ae0(B, B + 0x80, rd(B, 0x90), rd(B, 0x94), rd(B, 0x98), (u32*)(B + 0x200), B + 0x300, B + 0x304);
              return 0;
          });
-    {  // lista de registros em obj+OFF -> tabela[k] -> cabeça
+    {  // list of records at obj+OFF -> tabela[k] -> head
         auto arm = [](int off) {
             return [off](Rng& r, char* B) {
                 const int k = r.g() % 4, n = r.g() % 6;
@@ -3100,7 +3100,7 @@ void run(long N, u64 seed) {
         LISTA(140389c20, 0x1200, n_140389c20);
         LISTA(140393990, 0x210, n_140393990);
     }
-    {  // unordered_map: obj{n, buckets}, res@0x40, chave@0x60, buckets@0x100, nós@0x200
+    {  // unordered_map: obj{n, buckets}, res@0x40, key@0x60, buckets@0x100, nodes@0x200
         auto arm = [](Rng& r, char* B) {
             const u64 n = 1ull << (r.g() % 4);
             wq(B, 0, n);
@@ -3116,11 +3116,11 @@ void run(long N, u64 seed) {
                 wq(no, 8, chaves[i]);
                 wq(B, 0x100 + bk * 8, end_de(no));
             }
-            // chave procurada: às vezes presente, e no bucket certo quando o nó é religado
+            // searched key: sometimes present, and in the right bucket when the node is relinked
             wq(B, 0x60, r.g());
             if (nn && r.g() % 3) wq(B, 0x60, chaves[r.g() % nn]);
         };
-        // religa cada nó no bucket do seu hash (32 ou 64 bits)
+        // relinks each node into the bucket of its hash (32 or 64 bits)
         auto com_hash = [arm](int bits) {
             return [arm, bits](Rng& r, char* B) {
                 arm(r, B);
@@ -3186,7 +3186,7 @@ void run(long N, u64 seed) {
          },
          [](char* B) { return orig<u8, char*, char*, int>(0x14069d810)(B, B + 0x40, (int)rd(B, 0x48)); },
          [](char* B) { return n_14069d810(B, B + 0x40, (int)rd(B, 0x48)); });
-    {  // streams: vbtable do binário (derivado) ou armada em B+0x300/0x320
+    {  // streams: vbtable from the binary (derived) or set up at B+0x300/0x320
         auto arm = [](Rng& r, char* B) {
             const u32 d = r.g() % 2;
             wd(B, 0x3f0, d);
@@ -3316,7 +3316,7 @@ void run(long N, u64 seed) {
          [](char* B) { return n_14015ec80(B, rd(B, 0x20), rd(B, 0x24), (u8*)B + 0x40); });
     caso("1401686f0", N / 100, seed, 0x33000,
          [](Rng& r, char* B) {
-             // cadeia estritamente decrescente idx -> ... -> 0
+             // strictly decreasing chain idx -> ... -> 0
              const u32 idx = 1 + r.g() % 24;
              for (u32 k = 0; k <= 24; k++) {
                  char* p = B + k * 0x28;
@@ -3332,7 +3332,7 @@ void run(long N, u64 seed) {
          [](char* B) { n_1401686f0(B, B + 0x32f10, rd(B, 0x32f00)); return 0; });
     caso("140176a70", N, seed, 0x400,
          [](Rng& r, char* B) {
-             // árvore binária aleatória com cores aleatórias (raiz preta); x = folha vermelha nova
+             // random binary tree with random colors (black root); x = new red leaf
              const int n = 1 + r.g() % 20;
              auto no = [B](int i) { return B + 0x40 + i * 0x20; };
              for (int i = 0; i < n; i++) {
@@ -3432,7 +3432,7 @@ void run(long N, u64 seed) {
          [](char* B) { n_1404c9d30(B); return 0; });
     caso("14092a510", N / 4, seed, 0x800,
          [](Rng& r, char* B) {
-             // externo: n@0x80, buckets@0x88; cada nó externo tem {count@0x10, buckets@0x18}
+             // outer: n@0x80, buckets@0x88; each outer node has {count@0x10, buckets@0x18}
              const u64 n = 1ull << (r.g() % 3);
              wq(B, 0x80, n);
              wq(B, 0x88, r.g() % 8 ? end_de(B + 0x100) : 0);
@@ -3494,7 +3494,7 @@ void run(long N, u64 seed) {
          },
          [](char* B) { return orig<u8, u32, u32, const u8*, const char*, u32, u32*>(0x1409ef4d0)(rd(B, 0x300), rd(B, 0x304), (u8*)B, B + 0x100, rd(B, 0x308), (u32*)(B + 0x30c)); },
          [](char* B) { return n_1409ef4d0(rd(B, 0x300), rd(B, 0x304), (u8*)B, B + 0x100, rd(B, 0x308), (u32*)(B + 0x30c)); });
-    {  // base64: in@0, out@0x100, tam@0x200, len@0x208
+    {  // base64: in@0, out@0x100, size@0x200, len@0x208
         caso("140a04390", N, seed, 0x400,
              [](Rng& r, char* B) {
                  const char* al = "ABCxyz019+/=-_\x81";
@@ -3605,7 +3605,7 @@ void run(long N, u64 seed) {
              wq(B, 0x78, end_de(B + 0x200));
              for (int i = 0; i < 256; i++) B[0x200 + i] = static_cast<char>(r.g() % 4 ? i ^ (1 << (r.g() % 8)) : (r.g() % 2 ? i ^ 0x20 : r.g()));
              u32 c = sorteia_cp(r);
-             // utf + não-ASCII sem par de caixa faz a original girar p/ sempre: o chamador nunca faz isso
+             // utf + non-ASCII without a case pair makes the original spin forever: the caller never does that
              if (utf && c > 0x7f && rd(reinterpret_cast<const char*>(ucd(c)), 4) == 0) c = r.g() % 2 ? 0xe9 : 0x3bc;
              if (utf) poe_utf8(B + 0x300, c);
              else wb(B, 0x300, r.g());
@@ -3622,7 +3622,7 @@ void run(long N, u64 seed) {
          },
          [](char* B) { return orig<u64, const u8*, char*, const u8*>(0x140a36b50)((u8*)B + 0x100, B, (u8*)rq(B, 0x40)); },
          [](char* B) { return n_140a36b50((u8*)B + 0x100, B, (u8*)rq(B, 0x40)); });
-    {  // ponteiros p/ nós de 0x88; bases em H@0x100 (+0x30 / +0x80); vetor em 0x200
+    {  // pointers to 0x88 nodes; bases at H@0x100 (+0x30 / +0x80); array at 0x200
         auto arm = [](Rng& r, char* B) {
             auto no = [B](int i) { return B + 0x400 + i * 0x88; };
             char* h0 = B + 0x100;
@@ -3679,7 +3679,7 @@ void run(long N, u64 seed) {
              [hash_tab](char*) { orig<void>(0x14016d3b0)(); return hash_tab(); },
              [hash_tab](char*) { n_14016d3b0(); return hash_tab(); });
     }
-    {  // DState@0, bz_stream@0x1000, saída@0x1100, tt@0x2000 (256 entradas)
+    {  // DState@0, bz_stream@0x1000, output@0x1100, tt@0x2000 (256 entries)
         auto arm = [](Rng& r, char* B) {
             wq(B, 0, end_de(B + 0x1000));
             wb(B, 0xc, "ab"[r.g() % 2]);

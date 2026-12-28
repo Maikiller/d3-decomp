@@ -1,5 +1,5 @@
-// Fase 3 ANIM-3. Ver include/d3priv/anim_c.hpp. Comparações escritas como na
-// original (NaN segue o mesmo ramo); não reassociar as somas.
+// Phase 3 ANIM-3. See include/d3priv/anim_c.hpp. Comparisons written as in the
+// original (NaN follows the same branch); do not reassociate the sums.
 
 #include "d3priv/anim_c.hpp"
 
@@ -34,13 +34,13 @@ inline std::uint32_t bitsf(float x) noexcept {
     return u;
 }
 
-// cvttss2si: NaN e fora de faixa dão INT32_MIN.
+// cvttss2si: NaN and out of range give INT32_MIN.
 inline std::int32_t cvtt(float x) noexcept {
     if (x >= -2147483648.0f && x < 2147483648.0f) return static_cast<std::int32_t>(x);
     return INT32_MIN;
 }
 
-// Acesso por bytes: a sobreposição entre objetos de tipos diferentes vale.
+// Byte access: overlap between objects of different types is valid.
 template <class T>
 inline T le(const void* p, std::size_t off = 0) noexcept {
     T v;
@@ -53,7 +53,7 @@ inline void grava(void* p, std::size_t off, T v) noexcept {
 }
 inline float lf(const float* p, int i) noexcept { return le<float>(p + i); }
 
-// Leva v (preso em +-16pi; NaN = -16pi) para [0, 2pi].
+// Maps v (clamped to +-16pi; NaN = -16pi) to [0, 2pi].
 inline float enrola(float v) noexcept {
     float x = -k16Pi;
     if (v >= -k16Pi) x = minss(v, k16Pi);
@@ -71,7 +71,7 @@ inline std::int32_t para_i32_x1000(float v) noexcept {
     return cvtt(x);
 }
 
-// Preso em [0, max]; NaN vira 0.
+// Clamped to [0, max]; NaN becomes 0.
 inline float prende(float x, float max) noexcept { return x >= 0.0f ? minss(x, max) : 0.0f; }
 
 inline float* decod_uv(float* dst, const std::uint8_t* src, float kalto, float kbaixo,
@@ -208,7 +208,7 @@ void catmull_rom_vec3(const float* p0, const float* p1, const float* p2, const f
     float o[3];
     for (int i = 0; i < 3; i++)
         o[i] = (w3 * lf(p3, i) + w2 * lf(p2, i)) + (w1 * lf(p1, i) + w0 * lf(p0, i));
-    // x soma na outra ordem: (w0p0 + w2p2) + (w1p1 + w3p3)
+    // x adds in the other order: (w0p0 + w2p2) + (w1p1 + w3p3)
     o[0] = (w0 * lf(p0, 0) + w2 * lf(p2, 0)) + (w1 * lf(p1, 0) + w3 * lf(p3, 0));
     grava(out, 0, o[0]);
     grava(out, 8, o[2]);
@@ -228,7 +228,7 @@ float ponto_mais_proximo_segmento(const float* seg, const float* p, float* out) 
     grava(out, 0, cx);
     grava(out, 4, cy);
     grava(out, 8, cz);
-    // relê p depois de escrever out
+    // rereads p after writing out
     const float ez = lf(p, 2) - cz, ex = lf(p, 0) - cx, ey = lf(p, 1) - cy;
     return std::sqrt((ey * ey + ex * ex) + ez * ez);
 }
@@ -256,7 +256,7 @@ std::int32_t uianim_curva_avalia_vec2(const UiCurva* c, float t, float* out) noe
     if (c->n == 0) return 0;
     const UiNo* no = c->inicio;
     const UiChave* primeira = no->chave;
-    // cópia crua de uma chave (out pode cair sobre ela)
+    // raw copy of a key (out may fall over it)
     const auto copia = [out](const UiChave* k) {
         grava(out, 0, le<std::uint32_t>(k, 8));
         grava(out, 4, le<std::uint32_t>(k, 12));
@@ -287,7 +287,7 @@ std::int32_t uianim_curva_avalia_vec2(const UiCurva* c, float t, float* out) noe
             x = (x - a0) * u + a0;
             y = (y - a1) * u + a1;
         } else {
-            // degrau: u == 1, NaN ou |1-u| < 1e-6 ficam na chave de chegada
+            // step: u == 1, NaN or |1-u| < 1e-6 stay on the arrival key
             const bool chegada = u == 1.0f || std::isnan(u) || !(absf(1.0f - u) >= kEps);
             if (!chegada) {
                 x = a0;
@@ -302,7 +302,7 @@ std::int32_t uianim_curva_avalia_vec2(const UiCurva* c, float t, float* out) noe
 }
 
 float* vec3_reflete_plano(const float* plano, float* out, const float* in) noexcept {
-    // tudo é lido antes da primeira escrita
+    // everything is read before the first write
     const float x = plano[0], y = plano[1], z = plano[2], d = plano[3];
     const float ix = in[0], iy = in[1], iz = in[2];
     const float yy = y * iy;

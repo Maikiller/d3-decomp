@@ -1,21 +1,21 @@
-// F4BC runner — TIER B ENCADEADO float, frente A. Molde arena em f4b_arena.hpp.
-// Auto-contido: edite SÓ este arquivo + o seu CSV docs/data/f4bc-float-a.csv.
+// F4BC runner — CHAINED TIER B float, front A. Arena template in f4b_arena.hpp.
+// Self-contained: edit ONLY this file + its CSV docs/data/f4bc-float-a.csv.
 //
-// ENCADEADO = a função faz deref de um ponteiro CARREGADO de uma base que NÃO é
-// o próprio arg (ex.: p = [rcx+0x10]; usa [p+0x8]). Para validar na arena, no
-// lambda `setup` escreva um ponteiro VÁLIDO dentro da arena no offset de onde a
-// função carrega, p/ o deref cair numa região mapeada. Ex.:
-//   roda("nome", N, seed,
+// CHAINED = the function derefs a pointer LOADED from a base that is NOT
+// the arg itself (e.g. p = [rcx+0x10]; uses [p+0x8]). To validate in the arena, in
+// the `setup` lambda write a VALID pointer inside the arena at the offset the
+// function loads from, so that the deref falls in a mapped region. E.g.:
+//   roda("name", N, seed,
 //        [](Rng& r, char* m){ wq(m, R0+0x10, end_de(m+R1)); /* [obj+0x10] -> R1 */
 //                             preenche_aleatorio(r, m+R1, 0x80); },
 //        [&](char* m){ o(m+R0); return fecha(m); },
 //        [&](char* m){ nossa(m+R0); return fecha(m); });
-// Regras (docs/f4-layout.md): PROIBIDO chamar a original / inline asm / truque;
-// ordem FP = ordem do disasm; int = comparação estrita (hash do buffer).
-// Normalize ponteiros p/ dentro do buffer via fecha()/norm_self (ver f4b_int_a_runner).
-// Disasm (exe r-------- do d3rea):
+// Rules (docs/f4-layout.md): FORBIDDEN to call the original / inline asm / tricks;
+// FP order = disasm order; int = strict comparison (buffer hash).
+// Normalize pointers into the buffer via fecha()/norm_self (see f4b_int_a_runner).
+// Disasm (exe r-------- of d3rea):
 //   objdump -d --start-address=0xVA --stop-address=0x(VA+tam) D3_280_x64.exe
-//   uso: f4bc_float_a_runner <exe> [N]
+//   usage: f4bc_float_a_runner <exe> [N]
 #include <immintrin.h>
 
 #include "f4b_arena.hpp"
@@ -52,9 +52,9 @@ u64 fecha(char* m, const void* ret = nullptr) {
     return estrito(m, (r >= b && r < b + kBuf) ? r - b : r);
 }
 
-// ---- reimpls portáveis (preencher) ----
+// ---- portable reimpls (fill in) ----
 
-// canoniza NaN SÓ em campo float de saída conhecido (convenção NaN==NaN)
+// canonicalizes NaN ONLY in a known float output field (NaN==NaN convention)
 inline void canon(char* m, int off) {
     float f;
     std::memcpy(&f, m + off, 4);
@@ -62,8 +62,8 @@ inline void canon(char* m, int off) {
     if (f != f) std::memcpy(m + off, &q, 4);
 }
 
-// Ponteiros encadeados: o setup escreve no `base` um valor TAG|offset; a chamada
-// (sobre a cópia mo/mn) reloca p/ o endereço real da própria cópia (reloc()).
+// Chained pointers: the setup writes into `base` a TAG|offset value; the call
+// (over the copy mo/mn) relocates it to the real address of its own copy (reloc()).
 constexpr u64 kTag = 0xA5C3F00D00000000ull;
 inline void wp(char* m, int off, int alvo) { wq(m, off, kTag | static_cast<u64>(alvo)); }
 void reloc(char* m) {
@@ -78,7 +78,7 @@ template <class T> inline void wr(char* p, T v) { std::memcpy(p, &v, sizeof v); 
 inline char* rp(const char* p) { return reinterpret_cast<char*>(rd<u64>(p)); }
 using i32 = std::int32_t;
 using i64 = std::int64_t;
-inline void mv(char* d, const char* s, int n) {  // load completo, depois store
+inline void mv(char* d, const char* s, int n) {  // full load, then store
     char t[0x50];
     std::memcpy(t, s, n);
     std::memcpy(d, t, n);
@@ -90,7 +90,7 @@ inline float f32(u32 u) { float f; std::memcpy(&f, &u, 4); return f; }
 inline u64 bitsf(float f) { u32 u; std::memcpy(&u, &f, 4); return u; }
 inline u64 bitsd(double d) { u64 u; std::memcpy(&u, &d, 8); return u; }
 
-// 0x140b55540 — ctor de string SSO + double
+// 0x140b55540 — ctor of SSO string + double
 void* n_b55540(char* c, double d) {
     wr<u32>(c, 2);
     wr<double>(c + 8, d);
@@ -104,7 +104,7 @@ void* n_b55540(char* c, double d) {
     return c;
 }
 
-// 0x140adbb00 / 0x140adbba0 — find em árvore (chave int @0x18)
+// 0x140adbb00 / 0x140adbba0 — find in tree (int key @0x18)
 const char* busca_arvore(const char* h, i32 k) {
     const char* r = h;
     for (const char* n = rp(h); n;) {
@@ -123,7 +123,7 @@ float n_adbba0(const char* h, i32 k, float def) {
     return r ? rd<float>(r + 0x20) : def;
 }
 
-// 0x140361110 — fração de células 0xff numa grade w*h
+// 0x140361110 — fraction of 0xff cells in a w*h grid
 float n_361110(const char* c) {
     const i32 h = rd<i32>(c + 0x34);
     const i64 w = rd<i32>(c + 0x30);
@@ -139,7 +139,7 @@ float n_361110(const char* c) {
     return _mm_cvtss_f32(_mm_div_ss(fn, fh));
 }
 
-// 0x14089fc00 — coleta caixas que se sobrepõem
+// 0x14089fc00 — collects overlapping boxes
 u32 n_89fc00(const char* c, const char* lo, const char* hi, char* out) {
     u32 n = 0;
     for (u32 i = 0; i < rd<u32>(c + 0x78); i++) {
@@ -154,7 +154,7 @@ u32 n_89fc00(const char* c, const char* lo, const char* hi, char* out) {
     return n;
 }
 
-// 0x1403441c0 — sift-up de heap, elemento 0x18, chave int
+// 0x1403441c0 — heap sift-up, 0x18 element, int key
 void n_3441c0(char* a, i64 top, i64 hole, const char* v) {
     while (hole > top) {
         const i64 par = (hole - 1) >> 1;
@@ -167,7 +167,7 @@ void n_3441c0(char* a, i64 top, i64 hole, const char* v) {
     mv(a + hole * 24 + 16, v + 16, 8);
 }
 
-// chave composta {i32@0, u32@0x10, i64@8, u32@0x14}: a < b
+// composite key {i32@0, u32@0x10, i64@8, u32@0x14}: a < b
 bool menor4(const char* a, const char* b) {
     const i32 k = rd<i32>(a), kb = rd<i32>(b);
     if (k != kb) return k < kb;
@@ -178,7 +178,7 @@ bool menor4(const char* a, const char* b) {
     return rd<u32>(a + 0x14) < rd<u32>(b + 0x14);
 }
 
-// 0x140344120 — sift-up com chave composta
+// 0x140344120 — sift-up with composite key
 void n_344120(char* a, i64 top, i64 hole, const char* v) {
     while (hole > top) {
         const i64 par = (hole - 1) >> 1;
@@ -191,7 +191,7 @@ void n_344120(char* a, i64 top, i64 hole, const char* v) {
     mv(a + hole * 24 + 16, v + 16, 8);
 }
 
-// 0x140343ca0 — insertion sort, elemento 0x18, chave composta
+// 0x140343ca0 — insertion sort, 0x18 element, composite key
 void n_343ca0(char* first, char* last) {
     for (char* it = first + 24; it != last; it += 24) {
         char t[24];
@@ -206,7 +206,7 @@ void n_343ca0(char* first, char* last) {
     }
 }
 
-// 0x140bb70d0 — insertion sort, elemento 0x14 {u32@4, flag u8@0x10}
+// 0x140bb70d0 — insertion sort, 0x14 element {u32@4, flag u8@0x10}
 void n_bb70d0(char* first, char* last) {
     for (char* it = first + 0x14; it != last; it += 0x14) {
         char t[0x14];
@@ -228,7 +228,7 @@ void n_bb70d0(char* first, char* last) {
     }
 }
 
-// 0x140bb72c0 — insertion sort, elemento 0x50 {flag u8@8, u32@0x40, u64@0x48}
+// 0x140bb72c0 — insertion sort, 0x50 element {flag u8@8, u32@0x40, u64@0x48}
 void n_bb72c0(char* first, char* last) {
     for (char* it = first + 0x50; it != last; it += 0x50) {
         char t[0x50];
@@ -253,7 +253,7 @@ void n_bb72c0(char* first, char* last) {
     }
 }
 
-// 0x140bb7f30 — sift-up, elemento 0x50
+// 0x140bb7f30 — sift-up, 0x50 element
 void n_bb7f30(char* a, i64 top, i64 hole, const char* v) {
     while (hole > top) {
         const i64 par = (hole - 1) >> 1;
@@ -271,7 +271,7 @@ void n_bb7f30(char* a, i64 top, i64 hole, const char* v) {
     mv(a + hole * 0x50, v, 0x50);
 }
 
-// 0x140bb7d50 — sift-up, elemento 0x14 {u32@4, flag u8@0x10}
+// 0x140bb7d50 — sift-up, 0x14 element {u32@4, flag u8@0x10}
 void n_bb7d50(char* a, i64 top, i64 hole, const char* v) {
     while (hole > top) {
         const i64 par = (hole - 1) >> 1;
@@ -288,7 +288,7 @@ void n_bb7d50(char* a, i64 top, i64 hole, const char* v) {
     mv(a + hole * 0x14, v, 0x14);
 }
 
-// 0x140143470 / 0x140143590 — adjust-heap (sift-down + sift-up), elemento 0x18
+// 0x140143470 / 0x140143590 — adjust-heap (sift-down + sift-up), 0x18 element
 template <class MaiorDir, class Menor>
 void ajusta_heap(char* a, i64 hole, i64 len, const char* v, MaiorDir dir, Menor menor) {
     const i64 lim = (len - 1) >> 1;
@@ -327,7 +327,7 @@ void n_143590(char* a, i64 hole, i64 len, const char* v) {
                 [](const char* p, const char* x) { return rd<u64>(p + 8) < rd<u64>(x + 8); });
 }
 
-// 0x140665630 — avança iterador de hash até nó com id == *id
+// 0x140665630 — advances hash iterator to the node with id == *id
 void* n_665630(char* out, char* it, const char* fim, const i32* id) {
     u64 cur = rd<u64>(it);
     const u64 end = rd<u64>(fim);
@@ -353,7 +353,7 @@ void* n_665630(char* out, char* it, const char* fim, const i32* id) {
     return out;
 }
 
-// 0x1403e3820 — begin() de hash
+// 0x1403e3820 — hash begin()
 void* n_3e3820(const char* c, char* out) {
     char* b = rp(c + 8);
     const u64 n = rd<u64>(c);
@@ -398,7 +398,7 @@ void* n_53e180(char* c) {
     return c;
 }
 
-// 0x140b7dc90 / dd40 / de00 — ctors de nó com muitos args
+// 0x140b7dc90 / dd40 / de00 — node ctors with many args
 void* ctor_b7d(char* c, u64 a2, const char* a3, u8 a4, u64 a5, u32 a6, const u64* a7, const u64* a8,
                const char* a9, u8 a10, u8 a11, u32 a12, u64 a13, u64 a14, u8 tipo, int n9) {
     wr<u64>(c, 0);
@@ -425,7 +425,7 @@ void* ctor_b7d(char* c, u64 a2, const char* a3, u8 a4, u64 a5, u32 a6, const u64
     return c;
 }
 
-// 0x140b7deb0 — ctor variante
+// 0x140b7deb0 — variant ctor
 void* n_b7deb0(char* c, u64 a2, const char* a3, u8 a4, u64 a5, u32 a6, u64 a7, const u64* a8,
                const u64* a9, u64 a10, u8 a11, u8 a12, u32 a13, u64 a14, u64 a15, u64 a16) {
     wr<u64>(c, 0);
@@ -451,13 +451,13 @@ void* n_b7deb0(char* c, u64 a2, const char* a3, u8 a4, u64 a5, u32 a6, u64 a7, c
     return c;
 }
 
-// 0x14018ca00 — cópia de 0x40 bytes
+// 0x14018ca00 — copy of 0x40 bytes
 void* n_18ca00(char* d, const char* s) {
     mv(d, s, 0x40);
     return d;
 }
 
-// 0x1404d3f50 — extrai o máximo (int@0xc, float@0x10) e remove
+// 0x1404d3f50 — extracts the maximum (int@0xc, float@0x10) and removes it
 u64 n_4d3f50(i32* cnt, char* a, u32* out) {
     const i32 n = *cnt;
     i32 best = 0;
@@ -479,7 +479,7 @@ u64 n_4d3f50(i32* cnt, char* a, u32* out) {
     return q;
 }
 
-// 0x1408cd940 — posição -> célula (x,y)
+// 0x1408cd940 — position -> cell (x,y)
 void n_8cd940(const i32* g, const char* pos, i32* ox, i32* oy) {
     const __m128 esc = k32(0x3ecccccd);
     auto piso = [&](const char* p) {
@@ -503,7 +503,7 @@ void n_8cd940(const i32* g, const char* pos, i32* ox, i32* oy) {
     }
 }
 
-// 0x140d12920 — união de AABBs de uma lista
+// 0x140d12920 — union of AABBs of a list
 void n_d12920(const char* c, char* out) {
     const char* no = rp(c);
     if (!no) {
@@ -531,7 +531,7 @@ void n_d12920(const char* c, char* out) {
     } while (n);
 }
 
-// 0x1407cf690 — sift-down de heap com índice de volta no objeto
+// 0x1407cf690 — heap sift-down with back index in the object
 void n_7cf690(const char* c, i32 i) {
     for (;;) {
         char* arr = rp(c + 8);
@@ -572,7 +572,7 @@ void n_7cf690(const char* c, i32 i) {
     }
 }
 
-// 0x14037cf20 — monta 4 vértices (stride 0x2c)
+// 0x14037cf20 — builds 4 vertices (stride 0x2c)
 void n_37cf20(char* out, const char* pos, const char* uv1, const char* uv2, const char* uv3,
               const u8* c1, const u8* c2, float off, float z) {
     auto cor = [](const u8* c) {
@@ -600,7 +600,7 @@ void n_37cf20(char* out, const char* pos, const char* uv1, const char* uv2, cons
     }
 }
 
-// 0x1408f4d50 — interseção de segmentos, t em *out
+// 0x1408f4d50 — segment intersection, t in *out
 int n_8f4d50(const char* a, const char* b, const char* c, const char* d, char* out) {
     const __m128 ax = ss(a), ay = ss(a + 4), bx = ss(b), by = ss(b + 4);
     const __m128 cx = ss(c), cy = ss(c + 4), dx = ss(d), dy = ss(d + 4);
@@ -617,7 +617,7 @@ int n_8f4d50(const char* a, const char* b, const char* c, const char* d, char* o
     return 1;
 }
 
-// 0x140839af0 — limita ponto a um raio restante
+// 0x140839af0 — limits point to a remaining radius
 int n_839af0(char* o, const char* id, const char* c, char* ido, char* p) {
     __m128 rest = ss(o + 0x5c);
     const float eps = f32(0x358637bd);
@@ -646,7 +646,7 @@ int n_839af0(char* o, const char* id, const char* c, char* ido, char* p) {
     return 0;
 }
 
-// 0x140a68fe0 — soma thing->q@0x18 de todos os nós da hash
+// 0x140a68fe0 — sums thing->q@0x18 of all nodes of the hash
 u64 n_a68fe0(const char* c) {
     const char* b = rp(c + 0x3e0);
     u64 soma = 0;
@@ -681,7 +681,7 @@ u64 n_a68fe0(const char* c) {
     return soma;
 }
 
-// 0x140cdc240 — índices de fase por modo
+// 0x140cdc240 — phase indices per mode
 void n_cdc240(char* c) {
     static const u32 tab[45] = {
         0xbe800000, 0x3e800000, 0, 0, 0, 0, 0, 0, 4,
@@ -721,7 +721,7 @@ void n_cdc240(char* c) {
     } while (static_cast<i32>(i) < modo);
 }
 
-// 0x140c875f0 — valida e registra curva de pontos
+// 0x140c875f0 — validates and records point curve
 int n_c875f0(char* o, const char* p, i32 n) {
     if (n < 0) return 0x1f;
     if (p && n > 0) {
@@ -740,7 +740,7 @@ int n_c875f0(char* o, const char* p, i32 n) {
     return 0;
 }
 
-// 0x140c94f70 — copia pontos de uma voz (inverte sinal em versões >= 0x6d)
+// 0x140c94f70 — copies points of a voice (flips sign in versions >= 0x6d)
 int n_c94f70(const char* h, i32* n, char* out) {
     if (!h || !n || !out) return 0x1f;
     const char* v = rp(h);
@@ -773,7 +773,7 @@ int n_c94f70(const char* h, i32* n, char* out) {
     return 0;
 }
 
-// 0x140a9cb30 — preenche o vec3 em cada elemento (stride 0x100) e no destino
+// 0x140a9cb30 — fills the vec3 in each element (stride 0x100) and in the destination
 void* n_a9cb30(char* ret, char* first, char* last, const char* v) {
     if (first != last) {
         const u32 a = rd<u32>(v), b = rd<u32>(v + 4), c = rd<u32>(v + 8);
@@ -808,7 +808,7 @@ void* n_bbb650(char* c) {
     return c;
 }
 
-// 0x1401d24a0 — dist² do ponto (cruzamento em z) à sua projeção no plano
+// 0x1401d24a0 — dist² of the point (crossing in z) to its projection on the plane
 float n_1d24a0(const char* a, const char* b, const char* c, const char* d, const char* n) {
     const __m128 bz = ss(b + 8);
     __m128 t = _mm_setzero_ps();
@@ -830,7 +830,7 @@ float n_1d24a0(const char* a, const char* b, const char* c, const char* d, const
     return fv(fa(fa(fm(ry, ry), fm(rx, rx)), fm(rz, rz)));
 }
 
-// busca em árvore (head = obj+0x10): valor float em node+off, ou 0
+// tree search (head = obj+0x10): float value at node+off, or 0
 float valor_arvore(const char* h, i32 k, int off) {
     const char* r = h;
     for (const char* n = rp(h); n;) {
@@ -846,7 +846,7 @@ void soma_sat(u8* out, const u8* cor) {
         out[i] = static_cast<u8>(v < 0xff ? v : 0xff);
     }
 }
-// 0x1405d6540 / 0x1405d63e0 — acumula cor das entradas cujo peso cai na janela
+// 0x1405d6540 / 0x1405d63e0 — accumulates color of the entries whose weight falls in the window
 template <class Aceita>
 void acumula(const char* obj, u8* out, const u8* cor, int off, Aceita aceita) {
     for (u64 i = 0; i < 0x94; i++) {
@@ -880,13 +880,13 @@ void n_5d63e0(const char* obj, u8* out, float f, const u8* cor) {
     });
 }
 
-// 0x1401b6390 — cópia de struct 0x98
+// 0x1401b6390 — copy of 0x98 struct
 void* n_1b6390(char* d, const char* s) {
     std::memcpy(d, s, 0x98);
     return d;
 }
 
-// 0x140142480 — make_heap, elemento 0x10 {i64, u32}
+// 0x140142480 — make_heap, 0x10 element {i64, u32}
 void n_142480(char* a, char* last) {
     const i64 n = (last - a) >> 4;
     i64 ini = n >> 1;
@@ -924,7 +924,7 @@ void n_142480(char* a, char* last) {
     } while (ini > 0);
 }
 
-// 0x14018bc40 — quaternion -> matriz 3x3
+// 0x14018bc40 — quaternion -> 3x3 matrix
 void n_18bc40(const char* q, char* m) {
     const __m128 x = ss(q), y = ss(q + 4), z = ss(q + 8), w = ss(q + 12);
     const __m128 um = _mm_set_ss(1.0f);
@@ -949,7 +949,7 @@ void n_18bc40(const char* q, char* m) {
     sts(m + 0x1c, fa(g, g));
 }
 
-// 0x1401e88e0 — avalia curva de chaves {t, tipo, x, y} em lista
+// 0x1401e88e0 — evaluates key curve {t, type, x, y} in a list
 int n_1e88e0(const char* o, float t, char* out) {
     if (rd<u32>(o + 0x18) == 0) return 0;
     const char* no = rp(o + 8);
@@ -999,7 +999,7 @@ int n_1e88e0(const char* o, float t, char* out) {
     return 1;
 }
 
-// 0x1404d58d0 — esfera envolvente (centro da AABB + raio)
+// 0x1404d58d0 — bounding sphere (AABB center + radius)
 void n_4d58d0(char* out, const char* obj) {
     const __m128 mx = _mm_set_ss(f32(0x7f7fffff)), mn = _mm_set_ss(f32(0xff7fffff));
     __m128 lx = mx, ly = mx, lz = mx, hx = mn, hy = mn, hz = mn;
@@ -1031,8 +1031,8 @@ void n_4d58d0(char* out, const char* obj) {
     sts(out + 12, _mm_sqrt_ss(r));
 }
 
-// 0x14018c7b0 / 0x1405ab8a0 / 0x1404bf380 — rotação de vetor por quaternion
-// ordem_d=true: D soma y antes de x (0x1405ab8a0); t = translação (q+0x10) ou null
+// 0x14018c7b0 / 0x1405ab8a0 / 0x1404bf380 — vector rotation by quaternion
+// ordem_d=true: D adds y before x (0x1405ab8a0); t = translation (q+0x10) or null
 void rot_quat(const char* q, const char* v, char* out, bool ordem_d, bool transl) {
     const __m128 qx = ss(q), qy = ss(q + 4), qz = ss(q + 8), qw = ss(q + 12);
     const __m128 vx = ss(v), vy = ss(v + 4), vz = ss(v + 8);
@@ -1053,7 +1053,7 @@ void rot_quat(const char* q, const char* v, char* out, bool ordem_d, bool transl
     }
 }
 
-// 0x140c83ac0 — converte posição/tamanho entre unidades de áudio
+// 0x140c83ac0 — converts position/size between audio units
 int n_c83ac0(const char* f, u32* p1, i32 ua, u32* p2, i32 ub) {
     auto ruim = [](i32 u) { return (static_cast<u32>(u - 1) & 0xfffffffcu) != 0 || u == 3; };
     if (ruim(ua) || ruim(ub)) return 0x13;
@@ -1091,7 +1091,7 @@ int n_c83ac0(const char* f, u32* p1, i32 ua, u32* p2, i32 ub) {
     return 0;
 }
 
-// 0x140cd09c0 — biquad com coeficientes em rampa
+// 0x140cd09c0 — biquad with ramping coefficients
 void n_cd09c0(const char* in, char* out, u32 n, const char* c, const char* st, char* z, i32 passo) {
     const __m128 c0 = ss(c), c1 = ss(c + 4), c2 = ss(c + 8), c3 = ss(c + 12), c4 = ss(c + 16);
     const __m128 s0 = ss(st), s1 = ss(st + 4), s2 = ss(st + 8), s3 = ss(st + 12), s4 = ss(st + 16);
@@ -1141,7 +1141,7 @@ int n_ca9650(char* o, const char* in, char* out, u32 a, i32 b) {
     return 0;
 }
 
-// 0x1408a3bb0 — segmento x plano do triângulo
+// 0x1408a3bb0 — segment x triangle plane
 int n_8a3bb0(const char* p0, const char* p1, const char* a, const char* b, const char* c, char* t, char* hit) {
     wr<u32>(t, 0x3f800000);
     const __m128 ax = ss(a), ay = ss(a + 4), az = ss(a + 8);
@@ -1180,7 +1180,7 @@ int n_8a3bb0(const char* p0, const char* p1, const char* a, const char* b, const
     return 1;
 }
 
-// 0x140c99ca0 — matriz de mixagem é "trivial"?
+// 0x140c99ca0 — is the mix matrix "trivial"?
 int n_c99ca0(i32 n, i32 m, const char* mat) {
     const float eps = f32(0x37a7c5ac);
     auto ab = [](const char* p) { return std::fabs(rd<float>(p)); };
@@ -1206,7 +1206,7 @@ int n_c99ca0(i32 n, i32 m, const char* mat) {
     return 0;
 }
 
-// 0x140ca9be0 — rampa de ganho em PCM16 (fade)
+// 0x140ca9be0 — gain ramp on PCM16 (fade)
 void n_ca9be0(char* buf, i32 ch, i32 total, i32 per, i32 rest) {
     const __m128 passo = fd(_mm_set_ss(1.0f), _mm_set_ss(static_cast<float>(static_cast<i32>(static_cast<u32>(rest) + 1))));
     char* p = buf + 2ll * static_cast<i32>(static_cast<u32>(ch) * static_cast<u32>(per));
@@ -1233,7 +1233,7 @@ void n_ca9be0(char* buf, i32 ch, i32 total, i32 per, i32 rest) {
     }
 }
 
-// 0x1405d6eb0 — Catmull-Rom de 6 canais
+// 0x1405d6eb0 — 6-channel Catmull-Rom
 void n_5d6eb0(const char* o, i32 idx, i32 i, float tf) {
     const char* pts = rp(o + 0x30);
     const i32 ult = rd<i32>(o + 4) - 1;
@@ -1260,7 +1260,7 @@ void n_5d6eb0(const char* o, i32 idx, i32 i, float tf) {
     }
 }
 
-// 0x1406c71d0 — banco de filtros IIR (waveshaper + biquad)
+// 0x1406c71d0 — IIR filter bank (waveshaper + biquad)
 int n_6c71d0(const char* o, const char* in, char* out, u32 frames, i32 nch, const i32* pch) {
     const i64 n = *pch;
     if (nch != static_cast<i32>(n)) return 0x35;
@@ -1322,7 +1322,7 @@ void n_a1ef10(char* dst, u32 off, u32 n, const char* obj) {
     if (n != 0x20) wr<u64>(dst + 0x18, ~0ull);
 }
 
-// 0x1404a6e20 / 0x1404ad7a0 / 0x1404dcd10 — compõe transformação {quat, pos, [escala@0x1c]}
+// 0x1404a6e20 / 0x1404ad7a0 / 0x1404dcd10 — composes transform {quat, pos, [scale@0x1c]}
 void compoe(const char* p, char* out, const char* c, bool escala, bool t_fim, bool s_out) {
     const __m128 qx = ss(p), qy = ss(p + 4), qz = ss(p + 8), qw = ss(p + 12);
     __m128 vx = ss(c + 0x10), vy = ss(c + 0x14), vz = ss(c + 0x18);
@@ -1354,7 +1354,7 @@ void compoe(const char* p, char* out, const char* c, bool escala, bool t_fim, bo
     if (s_out) sts(out + 0x1c, fm(ss(c + 0x1c), ss(p + 0x1c)));
 }
 
-// 0x140d124d0 — recalcula AABB de nós {bbox, flags@0x18, prox@0x30, a@0x38, b@0x40, lista@0x48}
+// 0x140d124d0 — recomputes AABB of nodes {bbox, flags@0x18, next@0x30, a@0x38, b@0x40, list@0x48}
 void n_d124d0(const char*, char* no) {
     while (no) {
         u32 fl = rd<u32>(no + 0x18);
@@ -1390,7 +1390,7 @@ void n_d124d0(const char*, char* no) {
     }
 }
 
-// 0x140ccb040 — limitador de pico (ganho por bloco)
+// 0x140ccb040 — peak limiter (gain per block)
 int n_ccb040(char* o, const char* in, char* out, u32 blocos, u32 tam) {
     const __m128 piso = ss(o + 0x220), gmax = ss(o + 0x224), rel = ss(o + 0x228);
     if (!in) return 0;
@@ -1415,7 +1415,7 @@ int n_ccb040(char* o, const char* in, char* out, u32 blocos, u32 tam) {
     return 0;
 }
 
-// 0x140cd0b80 — dois biquads em cascata com coeficientes em rampa
+// 0x140cd0b80 — two cascaded biquads with ramping coefficients
 void n_cd0b80(const char* in, char* out, u32 n, const char* c, const char* st, char* z, i32 passo) {
     const __m128 c0 = ss(c), c1 = ss(c + 4), c2 = ss(c + 8), c3 = ss(c + 12), c4 = ss(c + 16);
     const __m128 s0 = ss(st), s1 = ss(st + 4), s2 = ss(st + 8), s3 = ss(st + 12), s4 = ss(st + 16);
@@ -1445,7 +1445,7 @@ void n_cd0b80(const char* in, char* out, u32 n, const char* c, const char* st, c
 }
 
 void run(long N, u64 seed) {
-// bloco padrão: orig e nossa reloca os ponteiros e devolve fecha()
+// standard block: orig and ours relocate the pointers and return fecha()
 #define CHAMA(expr_ret) [&](char* m) -> u64 { reloc(m); expr_ret; }
     {
         auto o = reinterpret_cast<void*(MS*)(char*, double)>(ar.at(0x140b55540));
@@ -1460,7 +1460,7 @@ void run(long N, u64 seed) {
         static double dd;
         static float df;
         auto arvore = [](Rng& r, char* m) {
-            // head em R0; 5 nós de 0x30 em R1; filhos só p/ índices maiores (acíclico)
+            // head at R0; 5 nodes of 0x30 at R1; children only to higher indices (acyclic)
             wq(m, R0, 0);
             if (r.g() % 8) wp(m, R0, R1);
             for (int i = 0; i < 5; i++) {
@@ -1530,7 +1530,7 @@ void run(long N, u64 seed) {
                 }
             }
         };
-        // val em R2 = 0x180 (fora do heap: hole <= 12 -> até 0x138)
+        // val at R2 = 0x180 (outside the heap: hole <= 12 -> up to 0x138)
         using F = void(MS*)(char*, i64, i64, char*);
         auto o1 = reinterpret_cast<F>(ar.at(0x1403441c0));
         roda("3441c0", N, seed, heap,
@@ -1608,7 +1608,7 @@ void run(long N, u64 seed) {
              [&](char* m) { n_bb7d50(m, top, hole, m + 20 * 0x14); return fecha(m); });
     }
     {
-        // iterador de hash: nós 0x20 em R1 (6), buckets em 0x40..0x70, it em 0x80
+        // hash iterator: 0x20 nodes at R1 (6), buckets at 0x40..0x70, it at 0x80
         auto o = reinterpret_cast<void*(MS*)(char*, char*, char*, i32*)>(ar.at(0x140665630));
         roda("665630", N, seed,
              [](Rng& r, char* m) {
@@ -1627,13 +1627,13 @@ void run(long N, u64 seed) {
                      }
                      wq(m, ant, 0);
                  };
-                 lista(0x80);  // cadeia do nó atual
+                 lista(0x80);  // chain of the current node
                  const int nbk = static_cast<int>(r.g() % 6);
                  for (int b = 1; b < nbk; b++) lista(0x40 + 8 * b);
                  for (int i = 0; i < 6; i++) wr<i32>(m + no(i) + 0x14, static_cast<i32>(r.g() % 8));
                  wp(m, 0x88, 0x40);
                  wp(m, 0x90, 0x40 + 8 * nbk);
-                 wq(m, 0x98, 0);  // end = null ou um nó alcançável
+                 wq(m, 0x98, 0);  // end = null or a reachable node
                  if (nb && rq(m, 0x80) && r.g() % 2) wp(m, 0x98, no(cadeia[r.g() % nb]));
                  wr<i32>(m + 0xa0, static_cast<i32>(r.g() % 8));
              },
@@ -1810,7 +1810,7 @@ void run(long N, u64 seed) {
              [&](char* m) { const u64 v = static_cast<u32>(n_839af0(m, m + 0x100, m + 0x110, m + 0x120, m + 0x130)); return fecha(m) ^ v; });
     }
     {
-        // obj = m - 0x3d8 + 0x10: só lê +0x3d8/+0x3e0 (dentro do buffer)
+        // obj = m - 0x3d8 + 0x10: only reads +0x3d8/+0x3e0 (inside the buffer)
         auto o = reinterpret_cast<u64(MS*)(char*)>(ar.at(0x140a68fe0));
         roda("a68fe0", N, seed,
              [](Rng& r, char* m) {
@@ -1837,7 +1837,7 @@ void run(long N, u64 seed) {
              CHAMA(const u64 v = n_a68fe0(m + 0x10 - 0x3d8); return fecha(m) ^ v));
     }
     {
-        // obj = m - 0x200: campos 0x228..0x3d0 caem no buffer
+        // obj = m - 0x200: fields 0x228..0x3d0 fall in the buffer
         auto o = reinterpret_cast<V1>(ar.at(0x140cdc240));
         roda("cdc240", N, seed,
              [](Rng& r, char* m) {
@@ -1874,7 +1874,7 @@ void run(long N, u64 seed) {
              [&](char* m) { const u64 v = static_cast<u32>(n_c875f0(m, nulo ? nullptr : m + R1, n)); return fecha(m) ^ v; });
     }
     {
-        // cadeia h -> v -> s; s é enorme (0x11360) e só-leitura: buffer estático à parte
+        // chain h -> v -> s; s is huge (0x11360) and read-only: separate static buffer
         alignas(16) static char S[0x12000];
         alignas(16) static char V[0x100];
         static u32 ver;
@@ -1892,7 +1892,7 @@ void run(long N, u64 seed) {
                  for (int i = 0x10fd8; i < 0x10fd8 + 8 * 0x70; i += 4) wr<u32>(S + i, r.w());
              },
              [&](char* m) {
-                 // h em 0x1c0, n em 0x1f0, saída em 0..0x180
+                 // h at 0x1c0, n at 0x1f0, output at 0..0x180
                  wq(m, 0x1c0, modo == 2 ? 0 : end_de(V));
                  wr<i32>(m + 0x1f0, modo - 4);
                  const u64 v = static_cast<u32>(o(m + 0x1c0, reinterpret_cast<i32*>(m + 0x1f0), modo == 3 ? nullptr : m));
@@ -1933,7 +1933,7 @@ void run(long N, u64 seed) {
              [&](char* m) { const u64 v = canonf(n_1d24a0(m, m + 0x10, m + 0x20, m + 0x30, m + 0x40)); return fecha(m) ^ v; });
     }
     {
-        // saída (0x500 bytes) fora do buffer: imagem estática, hash da cópia
+        // output (0x500 bytes) outside the buffer: static image, hash of the copy
         static u8 img[0x500];
         static float f;
         using F = void(MS*)(char*, u8*, float, u8*);
@@ -2146,7 +2146,7 @@ void run(long N, u64 seed) {
             for (int i = 0x100; i < 0x180; i += 4) canon(m, i);
             return fecha(m) ^ v;
         };
-        // obj = m - 0x50: campos +0x210/+0x218 caem em m+0x1c0/m+0x1c8
+        // obj = m - 0x50: fields +0x210/+0x218 fall at m+0x1c0/m+0x1c8
         roda("ca9650", N, seed, set, [&](char* m) { return call(o, m); },
              [&](char* m) { return call(n_ca9650, m); });
     }
@@ -2292,7 +2292,7 @@ void run(long N, u64 seed) {
              [&](char* m) { return call([](char* p, char* out, char* c) { compoe(p, out, c, true, true, true); }, m); });
     }
     {
-        // nós 0x50: 0,1 cadeia; 2,3 filhos a/b; 4,5 lista extra
+        // 0x50 nodes: 0,1 chain; 2,3 children a/b; 4,5 extra list
         auto o = reinterpret_cast<V2>(ar.at(0x140d124d0));
         auto set = [](Rng& r, char* m) {
             auto no = [](int i) { return i * 0x50; };
@@ -2338,7 +2338,7 @@ void run(long N, u64 seed) {
                 wr<float>(m + 0x1d8, r.uni(0.0f, 0.5f));
             }
         };
-        // obj = m - 0x50: campos +0x210..+0x228 caem em m+0x1c0..m+0x1d8
+        // obj = m - 0x50: fields +0x210..+0x228 fall at m+0x1c0..m+0x1d8
         auto call = [](auto fn, char* m) {
             const u64 v = static_cast<u32>(fn(m - 0x50, nulo ? nullptr : m, m + 0x100, nb, tam));
             for (int i = 0x100; i < 0x190; i += 4) canon(m, i);
@@ -2361,7 +2361,7 @@ void run(long N, u64 seed) {
                 for (int i = 0x1c0; i < 0x1f8; i += 4) wr<float>(m + i, r.uni(-0.9f, 0.9f));
             }
         };
-        // coef 0x1c0..0x1d4, passo 0x1d8..0x1ec, estado (4 floats) em 0x1ec+4
+        // coef 0x1c0..0x1d4, step 0x1d8..0x1ec, state (4 floats) at 0x1ec+4
         auto call = [](auto fn, char* m) {
             fn(m, m + 0x100, n, m + 0x1c0, m + 0x1d4, m + 0x1e8, passo);
             for (int i = 0x100; i < 0x1b8; i += 4) canon(m, i);

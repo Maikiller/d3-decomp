@@ -1,14 +1,14 @@
-// Replay offline de um traço SEQ de ENVIO (msg_gravar, versao 2 — ver
-// include/d3priv/trace_seq.hpp): roda a NOSSA msg_gravar_com com folhas stubadas que
-// consomem os eventos gravados em ordem, exigindo a mesma sequência de chamadas, o
-// mesmo retorno e o mesmo pos_bits. A msg de entrada vem no snapshot do registro.
+// Offline replay of a SEND SEQ trace (msg_gravar, version 2 — see
+// include/d3priv/trace_seq.hpp): runs OUR msg_gravar_com with stubbed leaves that
+// consume the recorded events in order, requiring the same sequence of calls, the
+// same return and the same pos_bits. The input msg comes in the record snapshot.
 //
-// Uso: seq_replay_grav <arq.bin> [sha_hex]
-// sha_hex (64 hex) = SHA-256 esperado do exe; só checado se o traço tiver sha_exe
-// não-zero (traço sintético grava zeros).
-// Saída: 0 = sem diferenças; 1 = há diferenças; 2 = traço inválido/truncado/vazio ou
-// uso errado; 3 = traço de outro exe (sha_exe diverge).
-// Compilar (da raiz): cmake --build <dir> --target seq_replay_grav
+// Usage: seq_replay_grav <arq.bin> [sha_hex]
+// sha_hex (64 hex) = expected SHA-256 of the exe; only checked if the trace has a non-zero
+// sha_exe (a synthetic trace records zeros).
+// Exit: 0 = no differences; 1 = there are differences; 2 = invalid/truncated/empty trace or
+// wrong usage; 3 = trace from another exe (sha_exe differs).
+// Compile (from the root): cmake --build <dir> --target seq_replay_grav
 #include "d3priv/netmotor.hpp"
 #include "d3priv/trace_seq.hpp"
 
@@ -25,14 +25,14 @@ namespace {
 namespace tr = d3priv::trace;
 
 constexpr long kMaxDifsListadas = 10;
-constexpr std::uint64_t kMaxMsg = 64u << 20;  // barra tam absurdo de arquivo corrompido
+constexpr std::uint64_t kMaxMsg = 64u << 20;  // rejects the absurd tam of a corrupted file
 constexpr std::size_t kMinMsg = 0x200;
 constexpr std::uint64_t kBaseImagem = 0x140000000ull;
 
 struct Estado {
     const std::vector<tr::SeqEvento>* eventos = nullptr;
     std::size_t prox = 0;
-    const std::uint8_t* msg = nullptr;  // base da msg de entrada (p/ offsets)
+    const std::uint8_t* msg = nullptr;  // base of the input msg (for offsets)
     const char* erro = nullptr;
     std::size_t erro_evento = 0;
 };
@@ -72,7 +72,7 @@ void* D3_MSABI stub_frr(void* r, const void* tipo, const void* /*extra*/) {
     return r;
 }
 
-int stub_encode(const void* tipo, void* /*msg*/, void* /*campo*/, d3priv::BitStream* s) {
+int stub_encode(const void* tipo, void* /*msg*/, void* /*field*/, d3priv::BitStream* s) {
     const tr::SeqEvento* ev = proximo(tr::kEvENC, "esperado ENC");
     if (!ev || !exige(ev->a == reinterpret_cast<std::uintptr_t>(tipo), "ENC: tipo diverge"))
         return 1;
@@ -89,7 +89,7 @@ void stub_wblob(d3priv::BitStream* s, const std::uint8_t* src, std::uint64_t n_b
     s->pos_bits = ev->c;
 }
 
-// Na falha do EXIGE retorna != 0 para o laço do opcode 0x51 parar (cnt vem da msg).
+// On EXIGE failure returns != 0 so the opcode 0x51 loop stops (cnt comes from the msg).
 int stub_wattr(d3priv::BitStream* s, const d3priv::AttrVal* v) {
     const tr::SeqEvento* ev = proximo(tr::kEvWATTR, "esperado WATTR");
     if (!ev || !exige(ev->a == offset_na_msg(v), "WATTR: offset diverge")) return 1;

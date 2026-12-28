@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Gerador do teste em lote (Fase 2). Lê fontes únicas .lista e gera arquivos
-COMMITADOS no repo (o CI do Linux roda com --check e falha se divergir; o agente
-Windows não tem Python).
+"""Batch test generator (Phase 2). Reads single-source .lista files and generates files
+COMMITTED to the repo (the Linux CI runs with --check and fails if they diverge; the
+Windows agent has no Python).
 
-Da fonte principal src/win/funcoes.lista:
-  src/win/generated/thunks.asm      um thunk MASM por função (MAKE_THUNK)
-  src/win/generated/detours.inc     typedefs, g_*_orig/entry e os detours
-  src/win/generated/rows.inc        tabela_gerada() (linhas do registro)
-  tests/generated/runner_casos.inc  rotina por função p/ o runner nativo
-  tests/generated/runner_glue.inc   roda_<nome>() + CASOS[] do tools/orig_runner.cpp
-  tests/generated/catalogo.txt      nome<TAB>va<TAB>pureza<TAB>dominio
-Da fonte de teste tests/gen/funcoes_teste.lista (funções inventadas que exercem
-as bordas do gerador — nulo, sobreposição, saída parcial, região > 4 KiB):
+From the main source src/win/funcoes.lista:
+  src/win/generated/thunks.asm      one MASM thunk per function (MAKE_THUNK)
+  src/win/generated/detours.inc     typedefs, g_*_orig/entry and the detours
+  src/win/generated/rows.inc        tabela_gerada() (registry rows)
+  tests/generated/runner_casos.inc  per-function routine for the native runner
+  tests/generated/runner_glue.inc   roda_<nome>() + CASOS[] of tools/orig_runner.cpp
+  tests/generated/catalogo.txt      name<TAB>va<TAB>purity<TAB>domain
+From the test source tests/gen/funcoes_teste.lista (made-up functions that exercise
+the generator's edges — null, overlap, partial output, region > 4 KiB):
   tests/generated/teste/detours.inc
 
-Uso: python3 tools/gen.py [--check]
+Usage: python3 tools/gen.py [--check]
 """
 import os
 import sys
@@ -150,14 +150,14 @@ def gen_detour(f):
             L.append(f"        return {orig};")
 
     if tem_grande:
-        # (#1) região > 4 KiB: não compara nem monta buffer na pilha.
+        # (#1) region > 4 KiB: does not compare or build a buffer on the stack.
         pula("saida > 4 KiB")
     else:
         L.append("        bool comparavel = true;")
-        if ptrs:  # (#4) nulo em qualquer ponteiro -> só original
+        if ptrs:  # (#4) null in any pointer -> original only
             cond = " || ".join(f"!{a['name']}" for a in ptrs)
             L.append(f"        if ({cond}) comparavel = false;")
-        # (#3) sobreposição parcial entre regiões de float
+        # (#3) partial overlap between float regions
         for i in range(len(fptrs)):
             for j in range(i + 1, len(fptrs)):
                 p, q = fptrs[i], fptrs[j]
@@ -171,14 +171,14 @@ def gen_detour(f):
         else:
             L.append(f"            return {orig};")
         L.append("        }")
-        # snapshots dos inptr_f32/inoutptr (podem ser aliased por uma saída)
+        # snapshots of the inptr_f32/inoutptr (may be aliased by an output)
         snap = {}
         for a in fptrs:
             if a["kind"] in ("inptr_f32", "inoutptr_f32"):
                 s = f"{a['name']}_s"
                 L.append(f"        float {s}[{a['n']}]; std::memcpy({s}, {a['name']}, {nbytes(a)});")
                 snap[a["name"]] = s
-        # saídas puras: buffer local iniciado com o conteúdo atual (#2)
+        # pure outputs: local buffer initialized with the current content (#2)
         our = {}
         for a in outs:
             if a["kind"] == "outptr_f32":
@@ -190,7 +190,7 @@ def gen_detour(f):
                     if b["kind"] in ("inptr_f32", "inoutptr_f32"):
                         L.append(f"        if ({a['name']} == {b['name']}) {ptr} = {snap[b['name']]};")
                 our[a["name"]] = ptr
-            else:  # inoutptr: a nossa roda sobre o próprio snapshot
+            else:  # inoutptr: ours runs over its own snapshot
                 our[a["name"]] = snap[a["name"]]
         our_args = []
         for a in f["args"]:
@@ -200,7 +200,7 @@ def gen_detour(f):
             elif a["kind"] in OUT_KINDS:
                 our_args.append(our[n])
             else:
-                our_args.append(n)  # escalar / cstr / bytes (só leitura): usa o real
+                our_args.append(n)  # scalar / cstr / bytes (read-only): uses the real one
         our_call = f"d3priv::{impl}({', '.join(our_args)})"
         if ret == "void":
             L.append(f"        {our_call};")
@@ -245,7 +245,7 @@ def gen_rows(funcs):
     return "\n".join(out)
 
 
-# -------------------------------------------------- runner_casos.inc / catalogo
+# -------------------------------------------------- runner_casos.inc / catalog
 def gen_runner(funcs):
     out = ["// GERADO por tools/gen.py. NAO EDITAR. Incluído por tools/orig_runner.cpp.", ""]
     for f in funcs:
@@ -256,7 +256,7 @@ def gen_runner(funcs):
 
 # ------------------------------------------------------------- runner_glue.inc
 def entrada_floats(dominio, var, n):
-    # Gerador das entradas COMUNS; nos extremos o Rng ignora o domínio.
+    # Generator of the COMMON inputs; in the extremes the Rng ignores the domain.
     if dominio == "quat" and n == 4:
         return f"rng.quat({var});"
     if dominio == "rotmat" and n == 9:
@@ -266,7 +266,7 @@ def entrada_floats(dominio, var, n):
 
 def gen_roda(f):
     nome, impl, ret, dom, args = f["nome"], f["impl"], f["ret"], f["dominio"], f["args"]
-    # escalar que dá o tamanho de um inptr_bytes: índice do arg -> nome do buffer
+    # scalar that gives the size of an inptr_bytes: arg index -> buffer name
     tamanhos = {}
     for a in args:
         if a["kind"] == "inptr_bytes":
@@ -276,7 +276,7 @@ def gen_roda(f):
             tamanhos.setdefault(k, []).append(a["name"])
 
     decl, orig_args, nossa_args, saidas = [], [], [], []
-    # os escalares vêm antes: o tamanho precisa existir antes de encher o buffer
+    # the scalars come first: the size needs to exist before filling the buffer
     for i, a in sorted(enumerate(args), key=lambda x: x[1]["kind"] in PTR_KINDS):
         k, v = a["kind"], "a_" + a["name"]
         if k in ("i32", "i64"):
@@ -292,7 +292,7 @@ def gen_roda(f):
         elif k in OUT_KINDS:
             n = a["n"]
             decl.append(f"alignas(16) float {v}_o[{n}], {v}_n[{n}];")
-            if k == "outptr_f32":  # mesmo lixo nas duas: saída parcial aparece igual
+            if k == "outptr_f32":  # same garbage in both: a partial output shows up equal
                 decl.append(f"std::memset({v}_o, 0xCD, sizeof {v}_o);")
             else:
                 decl.append(entrada_floats(dom, f"{v}_o", n))
@@ -317,7 +317,7 @@ def gen_roda(f):
          "    for (long i = 0; i < N; ++i) {"]
     L += ["        " + x for x in decl]
     L.append("        Res res;")
-    # a nossa primeiro: entradas são const p/ ela; a original não as suja antes
+    # ours first: inputs are const for it; the original does not dirty them before
     if ret == "void":
         L += [f"        {nossa};", f"        {orig};"]
     else:

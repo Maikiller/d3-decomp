@@ -1,6 +1,6 @@
 #!/bin/bash
 # fetch_obj.sh <agent> <cfile> <out_obj> [cl_flags]
-# compila o .c na host Windows de build e traz o .obj de volta (p/ o piloto de relink).
+# compiles the .c on the Windows build host and brings the .obj back (for the relink pilot).
 AG="$1"; CF="$2"; OUT="$3"; FLAGS="${4:-/O2 /GS- /c}"
 LHOST="${D3_BUILD_HOST:?defina D3_BUILD_HOST=usuario@host}"
 LPW="${D3_BUILD_PASS:?defina D3_BUILD_PASS}"

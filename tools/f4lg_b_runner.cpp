@@ -1,21 +1,21 @@
-// F4BC runner — TIER B leaf_le_global (le tabela global const). Molde arena em f4b_arena.hpp.
-// Auto-contido: edite SÓ este arquivo + o seu CSV docs/data/f4-leaf-global-b.csv.
+// F4BC runner — TIER B leaf_le_global (reads a const global table). Arena template in f4b_arena.hpp.
+// Self-contained: edit ONLY this file + its CSV docs/data/f4-leaf-global-b.csv.
 //
-// ENCADEADO = a função faz deref de um ponteiro CARREGADO de uma base que NÃO é
-// o próprio arg (ex.: p = [rcx+0x10]; usa [p+0x8]). Para validar na arena, no
-// lambda `setup` escreva um ponteiro VÁLIDO dentro da arena no offset de onde a
-// função carrega, p/ o deref cair numa região mapeada. Ex.:
-//   roda("nome", N, seed,
+// CHAINED = the function derefs a pointer LOADED from a base that is NOT
+// the arg itself (e.g. p = [rcx+0x10]; uses [p+0x8]). To validate in the arena, in
+// the `setup` lambda write a VALID pointer inside the arena at the offset the
+// function loads from, so that the deref falls in a mapped region. E.g.:
+//   roda("name", N, seed,
 //        [](Rng& r, char* m){ wq(m, R0+0x10, end_de(m+R1)); /* [obj+0x10] -> R1 */
 //                             preenche_aleatorio(r, m+R1, 0x80); },
 //        [&](char* m){ o(m+R0); return fecha(m); },
 //        [&](char* m){ nossa(m+R0); return fecha(m); });
-// Regras (docs/f4-layout.md): PROIBIDO chamar a original / inline asm / truque;
-// ordem FP = ordem do disasm; int = comparação estrita (hash do buffer).
-// Normalize ponteiros p/ dentro do buffer via fecha()/norm_self (ver f4b_int_a_runner).
-// Disasm (exe r-------- do d3rea):
+// Rules (docs/f4-layout.md): FORBIDDEN to call the original / inline asm / tricks;
+// FP order = disasm order; int = strict comparison (buffer hash).
+// Normalize pointers into the buffer via fecha()/norm_self (see f4b_int_a_runner).
+// Disasm (exe r-------- of d3rea):
 //   objdump -d --start-address=0xVA --stop-address=0x(VA+tam) D3_280_x64.exe
-//   uso: f4lg_b_runner <exe> [N]
+//   usage: f4lg_b_runner <exe> [N]
 #include <immintrin.h>
 
 #include <algorithm>
@@ -26,11 +26,11 @@ using namespace f4b;
 
 namespace {
 
-// ---- harness proprio (NAO usa roda(): os ponteiros do setup precisam valer nos 2 lados) ----
-// Um unico buffer `work` (mesmo endereco p/ original e reimpl): o setup monta a
-// entrada em `base` com ponteiros apontando p/ dentro de `work`; cada lado roda
-// sobre uma copia fresca de `base` em `work`, sem normalizar ponteiro nenhum.
-// Globais preenchidos em runtime (.data/BSS) sao armados pelo setup via ar.at().
+// ---- own harness (does NOT use roda(): the setup pointers need to be valid on both sides) ----
+// A single `work` buffer (same address for original and reimpl): setup builds the
+// input in `base` with pointers pointing into `work`; each side runs
+// over a fresh copy of `base` in `work`, without normalizing any pointer.
+// Globals filled at run time (.data/BSS) are set up by setup via ar.at().
 
 constexpr int kMax = 0x4000;
 alignas(64) char g_work[kMax];
@@ -49,7 +49,7 @@ inline char* ptr(u64 v) { return reinterpret_cast<char*>(v); }
 inline u64 end_w(int off) { return reinterpret_cast<u64>(g_work + off); }
 inline char* G(u64 va) { return static_cast<char*>(ar.at(va)); }
 
-// float aleatorio: maioria "manso", parte especial; no modo extremo, maioria especial.
+// random float: mostly "tame", part special; in extreme mode, mostly special.
 inline float rndf(Rng& r) {
     const u32 k = static_cast<u32>(r.g() % 16);
     if (r.extremo ? k < 8 : k == 0) return r.especial();
@@ -60,7 +60,7 @@ inline float rndf(Rng& r) {
 inline void enche(Rng& r, char* b, int n) {
     for (int i = 0; i < n; i += 4) wf(b, i, rndf(r));
 }
-// global vetorial de runtime: valor plausivel na maioria, lixo no resto.
+// runtime vector global: plausible value in most, garbage in the rest.
 inline void arma_vec(Rng& r, u64 va, float plausivel) {
     for (int i = 0; i < 4; i++) wf(G(va), 4 * i, (r.g() % 4) ? plausivel : rndf(r));
 }
@@ -103,7 +103,7 @@ void testa(const char* nome, long N, u64 seed, int tam, bool estrita, Setup setu
                 difs == 0 ? "OK" : "XX");
 }
 
-// ---- helpers SSE ----
+// ---- SSE helpers ----
 using V = __m128;
 inline V ld(const char* p) { return _mm_loadu_ps(reinterpret_cast<const float*>(p)); }
 inline void st(char* p, V v) { _mm_storeu_ps(reinterpret_cast<float*>(p), v); }
@@ -112,17 +112,17 @@ inline V add(V a, V b) { return _mm_add_ps(a, b); }
 inline V sub(V a, V b) { return _mm_sub_ps(a, b); }
 inline V mul(V a, V b) { return _mm_mul_ps(a, b); }
 inline int msk(V a) { return _mm_movemask_ps(a); }
-// x+y+z nas 4 lanes: (yyyy + xxxx) + zzzz
+// x+y+z in the 4 lanes: (yyyy + xxxx) + zzzz
 inline V soma3(V a) { return add(add(SH(a, 0x55), SH(a, 0x00)), SH(a, 0xaa)); }
-// rsqrtps + 1 passo de Newton, na ordem do exe (k = global 0x14185e9c0)
+// rsqrtps + 1 Newton step, in the exe's order (k = global 0x14185e9c0)
 inline V rsqrt_nr(V k, V d) {
     const V e = _mm_rsqrt_ps(d);
     return add(mul(sub(k, mul(mul(e, e), mul(k, d))), e), e);
 }
 
-// ---- reimpls portaveis ----
+// ---- portable reimpls ----
 
-// 0x140e134d0: acha na lista encadeada o no com as 3 chaves iguais; devolve o elo.
+// 0x140e134d0: finds in the linked list the node with the 3 equal keys; returns the link.
 u64 n_e134d0(char*, char* elo, const char* chave) {
     char* r10 = elo;
     const char* no = ptr(r64(elo));
@@ -151,7 +151,7 @@ u64 n_e134d0(char*, char* elo, const char* chave) {
     return reinterpret_cast<u64>(r10);
 }
 
-// 0x140e683f0: AABB dos vertices transformados, inflado pelo raio [rcx+0xc].
+// 0x140e683f0: AABB of the transformed vertices, inflated by radius [rcx+0xc].
 u64 n_e683f0(const char* s, char* out, const char* m) {
     const std::int32_t n = s32(s, 0x8c);
     if (n == 0) {
@@ -185,7 +185,7 @@ u64 n_e683f0(const char* s, char* out, const char* m) {
     return reinterpret_cast<u64>(out);
 }
 
-// 0x140e4f130: normal (Newell), centroide e distancia do plano de uma face.
+// 0x140e4f130: normal (Newell), centroid and plane distance of a face.
 void n_e4f130(char* f) {
     const char* ini = ptr(r64(f));
     const char* he = ini;
@@ -224,7 +224,7 @@ void n_e4f130(char* f) {
     st(f + 0x50, soma3(mul(cen, nrm)));
 }
 
-// 0x1401c5060: acumulador com decaimento por tick (global 0x1416f5250 -> relogio em +0x54).
+// 0x1401c5060: accumulator with per-tick decay (global 0x1416f5250 -> clock at +0x54).
 u8 n_1c5060(char* s, float x2) {
     const u32 agora = r32(ptr(r64(G(0x1416f5250))), 0x54);
     if (agora - r32(s, 4) > 0x258u) {
@@ -276,7 +276,7 @@ u8 n_1c5060(char* s, float x2) {
     return 0;
 }
 
-// 0x140e63010: AABB dos pontos sob duas transformacoes, inflado por [rcx+0xc].
+// 0x140e63010: AABB of the points under two transforms, inflated by [rcx+0xc].
 u64 n_e63010(const char* s, char* out, const char* a, const char* b) {
     const std::int64_t n = s32(s, 0x40);
     V mn = ld(G(0x14185ea00));
@@ -302,7 +302,7 @@ u64 n_e63010(const char* s, char* out, const char* a, const char* b) {
     return reinterpret_cast<u64>(out);
 }
 
-// 0x140e03f40: hash combinado de 3 chaves de 128 bits (null -> default do global).
+// 0x140e03f40: combined hash of 3 keys of 128 bits (null -> default from the global).
 inline u64 fmix(u64 x) {
     x = ((x >> 33) ^ x) * 0xff51afd7ed558ccdull;
     x = ((x >> 33) ^ x) * 0xc4ceb9fe1a85ec53ull;
@@ -325,7 +325,7 @@ u64 n_e03f40(char*, const char* o) {
     return ((h2 << 6) + p3 + K + (h2 >> 2)) ^ h2;
 }
 
-// 0x140e4ed10: marca pontos quase coincidentes (entradas de 0x40) e compacta a lista.
+// 0x140e4ed10: marks nearly coincident points (0x40 entries) and compacts the list.
 void n_e4ed10(char* l, const char* tol) {
     const std::int32_t n = s32(l, 8);
     if (n == 0) return;
@@ -363,13 +363,13 @@ void n_e4ed10(char* l, const char* tol) {
     w32(l, 8, static_cast<u32>(m));
 }
 
-// ---- handles de fisica: tabela global de mundos 0x14185eaf0 (preenchida em runtime) ----
+// ---- physics handles: global world table 0x14185eaf0 (filled at run time) ----
 inline char* mundo_de(u64 h) {
     const u64 i = h >> 48;
     if (i >= 0x80) return nullptr;
     return ptr(r64(G(0x14185eaf0), static_cast<std::int64_t>(8 * i)));
 }
-// entrada de junta (0xd0 bytes) valida p/ o handle
+// joint entry (0xd0 bytes) valid for the handle
 inline char* junta_de(char* w, u64 h) {
     const std::int32_t i = static_cast<std::int32_t>(h);
     if (i == -1 || i < 0 || i >= s32(w, 0x31c)) return nullptr;
@@ -392,7 +392,7 @@ inline void acorda(char* c, u32 zero) {
     st(c + 0x140, z);
 }
 
-// 0x140e4e7f0: muda o alvo de uma junta tipo 5 e acorda os 2 corpos.
+// 0x140e4e7f0: changes the target of a type 5 joint and wakes the 2 bodies.
 void n_e4e7f0(u64 h, const char* v, std::int32_t flag) {
     char* w = mundo_de(h);
     if (!w) return;
@@ -412,7 +412,7 @@ void n_e4e7f0(u64 h, const char* v, std::int32_t flag) {
     st(o + 0x2a0, ld(v));
 }
 
-// 0x140e4e560: recalcula o angulo (2*atan aproximado) de uma junta tipo 4.
+// 0x140e4e560: recomputes the angle (2*approximate atan) of a type 4 joint.
 void n_e4e560(u64 h, const char* v, std::int32_t flag) {
     char* w = mundo_de(h);
     if (!w) return;
@@ -435,7 +435,7 @@ void n_e4e560(u64 h, const char* v, std::int32_t flag) {
     const float c = _mm_cvtss_f32(x6);
     const float d = _mm_cvtss_f32(soma3(t));
     float x2 = 0.0f;
-    if (!(c < 0.0f || c > 0.0f)) {  // ucomiss: igual ou nao-ordenado
+    if (!(c < 0.0f || c > 0.0f)) {  // ucomiss: equal or unordered
         if (d > 0.0f)
             x2 = rf(G(0x140fce504));
         else if (d < 0.0f || d > 0.0f)
@@ -480,7 +480,7 @@ void n_e4e560(u64 h, const char* v, std::int32_t flag) {
     wf(o, 0x2a8, x2);
 }
 
-// 0x140e41cc0: aplica impulso v no ponto p de um corpo (velocidade linear + angular).
+// 0x140e41cc0: applies impulse v at point p of a body (linear + angular velocity).
 void n_e41cc0(u64 h, const char* v, const char* p, std::int32_t flag) {
     char* w = mundo_de(h);
     if (!w) return;
@@ -520,7 +520,7 @@ void n_e41cc0(u64 h, const char* v, const char* p, std::int32_t flag) {
     st(c + 0x40, add(m, ld(c + 0x40)));
 }
 
-// 0x140e99f70: escala tabela int16[64] pela qualidade [rcx+8] (quantizacao JPEG).
+// 0x140e99f70: scales int16[64] table by quality [rcx+8] (JPEG quantization).
 void n_e99f70(const char* o, char* out, const char* in) {
     const std::int32_t n = s32(o, 8);
     const std::int32_t q = n < 0x32 ? 0x1388 / n
@@ -558,7 +558,7 @@ void n_e99f70(const char* o, char* out, const char* in) {
     }
 }
 
-// 0x140aad920: "twist" do MT19937 (estado em [rcx], indice em +0x9c0).
+// 0x140aad920: MT19937 "twist" (state in [rcx], index at +0x9c0).
 void n_aad920(char* s) {
     auto M = [&](int i) { return r32(s, 4 * i); };
     int i = 0;
@@ -588,7 +588,7 @@ void n_aad920(char* s) {
     w32(s, 0x9bc, ((y & 1) * 0x9908b0dfu) ^ M(396) ^ (y >> 1));
 }
 
-// 0x14062fae0: find() em hashmap encadeado; devolve iterador {no, bucket, fim}.
+// 0x14062fae0: find() in a chained hashmap; returns iterator {node, bucket, end}.
 inline u64 fmix32(u32 v) {
     u64 x = static_cast<u64>(v) * 0xff51afd7ed558ccdull;
     x = ((x >> 33) ^ x) * 0xc4ceb9fe1a85ec53ull;
@@ -635,7 +635,7 @@ u64 n_62fae0(const char* m, char* out, const char* k) {
     return reinterpret_cast<u64>(out);
 }
 
-// 0x140eb4f30: integra/rotaciona um transform (quaternion + translacao), tudo escalar.
+// 0x140eb4f30: integrates/rotates a transform (quaternion + translation), all scalar.
 void n_eb4f30(char* out, const char* in, float a2, float a3) {
     const float g1 = rf(G(0x1413e0c40)), g2 = rf(G(0x1413e0c44)), g3 = rf(G(0x1413e0c48));
     const float x = rf(in, 0), y = rf(in, 4), z = rf(in, 8), w = rf(in, 0xc);
@@ -682,7 +682,7 @@ void n_eb4f30(char* out, const char* in, float a2, float a3) {
     wf(out, 0x10, x4);
 }
 
-// parte comum dos 2 testes de aresta x aresta (SAT)
+// common part of the 2 edge x edge tests (SAT)
 inline V eixo_sat(const char* t, V ea, V eb) {
     const V d = add(add(mul(SH(eb, 0x55), ld(t + 0x10)), mul(SH(eb, 0x00), ld(t))),
                     mul(SH(eb, 0xaa), ld(t + 0x20)));
@@ -695,7 +695,7 @@ inline V transforma(const char* t, V p) {
                ld(t + 0x30));
 }
 
-// 0x140e82d90: separacao no eixo aresta x aresta entre dois cascos.
+// 0x140e82d90: separation on the edge x edge axis between two hulls.
 void n_e82d90(const char* t, char* out, const char* par) {
     w32(out, 0x10, r32(par, 0));
     w32(out, 0x14, r32(par, 4));
@@ -728,7 +728,7 @@ void n_e82d90(const char* t, char* out, const char* par) {
     st(out, sub(soma3(s), ld(t + 0x90)));
 }
 
-// 0x140e7c2f0: idem, aresta de triangulo x casco; devolve eixo e separacao.
+// 0x140e7c2f0: same, triangle edge x hull; returns axis and separation.
 u64 n_e7c2f0(const char* t, char* eixo, char* out, const char* par) {
     w32(out, 0x10, r32(par, 0));
     w32(out, 0x14, r32(par, 4));
@@ -765,7 +765,7 @@ u64 n_e7c2f0(const char* t, char* eixo, char* out, const char* par) {
     return reinterpret_cast<u64>(eixo);
 }
 
-// 0x140e60be0: escala vertices do casco e recalcula o plano de cada face.
+// 0x140e60be0: scales hull vertices and recomputes the plane of each face.
 void n_e60be0(const char* h, const char* esc) {
     for (std::int32_t i = 0; i < s32(h, 0x40); i++) {
         char* v = ptr(r64(h, 0x20)) + 16 * i;
@@ -806,7 +806,7 @@ void n_e60be0(const char* h, const char* esc) {
     } while (f < s32(h, 0x44));
 }
 
-// 0x140e59010: raio x triangulo (rcx+0x10/0x20/0x30), com t maximo no 5o arg.
+// 0x140e59010: ray x triangle (rcx+0x10/0x20/0x30), with maximum t in the 5th arg.
 u8 n_e59010(const char* tr, char* out, const char* org, const char* fim, const char* tmax) {
     const V o = ld(org);
     V a = ld(tr + 0x30), b = ld(tr + 0x20);
@@ -849,7 +849,7 @@ u8 n_e59010(const char* tr, char* out, const char* org, const char* fim, const c
     return 1;
 }
 
-// 0x1409260d0: UTF-16 -> UTF-8. modo: 0 ignora, 1 troca por `sub`, 3 falha.
+// 0x1409260d0: UTF-16 -> UTF-8. mode: 0 ignores, 1 replaces with `sub`, 3 fails.
 u8 n_9260d0(const char* src, char* dst, char* n, std::int32_t modo, u8 subst) {
     w64(n, 0, 0);
     const u8 flag = r8u(G(0x1418080bc));
@@ -884,7 +884,7 @@ u8 n_9260d0(const char* src, char* dst, char* n, std::int32_t modo, u8 subst) {
         u32 cp = unidade(i);
         ++i;
         if ((cp & 0xf800) == 0xd800) {
-            if (cp & 0x400) ERRO_UTF();  // surrogate baixo solto
+            if (cp & 0x400) ERRO_UTF();  // lone low surrogate
             if (!(i < len)) {
                 ERRO_UTF();
                 return 0;
@@ -929,7 +929,7 @@ u8 n_9260d0(const char* src, char* dst, char* n, std::int32_t modo, u8 subst) {
 #undef ERRO_UTF
 }
 
-// 0x14018afe0: quaternion que leva o vetor a ao vetor b.
+// 0x14018afe0: quaternion that takes vector a to vector b.
 void n_18afe0(char* out, const char* a, const char* b) {
     auto f = [](float v) { return _mm_set_ss(v); };
     auto raiz = [&](float v) { return _mm_cvtss_f32(_mm_sqrt_ss(f(v))); };
@@ -999,7 +999,7 @@ void n_18afe0(char* out, const char* a, const char* b) {
     w32(out, 0xc, 0);
 }
 
-// ---- deblocking 8 linhas: s[10] = amostras atraves da borda ----
+// ---- 8-row deblocking: s[10] = samples across the edge ----
 inline void atividade(const int* s, std::int32_t* acc0, std::int32_t* acc1, int& r9, int& r8) {
     r9 = 0;
     r8 = 0;
@@ -1023,7 +1023,7 @@ inline void filtra(const int* s, int* o) {
     o[7] = (s[7] + 3 * s[9] + 2 * (s[8] + 2) + s[6] + s[5]) >> 3;
 }
 
-// 0x140dc0b40: deblock forte no lugar (borda vertical), soma atividade em acc[0..1].
+// 0x140dc0b40: strong in-place deblock (vertical edge), adds activity into acc[0..1].
 void n_dc0b40(char* p, std::int32_t passo, std::int32_t alfa, std::int32_t lim, char* acc) {
     for (int l = 0; l < 8; l++, p += passo) {
         int s[10], o[8], r9, r8;
@@ -1036,7 +1036,7 @@ void n_dc0b40(char* p, std::int32_t passo, std::int32_t alfa, std::int32_t lim, 
     }
 }
 
-// 0x140dc06a0: idem p/ borda horizontal, de src (passo ss) p/ dst (passo ds).
+// 0x140dc06a0: same for horizontal edge, from src (stride ss) to dst (stride ds).
 void n_dc06a0(char* dst, std::int32_t ds, const char* src, std::int32_t ss, std::int32_t alfa, std::int32_t lim,
               std::int32_t* acc0, std::int32_t* acc1) {
     const std::int64_t d = ds, st_ = ss;
@@ -1052,7 +1052,7 @@ void n_dc06a0(char* dst, std::int32_t ds, const char* src, std::int32_t ss, std:
     }
 }
 
-// 0x140e66340: AABB de um heightfield (amostras int16 de 6 bytes) transformado.
+// 0x140e66340: AABB of a transformed heightfield (6-byte int16 samples).
 u64 n_e66340(const char* h, char* out, const char* m) {
     V mn = ld(G(0x14185ea00));
     V mx = sub(_mm_setzero_ps(), mn);
@@ -1083,9 +1083,9 @@ u64 n_e66340(const char* h, char* out, const char* m) {
     return reinterpret_cast<u64>(out);
 }
 
-// ---- setups + casos ----
+// ---- setups + cases ----
 
-// globais vetoriais de runtime (BSS) lidos pelas rotinas de fisica
+// runtime vector globals (BSS) read by the physics routines
 void arma_simd(Rng& r) {
     arma_vec(r, 0x14185e9c0, 0.5f);
     arma_vec(r, 0x14185e9d0, 3.402823466e38f);
@@ -1098,7 +1098,7 @@ void arma_simd(Rng& r) {
 constexpr int W = 0x000, JU = 0x400, OB = 0x800, CO = 0x1000, AV = 0x1800, AP = 0x1840;
 constexpr int kFis = 0x1900;
 
-// monta mundo/juntas/corpos e devolve o handle
+// builds world/joints/bodies and returns the handle
 u64 monta_mundo(Rng& r, char* b) {
     enche(r, b, kFis);
     const u32 wi = static_cast<u32>(r.g() % 3) * 63;
@@ -1139,7 +1139,7 @@ void casos_a(long N, u64 seed) {
     testa("e134d0", N, seed, 0x600, true,
           [](Rng& r, char* b) {
               enche(r, b, 0x600);
-              // 0x000 elo; 0x010 chave; 0x100.. 4 nos; 0x300 default; 0x400.. 4 objetos
+              // 0x000 link; 0x010 key; 0x100.. 4 nodes; 0x300 default; 0x400.. 4 objects
               auto obj = [&] { return (r.g() % 3) ? end_w(0x400 + 0x30 * static_cast<int>(r.g() % 4)) : 0ull; };
               for (int k = 0; k < 4; k++) {
                   w64(b, 0x400 + 0x30 * k + 0x18, r.g() % 2);
@@ -1195,12 +1195,12 @@ void casos_a(long N, u64 seed) {
               w32(b, 4, (r.g() % 4) ? agora - static_cast<u32>(r.g() % 0x260) : static_cast<u32>(r.g()));
               const u32 ini = static_cast<u32>(r.g());
               w32(b, 8, ini);
-              // elapsed limitado (a original faz n/4 iteracoes)
+              // bounded elapsed (the original does n/4 iterations)
               const u32 el = (r.g() % 8) ? static_cast<u32>(r.g() % 3000) : 0u;
               w32(b, 0xc, el + ini - agora);
               w32(b, 0x10, (r.g() % 2) ? 0u : static_cast<u32>(r.g() % 12));
               f2 = rndf(r);
-              // bordas: acumulador em fracao exata do novo valor
+              // edges: accumulator at an exact fraction of the new value
               if (r.g() % 4 == 0) {
                   const float fr[4] = {0.5f, 1.0f, 2.0f, 1.0f / rf(G(0x140fe6828))};
                   wf(b, 0, f2 * fr[r.g() % 4]);
@@ -1308,7 +1308,7 @@ void casos_a(long N, u64 seed) {
     testa("62fae0", N, seed, 0x600, true,
           [](Rng& r, char* b) {
               for (int k = 0; k < 0x600; k += 8) w64(b, k, r.g());
-              // 0x000 map; 0x020 out; 0x040 chave; 0x080 default; 0x100 buckets; 0x200 nos; 0x400 guids
+              // 0x000 map; 0x020 out; 0x040 key; 0x080 default; 0x100 buckets; 0x200 nodes; 0x400 guids
               auto guid = [&] { return end_w(0x400 + 0x30 * static_cast<int>(r.g() % 3)); };
               for (int k = 0; k < 3; k++) {
                   w32(b, 0x400 + 0x30 * k + 0x18, static_cast<u32>(r.g() % 2));
@@ -1346,8 +1346,8 @@ void casos_a(long N, u64 seed) {
           [](char* m) { n_eb4f30(m + flag, m, f2, f3); return u64{0}; });
 }
 
-// cascos p/ os testes SAT: T@0, A@0x100, B@0x140, par@0x180, out@0x1a0/0x1c0,
-// arestas 0x200/0x240, verts 0x300/0x400 (triangulo+normal tambem em 0x300).
+// hulls for the SAT tests: T@0, A@0x100, B@0x140, par@0x180, out@0x1a0/0x1c0,
+// edges 0x200/0x240, verts 0x300/0x400 (triangle+normal also at 0x300).
 void monta_sat(Rng& r, char* b) {
     enche(r, b, 0x600);
     arma_simd(r);
@@ -1396,7 +1396,7 @@ void casos_b(long N, u64 seed) {
               w64(b, 0x38, end_w(0xa0));
               w32(b, 0x40, static_cast<u32>(static_cast<int>(r.g() % 10) - 1));
               w32(b, 0x44, static_cast<u32>(static_cast<int>(r.g() % 6) - 1));
-              // ciclo(s) de arestas: permutacao em "prox" (byte 3)
+              // edge cycle(s): permutation in "prox" (byte 3)
               int perm[8] = {0, 1, 2, 3, 4, 5, 6, 7};
               for (int i = 7; i > 0; i--) std::swap(perm[i], perm[r.g() % (i + 1)]);
               for (int e = 0; e < 8; e++) {
@@ -1412,7 +1412,7 @@ void casos_b(long N, u64 seed) {
           [](Rng& r, char* b) {
               enche(r, b, 0x200);
               arma_simd(r);
-              if (r.g() % 2) {  // triangulo manso p/ cobrir o caminho de acerto
+              if (r.g() % 2) {  // tame triangle to cover the hit path
                   const float tri[3][3] = {{-2, -2, 0}, {0, 2, 0}, {2, -2, 0}};
                   const int rot = static_cast<int>(r.g() & 1);
                   for (int v = 0; v < 3; v++)
@@ -1442,7 +1442,7 @@ void casos_c(long N, u64 seed) {
     testa("9260d0", N, seed, 0x400, true,
           [](Rng& r, char* b) {
               for (int k = 0; k < 0x400; k += 8) w64(b, k, r.g());
-              // 0x000 src{ptr,len}; 0x020 n; 0x040 unidades; 0x100 destino
+              // 0x000 src{ptr,len}; 0x020 n; 0x040 units; 0x100 destination
               const int len = static_cast<int>(r.g() % 12);
               w64(b, 0, end_w(0x40));
               w64(b, 8, static_cast<u64>(len));
@@ -1466,7 +1466,7 @@ void casos_c(long N, u64 seed) {
               const std::int32_t m[6] = {0, 1, 3, 2, 4, -1};
               modo = m[r.g() % 6];
               subst = static_cast<u8>(r.g());
-              w8(G(0x1418080bc), 0, 0);  // flag != 0 faz a original girar p/ sempre
+              w8(G(0x1418080bc), 0, 0);  // flag != 0 makes the original spin forever
           },
           [](char* m) {
               return static_cast<u64>(reinterpret_cast<u8(MS*)(void*, void*, void*, std::int32_t, u8)>(ar.at(0x1409260d0))(
@@ -1478,7 +1478,7 @@ void casos_c(long N, u64 seed) {
           [](Rng& r, char* b) {
               enche(r, b, 0x100);
               const u32 k = static_cast<u32>(r.g() % 8);
-              if (k < 4) {  // vetores mansos: paralelos, opostos, quase opostos
+              if (k < 4) {  // tame vectors: parallel, opposite, nearly opposite
                   for (int q = 0; q < 3; q++) wf(b, 0x40 + 4 * q, r.uni(-3.0f, 3.0f));
                   const float e = k == 0 ? 1.0f : -1.0f;
                   for (int q = 0; q < 3; q++)
@@ -1488,7 +1488,7 @@ void casos_c(long N, u64 seed) {
           [](char* m) { reinterpret_cast<void(MS*)(void*, void*, void*)>(ar.at(0x14018afe0))(m, m + 0x40, m + 0x80); return u64{0}; },
           [](char* m) { n_18afe0(m, m + 0x40, m + 0x80); return u64{0}; });
 
-    // imagem com bordas suaves p/ passar nos limiares
+    // image with smooth edges to pass the thresholds
     static auto imagem = [](Rng& r, char* b, int de, int n) {
         const u32 base = static_cast<u32>(r.g() % 240), amp = 1 + static_cast<u32>(r.g() % 16);
         for (int k = 0; k < n; k++)
@@ -1560,7 +1560,7 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "falha ao carregar %s\n", exe);
         return 2;
     }
-    // .data/BSS graveis: o setup arma os globais de runtime (so neste processo).
+    // writable .data/BSS: setup sets up the runtime globals (only in this process).
     if (mprotect(ar.at(0x1413de000), 0x141873000ull - 0x1413de000ull, PROT_READ | PROT_WRITE) != 0) {
         std::perror("mprotect .data");
         return 2;

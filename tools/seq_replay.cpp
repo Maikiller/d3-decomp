@@ -1,13 +1,13 @@
-// Replay offline de um traço SEQ da Fase 3b (formato em include/d3priv/trace_seq.hpp):
-// roda a NOSSA msg_ler_com com folhas stubadas, que consomem os eventos gravados em
-// ordem, e exige a mesma sequência de chamadas, o mesmo retorno e o mesmo pos_bits.
+// Offline replay of a Phase 3b SEQ trace (format in include/d3priv/trace_seq.hpp):
+// runs OUR msg_ler_com with stubbed leaves, which consume the recorded events in
+// order, and requires the same sequence of calls, the same return and the same pos_bits.
 //
-// Uso: seq_replay <arq.bin> [sha_hex]
-// sha_hex (64 hex) = SHA-256 esperado do exe; só é checado se o traço tiver
-// sha_exe não-zero (traço sintético grava zeros).
-// Saída: 0 = sem diferenças; 1 = há diferenças; 2 = traço inválido/truncado/vazio,
-// ou uso errado; 3 = traço de outro exe (sha_exe diverge).
-// Compilar (da raiz): cmake --build <dir> --target seq_replay
+// Usage: seq_replay <arq.bin> [sha_hex]
+// sha_hex (64 hex) = expected SHA-256 of the exe; only checked if the trace has a
+// non-zero sha_exe (a synthetic trace records zeros).
+// Exit: 0 = no differences; 1 = there are differences; 2 = invalid/truncated/empty trace,
+// or wrong usage; 3 = trace from another exe (sha_exe differs).
+// Compile (from the root): cmake --build <dir> --target seq_replay
 #include "d3priv/netmotor.hpp"
 #include "d3priv/trace_seq.hpp"
 
@@ -24,17 +24,17 @@ namespace {
 namespace tr = d3priv::trace;
 
 constexpr long kMaxDifsListadas = 10;
-constexpr std::uint64_t kMaxSnapshot = 64u << 20;  // barra tam absurdo de arquivo corrompido
+constexpr std::uint64_t kMaxSnapshot = 64u << 20;  // rejects the absurd tam of a corrupted file
 constexpr std::size_t kMinOut = 0x200;
 constexpr std::uint64_t kBaseImagem = 0x140000000ull;
 
-// Estado do registro em replay. Global: as folhas de MotorFolhas são funções C.
+// State of the record being replayed. Global: the MotorFolhas leaves are C functions.
 struct Estado {
     const std::vector<tr::SeqEvento>* eventos = nullptr;
     std::size_t prox = 0;
-    const std::uint8_t* snapshot = nullptr;  // bytes do próximo DEC
+    const std::uint8_t* snapshot = nullptr;  // bytes of the next DEC
     std::uint8_t* out = nullptr;
-    const char* erro = nullptr;  // primeira falha do registro
+    const char* erro = nullptr;  // first failure of the record
     std::size_t erro_evento = 0;
 };
 thread_local Estado g_est;
@@ -47,7 +47,7 @@ bool exige(bool cond, const char* msg) {
     return cond;
 }
 
-// Consome o próximo evento; nullptr se acabaram ou o tipo não é o esperado.
+// Consumes the next event; nullptr if they ran out or the type is not the expected one.
 const tr::SeqEvento* proximo(tr::EvTipo tipo, const char* msg) {
     if (!exige(g_est.prox < g_est.eventos->size(), "chamada alem do fim dos eventos"))
         return nullptr;
@@ -74,7 +74,7 @@ void* D3_MSABI stub_frr(void* r, const void* tipo, const void* /*extra*/) {
     return r;
 }
 
-int stub_decode(const void* tipo, void* msg, void* /*campo*/, d3priv::BitStream* s) {
+int stub_decode(const void* tipo, void* msg, void* /*field*/, d3priv::BitStream* s) {
     const tr::SeqEvento* ev = proximo(tr::kEvDEC, "esperado DEC");
     if (!ev || !exige(ev->a == reinterpret_cast<std::uintptr_t>(tipo), "DEC: tipo diverge"))
         return 1;
@@ -93,7 +93,7 @@ int stub_blob(d3priv::BitStream* s, std::uint8_t* out, std::uint64_t n_bytes) {
     return static_cast<int>(ev->d);
 }
 
-// Na falha do EXIGE retorna != 0 para o laço do opcode 0x51 parar (n vem da msg, pode ser lixo).
+// On EXIGE failure returns != 0 so the opcode 0x51 loop stops (n comes from the msg, may be garbage).
 int stub_attr(d3priv::BitStream* s, d3priv::AttrVal* v) {
     const tr::SeqEvento* ev = proximo(tr::kEvATTR, "esperado ATTR");
     if (!ev || !exige(ev->a == offset_no_out(v), "ATTR: offset diverge")) return 1;
@@ -110,7 +110,7 @@ bool le(std::ifstream& in, T& v) {
     return static_cast<bool>(in.read(reinterpret_cast<char*>(&v), sizeof v));
 }
 
-// Exatamente 64 dígitos hex -> 32 bytes.
+// Exactly 64 hex digits -> 32 bytes.
 bool le_sha(const char* hex, std::uint8_t (&sha)[32]) {
     if (std::strlen(hex) != 64) return false;
     const auto digito = [](char c) {
@@ -161,7 +161,7 @@ int main(int argc, char** argv) {
         return 3;
     }
 
-    static const std::uint8_t dados[16] = {};  // as folhas stubadas não leem o stream
+    static const std::uint8_t dados[16] = {};  // the stubbed leaves do not read the stream
     static const d3priv::BitStreamVtbl vtbl{nullptr, stub_refill};
 
     long registros = 0, difs = 0;

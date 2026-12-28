@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# Promove no matched.csv as STRUCT provadas pelo relink (EXACT-RELINK) para exact,
-# com fonte 'relink'. As DIFERE genuinas (codegen difere) sao marcadas p/ reauditoria.
-# Uso: relink_promote.py <relink_result.csv> [--apply]
+# Promotes to exact in matched.csv the STRUCT proven by relink (EXACT-RELINK),
+# with source 'relink'. The genuine DIFERE (codegen differs) are marked for re-audit.
+# Usage: relink_promote.py <relink_result.csv> [--apply]
 import sys, csv, os
 REPO=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MC=REPO+'/docs/data/matched.csv'

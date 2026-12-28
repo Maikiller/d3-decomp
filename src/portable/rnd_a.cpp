@@ -1,5 +1,5 @@
-// Fase 3 RND-1: ver include/d3priv/rnd_a.hpp. Compilar sem contração em FMA.
-// Os `!(a >= b)` reproduzem o sentido de comiss + salto (NaN incluído).
+// Phase 3 RND-1: see include/d3priv/rnd_a.hpp. Compile without FMA contraction.
+// The `!(a >= b)` reproduce the sense of comiss + jump (NaN included).
 
 #include "d3priv/rnd_a.hpp"
 
@@ -14,7 +14,7 @@ namespace {
 
 constexpr float kEps = 9.999999974752427e-07f;  // 0x358637bd
 
-// maxss/minss: devolvem o 2º operando quando não ordenado.
+// maxss/minss: return the 2nd operand when unordered.
 inline float maxss(float a, float b) noexcept { return a > b ? a : b; }
 inline float minss(float a, float b) noexcept { return a < b ? a : b; }
 
@@ -50,7 +50,7 @@ float div_segura(float a, float b) noexcept {
 float atan2_aprox(float y, float x) noexcept {
     constexpr float kPi2 = 1.5707963705062866f, kPi = 3.1415927410125732f;
     constexpr float k028 = 0.2800000011920929f;
-    if (!(x < 0.0f || x > 0.0f)) {  // zero (ou NaN, como o ucomiss)
+    if (!(x < 0.0f || x > 0.0f)) {  // zero (or NaN, like ucomiss)
         if (y > 0.0f) return kPi2;
         if (!(y < 0.0f || y > 0.0f)) return 0.0f;
         return -kPi2;
@@ -125,7 +125,7 @@ std::int32_t pesos_u8_indice_max(const std::uint8_t* w) noexcept {
 
 void uv_escala_offset_de_retangulo(float* out, std::uint32_t larg, std::uint32_t alt,
                                    const std::int32_t* ret) noexcept {
-    // memcpy: out (float) pode sobrepor ret (i32); a original relê a memória.
+    // memcpy: out (float) may overlap ret (i32); the original rereads memory.
     const auto le = [ret](int i) {
         std::uint32_t v;
         std::memcpy(&v, ret + i, 4);
@@ -144,7 +144,7 @@ void uv_escala_offset_de_retangulo(float* out, std::uint32_t larg, std::uint32_t
 }
 
 float atenuacao_radial(const float* p, const float* centro) noexcept {
-    constexpr float kRaio = 160.0f;  // 0x14059f960 devolve a constante
+    constexpr float kRaio = 160.0f;  // 0x14059f960 returns the constant
     const float ini = maxss(kRaio - 5.0f, 0.0f);
     const float faixa = kRaio - ini;
     const float dx = p[0] - centro[0], dy = p[1] - centro[1], dz = p[2] - centro[2];
@@ -219,7 +219,7 @@ void mat4_adjunta(const float* m, float* out) noexcept {
 }
 
 float* mat3_mul(const float* a, float* out, const float* b) noexcept {
-    // Transcrição da ordem de cargas/escritas (importa quando out sobrepõe a/b).
+    // Transcription of the order of loads/stores (matters when out overlaps a/b).
     float x0, x1, x2, x3, x4, x5, x6;
     x3 = a[1]; x4 = a[0]; x0 = x3 * b[3]; x2 = x4 * b[0]; x5 = a[2]; x1 = x5 * b[6];
     x2 += x0; x6 = a[3]; x0 = b[4]; x0 *= x3; x2 += x1; x1 = b[7]; x1 *= x5;
@@ -248,7 +248,7 @@ float* mat3_mul(const float* a, float* out, const float* b) noexcept {
 }
 
 float* mat4_inversa_rigida(float* out, const float* m) noexcept {
-    // Transposta 3x3 (o w de cada linha sai como m[11], como nos shufps).
+    // 3x3 transpose (the w of each row comes out as m[11], as in the shufps).
     float r[3][4];
     for (int c = 0; c < 3; c++) {
         r[c][0] = m[c];
@@ -259,7 +259,7 @@ float* mat4_inversa_rigida(float* out, const float* m) noexcept {
     std::memcpy(out, r[0], 16);
     std::memcpy(out + 4, r[1], 16);
     float t[4];
-    std::memcpy(t, m + 12, 16);  // lida depois das linhas 0 e 1 (sobreposição)
+    std::memcpy(t, m + 12, 16);  // read after rows 0 and 1 (overlap)
     std::memcpy(out + 8, r[2], 16);
     float n[4];
     for (int i = 0; i < 4; i++)
@@ -340,7 +340,7 @@ void mat4_look_at(float* out, const float* olho, const float* dir, const float* 
     out[6] = -fy;
     out[9] = uz;
     out[10] = -fz;
-    // o olho é relido depois de cada escrita (sobreposição).
+    // the eye is reread after each write (overlap).
     out[12] = -(sx * olho[0] + sy * olho[1] + sz * olho[2]);
     out[13] = -(uy * olho[1] + ux * olho[0] + uz * olho[2]);
     const float ox = olho[0], oz = olho[2], oy = olho[1];

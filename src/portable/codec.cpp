@@ -1,4 +1,4 @@
-// Frente codec (0xa00000-0xa0ffff): porte lido do assembly. Ver codec.hpp.
+// Codec front (0xa00000-0xa0ffff): port read from the assembly. See codec.hpp.
 #include "d3priv/codec.hpp"
 
 #include <cstring>
@@ -19,7 +19,7 @@ void gr(void* p, T v) { std::memcpy(p, &v, sizeof v); }
 inline u32 get(const u8* p, int o) { return (static_cast<u32>(p[o]) << 8) | p[o + 1]; }
 inline void put(u8* p, int o, u32 v) { p[o] = static_cast<u8>(v >> 8); p[o + 1] = static_cast<u8>(v); }
 
-// compile_data do PCRE (so os campos usados)
+// PCRE compile_data (only the fields used)
 inline const u8* cd_fcc(const u8* cd) { return le<const u8*>(cd + 8); }
 inline const u8* cd_workspace(const u8* cd) { return le<const u8*>(cd + 0x20); }
 inline const u8* cd_start_code(const u8* cd) { return le<const u8*>(cd + 0x28); }
@@ -31,7 +31,7 @@ enum : u8 {
     OP_ASSERT = 0x7d, OP_CBRA = 0x85, OP_COND = 0x87
 };
 
-// pula todas as alternativas: deixa em cima do KET
+// skips all alternatives: leaves it on top of the KET
 inline const u8* fim_grupo(const u8* p) {
     do p += get(p, 1);
     while (*p == OP_ALT);
@@ -60,7 +60,7 @@ u32 ord2utf8(const PcreTab& t, u32 c, u8* out) {
     return static_cast<u32>(i) + 1;
 }
 
-// decodifica a continuacao UTF-8 de um lider >= 0xc0; p aponta o 1o byte seguinte
+// decodes the UTF-8 continuation of a lead >= 0xc0; p points to the 1st following byte
 u32 utf8_resto(u32 c, const u8*& p) {
     auto s = [&](int k) { return static_cast<u32>(p[k] & 0x3f); };
     if (!(c & 0x20)) { c = ((c & 0x1f) << 6) | s(0); p += 1; }
@@ -74,7 +74,7 @@ u32 utf8_resto(u32 c, const u8*& p) {
     return c;
 }
 
-// parte comum de find_bracket / find_recurse
+// common part of find_bracket / find_recurse
 const u8* avanca(const PcreTab& t, const u8* code, u8 c, int utf) {
     if (c >= 0x55 && c <= 0x9b) {
         if ((c >= 0x55 && c <= 0x5a) || (c >= 0x5e && c <= 0x60)) {
@@ -264,7 +264,7 @@ u32 pcre_add_to_class(const PcreTab& t, u8* bits, u8** extra, u32 opts, const u8
         } else {
             opts &= ~1u;
             u32 c = ini;
-            u32 oc = fim, od = ini;  // no original sao os proprios slots dos argumentos
+            u32 oc = fim, od = ini;  // in the original they are the argument slots themselves
             int rc;
             while ((rc = pcre_get_othercase_range(t, &c, fim, &oc, &od)) >= 0) {
                 if (rc > 0) {
@@ -456,7 +456,7 @@ int pcre_could_be_empty_branch(const PcreTab& t, const u8* code, const u8* fim, 
                 c = *code;
             }
         } else if (c >= 6 && c <= 0x9b) {
-            // tabela a0cae8/a0cac0
+            // table a0cae8/a0cac0
             auto em = [c](std::initializer_list<u8> l) {
                 for (u8 v : l)
                     if (v == c) return true;
@@ -471,7 +471,7 @@ int pcre_could_be_empty_branch(const PcreTab& t, const u8* code, const u8* fim, 
                 if (c == 0x70) {
                     code += get(code, 1);
                     p = code;
-                    // no original o deslocamento e somado aos dois ponteiros
+                    // in the original the offset is added to both pointers
                 } else {
                     p = code + t.op_len[0x6e];
                 }
@@ -883,7 +883,7 @@ int pcre_check_escape(const PcreTab& t, const u8** ptrptr, u32* chptr, int* errp
     int esc = 0;
     const bool utf = (opts & 0x800) != 0, js = (opts & 0x2000000) != 0;
     if (utf && c >= 0xc0) c = utf8_resto(c, ptr);
-    const u8* seg = ptr;  // byte seguinte ao caractere
+    const u8* seg = ptr;  // byte following the character
     ptr--;
     const u8* orig = ptr;
     auto surrogate = [&]() {
@@ -1056,7 +1056,7 @@ int pcre_check_escape(const PcreTab& t, const u8** ptrptr, u32* chptr, int* errp
                 }
             }
             if (estourou) {
-                // a065e0: avanca sobre os digitos octais restantes
+                // a065e0: advances over the remaining octal digits
                 u8 a = *ptr;
                 while (a >= '0' && a <= '7') a = *++ptr;
                 *errptr = 0x22;
@@ -1133,7 +1133,7 @@ int pcre_check_escape(const PcreTab& t, const u8** ptrptr, u32* chptr, int* errp
             if (opts & 0x40) *errptr = 3;
             break;
         }
-        // a064a0: \N{ so vale se for quantificador
+        // a064a0: \N{ is only valid if it is a quantifier
         if (esc == 0x0c && ptr[1] == '{' && !pcre_is_counted_repeat(ptr + 2)) *errptr = 0x25;
     } while (false);
 

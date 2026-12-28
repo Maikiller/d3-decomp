@@ -1,5 +1,5 @@
-// Fase 3 ANIM-2. Ver include/d3priv/anim_b.hpp. Ordem de leitura/escrita da
-// original preservada; a ordem das somas também (não reassociar).
+// Phase 3 ANIM-2. See include/d3priv/anim_b.hpp. Read/write order of the
+// original preserved; so is the order of the sums (do not reassociate).
 
 #include "d3priv/anim_b.hpp"
 
@@ -14,7 +14,7 @@ inline float lerp(const float* a, const float* b, float t, int i) noexcept {
     return (b[i] - a[i]) * t + a[i];
 }
 
-// lê os 4 campos antes de escrever
+// reads the 4 fields before writing
 inline void lerp4(const float* a, const float* b, float t, float* out, int i) noexcept {
     const float v0 = lerp(a, b, t, i), v1 = lerp(a, b, t, i + 1);
     const float v2 = lerp(a, b, t, i + 2), v3 = lerp(a, b, t, i + 3);
@@ -28,7 +28,7 @@ struct Pos {
     float x, y, z;
 };
 
-// Partes comuns de rot(q, p): t0..t2 = cross(q, p) + w*p, d = dot(q, p).
+// Common parts of rot(q, p): t0..t2 = cross(q, p) + w*p, d = dot(q, p).
 struct Rot {
     float x, y, z, w, t0, t1, t2, d;
     Rot(const float* q, float px, float py, float pz) noexcept
@@ -39,7 +39,7 @@ struct Rot {
           d((y * py + x * px) + z * pz) {}
 };
 
-// Rotação out = tf.q * in.q. Todas as leituras antes da 1ª escrita.
+// Rotation out = tf.q * in.q. All reads before the 1st write.
 inline void compoe_quat(const float* a, float* out, const float* b) noexcept {
     const float w = a[3], bw = b[3];
     const float x = a[0], y = a[1], z = a[2];
@@ -54,7 +54,7 @@ inline void compoe_quat(const float* a, float* out, const float* b) noexcept {
     out[1] = ry;
 }
 
-// Posição na ordem de somas de 4a6e20/4bf380: (cross + tf.pos) + (v*d + t*w).
+// Position in the sum order of 4a6e20/4bf380: (cross + tf.pos) + (v*d + t*w).
 inline Pos rot_move(const float* tf, const float* p) noexcept {
     const float py = p[1], px = p[0], pz = p[2];
     const Rot r(tf, px, py, pz);
@@ -105,7 +105,7 @@ float* transform_aplica_a(const float* tf, float* out, const float* in) noexcept
     out[4] = p.x;
     out[5] = p.y;
     out[6] = p.z;
-    compoe_quat(tf, out, in);  // relê tf e in depois das escritas acima
+    compoe_quat(tf, out, in);  // rereads tf and in after the writes above
     return out;
 }
 
@@ -133,7 +133,7 @@ float* transform_aplica_ponto(const float* tf, float* out, const float* in) noex
 
 void transform_interpola_sem_escala(const float* a, const float* b, float t,
                                     float* out) noexcept {
-    // 0x14018b8f0: sinal de a pelo produto escalar, depois nlerp
+    // 0x14018b8f0: sign of a from the dot product, then nlerp
     float tmp[4];
     quat_dot_sinal(a, b, tmp);
     quat_nlerp(tmp, b, t, out);

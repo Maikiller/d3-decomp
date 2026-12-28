@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Fase 1 — mapa de bibliotecas do Diablo III 2.8.0 x64.
+"""Phase 1 — library map of Diablo III 2.8.0 x64.
 
-Separa as 59.680 funcoes do executavel em: biblioteca, gerado, jogo, compartilhada, nao sei.
-Refaz tudo com um comando. Evidencia direta (caminho-fonte, string exclusiva, RTTI) marca
-"confirmado"; propagacao pelo grafo de chamadas marca "hipotese".
+Splits the 59,680 functions of the executable into: biblioteca (library), gerado (generated), jogo (game), compartilhada (shared), nao sei (unknown).
+Redoes everything with one command. Direct evidence (source path, exclusive string, RTTI) marks
+"confirmado"; propagation over the call graph marks "hipotese".
 
-Uso:
+Usage:
   tools/f1_mapa.py [--ghidra P] [--chamadas P] [--url U] [--out DIR] [--cache DIR] [--refresh]
 
-Fontes:
-  --ghidra     catalogo de funcoes (linhas F/R) do Ghidra  (default work/ghidra.txt)
-  --chamadas   quem chama quem, TSV endereco<TAB>chamados  (default work/chamadas.tsv)
-  --url        ferramenta de RE                                   (default http://127.0.0.1:7812)
-  --out        onde gravar funcoes.csv e classes.csv       (default mapa/)
-  --cache      dados crus do REA (fora do git)             (default work/)
+Sources:
+  --ghidra     Ghidra function catalog (F/R lines)  (default work/ghidra.txt)
+  --chamadas   who calls whom, TSV address<TAB>callees  (default work/chamadas.tsv)
+  --url        RE tool                                          (default http://127.0.0.1:7812)
+  --out        where to write funcoes.csv and classes.csv  (default mapa/)
+  --cache      raw REA data (outside git)                  (default work/)
 
-So leitura: nenhuma escrita no executavel.
+Read-only: no write to the executable.
 """
 import argparse, bisect, collections, csv, json, os, re, struct, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -23,9 +23,9 @@ from concurrent.futures import ThreadPoolExecutor
 IB = 0x140000000
 TEXT_INI, TEXT_FIM = 0x140001000, 0x140fc0a00
 RDATA_INI, RDATA_FIM = 0x140fc1000, 0x1413dde00
-LIM_JOGO = 0x140722400  # hipotese do docs/F1-mapa.md: ate aqui so jogo
+LIM_JOGO = 0x140722400  # hypothesis of docs/F1-mapa.md: up to here game only
 
-# ---------------------------------------------------------------- ferramenta de RE
+# ---------------------------------------------------------------- RE tool
 class REA:
     def __init__(self, url, cache_dir, refresh):
         self.url, self.dir, self.refresh = url, cache_dir, refresh
@@ -46,7 +46,7 @@ class REA:
                                               "case_sensitive": case}).get("normalized_result", [])
 
     def xrefs_many(self, addrs):
-        """address -> lista de enderecos que a referenciam (em paralelo, max 4)."""
+        """address -> list of addresses that reference it (in parallel, max 4)."""
         def um(a):
             try:
                 return a, self._call("xrefs", {"address": a}).get("normalized_result") or []
@@ -56,7 +56,7 @@ class REA:
             return dict(ex.map(um, addrs))
 
     def rdata(self):
-        """Le .rdata inteira (cacheada em rdata.bin)."""
+        """Reads the whole .rdata (cached in rdata.bin)."""
         f = os.path.join(self.dir, "rdata.bin")
         if os.path.exists(f) and not self.refresh:
             return open(f, "rb").read()
@@ -78,7 +78,7 @@ class REA:
         return d
 
 
-# ---------------------------------------------------------------- catalogo
+# ---------------------------------------------------------------- catalog
 def carrega_catalogo(caminho):
     faixas, tam, atual = [], {}, None
     for l in open(caminho):
@@ -99,9 +99,9 @@ def carrega_catalogo(caminho):
     return tam, func
 
 
-# ---------------------------------------------------------------- evidencia: caminho-fonte
-# (nome, grupo, regex no caminho); a primeira que casar vale. Ordem importa: o gerado (.pb.cc)
-# vem antes do \X\ do jogo, e os wrappers (zlib/ssl) antes do bgs-sdk generico.
+# ---------------------------------------------------------------- evidence: source path
+# (name, group, regex on the path); the first one that matches counts. Order matters: the generated (.pb.cc)
+# comes before the game's \X\, and the wrappers (zlib/ssl) before the generic bgs-sdk.
 GRUPOS = [
     ("FMOD", "biblioteca", r"fmodstudio|pl2_encode|fsbvorbis|oggvorbis"),
     ("Domino", "biblioteca", r"Domino"),
@@ -120,7 +120,7 @@ GRUPOS = [
 
 
 def evidencia_caminho(rea, func):
-    """Funcoes que citam o proprio arquivo-fonte .c/.cpp/.cc (nao .h). addr -> (nome,grupo,arquivo)."""
+    """Functions that cite their own source file .c/.cpp/.cc (not .h). addr -> (name,group,file)."""
     textos = {}
     for pat in (".cpp", ".cc", ".inl", ".hpp", ".c", ".h"):
         for x in rea.strings(pat):
@@ -139,13 +139,13 @@ def evidencia_caminho(rea, func):
             if f is None:
                 continue
             if eh_cab:
-                cabecalho.add(f)               # cabecalho entra embutido: nao prova origem
+                cabecalho.add(f)               # a header comes in inlined: does not prove origin
             elif g:
                 direta.setdefault(f, (g[1], g[0], "cita " + v.split("\\")[-1]))
     return direta, cabecalho, textos
 
 
-# ---------------------------------------------------------------- evidencia: strings exclusivas (libs C)
+# ---------------------------------------------------------------- evidence: exclusive strings (C libs)
 SEED_LIBS = [
     ("zlib", r"(inflate|deflate) 1\.2\.11|incorrect header check|invalid distance too far back"
              r"|invalid bit length repeat|need dictionary|incorrect data check|invalid stored block"),
@@ -173,19 +173,19 @@ def evidencia_string(rea, func):
     return direta
 
 
-# ---------------------------------------------------------------- RTTI: vtables e classes
-# Namespace mais externo -> grupo. Sem entrada aqui e sem padrao de lib => classe do jogo.
+# ---------------------------------------------------------------- RTTI: vtables and classes
+# Outermost namespace -> group. No entry here and no lib pattern => game class.
 LIB_NS = {"bgs": "bgs-sdk", "BgsClient": "bgs-sdk", "bnl": "bgs-sdk", "bnet": "bgs-sdk",
           "cssl": "cross-ssl (bgs)", "cas": "CASC", "System_Mopaq": "MPQ (Blizzard)",
           "System_Streaming": "Blizzard", "NCompress": "7-zip", "NArchive": "7-zip",
           "google": "protobuf", "std": "runtime C++ (MS)", "stdext": "runtime C++ (MS)",
           "Concurrency": "runtime C++ (MS)", "ATL": "ATL (MS)", "icu_57": "ICU",
           "jpge": "jpeg", "blz": "blz", "Blizzard": "Blizzard"}
-# OnlineService:: NAO e proto gerado: e codigo online escrito a mao (party/chat/guild).
-# Os protos reais sao pegos pela heranca de protobuf::Message (branch `msg` em classifica_classe).
-# Atalho removido (23/12): rotulava 626 funcoes do jogo como protobuf (verificado por amostra, precisao 29%).
+# OnlineService:: is NOT generated proto: it is hand-written online code (party/chat/guild).
+# The real protos are caught by the inheritance from protobuf::Message (`msg` branch in classifica_classe).
+# Shortcut removed (23/12): it labeled 626 game functions as protobuf (verified by sample, precision 29%).
 GEN_NS = {}
-# classes globais que sao de biblioteca (nome, nao namespace)
+# global classes that belong to a library (name, not namespace)
 LIB_GLOBAL = re.compile(r"^(ICompress|IArchive|CInStream|COutStream|CBuf|NArchive|C7z|CLzma"
                         r"|ISequential|IOutStream|IInStream|CMyCom|ICoder)", re.I)
 
@@ -198,7 +198,7 @@ def ns_de(v):
 
 
 def resolve_rtti(rea, inis_set):
-    """Resolve todas as vtables do RTTI MSVC lendo .rdata. Devolve lista de classes."""
+    """Resolves all MSVC RTTI vtables by reading .rdata. Returns a list of classes."""
     rt = rea.cache("rtti_strings.json", lambda: [
         (x["address"], x["value"]) for pat in (".?AV", ".?AU")
         for x in rea.strings(pat, case=True) if x["value"].startswith(pat)])
@@ -208,24 +208,24 @@ def resolve_rtti(rea, inis_set):
     def u32(o): return struct.unpack_from("<I", rd, o)[0]
     def u64(o): return struct.unpack_from("<Q", rd, o)[0]
 
-    # 1) Complete Object Locators: sig==1 e campo pSelf (+0x14) aponta pra si mesmo
+    # 1) Complete Object Locators: sig==1 and the pSelf field (+0x14) points to itself
     cols = {}
     for o in range(0, len(rd) - 0x18, 4):
         if u32(o) == 1 and u32(o + 0x14) == RDATA_INI + o - IB:
             td = u32(o + 0x0C)
             if td in td_rva_nome:
                 cols[RDATA_INI + o] = td_rva_nome[td]
-    # 2) indice de ponteiros de 64b -> offset (para achar a vtable pelo ponteiro ao COL)
+    # 2) index of 64b pointers -> offset (to find the vtable through the pointer to the COL)
     ptr_at = {}
     for o in range(0, len(rd) - 8, 8):
         ptr_at.setdefault(u64(o), []).append(o)
     def bases(col):
-        """Classes-base (inclui a propria): COL -> hierarquia (+0x10) -> array -> descritor de tipo."""
+        """Base classes (includes itself): COL -> hierarchy (+0x10) -> array -> type descriptor."""
         h = u32(col - RDATA_INI + 0x10) + IB - RDATA_INI
         n, arr = u32(h + 8), u32(h + 12) + IB - RDATA_INI
         return [td_rva_nome.get(u32(u32(arr + 4 * i) + IB - RDATA_INI), "") for i in range(n)]
 
-    # 3) le as virtuais de cada vtable
+    # 3) reads the virtuals of each vtable
     classes = []
     for col, nome in cols.items():
         msg = any(MSG_PB.search(b) for b in bases(col))
@@ -242,18 +242,18 @@ def resolve_rtti(rea, inis_set):
     return classes
 
 
-# Herdar de Message/MessageLite prova que a classe foi gerada de um .proto, seja qual for o namespace.
+# Inheriting from Message/MessageLite proves the class was generated from a .proto, whatever the namespace.
 MSG_PB = re.compile(r"@Message(Lite)?@protobuf(_blz)?@google@@|AVMessage(Lite)?@protobuf")
-# Prefixos de classes globais da Blizzard/terceiros que nao sao do jogo (so o nome: hipotese).
+# Prefixes of Blizzard/third-party global classes that are not from the game (name only: hypothesis).
 LIB_PREFIXO = [(re.compile(r"^(\?\$)?_?tact|^cas[A-Z]"), "CASC"), (re.compile(r"^dm[A-Z]"), "Domino"),
                (re.compile(r"^(\?\$)?(Header|Segment)ParserTemplate"), "leitor Mach-O")]
 LIB_NS_HIP = {"snowcrypt": "snowcrypt", "jpgd": "jpeg"}
 
 
 def classifica_classe(nome, msg=False):
-    """(grupo, rotulo, confianca) para uma classe do RTTI.
-    Namespace de lib ou do jogo (D3) = confirmado; classe global sem namespace = hipotese jogo
-    (pertencer a classe e evidencia direta, mas o namespace vazio nao prova que e do jogo)."""
+    """(group, label, confidence) for an RTTI class.
+    Lib or game (D3) namespace = confirmed; global class without namespace = game hypothesis
+    (belonging to a class is direct evidence, but the empty namespace does not prove it is from the game)."""
     ext, cls = ns_de(nome)
     if msg and ext != "google":
         return "gerado", ("bgs-sdk (gerado)" if ext in LIB_NS else "protos do D3 (gerado)"), "confirmado"
@@ -270,13 +270,13 @@ def classifica_classe(nome, msg=False):
         return "biblioteca", "7-zip/lib", "confirmado"
     if ext == "D3":
         return "jogo", "D3::" + cls, "confirmado"
-    # global sem namespace, ou namespace que nao reconheço: pode ser jogo, mas o nome nao prova.
+    # global without namespace, or a namespace I don't recognize: may be game, but the name does not prove it.
     if ext == "(global)":
         return "jogo", cls, "hipotese"
     return "jogo", ext + "::" + cls, "hipotese"
 
 
-# ---------------------------------------------------------------- grafo de chamadas
+# ---------------------------------------------------------------- call graph
 def carrega_chamadas(caminho):
     callers = collections.defaultdict(set)
     for l in open(caminho):
@@ -290,10 +290,10 @@ def carrega_chamadas(caminho):
 
 
 def propaga(tam, grupo, callers, libgrupos):
-    """Funcao nao-confirmada chamada SO por um unico grupo de biblioteca -> hipotese dele.
-    Chamada por 2+ grupos -> compartilhada. Sem chamador -> fica nao sei. Itera ate estabilizar.
-    `grupo`: addr -> rotulo do grupo (biblioteca/gerado/jogo/compartilhada) ja atribuido.
-    `libgrupos`: conjunto de rotulos que podem propagar (libs e gerado, nao o jogo)."""
+    """Unconfirmed function called ONLY by a single library group -> hypothesis of that group.
+    Called by 2+ groups -> compartilhada. No caller -> stays nao sei. Iterates until stable.
+    `grupo`: addr -> label of the group (biblioteca/gerado/jogo/compartilhada) already assigned.
+    `libgrupos`: set of labels that may propagate (libs and generated, not the game)."""
     hip = {}
     mudou = True
     while mudou:
@@ -310,7 +310,7 @@ def propaga(tam, grupo, callers, libgrupos):
                 if g:
                     gs.add(g)
                 else:
-                    gs = None; break           # chamador ainda sem grupo: espera
+                    gs = None; break           # caller still without a group: wait
             if not gs:
                 continue
             gs_lib = gs & libgrupos
@@ -318,20 +318,20 @@ def propaga(tam, grupo, callers, libgrupos):
                 hip[f] = next(iter(gs)); mudou = True
             elif len(gs_lib) >= 2 or (gs_lib and "jogo" in gs):
                 hip[f] = "compartilhada"; mudou = True
-            # so jogo, ou mistura sem lib: nao reivindica (fica nao sei / jogo depois)
+            # game only, or a mix without lib: do not claim (stays nao sei / game later)
     return hip
 
 
-# ---------------------------------------------------------------- medida de erro
+# ---------------------------------------------------------------- error measurement
 def mede_erro(tam, conf, callers, libgrupos, alvo=("FMOD", "protobuf")):
-    """Esconde metade das confirmadas de cada lib-alvo, propaga do resto, mede."""
+    """Hides half of the confirmed ones of each target lib, propagates from the rest, measures."""
     import random
     rng = random.Random(42)
     res = {}
     for lib in alvo:
         todas = sorted(f for f, v in conf.items() if v[1] == lib)
         rng.shuffle(todas)
-        meta = set(todas[:len(todas) // 2])        # escondidas
+        meta = set(todas[:len(todas) // 2])        # hidden
         semente = {f: v for f, v in conf.items() if f not in meta}
         grupo = {f: (v[1] if v[0] in ("biblioteca", "gerado") else v[0]) for f, v in semente.items()}
         hip = propaga(tam, grupo, callers, libgrupos)
@@ -348,7 +348,7 @@ def mede_erro(tam, conf, callers, libgrupos, alvo=("FMOD", "protobuf")):
     return res
 
 
-# ---------------------------------------------------------------- principal
+# ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ghidra", default="work/ghidra.txt")
@@ -365,7 +365,7 @@ def main():
     inis_set = set(tam)
     print(f"catalogo: {len(tam)} funcoes, {sum(tam.values())} bytes", file=sys.stderr)
 
-    # --- evidencia direta ---  conf: addr -> (grupo, rotulo, evidencia, confianca)
+    # --- direct evidence ---  conf: addr -> (group, label, evidence, confidence)
     conf = {}
     dcam, cabecalho, _ = evidencia_caminho(rea, func)
     for f, v in dcam.items():
@@ -376,33 +376,33 @@ def main():
     # --- RTTI: classes + vtables ---
     classes = resolve_rtti(rea, inis_set)
     print(f"RTTI: {len(classes)} vtables resolvidas", file=sys.stderr)
-    vgrupo = {}                                 # addr -> set de (grupo, rotulo, confianca) das classes
+    vgrupo = {}                                 # addr -> set of (group, label, confidence) of the classes
     linhas_classe = []
     for nome, vt, funcs, msg in classes:
         grupo, rot, cf = classifica_classe(nome, msg)
         linhas_classe.append((nome, vt, len(funcs), grupo, rot, cf))
         for f in funcs:
             vgrupo.setdefault(f, set()).add((grupo, rot, cf))
-    # aplica RTTI onde ainda nao ha evidencia de fonte/string
+    # applies RTTI where there is no source/string evidence yet
     for f, gs in vgrupo.items():
         if f in conf:
             continue
         grps = {g for g, _, _ in gs}
         if len(grps) == 1:
-            g, r, cf = sorted(gs, key=lambda z: (z[2], z[1]))[0]   # confirmado antes de hipotese; empate estavel pelo rotulo
+            g, r, cf = sorted(gs, key=lambda z: (z[2], z[1]))[0]   # confirmed before hypothesis; stable tie by label
             conf[f] = (g, r, "virtual de " + r + " (RTTI)", cf)
-        else:                                   # virtual de classes de grupos diferentes
+        else:                                   # virtual of classes of different groups
             conf[f] = ("compartilhada", "+".join(sorted(grps)), "virtual em varias classes (RTTI)", "confirmado")
 
-    # --- propagacao pelo grafo ---
+    # --- propagation over the graph ---
     callers = carrega_chamadas(a.chamadas)
     libgrupos = {v[1] for v in conf.values() if v[0] in ("biblioteca", "gerado")}
     grupo = {f: (v[1] if v[0] in ("biblioteca", "gerado") else v[0]) for f, v in conf.items()}
     hip = propaga(tam, grupo, callers, libgrupos)
-    # mapeia rotulo de hipotese de volta ao grupo
+    # maps a hypothesis label back to the group
     rot2grp = {rot: gr for (gr, rot, _, _) in conf.values()}
 
-    # --- monta a classificacao final de cada funcao ---
+    # --- builds the final classification of each function ---
     soma = collections.defaultdict(lambda: [0, 0])
     linhas = []
     for f in sorted(tam):
@@ -421,27 +421,27 @@ def main():
         linhas.append((f"0x{f:x}", tam[f], gr, rot, ev, conff))
         k = soma[(gr, conff)]; k[0] += 1; k[1] += tam[f]
 
-    # --- grava funcoes.csv ---
+    # --- writes funcoes.csv ---
     with open(os.path.join(a.out, "funcoes.csv"), "w", newline="") as s:
         w = csv.writer(s, lineterminator="\n")
         w.writerow(["endereco", "tamanho", "grupo", "nome", "evidencia", "confianca"])
         w.writerows(linhas)
 
-    # --- grava classes.csv ---
+    # --- writes classes.csv ---
     with open(os.path.join(a.out, "classes.csv"), "w", newline="") as s:
         w = csv.writer(s, lineterminator="\n")
         w.writerow(["classe", "vtable", "n_virtuais", "grupo", "rotulo", "confianca"])
         for nome, vt, n, grupo_c, rot, cf in sorted(linhas_classe, key=lambda z: z[0]):
             w.writerow([nome, f"0x{vt:x}", n, grupo_c, rot, cf])
 
-    # --- resumo ---
+    # --- summary ---
     print("\n== resumo por grupo x confianca ==")
     for (gr, cf), (n, b) in sorted(soma.items(), key=lambda z: -z[1][1]):
         print(f"{n:7} func {b:11} B   {gr:14} {cf}")
     tot_n = sum(n for n, _ in soma.values()); tot_b = sum(b for _, b in soma.values())
     print(f"TOTAL {tot_n} funcoes, {tot_b} bytes")
 
-    # --- teste da hipotese 0x140722400 ---
+    # --- test of hypothesis 0x140722400 ---
     antes = [f for f in tam if f < LIM_JOGO]
     cont = collections.Counter()
     for f in antes:
@@ -455,7 +455,7 @@ def main():
     for f in sorted(naolib)[:12]:
         print(f"    0x{f:x} {conf[f][1]} ({conf[f][2]})")
 
-    # --- medida de erro ---
+    # --- error measurement ---
     print("\n== medida de erro da propagacao (esconde metade de FMOD e protobuf) ==")
     for lib, (tot, ok, err, nao) in mede_erro(tam, conf, callers, libgrupos).items():
         print(f"  {lib:9} escondidas {tot}: acertou {ok}, errou {err}, nao alcancou {nao}"

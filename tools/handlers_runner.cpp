@@ -1,12 +1,12 @@
-// F3b: diferencial dos 3 recv handlers setter fino contra as originais do exe
-// mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64).
-// Uso: handlers_runner <exe> [N]   (N casos por seed, padrão 300000)
-// Compilar (da raiz): g++ -std=c++20 -O2 -Iinclude -I. tools/handlers_runner.cpp
+// F3b: differential of the 3 thin setter recv handlers against the exe originals
+// mapped at 0x140000000 (ms_abi + mmap, Linux x86-64).
+// Usage: handlers_runner <exe> [N]   (N cases per seed, default 300000)
+// Compile (from the root): g++ -std=c++20 -O2 -Iinclude -I. tools/handlers_runner.cpp
 //   src/portable/nethandlers.cpp
 //
-// Os handlers leem o objeto via get_singleton (estado global). O entry de cada
-// getter é substituído no exe mapeado por "movabs rax, &buf_orig; ret"; o handler
-// original escreve em buf_orig, a nossa reimpl em buf_ours, e comparamos inteiros.
+// The handlers read the object via get_singleton (global state). The entry of each
+// getter is replaced in the mapped exe by "movabs rax, &buf_orig; ret"; the original
+// handler writes to buf_orig, our reimpl to buf_ours, and we compare them entirely.
 #include "d3priv/nethandlers.hpp"
 
 #include <sys/mman.h>
@@ -56,7 +56,7 @@ constexpr std::size_t kBuf = 0x20000;
 alignas(16) std::uint8_t buf_orig[kBuf];
 alignas(16) std::uint8_t buf_ours[kBuf];
 
-// Stub de 12 bytes no entry do getter: movabs rax, &buf_orig; ret.
+// 12-byte stub at the getter entry: movabs rax, &buf_orig; ret.
 bool patcha_getter(std::uint64_t va) {
     std::uint8_t stub[12] = {0x48, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0xc3, 0};
     const std::uint64_t alvo = reinterpret_cast<std::uint64_t>(buf_orig);
@@ -64,7 +64,7 @@ bool patcha_getter(std::uint64_t va) {
     constexpr std::size_t kStub = 11;  // 2 (opcode) + 8 (imm64) + 1 (ret)
     const std::uint64_t pg = static_cast<std::uint64_t>(sysconf(_SC_PAGESIZE));
     const std::uint64_t ini = va & ~(pg - 1);
-    const std::size_t len = ((va + kStub + pg - 1) & ~(pg - 1)) - ini;  // cobre stub entre 2 páginas
+    const std::size_t len = ((va + kStub + pg - 1) & ~(pg - 1)) - ini;  // covers a stub across 2 pages
     if (mprotect(ar.at(ini), len, PROT_READ | PROT_WRITE | PROT_EXEC) != 0) return false;
     std::memcpy(ar.at(va), stub, kStub);
     return mprotect(ar.at(ini), len, PROT_READ | PROT_EXEC) == 0;
@@ -110,8 +110,8 @@ int main(int argc, char** argv) {
                     std::memcpy(buf_orig + k, &x, sizeof x);
                 }
                 std::memcpy(buf_ours, buf_orig, kBuf);
-                const auto rcx = static_cast<std::uint32_t>(rng());  // chave (ou valor)
-                const auto rdx = static_cast<std::uint32_t>(rng());  // valor
+                const auto rcx = static_cast<std::uint32_t>(rng());  // key (or value)
+                const auto rdx = static_cast<std::uint32_t>(rng());  // value
                 original(rcx, rdx);
                 h.nossa(buf_ours, h.valor_em_rcx ? rcx : rdx);
                 casos++;

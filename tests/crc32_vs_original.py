@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Diferencial da CRC-32: roda a função REAL 0x140c24b70 no Unicorn (via rea_emu)
-e compara com a nossa (crc_cli).
+"""CRC-32 differential: runs the REAL function 0x140c24b70 on Unicorn (via rea_emu)
+and compares it with ours (crc_cli).
 
-Sem D3_EXE ou sem Unicorn, sai 77 (ctest marca PULADO).
+Without D3_EXE or without Unicorn, exits 77 (ctest marks SKIPPED).
 
-Uso: crc32_vs_original.py <caminho_crc_cli>
+Usage: crc32_vs_original.py <caminho_crc_cli>
 Env:  D3_EXE = Diablo III64.exe (SHA 753d5f79...).
 """
 import os

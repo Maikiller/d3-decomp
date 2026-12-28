@@ -1,13 +1,13 @@
-// Fase 3 RND-2: diferencial das folhas puras de render/util contra as
-// originais do exe mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64).
-// Uso: rndb_runner <exe> [N] [--seed S] [--so <trecho-do-nome>]
-//   N casos dirigidos (~80%) + brutos (~20%) por funcao (padrao 400000) + N/2 extremos.
+// Phase 3 RND-2: differential of the pure render/util leaves against the
+// originals of the exe mapped at 0x140000000 (ms_abi + mmap, Linux x86-64).
+// Usage: rndb_runner <exe> [N] [--seed S] [--so <name-fragment>]
+//   N directed (~80%) + raw (~20%) cases per function (default 400000) + N/2 extremes.
 //
-// Cada caso monta um buffer unico de 512 palavras (entradas + saidas), copia para
-// os dois lados e compara o buffer INTEIRO e o retorno. Palavra que e NaN dos
-// dois lados com bits diferentes so e tolerada (nan_only) onde a saida e float;
-// saidas inteiras/de bytes sao comparadas bit a bit.
-// Dependencia injetada igual nos dois lados: tanf do host (escrita na IAT do exe).
+// Each case builds a single buffer of 512 words (inputs + outputs), copies it to
+// both sides and compares the WHOLE buffer and the return. A word that is NaN on
+// both sides with different bits is only tolerated (nan_only) where the output is float;
+// integer/byte outputs are compared bit for bit.
+// Dependency injected equally on both sides: host tanf (written into the exe's IAT).
 #include "d3priv/rnd_b.hpp"
 
 #include <sys/mman.h>
@@ -91,7 +91,7 @@ struct Rng {
         s = std::sqrt(s);
         for (int i = 0; i < n_; i++) p[i] /= s;
     }
-    // fator ao redor de 1 (limite exato, vizinhos e folga)
+    // factor around 1 (exact limit, neighbors and slack)
     float perto() {
         switch (n(5)) {
             case 0: return 1.0f;
@@ -134,7 +134,7 @@ void roda(const char* nome, long N, std::uint64_t seed, Gera gera, Orig o, Nossa
         std::memcpy(mn, base, sizeof base);
         std::uintptr_t ro = o(mo, x), rn = nv(mn, x);
         const auto ini = reinterpret_cast<std::uintptr_t>(mo);
-        if (ro >= ini && ro < ini + sizeof mo) {  // retorno ponteiro: compara deslocamento
+        if (ro >= ini && ro < ini + sizeof mo) {  // pointer return: compares offset
             ro -= ini;
             rn -= reinterpret_cast<std::uintptr_t>(mn);
         }
@@ -153,8 +153,8 @@ void roda(const char* nome, long N, std::uint64_t seed, Gera gera, Orig o, Nossa
                 if (std::memcmp(mo + k, mn + k, 4) == 0) continue;
                 bool pode = modo == FLOAT;
                 if (modo == QUAD) {
-                    // saida disjunta (x.a == OUT): NaN so nos floats do vertice. Sobreposta
-                    // as entradas: um float NaN ja escrito e relido como UV inteira.
+                    // disjoint output (x.a == OUT): NaN only in the vertex floats. Overlapping
+                    // the inputs: an already written NaN float is reread as an integer UV.
                     const int r = (k - x.a) % 11;
                     pode = x.a != OUT || (k >= x.a && k < x.a + 44 && (r <= 2 || r >= 9));
                 }
@@ -179,7 +179,7 @@ void roda(const char* nome, long N, std::uint64_t seed, Gera gera, Orig o, Nossa
     std::fflush(stdout);
 }
 
-// ---- geradores ----
+// ---- generators ----
 bool bruto(Rng& r) { return r.n(5) == 0; }
 void lixo(Rng& r, float* p, int n_) {
     if (r.n(2)) r.vec(p, n_, r.n(2) ? 2.0f : 1000.0f);
@@ -208,7 +208,7 @@ float escalar(Rng& r, float v) {
     if (r.extremo && r.n(2)) v = r.especial();
     return v;
 }
-// inteiros pequenos: forcam empates e bordas exatas
+// small integers: force ties and exact edges
 float grade(Rng& r, int k) { return static_cast<float>(r.n(2 * k + 1) - k); }
 void si(float* m, std::uint32_t v) { std::memcpy(m, &v, 4); }
 std::uint32_t uesp(Rng& r) {
@@ -237,7 +237,7 @@ void bytes(Rng& r, float* m, int palavras) {
     for (int i = 0; i < palavras; i++) si(m + i, uesp(r));
 }
 
-// retangulo [mn,mx] em m[B], m[C]; metade em grade inteira (bordas exatas)
+// rectangle [mn,mx] at m[B], m[C]; half on an integer grid (exact edges)
 bool ret2d(Rng& r, float* mn, float* mx) {
     const bool g = r.n(2);
     for (int i = 0; i < 2; i++) {
@@ -283,7 +283,7 @@ using u64 = std::uint64_t;
 #define OR [](float* m, const Args& x) -> U
 #define NO [](float* m, const Args& x) -> U
 #define GERA [](Rng& r, float* m) -> Args
-// declara a original e roda
+// declares the original and runs
 #define F(end, ...) static auto o = orig<__VA_ARGS__>(end)
 
 void run(long N, std::uint64_t seed) {
@@ -344,7 +344,7 @@ void run(long N, std::uint64_t seed) {
                  float *p = m + A, *dir = m + B, *c = m + C;
                  circulo(r, c, r.n(3) == 0);
                  for (int i = 0; i < 2; i++) p[i] = r.uni(-20, 20);
-                 if (r.n(3)) {  // mira perto do circulo (inclui tangentes)
+                 if (r.n(3)) {  // aims near the circle (includes tangents)
                      const float a = r.uni(-3.15f, 3.15f);
                      const float k = r.n(3) == 0 ? perto_de(r, c[2]) : c[2] * r.uni(0, 1.3f);
                      const float dx = c[0] + k * std::cos(a) - p[0], dy = c[1] + k * std::sin(a) - p[1];
@@ -401,14 +401,14 @@ void run(long N, std::uint64_t seed) {
                  for (int i = 0; i < 2; i++) p[i] = g ? grade(r, 8) : r.uni(-20, 20);
                  if (g) {
                      for (int i = 0; i < 2; i++) dir[i] = grade(r, 2);
-                 } else if (r.n(3)) {  // mira dentro/na borda
+                 } else if (r.n(3)) {  // aims inside/on the edge
                      for (int i = 0; i < 2; i++)
                          dir[i] = mn[i] + (mx[i] - mn[i]) * r.uni(-0.1f, 1.1f) - p[i];
                  } else {
                      r.unit(dir, 2);
                  }
                  if (r.n(8) == 0) dir[r.n(2)] = sinal(r) * perto_de(r, 1e-6f);
-                 if (r.n(6) == 0)  // origem dentro
+                 if (r.n(6) == 0)  // origin inside
                      for (int i = 0; i < 2; i++) p[i] = mn[i] + (mx[i] - mn[i]) * r.uni(0, 1);
                  suja(r, m + A, 4);
                  suja(r, m + B, 4);
@@ -419,7 +419,7 @@ void run(long N, std::uint64_t seed) {
              NO { return static_cast<u32>(d::raio_ret2d(PA, PA + 2, PB, PB + 2, PC, PD)); }, FLOAT);
     }
 
-    // ---- distancia / escalares ----
+    // ---- distance / scalars ----
     static auto gvec = [](Rng& r, float* m) -> Args {
         r.vec(m + A, 3, r.n(2) ? 100.0f : 1e-3f);
         r.vec(m + B, 3, r.n(2) ? 100.0f : 1e-3f);
@@ -594,7 +594,7 @@ void run(long N, std::uint64_t seed) {
              NO { d::interpolacao_prepara(PA, static_cast<I>(x.q[0])); return 0; }, FLOAT);
     }
     {
-        // vetor entra e sai em xmm0: __m128(__m128) SysV casa com a original
+        // vector goes in and out in xmm0: SysV __m128(__m128) matches the original
         using Fv = __m128 (*)(__m128);
         static auto o = orig<Fv>(0x140f43ec0);
         roda("f43ec0 floor_ps4", N, seed,
@@ -614,7 +614,7 @@ void run(long N, std::uint64_t seed) {
              NO { _mm_store_ps(PB, d::floor_ps4(_mm_load_ps(PA))); return 0; }, FLOAT);
     }
 
-    // ---- grade / retangulo / UI ----
+    // ---- grid / rectangle / UI ----
     static auto ggrade = [](Rng& r, float* m) {
         float* g = m + A;
         r.vec(g + 4, 2, 1000);
@@ -710,10 +710,10 @@ void run(long N, std::uint64_t seed) {
              QUAD);
     }
 
-    // ---- vertices / matriz / camera ----
+    // ---- vertices / matrix / camera ----
     {
         F(0x140584560, void(MS*)(float*, I, float*, float*, float*));
-        // m: src[0..), idx[64..) passo 6 palavras, paleta[144..224) (indices -1..3), dst[256..)
+        // m: src[0..), idx[64..) stride 6 words, palette[144..224) (indices -1..3), dst[256..)
         roda("584560 skin_transforma_pontos", N, seed,
              GERA {
                  const I n = r.n(20) == 0 ? -r.n(5) : r.n(14);
@@ -723,7 +723,7 @@ void run(long N, std::uint64_t seed) {
                  if (r.n(5) == 0) suja(r, m, 39);
                  if (r.n(5) == 0) suja(r, m + 144, 80);
                  if (r.extremo) r.estraga(m, 39);
-                 const int dst = r.n(5) == 0 ? r.n(5) : 256;  // src == dst / sobreposto
+                 const int dst = r.n(5) == 0 ? r.n(5) : 256;  // src == dst / overlapping
                  return Args{0, 64, 160, dst, {}, {static_cast<u32>(n)}};
              },
              OR { o(PA, static_cast<I>(x.q[0]), PB, PC, PD); return 0; },
@@ -739,7 +739,7 @@ void run(long N, std::uint64_t seed) {
              },
              OR { return ptr(o(PA, PB)); }, NO { return ptr(d::mat4_copia(PA, PB)); }, ESTRITO);
     }
-    // cam[0..141), escala em 200, desloc em 204
+    // cam[0..141), scale at 200, offset at 204
     static auto gcam = [](Rng& r, float* m, bool persp) -> Args {
         float p0 = persp ? r.uni(0.1f, 3.0f) : r.uni(0.1f, 2000.0f);
         float asp = r.uni(0.5f, 2.5f), zn = r.uni(0.1f, 10), zf = zn + r.uni(1, 10000);
@@ -757,7 +757,7 @@ void run(long N, std::uint64_t seed) {
         u32 grade_ = r.n(3) == 0 ? 0 : (r.n(8) == 0 ? uesp(r) : 1 + r.n(16));
         si(m + 139, r.n(5) == 0 ? uesp(r) : static_cast<u32>(r.n(300)));
         si(m + 140, grade_);
-        // escala/desloc dentro da propria camera (sobrepostos as saidas)
+        // scale/offset inside the camera itself (outputs overlapping)
         const int pe = r.n(20) == 0 ? (r.n(2) ? 32 : 100) + r.n(4) : 200;
         const int pd = r.n(20) == 0 ? (r.n(2) ? 100 : 116) + r.n(14) : 204;
         return Args{0, pe, pd, 0, {p0, asp, zn, zf}, {}};
@@ -782,7 +782,7 @@ void run(long N, std::uint64_t seed) {
              FLOAT);
     }
 
-    // ---- serializacao / RNG / hash / texto ----
+    // ---- serialization / RNG / hash / text ----
     {
         F(0x140188d20, float(MS*)(float*));
         roda("188d20 variante_para_f32", N, seed,
@@ -852,7 +852,7 @@ void run(long N, std::uint64_t seed) {
     }
     {
         F(0x140bfd5f0, u64(MS*)(std::uint8_t*));
-        // retorno de 64 bits: gravado na memoria para comparar inteiro
+        // 64-bit return: stored in memory to compare it whole
         roda("bfd5f0 u64_be_le", N, seed,
              GERA {
                  bytes(r, m + A, 4);

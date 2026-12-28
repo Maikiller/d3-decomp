@@ -1,9 +1,9 @@
-// Fase 3 MOV-A: diferencial das 14 funções de d3priv/mov_a.hpp contra as
-// originais do exe mapeado em 0x140000000.
+// Phase 3 MOV-A: differential of the 14 functions of d3priv/mov_a.hpp against the
+// originals of the exe mapped at 0x140000000.
 //
-// Uso: mova_runner <exe> [N] [--seed S]
-//   N casos comuns por função (padrão 1000000) + N/2 extremos.
-// Compilar (da raiz): g++ -std=c++20 -O2 -ffp-contract=off -fno-math-errno -Iinclude
+// Usage: mova_runner <exe> [N] [--seed S]
+//   N common cases per function (default 1000000) + N/2 extremes.
+// Compile (from the root): g++ -std=c++20 -O2 -ffp-contract=off -fno-math-errno -Iinclude
 //   tools/mova_runner.cpp src/portable/{mov_a,math_anim}.cpp
 #include "d3priv/mov_a.hpp"
 
@@ -24,7 +24,7 @@
 
 namespace {
 
-// Arena: mesma técnica de tools/orig_runner.cpp.
+// Arena: same technique as tools/orig_runner.cpp.
 struct Arena {
     char* base = nullptr;
     void* at(std::uint64_t va) const { return base + (va - 0x140000000ull); }
@@ -52,7 +52,7 @@ struct Arena {
 
 struct Res {
     bool dif = false, nan = false;
-    // Bits iguais; NaN dos dois lados com conteúdo diferente só é anotado.
+    // Equal bits; NaN on both sides with different contents is only noted.
     void floats(const float* p, const float* q, int n) {
         for (int i = 0; i < n; i++) {
             if (std::memcmp(p + i, q + i, 4) == 0) continue;
@@ -74,14 +74,14 @@ struct Stats {
 
 struct Rng {
     std::mt19937_64 g;
-    bool extremo = false;  // troca os floats pelo pool especial
+    bool extremo = false;  // swaps the floats for the special pool
 
     explicit Rng(std::uint64_t seed) : g(seed) {}
 
     unsigned um_em(unsigned n) { return static_cast<unsigned>(g() % n); }
     float uniforme(float a, float b) { return std::uniform_real_distribution<float>(a, b)(g); }
     float especial() {
-        // Pool do orig_runner + limiares destas funções (1e-6, +-pi, 2pi, 16pi, 1, 50).
+        // orig_runner pool + thresholds of these functions (1e-6, +-pi, 2pi, 16pi, 1, 50).
         static const std::uint32_t esp[] = {0, 0x80000000, 0x3f800000, 0xbf800000, 0x7f800000,
             0xff800000, 0x7fc00000, 0x7fc0dead, 0xffc00000, 0x7f800001, 0x7fabcdef, 1, 0x807fffff,
             0x800000, 0x7f7fffff, 0x34000000, 0x358637bd, 0x358637be, 0xb58637bd, 0x40490fdb,
@@ -96,7 +96,7 @@ struct Rng {
     void vet(float* p, int n, float a, float b) {
         for (int i = 0; i < n; i++) p[i] = val(a, b);
     }
-    // Vetor unitário (quaternion com n=4); nos extremos, floats quaisquer.
+    // Unit vector (quaternion with n=4); in the extremes, any floats.
     void unit(float* p, int n) {
         if (extremo) return vet(p, n, 0, 0);
         float s = 0;
@@ -110,7 +110,7 @@ struct Rng {
             case 0: return uniforme(-7, 7);
             case 1: return uniforme(-60, 60);
             case 2: return uniforme(-1e6f, 1e6f);
-            default: {  // vizinhança dos múltiplos de pi
+            default: {  // neighborhood of the multiples of pi
                 const float m = static_cast<float>(static_cast<int>(um_em(41)) - 20) * 3.14159274f;
                 return m + uniforme(-1e-4f, 1e-4f);
             }
@@ -118,7 +118,7 @@ struct Rng {
     }
 };
 
-// Buffers com sentinela: compara também o que NÃO deveria ser escrito.
+// Buffers with sentinel: also compares what should NOT be written.
 struct Buf {
     float f[8];
     Buf() { std::memset(f, 0xA5, sizeof f); }
@@ -136,7 +136,7 @@ void r_atan2(Stats& st, long n, Rng& g) {
     for (long i = 0; i < n; i++) {
         float x = g.val(-1000, 1000), y = g.val(-1000, 1000);
         if (!g.extremo) switch (g.um_em(8)) {
-            case 0: x = g.uniforme(-3e-6f, 3e-6f); break;           // limiar de |x|
+            case 0: x = g.uniforme(-3e-6f, 3e-6f); break;           // |x| threshold
             case 1: y = x * (g.um_em(2) ? 1.0f : -1.0f); break;     // |y/x| = 1
             case 2: y = g.uniforme(-3e-6f, 3e-6f); break;
             case 3: x = g.uniforme(-1, 1); y = g.uniforme(-1, 1); break;
@@ -213,7 +213,7 @@ void r_vec2(Stats& st, long n, Rng& g) {
     auto o = orig<float(MS*)(float*)>(0x1407e7c90);
     for (long i = 0; i < n; i++) {
         Buf a;
-        if (g.um_em(4) == 0) g.vet(a.f, 2, -2e-6f, 2e-6f);  // limiar 1e-6
+        if (g.um_em(4) == 0) g.vet(a.f, 2, -2e-6f, 2e-6f);  // 1e-6 threshold
         else g.vet(a.f, 2, -100, 100);
         Buf b = a;
         const float x = o(a.f), y = d3priv::vec2_normaliza(b.f);
@@ -228,7 +228,7 @@ void r_limita(Stats& st, long n, Rng& g) {
     auto o = orig<void(MS*)(float*)>(0x1407ebb60);
     for (long i = 0; i < n; i++) {
         Buf a;
-        if (!g.extremo && g.um_em(2)) {  // norma perto de 50
+        if (!g.extremo && g.um_em(2)) {  // norm close to 50
             g.unit(a.f, 3);
             const float s = g.uniforme(49.999f, 50.001f);
             for (int j = 0; j < 3; j++) a.f[j] *= s;
@@ -294,7 +294,7 @@ void r_rotaciona(Stats& st, long n, Rng& g) {
     }
 }
 
-// Par de quaternions: independentes, quase iguais ou quase opostos.
+// Quaternion pair: independent, nearly equal or nearly opposite.
 void par_quat(Rng& g, float* p, float* q) {
     g.unit(p, 4);
     g.unit(q, 4);
@@ -341,7 +341,7 @@ struct VecId {
     std::int32_t id;
 };
 
-long g_iguais = 0;  // cobertura dos dois retornos
+long g_iguais = 0;  // coverage of both returns
 
 void r_vec_id(Stats& st, long n, Rng& g) {
     auto o = orig<int(MS*)(const VecId*, const VecId*)>(0x140834da0);
@@ -352,13 +352,13 @@ void r_vec_id(Stats& st, long n, Rng& g) {
         b = a;
         const unsigned j = g.um_em(3);
         switch (g.um_em(8)) {
-            case 0: break;                                                  // igual
+            case 0: break;                                                  // equal
             case 1: b.v[j] = std::nextafter(b.v[j], INFINITY); break;       // 1 ulp
-            case 2: b.v[j] = g.especial(); break;                           // NaN/extremo em b
-            case 3: a.v[j] = g.especial(); break;                           // idem em a
-            case 4: b.id = a.id ^ (1 << g.um_em(32)); break;                // só o id
+            case 2: b.v[j] = g.especial(); break;                           // NaN/extreme in b
+            case 3: a.v[j] = g.especial(); break;                           // same in a
+            case 4: b.id = a.id ^ (1 << g.um_em(32)); break;                // only the id
             case 5: a.v[j] = 0.0f; b.v[j] = -0.0f; break;                   // +0 == -0
-            case 6: a.v[j] = b.v[j] = std::nanf(""); break;                 // NaN nos dois
+            case 6: a.v[j] = b.v[j] = std::nanf(""); break;                 // NaN in both
             default: g.vet(b.v, 3, -100, 100); b.id = static_cast<std::int32_t>(g.um_em(4));
         }
         const int x = o(&a, &b), y = d3priv::vec3_id_igual(&a, &b);
@@ -429,7 +429,7 @@ int main(int argc, char** argv) {
     Stats total;
     for (const Caso& c : CASOS) {
         Stats st;
-        Rng rng(seed);  // por função: reproduz sozinha
+        Rng rng(seed);  // per function: reproduces on its own
         c.roda(st, N, rng);
         rng.extremo = true;
         c.roda(st, N / 2, rng);

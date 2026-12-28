@@ -24,9 +24,9 @@ struct BitStream {
 
 struct TipoDesc;
 
-// Campo de um descritor (passo 0xC0; FUN_140188d10).
+// Field of a descriptor (stride 0xC0; FUN_140188d10).
 struct CampoDesc {
-    const char* nome;  // 0x00 (NULL = sentinela)
+    const char* nome;  // 0x00 (NULL = sentinel)
     TipoDesc* tipo;    // 0x08
     std::int32_t offset;  // 0x10
     unsigned char _pad14[0x20 - 0x14];
@@ -36,16 +36,16 @@ struct CampoDesc {
     unsigned char _pad2c[0x30 - 0x2c];
     unsigned char flags;  // 0x30
     unsigned char _pad31[0x38 - 0x31];
-    TipoDesc* elemento;          // 0x38 (arrays e opcional)
-    std::int32_t serialize_off;  // 0x40 (array variavel: SerializeData)
+    TipoDesc* elemento;          // 0x38 (arrays and optional)
+    std::int32_t serialize_off;  // 0x40 (variable array: SerializeData)
     std::int32_t max_count;      // 0x44 (DT_CHARARRAY, DT_FIXEDARRAY)
-    std::int32_t count_off;      // 0x48 (DT_FIXEDARRAY com flags&8)
+    std::int32_t count_off;      // 0x48 (DT_FIXEDARRAY with flags&8)
     std::int16_t bits;           // 0x4c
     std::int16_t count_bits;     // 0x4e
     unsigned char _pad50[0x60 - 0x50];
     std::uint32_t flag_bit;  // 0x60 (DT_FLAG)
     unsigned char _pad64[0x78 - 0x64];
-    std::int32_t tag;  // 0x78 (ramo de variante; -1 = sempre)
+    std::int32_t tag;  // 0x78 (variant branch; -1 = always)
     unsigned char _pad7c[0xc0 - 0x7c];
 
     float min_f() const {
@@ -71,16 +71,16 @@ struct CampoDesc {
 };
 static_assert(sizeof(CampoDesc) == 0xc0);
 
-// Instancia de TypeDescriptor. Primitivas tem so 0x38 bytes: os campos abaixo
-// de `nome` so existem em compostos (e disc_off so na variante).
+// TypeDescriptor instance. Primitives have only 0x38 bytes: the fields below
+// `nome` exist only in composites (and disc_off only in the variant).
 struct TipoDesc {
     void* const* vtbl;  // 0x00
     const char* nome;   // 0x08
     unsigned char _pad10[0x18 - 0x10];
     CampoDesc* campos;     // 0x18
-    std::int32_t n_campos;  // 0x20 (inclui a sentinela)
+    std::int32_t n_campos;  // 0x20 (includes the sentinel)
     unsigned char _pad24[0x60 - 0x24];
-    std::int32_t disc_off;  // 0x60 (variante)
+    std::int32_t disc_off;  // 0x60 (variant)
 };
 
 extern std::uint64_t g_bits_log_range;
@@ -97,7 +97,7 @@ float half_para_float(const std::uint16_t* h);
 int bits_ler_int_minmax(std::int32_t* out, const CampoDesc* d, BitStream* s);
 int bits_ler_float(float* out, const CampoDesc* d, BitStream* s);
 
-// Lote 2 (clones escalares do slot +0x108): recebem o TypeDesc* como 1o arg (ignorado).
+// Batch 2 (scalar clones of slot +0x108): take the TypeDesc* as 1st arg (ignored).
 int dt_float(void* self, float* out, const CampoDesc* d, BitStream* s);
 int dt_int(void* self, std::int32_t* out, const CampoDesc* d, BitStream* s);
 int dt_uint_sem_minmax(void* self, std::uint32_t* out, const CampoDesc* d, BitStream* s);
@@ -108,16 +108,16 @@ int dt_float_raw(void* self, float* out, const CampoDesc* d, BitStream* s);
 int dt_flag(void* self, std::uint32_t* out, const CampoDesc* d, BitStream* s);
 int dt_chararray(void* self, char* out, const CampoDesc* d, BitStream* s);
 
-// Agregadas (slot +0x108). A recursao sai pela vtable do tipo do elemento.
+// Aggregates (slot +0x108). Recursion goes through the vtable of the element type.
 int dt_struct(const TipoDesc* self, char* out, const CampoDesc* d, BitStream* s);
 int dt_fixedarray(const TipoDesc* self, char* out, const CampoDesc* d, BitStream* s);
 int dt_optional(const TipoDesc* self, char* out, const CampoDesc* d, BitStream* s);
 int dt_variablearray(const TipoDesc* self, char* out, const CampoDesc* d, BitStream* s);
 int dt_variant(const TipoDesc* self, char* out, const CampoDesc* d, BitStream* s);
 
-// Vetoriais (slot +0x108): chamam direto as primitivas (sem virtual); d e ignorado.
-// Int x float: global do exe por tipo, comparado em tempo de execucao com o descritor
-// de float. Quem hospeda aponta para os globais (o RGBA e sempre float).
+// Vector ones (slot +0x108): call the primitives directly (no virtual); d is ignored.
+// Int x float: per-type exe global, compared at run time with the float
+// descriptor. The host points to the globals (RGBA is always float).
 struct GlobaisVetor {
     const std::uint64_t* tipo_float;  // 0x1413e03b8
     const std::uint64_t* ivector2d;   // 0x14146e280
@@ -133,10 +133,10 @@ int dt_vector3d(const TipoDesc* self, char* out, const CampoDesc* d, BitStream* 
 int dt_vector4d(const TipoDesc* self, char* out, const CampoDesc* d, BitStream* s);
 int dt_rgbacolor(const TipoDesc* self, char* out, const CampoDesc* d, BitStream* s);
 
-// Lote 2d: codificadores (espelho do lote 1). O mesmo BitStream; `dados` e escrito.
-// vtbl+8 (XEncoder) e chamado no estouro e o retorno e ignorado, como na original.
-// Valor fora de [min,max] em int_minmax/float e fatal: chama g_bits_abort e, se ele
-// voltar, std::abort().
+// Batch 2d: encoders (mirror of batch 1). Same BitStream; `dados` is written.
+// vtbl+8 (XEncoder) is called on overflow and the return is ignored, like the original.
+// Value outside [min,max] in int_minmax/float is fatal: calls g_bits_abort and, if it
+// returns, std::abort().
 extern void (*g_bits_abort)();
 
 void bits_definir_pos(BitStream* s, std::uint64_t pos_bits);
@@ -150,7 +150,7 @@ void bits_gravar_blob(BitStream* s, const std::uint8_t* buf, std::uint64_t n_byt
 void bits_gravar64(BitStream* s, std::uint64_t v, std::uint64_t n);
 void bits_fechar_byte(BitStream* s);
 std::uint16_t* float_para_half(std::uint16_t* out, float v);
-// 1 = gravou, 0 = sem espaco (invertido em relacao aos decoders).
+// 1 = wrote, 0 = no space (inverted relative to the decoders).
 int bits_gravar_int_minmax(const std::int32_t* v, const CampoDesc* d, BitStream* s);
 int bits_gravar_float(const float* v, const CampoDesc* d, BitStream* s);
 

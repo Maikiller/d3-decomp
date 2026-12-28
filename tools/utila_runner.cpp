@@ -1,12 +1,12 @@
-// Fase 3 SWEEP-1: diferencial das 30 folhas puras de util_a contra as originais
-// do exe mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64).
-// Uso: utila_runner <exe> [N] [--seed S] [--so <trecho-do-nome>]
-//   N casos por funcao (padrao 300000) + N/2 extremos.
-// Cada caso monta um buffer unico (entradas + saidas), copia para os dois lados e
-// compara o buffer INTEIRO e o retorno. Ponteiros internos vao no buffer como
-// deslocamento em bytes (lista Args::p) e sao trocados pelo endereco so durante a
-// chamada. NaN nos dois lados com bits diferentes so e tolerado onde a saida e
-// float/double. Dependencias injetadas iguais nos dois lados: fmod e powf do host.
+// Phase 3 SWEEP-1: differential of the 30 pure leaves of util_a against the originals
+// of the exe mapped at 0x140000000 (ms_abi + mmap, Linux x86-64).
+// Usage: utila_runner <exe> [N] [--seed S] [--so <name-fragment>]
+//   N cases per function (default 300000) + N/2 extremes.
+// Each case builds a single buffer (inputs + outputs), copies it to both sides and
+// compares the WHOLE buffer and the return. Internal pointers go in the buffer as
+// a byte offset (Args::p list) and are replaced by the address only during the
+// call. NaN on both sides with different bits is only tolerated where the output is
+// float/double. Injected dependencies equal on both sides: host fmod and powf.
 #include "d3priv/util_a.hpp"
 
 #include <sys/mman.h>
@@ -102,7 +102,7 @@ struct Args {
     float f[4] = {};
     double g[3] = {};
     int np = 0;
-    int p[24];  // palavras que contem ponteiro (guardado como deslocamento em bytes)
+    int p[24];  // words that contain a pointer (stored as a byte offset)
     int usado = 512;
     void ptr(float* m, int palavra, int alvo_palavra) {
         poe<u64>(m, palavra, static_cast<u64>(alvo_palavra) * 4);
@@ -186,11 +186,11 @@ void roda(const char* nome, long N, u64 seed, Gera gera, Orig o, Nossa nv, Nan m
     std::fflush(stdout);
 }
 
-// ---- geradores ----
+// ---- generators ----
 void bytes_rand(Rng& r, float* m, int palavra, int np) {
     for (int k = 0; k < np; k++) poe(m, palavra + k, r.n(16) == 0 ? (r.n(2) ? 0u : ~0u) : r.w());
 }
-// float no dominio; nos extremos troca alguns por especiais
+// float within the domain; in the extremes swaps some for specials
 float fv(Rng& r, float a, float b) {
     if (r.extremo && r.n(5) == 0) return r.especial();
     if (r.n(64) == 0) return 0.0f;
@@ -230,7 +230,7 @@ u64 contagem(Rng& r) {
     switch (r.n(6)) {
         case 0: return 0;
         case 1: return 1;
-        case 2: return r.g();  // inclui o bit 63
+        case 2: return r.g();  // includes bit 63
         case 3: return ~0ull - static_cast<u64>(r.n(3));
         default: return static_cast<u64>(r.n(100000));
     }
@@ -269,7 +269,7 @@ void testes(long N, u64 seed) {
         typedef MS void (*T)(const void*, u64, u32*, u32*);
         auto g = [g_buf](Rng& r, float* m, Args& x) {
             g_buf(r, m, x);
-            x.c = r.n(8) == 0 ? 0 : 1;  // pb == pc (sobreposto)
+            x.c = r.n(8) == 0 ? 0 : 1;  // pb == pc (overlapping)
         };
         roda("hash_lookup3_2", N, seed, g,
              [](float* m, const Args& x) -> u64 {
@@ -331,7 +331,7 @@ void testes(long N, u64 seed) {
                  return base64_codifica(em<char>(m, 200), em<u64>(m, 0), em<u8>(m, 16) + x.a, x.b); },
              ESTRITO);
     }
-    // ---- cor / curva / numero ----
+    // ---- color / curve / number ----
     {
         typedef MS u32 (*T)(const u8*);
         roda("cor_premultiplica_rgba", N, seed,
@@ -352,8 +352,8 @@ void testes(long N, u64 seed) {
                  x.g[0] = r.n(3) == 0 ? pi3 * r.n(8) + r.unid(-1e-12, 1e-12) * r.n(2) : r.unid(-1, 7);
                  x.g[1] = r.n(6) == 0 ? r.n(2) : r.unid(0, 1);
                  x.g[2] = r.n(6) == 0 ? r.n(2) : r.unid(0, 1);
-                 if (r.n(5) == 0) {  // fronteiras de setor: h6 = 0..6 exato e vizinhos
-                     x.g[0] = r.n(7) / 0.9549296319780342;  // constante do exe (3 / pi em float)
+                 if (r.n(5) == 0) {  // sector boundaries: h6 = 0..6 exact and neighbors
+                     x.g[0] = r.n(7) / 0.9549296319780342;  // exe constant (3 / pi as float)
                      const int passo = r.n(7) - 3;
                      for (int k = 0; k < std::abs(passo); k++)
                          x.g[0] = std::nextafter(x.g[0], passo < 0 ? -10.0 : 10.0);
@@ -465,9 +465,9 @@ void testes(long N, u64 seed) {
              [](Rng& r, float* m, Args& x) {
                  const int n = 1 + r.n(8);
                  poe<i32>(m, 1, n);
-                 vec(r, m, 58, 6 * 14, 100.0f);  // pontos em [64), com folga antes/depois
+                 vec(r, m, 58, 6 * 14, 100.0f);  // points at [64), with slack before/after
                  x.a = r.n(4);                    // out_i
-                 x.b = r.n(n + 3) - 1;            // seg em [-1, n+1]
+                 x.b = r.n(n + 3) - 1;            // seg in [-1, n+1]
                  x.ptr(m, 12, 64);
                  x.ptr(m, 10, r.n(5) == 0 ? 64 + 6 * r.n(n) - r.n(4) : 200);
                  x.f[0] = r.n(6) == 0 ? static_cast<float>(r.n(2)) : fv(r, -0.5f, 1.5f);
@@ -476,28 +476,28 @@ void testes(long N, u64 seed) {
              [](float* m, const Args& x) -> u64 { spline_catmull_rom(m, x.a, x.b, x.f[0]); return 0; },
              FLOAT);
     }
-    // ---- geometria ----
+    // ---- geometry ----
     {
         typedef MS void (*T)(float*, const float*);
         roda("quat_de_vetor", N, seed,
              [](Rng& r, float* m, Args& x) {
                  vec(r, m, 0, 3, 10.0f);
                  const int k = r.n(6);
-                 if (k == 0) {  // em torno de +-x (limiar 0.999)
+                 if (k == 0) {  // around +-x (threshold 0.999)
                      m[0] = r.n(2) ? 1.0f : -1.0f;
                      m[1] = r.uni(-0.07f, 0.07f);
                      m[2] = r.n(3) == 0 ? 0.0f : r.uni(-0.07f, 0.07f);
-                 } else if (k == 1) {  // comprimento ~1e-6
+                 } else if (k == 1) {  // length ~1e-6
                      for (int i = 0; i < 3; i++) m[i] = r.uni(-1.5e-6f, 1.5e-6f);
                  }
-                 if (k == 2) {  // nx a poucos ulps de +-0.999
+                 if (k == 2) {  // nx a few ulps from +-0.999
                      m[0] = (r.n(2) ? 1.0f : -1.0f) * 0.999f;
                      m[1] = std::sqrt(1.0f - 0.999f * 0.999f);
                      m[2] = 0.0f;
                      for (int i = r.n(24); i > 0; i--)
                          m[1] = std::nextafter(m[1], r.n(3) ? 1.0f : 0.0f);
                  }
-                 x.a = r.n(5) == 0 ? r.n(3) : 16;  // saida sobreposta
+                 x.a = r.n(5) == 0 ? r.n(3) : 16;  // overlapping output
              },
              [](float* m, const Args& x) -> u64 { ORIG(T, 0x14059d320)(m + x.a, m); return 0; },
              [](float* m, const Args& x) -> u64 { quat_de_vetor(m + x.a, m); return 0; }, FLOAT);
@@ -509,11 +509,11 @@ void testes(long N, u64 seed) {
                  const float raio = r.n(10) == 0 ? fv(r, -1e-6f, 2e-6f) : fv(r, 0, 20);
                  m[23] = raio;
                  m[32] = fv(r, 0, 1) * raio;
-                 vec(r, m, 48, 3, 10.0f);  // centro
+                 vec(r, m, 48, 3, 10.0f);  // center
                  vec(r, m, 52, 3, 10.0f);  // p
                  if (r.n(10) == 0) { m[52] = m[48]; m[53] = m[49]; }
                  bytes_rand(r, m, 56, 2);
-                 x.a = r.n(10) == 0 ? 48 : 52;  // p sobre o centro
+                 x.a = r.n(10) == 0 ? 48 : 52;  // p on the center
              },
              [](float* m, const Args& x) -> u64 {
                  return ORIG(T, 0x140839af0)(m, em<u64>(m, 56), m + 48, em<u64>(m, 60), m + x.a); },
@@ -529,14 +529,14 @@ void testes(long N, u64 seed) {
                      vec(r, m, 0, 8, 10.0f);
                      return;
                  }
-                 // dois segmentos por um ponto comum; metade deslocada para nao cruzar
+                 // two segments through a common point; half shifted so as not to cross
                  const float px = r.uni(-5, 5), py = r.uni(-5, 5);
                  const float ux = r.uni(-3, 3), uy = r.uni(-3, 3), vx = r.uni(-3, 3), vy = r.uni(-3, 3);
                  const float k1 = r.n(3) == 0 ? r.uni(-1, 1) : 1.0f, k2 = r.n(3) == 0 ? r.uni(-1, 1) : 1.0f;
                  const float v[8] = {px - ux, py - uy, px + ux * k1, py + uy * k1,
                                      px - vx, py - vy, px + vx * k2, py + vy * k2};
                  for (int i = 0; i < 8; i++) m[i] = v[i];
-                 if (r.n(10) == 0) { m[2] = m[4]; m[3] = m[5]; }  // toque na ponta
+                 if (r.n(10) == 0) { m[2] = m[4]; m[3] = m[5]; }  // touching at the tip
                  if (r.extremo && r.n(2)) m[r.n(8)] = r.especial();
              },
              [](float* m, const Args&) -> u64 { return ORIG(T, 0x1408f4d50)(m, m + 2, m + 4, m + 6, m + 16); },
@@ -568,8 +568,8 @@ void testes(long N, u64 seed) {
              [](float* m, const Args& x) -> u64 { ORIG(T, 0x140361070)(m + x.a, m, m + 8); return 0; },
              [](float* m, const Args& x) -> u64 { rect_normaliza(m + x.a, m, m + 8); return 0; }, FLOAT);
     }
-    // structs grandes: so os campos lidos vem do buffer; o resto fica zerado e e
-    // conferido no fim (as funcoes recebem const).
+    // large structs: only the fields read come from the buffer; the rest stays zeroed and is
+    // checked at the end (the functions receive const).
     static std::vector<u8> grande_o(0x12200), grande_n(0x12200);
     auto carrega = [](std::vector<u8>& g, const float* m) {
         std::memcpy(&g[0xc70], m, 16);
@@ -617,7 +617,7 @@ void testes(long N, u64 seed) {
         typedef MS void (*T)(float*, const void*);
         roda("aabb_centro_de_lista", N, seed,
              [](Rng& r, float* m, Args& x) {
-                 const int n = r.n(8);  // 0 = lista vazia
+                 const int n = r.n(8);  // 0 = empty list
                  if (n == 0) poe<u64>(m, 2, 0);
                  for (int k = 0; k < n; k++) {
                      const int no = 16 + 8 * k, item = 80 + 4 * k;
@@ -626,12 +626,12 @@ void testes(long N, u64 seed) {
                      vec(r, m, item + 1, 3, 100.0f);
                  }
                  if (n) poe<u64>(m, 16 + 8 * (n - 1) + 4, 0);
-                 x.a = (n && r.n(6) == 0) ? 80 + r.n(4 * n) : 200;  // saida sobre os itens
+                 x.a = (n && r.n(6) == 0) ? 80 + r.n(4 * n) : 200;  // output over the items
              },
              [](float* m, const Args& x) -> u64 { ORIG(T, 0x1404d58d0)(m + x.a, m); return 0; },
              [](float* m, const Args& x) -> u64 { aabb_centro_de_lista(m + x.a, m); return 0; }, FLOAT);
     }
-    // ---- estatistica ----
+    // ---- statistics ----
     {
         typedef MS void (*T)(void*, const double*);
         roda("media_movel_insere", N, seed,
@@ -644,7 +644,7 @@ void testes(long N, u64 seed) {
                  const bool mist = r.n(2);
                  for (int i = 0; i < cap; i++) {
                      double d = dv(r);
-                     if (mist) d = r.unid(-1, 1) * std::pow(10.0, r.n(17) - 8);  // ordem da soma importa
+                     if (mist) d = r.unid(-1, 1) * std::pow(10.0, r.n(17) - 8);  // order of the sum matters
                      poe(m, 16 + 2 * i, d);
                  }
                  poe(m, 100, dv(r));

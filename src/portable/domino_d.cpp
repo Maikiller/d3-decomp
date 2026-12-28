@@ -1,6 +1,6 @@
-// Domino classe D (passam por assert). Porte literal do x64: a ordem dos operandos SSE segue o
-// original. Os asserts não têm efeito no release, então não aparecem aqui; onde o original
-// segue lendo com índice inválido, o porte lê do mesmo jeito.
+// Domino class D (go through assert). Literal port of the x64: the order of the SSE operands follows the
+// original. The asserts have no effect in release, so they do not appear here; where the original
+// keeps reading with an invalid index, the port reads the same way.
 #include "d3priv/domino_d.hpp"
 
 #include <immintrin.h>
@@ -50,7 +50,7 @@ V kb(u32 b) { return _mm_castsi128_ps(_mm_set1_epi32(static_cast<int>(b))); }
 V dot3(V m) { return add(add(Y(m), X(m)), Z(m)); }
 bool todos(V m) { return _mm_movemask_ps(m) == 0xf; }
 bool menor(V a, V b) { return todos(_mm_cmplt_ps(a, b)); }
-// cross(a, b) na forma do original: ZXY(b)*YZX(a) - YZX(b)*ZXY(a)
+// cross(a, b) in the original's form: ZXY(b)*YZX(a) - YZX(b)*ZXY(a)
 V cruz(V a, V b) {
     const V t = mul(YZX(b), ZXY(a));
     return sub(mul(ZXY(b), YZX(a)), t);
@@ -71,14 +71,14 @@ float muls(float a, float b) { return f0(_mm_mul_ss(ss(a), ss(b))); }
 float adds(float a, float b) { return f0(_mm_add_ss(ss(a), ss(b))); }
 float subs(float a, float b) { return f0(_mm_sub_ss(ss(a), ss(b))); }
 
-// constantes (globais SIMD do exe, preenchidas pelos inicializadores 140109fd0..)
+// constants (SIMD globals of the exe, filled by initializers 140109fd0..)
 const float kEps = f0(kb(0x057a0000));   // 14185ea30
 const float kEpsF = f0(kb(0x34000000));  // 14103cc44
 const V kEixoX = _mm_setr_ps(1, 0, 0, 0);
 const V kEixoY = _mm_setr_ps(0, 1, 0, 0);
 const V kEixoZ = _mm_setr_ps(0, 0, 1, 0);
 
-// q = (xyz, w): rotaciona v (forma do original: 2*cross(q, cross(q,v)+w*v) + v)
+// q = (xyz, w): rotates v (original form: 2*cross(q, cross(q,v)+w*v) + v)
 V gira(V q, V v) {
     const V q1 = YZX(q), q2 = ZXY(q);
     V t = sub(mul(ZXY(v), q1), mul(YZX(v), q2));
@@ -87,7 +87,7 @@ V gira(V q, V v) {
     return add(add(u, u), v);
 }
 
-// e4e9e0 (lote 3): insere o vértice de conflito na lista da face
+// e4e9e0 (batch 3): inserts the conflict vertex into the face's list
 void conflito_insere(void* hull, char* v, char* face) {
     wr(v, 0x28, face);
     char* h = ptr(face, 8);
@@ -111,7 +111,7 @@ void conflito_insere(void* hull, char* v, char* face) {
 
 }  // namespace
 
-// ---------------------------------------------------------------- matemática / shapes
+// ---------------------------------------------------------------- math / shapes
 
 void* inercia_diagonal_43160(void* out, const void* inercia, const void* centro, float massa) {
     const V i0 = ld(inercia), i1 = ld(inercia, 0x10), i2 = ld(inercia, 0x20), c = ld(centro);
@@ -242,7 +242,7 @@ void dmCapsule_ComputeMass(const void* cap, void* out, float densidade) {
         n2 = norma(alt);
         q = mul(rsqrt_nr(n2, h), alt);
     }
-    // quaternion -> matriz R
+    // quaternion -> matrix R
     const V um = _mm_setr_ps(1, 1, 1, 0);
     const V mask3 = _mm_castsi128_ps(_mm_setr_epi32(-1, -1, -1, 0));
     const V q2 = add(q, q);
@@ -266,11 +266,11 @@ void dmCapsule_ComputeMass(const void* cap, void* out, float densidade) {
     x7v = SH(x7v, x7v, 0x78);
     x8 = SH(x8, x8, 0x88);
     x8 = SH(x8, x4, 0xe4);
-    // inércia diagonal (transv, axial, transv): colunas
+    // diagonal inertia (transv, axial, transv): columns
     const V d0 = _mm_setr_ps(transv, 0, 0, 0);
     const V d1 = _mm_setr_ps(0, axial, 0, 0);
     const V d2 = _mm_setr_ps(0, 0, transv, 0);
-    // M = R * D * R^T, na ordem de somas do original
+    // M = R * D * R^T, in the original's sum order
     auto linha = [&](V (*s)(V)) {
         return add(add(mul(s(x6), d1), mul(s(x8), d2)), mul(s(x7v), d0));
     };
@@ -433,7 +433,7 @@ i32 polytope_face_incidente(const void* p, const void* dir, i32 vertice) {
 bool dmPolytope_RayCast(const void* p, void* out, const void* input, const void* xf) {
     const V q = ld(xf);
     const V q1 = ZXY(q), q2 = YZX(q), qw = W(q);
-    auto local = [&](V v) {  // rotação inversa
+    auto local = [&](V v) {  // inverse rotation
         const V t0 = mul(ZXY(v), q2);
         V t = sub(mul(YZX(v), q1), t0);
         t = add(t, mul(v, qw));
@@ -616,7 +616,7 @@ void dmTreeMesh_slot15(const void* m, void* out, i32 tri) {
     st(out, 0x20, v1);
     V x0 = malha_vert(m, rd<i32>(t, 8));
     st(out, 0x30, x0);
-    const V sem[3] = {x0, v0, v1};  // o que fica quando não há vizinho
+    const V sem[3] = {x0, v0, v1};  // what remains when there is no neighbor
     for (int k = 0; k < 3; k++) {
         const i32 adj = rd<i32>(t, 0xc + 4 * k);
         u8 tem = 0;
@@ -786,7 +786,7 @@ void hull_nova_face(void* hull) {
     wr<char*>(hull, 0xc40, nullptr);
 }
 
-// e50d10 só valida a face (só asserts): no release não tem efeito.
+// e50d10 only validates the face (asserts only): no effect in release.
 void hull_valida_face(const void*) {}
 
 }  // namespace d3priv::domino

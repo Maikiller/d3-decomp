@@ -1,5 +1,5 @@
-// PURAS-CORE: apoio interno dos lotes (leitura/escrita crua por offset e as
-// instrucoes min/max do SSE). So para uso dentro de src/portable.
+// PURE-CORE: internal support of the batches (raw read/write by offset and the
+// SSE min/max instructions). Only for use inside src/portable.
 #ifndef D3PRIV_CORE_APOIO_HPP
 #define D3PRIV_CORE_APOIO_HPP
 
@@ -33,18 +33,18 @@ inline void W(void* p, i64 o, float v) noexcept { gr<float>(p, o, v); }
 inline u8* desl(void* p, i64 o) noexcept { return static_cast<u8*>(p) + o; }
 inline const u8* desl(const void* p, i64 o) noexcept { return static_cast<const u8*>(p) + o; }
 
-// minss / maxss: devolvem o 2o operando quando nao ordenado
+// minss / maxss: return the 2nd operand when unordered
 inline float mins(float a, float b) noexcept { return a < b ? a : b; }
 inline float maxs(float a, float b) noexcept { return a > b ? a : b; }
-// ucomiss + jne, sem jp: NaN conta como igual
+// ucomiss + jne, without jp: NaN counts as equal
 inline bool difere(float a, float b) noexcept { return a < b || a > b; }
 
-// 0x3d430c31, a constante do exe para 1/21
+// 0x3d430c31, the exe constant for 1/21
 inline float f_1_21() noexcept {
     const u32 b = 0x3d430c31u;
     return le<float>(&b);
 }
-// finalizador de 64 bits do MurmurHash3
+// 64-bit finalizer of MurmurHash3
 inline u64 fmix64(u64 k) noexcept {
     k = (k >> 33 ^ k) * 0xff51afd7ed558ccdull;
     k = (k >> 33 ^ k) * 0xc4ceb9fe1a85ec53ull;

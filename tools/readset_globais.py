@@ -6,7 +6,7 @@ f = open(EXE, 'rb').read()
 e = struct.unpack_from('<I', f, 0x3c)[0]; coff = e + 4
 nsec = struct.unpack_from('<H', f, coff + 2)[0]; optsz = struct.unpack_from('<H', f, coff + 16)[0]
 opt = coff + 20
-# secoes
+# sections
 sects = opt + optsz
 SECS = []
 for i in range(nsec):
@@ -22,7 +22,7 @@ def sec_of(va):
 def va2off(va):
     for (nm,a,b,ro,vo,vs,w,x) in SECS:
         if a<=va<b: return ro+(va-a)
-# .pdata (data dir 3) -> limites de funcao
+# .pdata (data dir 3) -> function bounds
 dd3 = opt + 112 + 3*8
 pd_rva = struct.unpack_from('<I', f, dd3)[0]; pd_sz = struct.unpack_from('<I', f, dd3+4)[0]
 pd_off = va2off(IMG+pd_rva)
@@ -37,7 +37,7 @@ STARTS_SET = set(STARTS)
 def func_bounds(va):
     i = bisect.bisect_right(STARTS, va) - 1
     if i >= 0 and FUNCS[i][0] <= va < FUNCS[i][1]: return FUNCS[i]
-    # leaf/sem unwind: limita no proximo inicio de funcao conhecido (evita vazar)
+    # leaf/no unwind: limit at the next known function start (avoids leaking)
     j = bisect.bisect_right(STARTS, va)
     return (va, STARTS[j] if j < len(STARTS) else va+0x200)
 
@@ -57,7 +57,7 @@ def disasm(va, is_case=False):
         m = LINE.match(ln)
         if not m: continue
         mn = m.group(2); ops = m.group(3)
-        if mn=='int3': break   # padding entre funcoes (bounds ja sao justos)
+        if mn=='int3': break   # padding between functions (bounds are already tight)
         insns.append((int(m.group(1),16), mn, ops))
         if is_case and (mn=='ret' or (mn=='jmp' and '0x1405ba655' in ops)): break
         if not is_case and mn=='ret': break
@@ -73,7 +73,7 @@ def extract(entry, is_case, maxdepth=2, budget=40):
         for (addr,mn,ops) in disasm(va, case):
             mr = RIP.search(ops)
             if mr and 'PTR [rip' in ops:
-                # store = mov* com memoria no 1o operando; test/cmp/and/or = leitura (ou rmw)
+                # store = mov* with memory in the 1st operand; test/cmp/and/or = read (or rmw)
                 store = mn.startswith('mov') and ('PTR [rip' in ops.split(',')[0])
                 if not store:
                     tgt = int(mr.group(1),16); nm,w,x = sec_of(tgt)
@@ -87,7 +87,7 @@ def extract(entry, is_case, maxdepth=2, budget=40):
                 m2 = re.match(r'0x([0-9a-f]+)', ops)
                 if m2:
                     t = int(m2.group(1),16); nm,w,x = sec_of(t)
-                    # call: sempre segue. jmp: so se alvo for INICIO de funcao (tailcall), nao loop.
+                    # call: always follows. jmp: only if the target is the START of a function (tailcall), not a loop.
                     if x and (mn=='call' or t in STARTS_SET):
                         walk(t, depth+1, False)
     walk(entry, 0, is_case)

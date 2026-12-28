@@ -1,4 +1,4 @@
-// Frente nav_a: 0x830000-0x85ffff. Ver include/d3priv/nav_a.hpp.
+// nav_a front: 0x830000-0x85ffff. See include/d3priv/nav_a.hpp.
 #include "d3priv/nav_a.hpp"
 
 #include <cmath>
@@ -314,7 +314,7 @@ i32 pode_interagir(const u8* a, const u8* b) noexcept {
     if (!m) return 0;
     const u32 filtro = (~le<u32>(a, 8) & 1u) * 2u - 0x10bu;
     if (m & filtro) return 1;
-    // 7cf270 devolve (relacao == 0); a original devolve 1 quando isso é 0.
+    // 7cf270 returns (relation == 0); the original returns 1 when that is 0.
     return relacao_tipos(a[4], b[4]) != 0;
 }
 
@@ -401,10 +401,10 @@ u64 ponteiro_por_tipo(const u8* obj, i32 t) noexcept {
 i64 distancia_64(const i64* a, const i64* b) noexcept {
     return static_cast<i64>(static_cast<u64>(*a) - static_cast<u64>(*b)) >> 6;
 }
-i64 distancia_64v(i64 a, i64 b) noexcept { return distancia_64(&b, &a); }  // trocados no thunk
+i64 distancia_64v(i64 a, i64 b) noexcept { return distancia_64(&b, &a); }  // swapped in the thunk
 
 u64* tabela_ponteiros(u64* out, i32 idx) noexcept {
-    // Endereços (.rdata) das 4 entradas por idx, na ordem da tabela de salto.
+    // Addresses (.rdata) of the 4 entries per idx, in jump table order.
     static const u32 t[7][4] = {
         {0x4b38, 0x4b50, 0x4b68, 0x4b80}, {0x4a38, 0x4a58, 0x4a78, 0x4a98},
         {0x4c98, 0x4cb8, 0x4cd8, 0x4cf8}, {0x4c20, 0x4c40, 0x4c58, 0x4c78},

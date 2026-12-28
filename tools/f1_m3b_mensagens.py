@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""F1/M3b: opcode de rede -> nome da mensagem -> funções que a tratam ou enviam.
+"""F1/M3b: network opcode -> message name -> functions that handle or send it.
 
-Lê o exe direto (só leitura). Requer capstone.
-Uso: f1_m3b_mensagens.py [exe] [catalogo-ghidra.txt]   (rodar na raiz do repositório)
+Reads the exe directly (read-only). Requires capstone.
+Usage: f1_m3b_mensagens.py [exe] [catalogo-ghidra.txt]   (run at the repository root)
 """
 import bisect, csv, struct, sys
 from collections import Counter, defaultdict
@@ -13,13 +13,13 @@ EXE = sys.argv[1] if len(sys.argv) > 1 else "D3_280_x64.exe"
 CAT = sys.argv[2] if len(sys.argv) > 2 else "work/ghidra.txt"
 IB = 0x140000000
 
-# GetMessageInfo(ecx=opcode, rdx=&tipo, r8=&tamanho, r9=&nome): switch sobre opcode-1
+# GetMessageInfo(ecx=opcode, rdx=&type, r8=&size, r9=&name): switch over opcode-1
 INFO, INFO_BYTES, INFO_RVAS, N_OP = 0x1408a6e00, 0x1408a8c60, 0x1408a8894, 0x230
 VT_XTYPE = 0x140fce828  # vtable .?AVXTypeDescriptor@@
-# recepção: switch sobre [msg+4]-2
+# receive: switch over [msg+4]-2
 RECV, RECV_TAB, RECV_INI, RECV_PADRAO, RECV_FIM = 0x1405b2d90, 0x1405ba910, 0x1405b2e0a, 0x1405ba5e1, 0x1405ba655
-RECV_ACK = 0x1405b2e7e  # "tratada, nada a fazer"
-ENVIOS = (0x1404a33f0, 0x1404a33d0)  # (ecx=opcode, rdx=msg, r8w=tamanho)
+RECV_ACK = 0x1405b2e7e  # "handled, nothing to do"
+ENVIOS = (0x1404a33f0, 0x1404a33d0)  # (ecx=opcode, rdx=msg, r8w=size)
 
 d = open(EXE, "rb").read()
 pe = struct.unpack_from("<I", d, 0x3c)[0]
@@ -50,7 +50,7 @@ def ins1(a):
     return next(md.disasm(rb(a, 16), a), None)
 
 
-# catálogo
+# catalog
 INICIOS, FAIXAS, atual = set(), [], None
 for linha in open(CAT):
     p = linha.split()
@@ -74,7 +74,7 @@ def nao_sei(a):
     return "sim" if a in MAPA and MAPA[a]["grupo"] == "nao sei" else "nao"
 
 
-# ---------- 1. opcode -> mensagem ----------
+# ---------- 1. opcode -> message ----------
 def info(op):
     a = IB + u32(INFO_RVAS + 4 * rb(INFO_BYTES + op - 1, 1)[0])
     case, glob, tam = a, None, None
@@ -103,7 +103,7 @@ for op in range(1, N_OP + 1):
     assert u64(obj) == VT_XTYPE, (op, hex(obj))
     MSG[op] = dict(case=case, obj=obj, glob=glob, nome=cstr(u64(obj + 8)), tam=tam)
 
-# ---------- referências diretas (call/jmp rel32 e ponteiros de 64 bits) ----------
+# ---------- direct references (call/jmp rel32 and 64-bit pointers) ----------
 tva, trp, trs = SEC[0]
 texto = d[trp:trp + trs]
 REFS = defaultdict(list)
@@ -115,7 +115,7 @@ for opc in (b"\xe8", b"\xe9"):
             REFS[alvo].append(tva + i)
         i = texto.find(opc, i + 1)
 PTR = Counter()
-# lea reg,[rip+f]: endereço de função tomado como valor também conta como outro uso
+# lea reg,[rip+f]: a function address taken as a value also counts as another use
 for pref in (b"\x48\x8d", b"\x4c\x8d"):
     i = texto.find(pref)
     while 0 <= i <= len(texto) - 7:
@@ -124,17 +124,17 @@ for pref in (b"\x48\x8d", b"\x4c\x8d"):
             if alvo in INICIOS:
                 PTR[alvo] += 1
         i = texto.find(pref, i + 1)
-for va, rp, rs in SEC[1:3]:  # .rdata e .data
+for va, rp, rs in SEC[1:3]:  # .rdata and .data
     for (v,) in struct.iter_unpack("<Q", d[rp:rp + (rs & ~7)]):
         if v in INICIOS:
             PTR[v] += 1
 
-# ---------- 2. recepção ----------
+# ---------- 2. receive ----------
 ARGS = {"rcx", "ecx", "rdx", "edx", "r8", "r8d", "r9", "r9d"}
 
 
 def anda(alvo):
-    """Percorre o CFG de um caso; devolve {callee: 'msg'|'campo'|'-'} e nº de chamadas indiretas."""
+    """Walks the CFG of a case; returns {callee: 'msg'|'campo'|'-'} and number of indirect calls."""
     chamadas, visto, pilha, indiretas = {}, set(), [(alvo, frozenset())], 0
     while pilha:
         a, args = pilha.pop()
@@ -190,12 +190,12 @@ for op, a in CASO.items():
 
 
 def chama_info(f):
-    """Função que consulta GetMessageInfo: desempacota a mensagem embutida, não é o handler final."""
+    """Function that queries GetMessageInfo: unpacks the embedded message, is not the final handler."""
     return any(funcao(s) == f for s in REFS[INFO])
 
 
 def rotulo(nome_msg, ops):
-    """Tipo genérico (vários opcodes) e função de um só opcode: o opcode entra no nome."""
+    """Generic type (several opcodes) and single-opcode function: the opcode goes into the name."""
     return f"{nome_msg}_op{min(ops):03d}" if OPS_DO_TIPO[nome_msg] > 1 and len(ops) == 1 else nome_msg
 
 
@@ -204,22 +204,22 @@ for op, a in CASO.items():
     for c, arg in sorted(ANDADO.get(a, ({}, 0))[0].items()):
         nome_msg = MSG[op]["nome"]
         if len(usado_por[c]) != 1 or c not in INICIOS:
-            continue  # chamada por casos de várias mensagens: auxiliar genérico, não nomeia
+            continue  # called by cases of several messages: generic helper, does not name
         ext = fora_do_dispatcher(c)
         if arg != "-" and ext == 0:
             conf, papel = "forte", "recv"
         elif arg == "msg":
             conf, papel = "media", "recv"
         elif ext == 0:
-            conf, papel = "fraca", "recv_aux"  # exclusiva do caso, mas sem dado da mensagem
+            conf, papel = "fraca", "recv_aux"  # exclusive to the case, but without message data
         else:
-            continue  # sem dado da mensagem e com outros chamadores: não é prova
+            continue  # without message data and with other callers: not proof
         if chama_info(c):
             conf, papel = "media", "blob"
         handlers.append(dict(opcode=op, endereco_handler=hex(c), nome=f"{papel}_{rotulo(nome_msg, ops_do_callee[c])}", fonte="jump-table",
                              confianca=conf, arg=arg, refs_fora=ext, caso=hex(a), nao_sei=nao_sei(c)))
 
-# ---------- 3. envio ----------
+# ---------- 3. send ----------
 def linear(f):
     for ini, fim, dono in FAIXAS_DE[f]:
         yield from md.disasm(rb(ini, fim - ini), ini)
@@ -266,7 +266,7 @@ for e in envios:
     e.update(nome=f"envia_{rotulo(m['nome'], ops_enviados[f])}", confianca=conf, tamanho_funcao=tamanho_f, tamanho_bate=bate, nao_sei=nao_sei(f))
 
 
-# ---------- saídas ----------
+# ---------- outputs ----------
 def grava(caminho, campos, linhas):
     with open(caminho, "w", newline="") as s:
         w = csv.DictWriter(s, campos, extrasaction="ignore", lineterminator="\n")
@@ -286,7 +286,7 @@ grava("work/m3b-dispatch-handlers.csv", ["opcode", "endereco_handler", "nome", "
 grava("work/m3b-envio.csv", ["opcode", "endereco_funcao", "sitio", "nome", "confianca", "tam_envio", "tamanho_bate", "tamanho_funcao", "nao_sei"],
       [dict(e, endereco_funcao=hex(e["endereco_funcao"]), sitio=hex(e["sitio"])) for e in envios])
 
-# ---------- números ----------
+# ---------- numbers ----------
 com = [m for m in MSG.values() if m["obj"]]
 print("opcodes", len(MSG), "com tipo", len(com), "tipos distintos", len({m["obj"] for m in com}), "nomes distintos", len({m["nome"] for m in com}))
 c = Counter("padrao" if a == RECV_PADRAO else "ack" if a == RECV_ACK else "codigo" for a in CASO.values())

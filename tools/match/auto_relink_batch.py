@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Roda relink_check --auto em todos os STRUCT, classifica alvos derivados e
-# gera lista de promocao (AUTO-RELINK, sem conflito). Auditavel.
+# Runs relink_check --auto on all STRUCT, classifies derived targets and
+# generates a promotion list (AUTO-RELINK, without conflict). Auditable.
 import csv, os, re, subprocess, struct, sys
 REPO="."
 MC=REPO+"/docs/data/matched.csv"
@@ -8,14 +8,14 @@ OBJD="/tmp/d3/relink_objs"
 EXE="D3_280_x64.exe"
 IB=0x140000000
 
-# conjunto de inicios de funcao (pdata)
+# set of function starts (pdata)
 starts=set()
 with open(REPO+"/tools/splat/functions_pdata.csv") as f:
     r=csv.reader(f); next(r)
     for row in r:
         if row: starts.add(int(row[0],16))
 
-# secoes
+# sections
 base=open(EXE,'rb').read(); e=struct.unpack_from('<I',base,0x3c)[0]
 nsec=struct.unpack_from('<H',base,e+6)[0]; optsz=struct.unpack_from('<H',base,e+20)[0]
 sb=e+24+optsz; SEC=[]

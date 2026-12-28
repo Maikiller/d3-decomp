@@ -1,4 +1,4 @@
-// Frente fmt_a (0xc00000-0xc2ffff): porte das puras de hash/texto. Ver fmt_a.hpp.
+// fmt_a front (0xc00000-0xc2ffff): port of the pure hash/text functions. See fmt_a.hpp.
 #include "d3priv/fmt_a.hpp"
 #include "d3priv/rnd_b.hpp"
 
@@ -32,7 +32,7 @@ bool eh_digito(u8 c) { return static_cast<u8>(c - '0') <= 9; }
 bool eh_hex(u8 c) {
     return eh_digito(c) || static_cast<u8>(c - 'a') <= 5 || static_cast<u8>(c - 'A') <= 5;
 }
-u8 hex_alto(u8 c) {  // o digito fica em ASCII: o shl 4 descarta o 0x3
+u8 hex_alto(u8 c) {  // the digit stays in ASCII: the shl 4 discards the 0x3
     if (eh_digito(c)) return c;
     if (static_cast<u8>(c - 'a') <= 5) return static_cast<u8>(c - 0x57);
     return static_cast<u8>(c - 0x37);
@@ -87,7 +87,7 @@ u64 parse_com_sinal(const u8* s, u64 n, T* out, u8* estouro) {
     const u64 lidos = parse_digitos<T>(s + i, n - i, &mag, &ovf);
     if (!lidos) return 0;
     if (c == '-') {
-        // sem sinal: "-0" vale 0; qualquer outro negativo e estouro com 0
+        // unsigned: "-0" is 0; any other negative is overflow with 0
         if (ovf || mag) *estouro = 1;
         *out = 0;
     } else if (ovf) {
@@ -165,7 +165,7 @@ void murmur3_128_final(u64* out, u64 h1, u64 h2, u64 len) {
     out[1] = x + y + y;
 }
 
-// ---- numero <-> texto ----
+// ---- number <-> text ----
 u32 u32_para_texto(char* buf, u64 cap, u32 v) {
     const unsigned n = digitos(v);
     if (cap >= n) escreve_decimal(buf, v, n);
@@ -184,7 +184,7 @@ u64 texto_para_u8_digitos(const u8* s, u64 n, u8* out, u8* estouro) {
     *estouro = 0;
     u64 i = 0;
     for (; i < n; i++) {
-        const u8 d = static_cast<u8>(s[i] - '0');  // c1f6e0: so o byte baixo
+        const u8 d = static_cast<u8>(s[i] - '0');  // c1f6e0: only the low byte
         if (d >= 10) break;
         const u8 novo = static_cast<u8>(d + acc * 10);
         if (novo < acc) *estouro = 1;
@@ -363,7 +363,7 @@ u32 utf8_inicio_do_char(const u8* p, i32 i) {
     return static_cast<u32>(q - p);
 }
 
-// ---- caminhos ----
+// ---- paths ----
 bool nome_e_ponto(const char* s) { return s[0] == '.' && (!s[1] || (s[1] == '.' && !s[2])); }
 const char* caminho_ultimo_componente(const char* s) {
     const char* ult = nullptr;
@@ -427,7 +427,7 @@ void caminho_normaliza(char* dst, u64 cap, const char* src) {
             }
             dois = true;
         }
-        // segmento vazio: avanca, salvo nos casos que ainda pedem uma barra
+        // empty segment: advances, except in the cases that still ask for a slash
         const bool pula = len == 0 && d != dst && !(d == dst + 1 && *dst == '/') && c;
         if (!pula) {
             if ((seg == src && fim == src && c) ||
@@ -488,7 +488,7 @@ bool query_busca_param(const void* obj, const char* nome, FatiaTexto* out) {
     out->len = 0;
     const char* p = le<const char*>(obj, 0x28);
     if (!p) return false;
-    // prefixo: os n bytes da chave (sem NUL) iguais aos do nome
+    // prefix: the n bytes of the key (without NUL) equal to those of the name
     auto igual = [nome](const char* chave, u64 n) {
         for (u64 k = 0; k < n; k++) {
             if (chave[k] != nome[k]) return false;
@@ -514,7 +514,7 @@ bool query_busca_param(const void* obj, const char* nome, FatiaTexto* out) {
     }
 }
 
-// ---- escritor ----
+// ---- writer ----
 namespace {
 template <class T>
 void escreve_n(void* w, const T* s, T c, u64 n) {
@@ -582,11 +582,11 @@ int texto_copia_um_char(char* dst, u64 cap, const char* src) {
     } else if (cap) {
         dst[0] = 0;
     }
-    if (cap > 1) dst[1] = 0;  // o original regrava o terminador
+    if (cap > 1) dst[1] = 0;  // the original rewrites the terminator
     return 1;
 }
 
-// ---- argumentos printf ----
+// ---- printf arguments ----
 void fmt_arg_estende(i32 tipo, u64 v, u64* out) {
     *out = 0;
     switch (tipo) {
@@ -661,7 +661,7 @@ bool fmt_args_insere(void* lista, void* pno) {
     return false;
 }
 
-// ---- classificacao / mapas ----
+// ---- classification / maps ----
 int double_classifica(double d) {
     u64 b;
     std::memcpy(&b, &d, 8);

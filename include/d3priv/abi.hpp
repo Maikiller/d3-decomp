@@ -1,9 +1,9 @@
 #pragma once
 
-// Portabilidade de ABI entre os runners (Linux, g++/clang) e a version.dll
-// (Windows, MSVC). O código do núcleo chama ponteiros do exe na convenção Win64
-// ("ms_abi"): no GCC/Clang isso exige o atributo; no MSVC x64 essa já é a
-// convenção nativa, então a macro fica vazia.
+// ABI portability between the runners (Linux, g++/clang) and version.dll
+// (Windows, MSVC). The core code calls exe pointers with the Win64 convention
+// ("ms_abi"): on GCC/Clang that needs the attribute; on MSVC x64 it is already the
+// native convention, so the macro is empty.
 
 #if defined(_MSC_VER)
 #define D3_MSABI

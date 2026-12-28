@@ -1,4 +1,4 @@
-// Recv handlers setter fino. Contrato e proveniência: include/d3priv/nethandlers.hpp.
+// Thin setter recv handlers. Contract and provenance: include/d3priv/nethandlers.hpp.
 
 #include "d3priv/nethandlers.hpp"
 

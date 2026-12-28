@@ -1,9 +1,9 @@
-// F4 runner — verificacao diferencial offline de funcoes TIER A escalares.
-// Carrega o exe (Arena do core_harness: mmap em 0x140000000, IAT, mprotect),
-// varre o registro F4 e, por assinatura, chama a ORIGINAL (ms_abi) contra a
-// reimpl portavel com os MESMOS bits de entrada, comparando o resultado bit a
-// bit sobre 3 sementes. difs=0 => reimpl byte-exata.
-//   uso: f4_runner [exe] [N_por_semente]
+// F4 runner — offline differential verification of scalar TIER A functions.
+// Loads the exe (core_harness Arena: mmap at 0x140000000, IAT, mprotect),
+// sweeps the F4 registry and, by signature, calls the ORIGINAL (ms_abi) against the
+// portable reimpl with the SAME input bits, comparing the result bit by
+// bit over 3 seeds. difs=0 => byte-exact reimpl.
+//   usage: f4_runner [exe] [N_por_semente]
 #include "core_harness.hpp"  // Arena ar, Rng, MS, u32/u64, <cstdio> etc.
 
 #include "d3priv/f4.hpp"
@@ -14,14 +14,14 @@ namespace {
 
 inline u32 fbits(float f) { u32 u; std::memcpy(&u, &f, 4); return u; }
 inline float fval(u64 b) { float f; u32 u = static_cast<u32>(b); std::memcpy(&f, &u, 4); return f; }
-// Int com vies p/ bordas e p/ as chaves de tabela (centenas 0..400 e vizinhos).
+// Int biased towards edges and towards the table keys (hundreds 0..400 and neighbors).
 inline int int_especial(Rng& rng) {
     static const u32 esp[] = {0, 1, 0xffffffff, 99, 100, 101, 199, 200, 201, 299, 300, 301,
         399, 400, 401, 500, 0x7fffffff, 0x80000000};
     return static_cast<int>(rng.n(2) ? esp[rng.n(18)] : rng.w());
 }
-// Convencao do projeto (core_harness): em retorno float, NaN==NaN e tolerado
-// (payload de NaN nao e comportamento significativo; depende de flags do compilador).
+// Project convention (core_harness): in float return, NaN==NaN is tolerated
+// (NaN payload is not significant behavior; depends on compiler flags).
 
 long testa(const F4Entry& e, long N, u64 seed) {
     u64 h = seed;
@@ -114,7 +114,7 @@ int main(int argc, char** argv) {
     }
     registrar_f4_float();
     registrar_f4_int_med();
-    // registrar_f4_int_small(); // worker , quando existir
+    // registrar_f4_int_small(); // worker , when it exists
 
     const u64 seeds[3] = {1, 2, 0x5eed1234ull};
     long total = 0;

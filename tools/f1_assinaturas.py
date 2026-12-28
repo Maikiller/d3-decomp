@@ -1,30 +1,30 @@
 #!/usr/bin/env python3
-"""Fase 1, trilha M2: tira do "nao sei" as funcoes de runtime/biblioteca do D3 2.8.0 x64.
+"""Phase 1, track M2: takes the runtime/library functions of D3 2.8.0 x64 out of "nao sei" (unknown).
 
-Saida: CSV `endereco,biblioteca,confianca,evidencia`, so para funcoes que o mapa marca "nao sei".
+Output: CSV `endereco,biblioteca,confianca,evidencia`, only for functions the map marks "nao sei".
 
-Estrategias, em ordem (a primeira que alcancar a funcao vale):
-  alta   thunk de import  corpo e um `jmp [IAT]`
-  alta   nome do Ghidra   FID/demangler do catalogo (CRT, zlib, bzip2); FID_conflict e STL = media
-  alta   string interna   a funcao referencia texto que so o codigo da biblioteca usa
-  media  vizinhanca       entre duas funcoes da MESMA biblioteca, sem outra biblioteca no meio
-  media  grafo            todos que chamam (ou tomam o endereco) sao da mesma biblioteca
-  media  wrapper/STL      pequena e so chama CRT da IAT, ou so levanta erro de container
+Strategies, in order (the first one that reaches the function counts):
+  alta   import thunk     body is a `jmp [IAT]`
+  alta   Ghidra name      FID/demangler from the catalog (CRT, zlib, bzip2); FID_conflict and STL = media
+  alta   internal string  the function references text that only the library code uses
+  media  neighborhood     between two functions of the SAME library, with no other library in between
+  media  graph            everyone who calls it (or takes its address) is from the same library
+  media  wrapper/STL      small and only calls CRT from the IAT, or only raises a container error
 
-Uso: python3 -I tools/f1_assinaturas.py [--url U] [--cache DIR] [--out CSV] [--gap N] [--refresh]
-Precisa de capstone. Os bytes vem da ferramenta de RE na 1a vez e ficam em --cache. So leitura.
+Usage: python3 -I tools/f1_assinaturas.py [--url U] [--cache DIR] [--out CSV] [--gap N] [--refresh]
+Needs capstone. The bytes come from the RE tool the 1st time and stay in --cache. Read-only.
 """
 import argparse, collections, csv, os, random, re, struct, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import f1_mapa as M  # catalogo e cliente da ferramenta de RE
+import f1_mapa as M  # catalog and client of the RE tool
 
 IB = M.IB
-DATA_INI, DATA_TAM = 0x1413de000, 0x7dc00          # .data inicializada (ponteiros de funcao)
-IMPORT_DIR_RVA = 0x13d8598                          # diretorio de imports do PE
+DATA_INI, DATA_TAM = 0x1413de000, 0x7dc00          # initialized .data (function pointers)
+IMPORT_DIR_RVA = 0x13d8598                          # PE import directory
 
-# ---------------------------------------------------------------- strings internas
-# So mensagens de DENTRO da biblioteca. "CURLOPT_x falhou" e do TACT, nao do curl.
+# ---------------------------------------------------------------- internal strings
+# Only messages from INSIDE the library. "CURLOPT_x falhou" is from TACT, not from curl.
 STRINGS = [
     ("zlib", r"invalid (distance too far back|literal/length code|distance code|stored block lengths"
              r"|block type|window size|bit length repeat|code lengths set|code -- missing)"
@@ -49,21 +49,21 @@ STRINGS = [
              r"|No NGDP |armadillo key file"),
 ]
 
-# Bibliotecas estaticas (objetos proprios, contiguos no exe): so nelas vale a vizinhanca.
-# protobuf/blz/runtime C++ ficam fora: sao templates espalhados pelo codigo do jogo.
+# Static libraries (own objects, contiguous in the exe): neighborhood only applies to these.
+# protobuf/blz/C++ runtime are left out: they are templates spread all over the game code.
 CONTIGUAS = {"zlib", "bzip2", "PCRE", "curl", "CASC", "FMOD", "CRT (MS)", "cross-ssl (bgs)",
              "bgs-sdk", "bgs-sdk (gerado)", "telemetria (gerado)"}
-# CRT/STL nao propagam pelo grafo: o runtime nao chama o jogo, e o que e inline esta em todo lugar.
+# CRT/STL do not propagate through the graph: the runtime does not call the game, and what is inline is everywhere.
 SEM_GRAFO = {"CRT (MS)", "runtime C++ (MS)", "jogo"}
-# nomes que so existem nos objetos estaticos de partida do CRT (servem de ancora)
+# names that only exist in the CRT's static startup objects (serve as anchors)
 PARTIDA = re.compile(r"^(__(scrt|GS|security|chkstk|dyn_tls|raise_security)|_onexit$|atexit$|entry$"
                      r"|capture_(current|previous)_context|_Init_thread)")
 
-# nome do Ghidra -> (biblioteca, confianca)
+# Ghidra name -> (library, confidence)
 NOMES = [
     (r"^(BZ2_|BZ2)", "bzip2", "alta"),
     (r"^(read_buf|slide_hash|bi_flush|bi_windup|pqdownheap|_tr_init)$", "zlib", "alta"),
-    (r"deleting_destructor", None, ""),            # o compilador gera para classe do jogo tambem
+    (r"deleting_destructor", None, ""),            # the compiler generates it for game classes too
     (r"^FID_conflict:_Change_array|^deallocate|^getTerminatedBuffer|^_Med3_unchecked|^_X|^_Random",
      "runtime C++ (MS)", "media"),
     (r"^FID_conflict:", "CRT (MS)", "media"),
@@ -86,7 +86,7 @@ def lib_de_dll(dll):
     return "thunk " + dll.split(".")[0].upper()
 
 
-# ---------------------------------------------------------------- entrada
+# ---------------------------------------------------------------- input
 def le_faixa(rea, nome, ini, tam):
     f = os.path.join(rea.dir, nome)
     if os.path.exists(f) and not rea.refresh:
@@ -100,7 +100,7 @@ def le_faixa(rea, nome, ini, tam):
 
 
 def le_iat(rd):
-    """endereco do slot da IAT -> (dll, simbolo)."""
+    """address of the IAT slot -> (dll, symbol)."""
     def off(rva): return rva + IB - M.RDATA_INI
     def texto(rva): return rd[off(rva):rd.index(0, off(rva))].decode("ascii", "replace")
     iat, o = {}, off(IMPORT_DIR_RVA)
@@ -127,7 +127,7 @@ def carrega_nomes(caminho):
 
 
 def desmonta(catalogo, texto, inicios):
-    """Por funcao: instrucoes, chamadas diretas (call/jmp para inicio de funcao) e refs RIP."""
+    """Per function: instructions, direct calls (call/jmp to the start of a function) and RIP refs."""
     import capstone
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     faixas, cur = collections.defaultdict(list), None
@@ -158,9 +158,9 @@ def desmonta(catalogo, texto, inicios):
     return ins, refs, calls
 
 
-# ---------------------------------------------------------------- vizinhanca e grafo
+# ---------------------------------------------------------------- neighborhood and graph
 def vizinhanca(ordem, lib, gap):
-    """lib: funcao -> biblioteca conhecida. Devolve funcao sem lib -> (lib, antes, depois, n)."""
+    """lib: function -> known library. Returns function without lib -> (lib, before, after, n)."""
     res, ant, vao = {}, None, []
     for f in ordem:
         l = lib.get(f)
@@ -175,7 +175,7 @@ def vizinhanca(ordem, lib, gap):
 
 
 def grafo(funcs, lib, chamadores, ancorada):
-    """Sem lib e com todos os chamadores na mesma biblioteca -> dela. Itera ate estabilizar."""
+    """Without lib and with all callers in the same library -> that one. Iterates until stable."""
     res, mudou = {}, True
     while mudou:
         mudou = False
@@ -190,7 +190,7 @@ def grafo(funcs, lib, chamadores, ancorada):
 
 
 def holdout(ordem, lib, chamadores, ancorada, gap, rng_seed=42):
-    """Esconde metade das funcoes conhecidas e mede quantas cada regra recupera certo/errado."""
+    """Hides half of the known functions and measures how many each rule recovers right/wrong."""
     rng = random.Random(rng_seed)
     esconde = {f for f in sorted(lib) if rng.random() < 0.5}
     visto = {f: l for f, l in lib.items() if f not in esconde}
@@ -233,12 +233,12 @@ def main():
     strings = {M.RDATA_INI + m.start(): m.group().decode()
                for m in re.finditer(rb"[\x20-\x7e\t\n\r]{4,}(?=\0)", rd)}
 
-    out = {}                                  # funcao "nao sei" -> (lib, confianca, evidencia)
+    out = {}                                  # "nao sei" function -> (lib, confidence, evidence)
     def marca(f, lib, conf, ev):
         if f in ns and f not in out:
             out[f] = (lib, conf, ev)
 
-    # 1) thunk de import; 2) thunk de thunk
+    # 1) import thunk; 2) thunk of thunk
     imports = {}
     for f in ordem:
         i = ins[f]
@@ -247,7 +247,7 @@ def main():
             imports[f] = (dll, s)
             marca(f, lib_de_dll(dll), "alta", f"thunk: jmp [IAT {dll}!{s}]")
 
-    # 3) nome do Ghidra
+    # 3) Ghidra name
     por_nome = {}
     for f, n in nomes.items():
         if f in imports:
@@ -258,7 +258,7 @@ def main():
             por_nome[f] = (regra[1], regra[2])
             marca(f, regra[1], regra[2], f"nome do Ghidra: {curto}")
 
-    # 4) string interna (ancora mesmo as ja classificadas pelo mapa)
+    # 4) internal string (anchors even the ones already classified by the map)
     por_string = {}
     for f in ordem:
         for r in sorted(refs[f]):
@@ -270,7 +270,7 @@ def main():
                 marca(f, lib, "alta", f"cita 0x{r:x} '{limpa}'")
                 break
 
-    # ancoras: so evidencia direta (mapa confirmado, string interna, nome forte, thunk de CRT)
+    # anchors: direct evidence only (confirmed map, internal string, strong name, CRT thunk)
     lib = {}
     for f, x in mapa.items():
         if x["confianca"] == "confirmado" and x["grupo"] in ("biblioteca", "gerado"):
@@ -280,12 +280,12 @@ def main():
     for f, (l, conf) in por_nome.items():
         if conf == "alta" and (l != "CRT (MS)" or PARTIDA.search(nomes[f])):
             lib.setdefault(f, l)
-    # thunk de CRT so ancora dentro de um bloco de thunks (isolado no meio do jogo nao prova nada)
+    # a CRT thunk only anchors inside a block of thunks (isolated in the middle of the game it proves nothing)
     for i, f in enumerate(ordem):
         if f in imports and CRT_DLL.match(imports[f][0]) and any(
                 g in imports for g in ordem[max(i - 1, 0):i] + ordem[i + 1:i + 2]):
             lib.setdefault(f, "CRT (MS)")
-    # classe do jogo confirmada corta a vizinhanca
+    # a confirmed game class cuts the neighborhood
     for f, x in mapa.items():
         if x["grupo"] == "jogo":
             lib.setdefault(f, "jogo")
@@ -294,17 +294,17 @@ def main():
     for f in ordem:
         for c in calls[f]:
             chamadores[c].add(f)
-        for r in refs[f]:                     # lea de funcao = callback
+        for r in refs[f]:                     # lea of a function = callback
             if r in tam and r != f:
                 chamadores[r].add(f)
-    # endereco guardado em tabela de dados (vtable/callback): ha chamador que nao vemos
+    # address stored in a data table (vtable/callback): there is a caller we do not see
     em_dados = set()
     for blob in (rd, dados):
         em_dados.update(v for (v,) in struct.iter_unpack("<Q", blob[:len(blob) & ~7]) if v in tam)
 
     medida = holdout(ordem, {f: l for f, l in lib.items() if l != "jogo"}, chamadores, em_dados, a.gap)
 
-    # 5) vizinhanca e grafo, alternando ate nao mudar (so as ancoras cercam vaos)
+    # 5) neighborhood and graph, alternating until no change (only the anchors enclose gaps)
     for f, (l, ant, dep, n) in vizinhanca(ordem, lib, a.gap).items():
         marca(f, l, "media", f"entre 0x{ant:x} e 0x{dep:x} ({l}); vao de {n} sem outra lib")
     conhecido = dict(lib)
@@ -313,7 +313,7 @@ def main():
     for f, (l, n, c) in grafo(ordem, conhecido, chamadores, em_dados).items():
         marca(f, l, "media", f"{n} chamador(es) todos {l}; ex. 0x{c:x}")
 
-    # 6) wrappers de CRT e ajudantes de STL
+    # 6) CRT wrappers and STL helpers
     for f in ordem:
         if f not in ns or f in out or tam[f] > 64:
             continue

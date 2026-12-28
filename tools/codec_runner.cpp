@@ -1,8 +1,8 @@
-// Frente codec: diferencial das puras de 0xa00000-0xa0ffff (PCRE + base64) contra as
-// originais do exe mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64).
-// Harness copiado de utila_runner.cpp. Uso: codec_runner <exe> [N] [--seed S] [--so nome]
-// O bytecode PCRE e gerado aqui (estruturalmente valido). Tabelas .rdata: as do exe,
-// iguais nos dois lados. CRT (memcpy/memcmp/strcmp/cookie): a do proprio exe/IAT.
+// Codec front: differential of the pure functions of 0xa00000-0xa0ffff (PCRE + base64) against the
+// originals of the exe mapped at 0x140000000 (ms_abi + mmap, Linux x86-64).
+// Harness copied from utila_runner.cpp. Usage: codec_runner <exe> [N] [--seed S] [--so nome]
+// The PCRE bytecode is generated here (structurally valid). .rdata tables: the exe's,
+// the same on both sides. CRT (memcpy/memcmp/strcmp/cookie): the exe's own/IAT.
 #include "d3priv/codec.hpp"
 
 #include <sys/mman.h>
@@ -87,7 +87,7 @@ T* em(float* m, int palavra) { return reinterpret_cast<T*>(m + palavra); }
 template <class T>
 u64 cru(T v) { u64 r = 0; std::memcpy(&r, &v, sizeof v); return r; }
 
-constexpr int kMax = 8192;  // folga p/ a saida de add_not_list caseless
+constexpr int kMax = 8192;  // slack for the output of caseless add_not_list
 
 struct Args {
     int a = 0, b = 0, c = 0, d = 0, e = 0;
@@ -95,7 +95,7 @@ struct Args {
     float f[4] = {};
     double g[3] = {};
     int np = 0;
-    int p[24];  // palavras que contem ponteiro (guardado como deslocamento em bytes)
+    int p[24];  // words that contain a pointer (stored as a byte offset)
     int usado = 512;
     void ptr(float* m, int palavra, int alvo_palavra) {
         poe<u64>(m, palavra, static_cast<u64>(alvo_palavra) * 4);
@@ -179,17 +179,17 @@ void roda(const char* nome, long N, u64 seed, Gera gera, Orig o, Nossa nv, Nan m
     std::fflush(stdout);
 }
 
-// ---- geradores ----
+// ---- generators ----
 void bytes_rand(Rng& r, float* m, int palavra, int np) {
     for (int k = 0; k < np; k++) poe(m, palavra + k, r.n(16) == 0 ? (r.n(2) ? 0u : ~0u) : r.w());
 }
-constexpr int kCd = 64;        // byte do compile_data
+constexpr int kCd = 64;        // compile_data byte
 constexpr int kWs = 512;       // workspace (hwm)
-constexpr int kAux = 768;      // listas, fcc, recursoes
+constexpr int kAux = 768;      // lists, fcc, recursions
 constexpr int kCode = 1280;    // bytecode / strings
 
 u8* by(float* m) { return reinterpret_cast<u8*>(m); }
-// grava em m+byte um ponteiro para m+alvo (vira endereco so durante a chamada)
+// writes at m+byte a pointer to m+alvo (becomes an address only during the call)
 void pt(float* m, Args& x, int byte, int alvo) {
     poe<u64>(m, byte / 4, static_cast<u64>(alvo));
     x.p[x.np++] = byte / 4;
@@ -203,7 +203,7 @@ enum Modo { GERAL, ANCORA, INICIO, PRIMEIRO, VAZIO, MINIMO };
 
 struct Gen {
     Rng& r;
-    u8* c;  // inicio do codigo
+    u8* c;  // start of the code
     Modo modo;
     bool utf;
     int n = 0;
@@ -294,7 +294,7 @@ struct Gen {
     void item(int prof) {
         if (n > kTeto) return;
         int k = r.n(prof < 3 ? 16 : 13);
-        if (modo == VAZIO && r.n(3)) {  // itens que podem casar vazio
+        if (modo == VAZIO && r.n(3)) {  // items that may match empty
             static const int v[] = {3, 4, 8, 9, 10, 13, 14, 15, 5, 6};
             k = um(v);
         }
@@ -375,7 +375,7 @@ struct Gen {
             grupo(125 + r.n(4), prof + 1);
         }
     }
-    // primeiro item de um ramo: os opcodes que as analises de inicio/ancora olham
+    // first item of a branch: the opcodes that the start/anchor analyses look at
     void cabeca(int prof) {
         if (r.n(5) == 0) chamada();
         if (r.n(10) == 0) e(4 + r.n(2));
@@ -438,13 +438,13 @@ struct Gen {
         e(0);
         for (int p : recs) {
             const std::vector<int>& alvos = modo == MINIMO ? capturas : grupos;
-            if (alvos.empty()) { c[p] = 1; c[p + 1] = 1; c[p + 2] = 1; }  // troca por itens de 1 byte
+            if (alvos.empty()) { c[p] = 1; c[p + 1] = 1; c[p + 2] = 1; }  // replaces with 1-byte items
             else poe2(p + 1, alvos[r.n(static_cast<int>(alvos.size()))]);
         }
     }
 };
 
-// monta bytecode + compile_data. Retorna o gerador (posicoes dos grupos/recursoes).
+// builds bytecode + compile_data. Returns the generator (positions of groups/recursions).
 Gen monta(Rng& r, float* m, Args& x, Modo modo, bool utf, int topo = 131) {
     u8* b = by(m);
     Gen g{r, b + kCode, modo, utf};
@@ -452,7 +452,7 @@ Gen monta(Rng& r, float* m, Args& x, Modo modo, bool utf, int topo = 131) {
     std::memset(b + kCd, 0, 0xa8);
     std::memset(b + kWs, 0, 256);
     pt(m, x, kCd + 0x28, kCode);
-    // workspace: entradas (deslocamento de 2 bytes) usadas como forward references
+    // workspace: entries (2-byte offset) used as forward references
     int ne = 0;
     for (int p : g.recs)
         if (r.n(3) == 0) { g.poe2(kWs - kCode + 2 * ne, p + 1); ne++; }
@@ -466,7 +466,7 @@ Gen monta(Rng& r, float* m, Args& x, Modo modo, bool utf, int topo = 131) {
     return g;
 }
 
-// string terminada em zero em kCode
+// zero-terminated string in kCode
 void texto(Rng& r, float* m, Args& x, const std::vector<u8>& s) {
     u8* b = by(m);
     std::memset(b + kCode, 0, 512);
@@ -507,7 +507,7 @@ void testes(long N, u64 seed) {
     using namespace d3priv;
     const PcreTab& t = g_tab;
 
-    // ---- base64 / diversos ----
+    // ---- base64 / misc ----
     {
         typedef MS u8 (*T)(u8*, u64*, const u8*, u64);
         roda("base64_decodifica", N, seed,
@@ -613,7 +613,7 @@ void testes(long N, u64 seed) {
              [](Rng& r, float* m, Args& x) {
                  x.a = r.n(2);
                  Gen g = monta(r, m, x, GERAL, x.a);
-                 // mais referencias: aponta algumas recursoes e entradas do workspace
+                 // more references: points some recursions and workspace entries
                  x.b = g.grupos[r.n(static_cast<int>(g.grupos.size()))];
                  x.d = r.n(4) == 0 ? r.n(65536) - 32768 : r.n(20) - 4;
                  x.e = 2 * r.n(x.c + 2);
@@ -631,15 +631,15 @@ void testes(long N, u64 seed) {
             Gen gen = monta(r, m, x, VAZIO, x.a);
             x.b = gen.grupos[r.n(static_cast<int>(gen.grupos.size()))];
             x.d = r.n(8) == 0 ? r.n(gen.n) : gen.n - 1;
-            if (r.n(2)) poe<u64>(m, (kCd + 0x20) / 4, 0);  // fase de casamento: sem workspace
+            if (r.n(2)) poe<u64>(m, (kCd + 0x20) / 4, 0);  // matching phase: no workspace
             if (r.n(2)) x.b = 0;
-            // grupo ainda aberto (link 0), como durante a compilacao
+            // group still open (link 0), as during compilation
             if (gen.recs.empty() && r.n(6) == 0) {
                 const int p = gen.grupos[r.n(static_cast<int>(gen.grupos.size()))];
                 const u8 op = gen.c[p], ant = p ? gen.c[p - 1] : 0;
                 if (p && op >= 0x81 && op <= 0x87 && !(ant >= 146 && ant <= 148) && ant != 161) gen.poe2(p + 1, 0);
             }
-            // lista de recursoes em curso (0 ou 1 no)
+            // list of recursions in progress (0 or 1 node)
             x.e = r.n(3) == 0;
             poe<u64>(m, kAux / 4, 0);
             pt(m, x, kAux + 8, kCode + gen.grupos[r.n(static_cast<int>(gen.grupos.size()))]);
@@ -742,7 +742,7 @@ void testes(long N, u64 seed) {
                  for (int i = 0; i < 256; i++) b[kAux + i] = static_cast<u8>(r.n(3) == 0 ? i : r.n(256));
                  switch (r.n(9)) {
                      case 0: g.e(r.n(0xa2)); g.e(r.n(10)); g.e(r.n(10)); break;
-                     case 1: {  // PROP com lista de caixa (PT_CLIST)
+                     case 1: {  // PROP with caseless list (PT_CLIST)
                          static std::vector<int> ini;
                          if (ini.empty())
                              for (int i = 1; i < 120; i++)
@@ -805,7 +805,7 @@ void testes(long N, u64 seed) {
              [&](float*, const Args& x) -> u64 { return static_cast<u32>(pcre_check_char_prop(t, x.a, x.b, x.d, x.e)); },
              ESTRITO);
     }
-    // cd: fcc em +8; bits em 0, ponteiro extra em 40, lista em kAux, saida em 4096
+    // cd: fcc at +8; bits at 0, extra pointer at 40, list at kAux, output at 4096
     auto g_cls = [](int tipo) {
         return [tipo](Rng& r, float* m, Args& x) {
             u8* b = by(m);
@@ -816,7 +816,7 @@ void testes(long N, u64 seed) {
             pt(m, x, 40, 4096);
             const bool utf = r.n(3) != 0;
             bool cl = r.n(2);
-            if (tipo == 2 && utf && cl && r.n(1500) != 0) cl = false;  // o "nao-lista" vai ate 0x10ffff
+            if (tipo == 2 && utf && cl && r.n(1500) != 0) cl = false;  // the "not-list" goes up to 0x10ffff
             x.a = (utf ? 0x800 : 0) | (cl ? 1 : 0) | (r.n(8) == 0 ? static_cast<int>(r.w() & ~0x801u) : 0);
             u32 c = r.n(3) == 0 ? cp_rand(r) % 0x100000 : static_cast<u32>(r.n(r.n(2) ? 0x180 : 0x600));
             if (tipo == 0) {
@@ -825,7 +825,7 @@ void testes(long N, u64 seed) {
                 x.d = static_cast<int>(std::min<u32>(0x10ffff, c + larg));
                 if (r.n(30) == 0 && c > 3) x.d = static_cast<int>(c - 1 - r.n(3));
             } else {
-                const int nl = tipo == 1 ? r.n(8) : 1 + r.n(5);  // nao-lista vazia sairia da UCD
+                const int nl = tipo == 1 ? r.n(8) : 1 + r.n(5);  // an empty not-list would go out of the UCD
                 int k = 0;
                 if (tipo == 2 && r.n(5) == 0) c = 0;
                 for (int i = 0; i < nl; i++) {
@@ -889,7 +889,7 @@ void testes(long N, u64 seed) {
              [](float* m, const Args& x) -> u64 { pcre_add_name(by(m) + kCd, by(m) + kAux, x.a, x.b); return 0; },
              ESTRITO);
     }
-    // ---- parsing de padrao ----
+    // ---- pattern parsing ----
     {
         typedef MS int (*T)(const u8**, u32*, int*, int, u32, int);
         roda("pcre_check_escape", N, seed,

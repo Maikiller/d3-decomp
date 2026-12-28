@@ -1,14 +1,14 @@
-// F4A runner — TIER A float (escalar, SEM arg-ponteiro). Molde arena só p/ mmap+Rng.
-// Auto-contido: edite SÓ este arquivo + docs/data/f4a-float.csv.
+// F4A runner — TIER A float (scalar, NO pointer arg). Arena template only for mmap+Rng.
+// Self-contained: edit ONLY this file + docs/data/f4a-float.csv.
 //
-// TIER A = função escalar (float in, float out), sem ponteiro. Chame a original
-// com args sorteados (padrão de bits completo p/ cobrir o domínio) e compare o
-// retorno bit a bit (int = estrito). Reimplemente PORTÁVEL em C++.
-// Regras (docs/f4-layout.md): PROIBIDO chamar a original / inline asm / truque;
-// ordem das operações = ordem do disasm.
-// Disasm (exe r-------- do d3rea):
+// TIER A = scalar function (float in, float out), no pointer. Call the original
+// with random args (full bit pattern to cover the domain) and compare the
+// return bit by bit (int = strict). Reimplement PORTABLY in C++.
+// Rules (docs/f4-layout.md): FORBIDDEN to call the original / inline asm / tricks;
+// operation order = disasm order.
+// Disasm (exe r-------- of d3rea):
 //   objdump -d --start-address=0xVA --stop-address=0x(VA+tam) D3_280_x64.exe
-//   uso: f4a_float_runner <exe> [N]
+//   usage: f4a_float_runner <exe> [N]
 #include <immintrin.h>
 
 #include "f4b_arena.hpp"
@@ -27,7 +27,7 @@ void fecha(const char* nome, long casos, long difs) {
     g_dif += difs;
 }
 
-// Entrada float: especiais/bits crus, faixa larga, faixa curta e inteiros+meio.
+// Float input: specials/raw bits, wide range, narrow range and integers+half.
 float amostra(Rng& r) {
     switch (r.g() % 6) {
         case 0: return r.especial();
@@ -39,13 +39,13 @@ float amostra(Rng& r) {
     }
 }
 
-// ---- reimpls portáveis (ordem das operações = disasm) ----
+// ---- portable reimpls (operation order = disasm) ----
 
-// minss/maxss: devolvem o 2o operando se não-ordenado ou igual.
+// minss/maxss: return the 2nd operand if unordered or equal.
 float minss(float a, float b) { return a < b ? a : b; }
 float maxss(float a, float b) { return a > b ? a : b; }
 
-// 0x14018acb0 : determinante 3x3.
+// 0x14018acb0 : 3x3 determinant.
 float det3(float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8,
            float a9) {
     float t = a1 * a5 * a9;
@@ -57,14 +57,14 @@ float det3(float a1, float a2, float a3, float a4, float a5, float a6, float a7,
     return t;
 }
 
-// 0x1401c47f0 : piso para inteiro.
+// 0x1401c47f0 : floor to integer.
 int floor_to_int(float x) {
     int i = _mm_cvtt_ss2si(_mm_set_ss(x));
     if (!(x >= 0.0f)) i = static_cast<int>(static_cast<u32>(i) - 1u);
     return i;
 }
 
-// 0x1401c4820 : arredonda p/ inteiro mais próximo.
+// 0x1401c4820 : rounds to nearest integer.
 int round_to_int(float x) {
     if (!(std::fabs(x) > 8388607.0f)) {
         if (x > 0.0f) return static_cast<int>(bits(x + 8388608.0f) & 0x7fffff);
@@ -82,7 +82,7 @@ int round_to_int(float x) {
     return _mm_cvttsd_si32(_mm_set_sd(v));
 }
 
-// 0x1403d0d70 : resto positivo.
+// 0x1403d0d70 : positive remainder.
 float fmod_pos(float x, float y) {
     const int t = _mm_cvtt_ss2si(_mm_set_ss(x / y));
     float r = x - static_cast<float>(t) * y;
@@ -90,7 +90,7 @@ float fmod_pos(float x, float y) {
     return r;
 }
 
-// 0x1404d2b60 : raiz máxima da quadrática.
+// 0x1404d2b60 : largest root of the quadratic.
 float quad_max_root(float a, float b, float c, float d, float e) {
     const float ba = b / a;
     if (!(e >= 1e-6f)) return (ba - c) / d;
@@ -109,7 +109,7 @@ constexpr float k2Pi = 6.28318548f;      // 0x40c90fdb
 constexpr float k16Pi = 50.2654839f;     // 0x42490fdb
 constexpr float kEps = 1e-6f;            // 0x358637bd
 
-// normalização de ângulo inline (usada 2x no 0x140589b10).
+// inline angle normalization (used 2x in 0x140589b10).
 float wrap_2pi(float x) {
     float y;
     bool sobe;
@@ -129,8 +129,8 @@ float wrap_2pi(float x) {
     return y;
 }
 
-// núcleo comum 0x140589b10 / 0x140589d20: freio/aceleração de velocidade.
-// d = erro (!=0), v = velocidade; devolve o passo atualizado.
+// common core 0x140589b10 / 0x140589d20: velocity braking/acceleration.
+// d = error (!=0), v = velocity; returns the updated step.
 float passo_vel(float v, float d, float e, float c, float acel) {
     if (v > 0.0f && d < 0.0f) v = 0.0f;
     if (!(v >= 0.0f) && d > 0.0f) v = 0.0f;
@@ -150,7 +150,7 @@ float limita(float v, float c) {
     return x;
 }
 
-// 0x140589b10 : (vel, atual, max, acel, freio, alvo, out*) com ângulos.
+// 0x140589b10 : (vel, atual, max, acel, freio, alvo, out*) with angles.
 void aproxima_ang(float a, float b, float c, float d, float e, float f, float* out) {
     float dif = wrap_2pi(f - b);
     if (dif > kPi) dif -= k2Pi;
@@ -166,7 +166,7 @@ void aproxima_ang(float a, float b, float c, float d, float e, float f, float* o
     *out = wrap_2pi(limita(v, c) + b);
 }
 
-// 0x140589d20 : versão linear (sem escrever out se |alvo-atual| < eps).
+// 0x140589d20 : linear version (does not write out if |alvo-atual| < eps).
 void aproxima_lin(float a, float b, float c, float d, float e, float f, float* out) {
     const float dif = f - b;
     if (!(std::fabs(dif) >= kEps)) return;
@@ -189,7 +189,7 @@ void poe1(u8* p) {
     std::memcpy(p, &um, 4);
 }
 
-// 0x1405d4f30 : (grade*, t, cor*) 6 linhas x 22 colunas.
+// 0x1405d4f30 : (grid*, t, cor*) 6 rows x 22 columns.
 void grade_coluna(u8* g, float t, const u8* cor) {
     float x3 = t - 0.5f;
     const float x5 = 0.5f - t;
@@ -206,7 +206,7 @@ void grade_coluna(u8* g, float t, const u8* cor) {
     }
 }
 
-// 0x1405d5290 : (grade*, t, cor*) preenche linhas inteiras.
+// 0x1405d5290 : (grid*, t, cor*) fills whole rows.
 void grade_linha(u8* g, float t, const u8* cor) {
     const float x2 = t + t;
     const float x3 = maxss(x2 - 1.0f, 0.0f);
@@ -227,7 +227,7 @@ constexpr float kFrac = 2.3283064365386963e-10f;  // 2^-32
 
 float s16(const std::int16_t* s, u32 i) { return static_cast<float>(s[i]); }
 
-// 0x140d44c80 : resample estéreo linear (posição 32.32).
+// 0x140d44c80 : linear stereo resample (32.32 position).
 void resample_lin(float* out, int n, const std::int16_t* src, u64* pos, const u64* passo) {
     auto um = [&](float* o) {
         const u64 p = *pos;
@@ -255,7 +255,7 @@ void resample_lin(float* out, int n, const std::int16_t* src, u64* pos, const u6
     }
 }
 
-// 0x140d4de50 : resample estéreo sem interpolação.
+// 0x140d4de50 : stereo resample without interpolation.
 void resample_prox(float* out, int n, const std::int16_t* src, u64* pos, const u64* passo) {
     auto um = [&](float* o) {
         const u32 i = static_cast<u32>(*pos >> 32) * 2u;
@@ -278,8 +278,8 @@ void resample_prox(float* out, int n, const std::int16_t* src, u64* pos, const u
     }
 }
 
-// 0x140d5f180 / 0x140d69850 / 0x140ddc700 : render_line do floor1 (Vorbis).
-// tab = tabela const de 256 floats (.rdata de cada cópia).
+// 0x140d5f180 / 0x140d69850 / 0x140ddc700 : render_line of floor1 (Vorbis).
+// tab = const table of 256 floats (.rdata of each copy).
 void linha_floor(const float* tab, int n, int x0, int x1, int y0, int y1, float* d) {
     const int dy = y1 - y0;
     const int adx = x1 - x0;
@@ -302,11 +302,11 @@ void linha_floor(const float* tab, int n, int x0, int x1, int y0, int y1, float*
     }
 }
 
-// ---- comparação ----
+// ---- comparison ----
 
-constexpr int kG = 0x800;  // buffer das funções com ponteiro
+constexpr int kG = 0x800;  // buffer of the functions with a pointer
 
-// setup preenche o buffer; o/nv operam sobre ele. estrito=false tolera NaN==NaN por palavra.
+// setup fills the buffer; o/nv operate on it. estrito=false tolerates NaN==NaN per word.
 template <class Setup, class O, class Nv>
 void buf_caso(const char* nome, long N, u64 seed, bool estrito, Setup setup, O o, Nv nv) {
     Rng r(seed);
@@ -361,7 +361,7 @@ void testa_aprox(const char* nome, long N, u64 seed, u64 va,
 }
 
 void testa_grade(const char* nome, long N, u64 seed, u64 va, void (*nv)(u8*, float, const u8*)) {
-    // rcx=grade, xmm1=t, r8=cor
+    // rcx=grid, xmm1=t, r8=cor
     using Fn = void(MS*)(u8*, float, const u8*);
     auto o = reinterpret_cast<Fn>(ar.at(va));
     buf_caso(
@@ -374,7 +374,7 @@ void testa_grade(const char* nome, long N, u64 seed, u64 va, void (*nv)(u8*, flo
         [&](u8* m, const Grade& g) { nv(m, g.t, m + 0x600); });
 }
 
-// layout do buffer: out@0 (<=96B), src int16@0x100 (0x600B), pos@0x700, passo@0x708.
+// buffer layout: out@0 (<=96B), src int16@0x100 (0x600B), pos@0x700, passo@0x708.
 void testa_res(const char* nome, long N, u64 seed, u64 va,
                void (*nv)(float*, int, const std::int16_t*, u64*, const u64*)) {
     using Fn = void(MS*)(float*, int, const std::int16_t*, u64*, const u64*);

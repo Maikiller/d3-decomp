@@ -1,15 +1,15 @@
-// Puras da física Domino (0xe40000-0xe80000), lotes 1 e 2. Ver include/d3priv/domino.hpp.
-// A ordem dos operandos SSE e a ordem de leitura/escrita seguem o assembly (NaN e alias).
+// Pure functions of the Domino physics (0xe40000-0xe80000), batches 1 and 2. See include/d3priv/domino.hpp.
+// The order of the SSE operands and the read/write order follow the assembly (NaN and aliasing).
 #include "d3priv/domino.hpp"
 
 #include <cstddef>
 #include <cstring>
-#include <immintrin.h>  // intrínsecos SSE/AVX (MSVC não os traz transitivamente como o GCC)
+#include <immintrin.h>  // SSE/AVX intrinsics (MSVC does not bring them in transitively like GCC)
 
 namespace d3priv::domino {
 namespace {
 
-// vtables do exe (endereços de imagem; as funções só os gravam).
+// exe vtables (image addresses; the functions only store them).
 constexpr u64 kVtShape = 0x141204738ull;
 constexpr u64 kVtPolytope = 0x1412071b8ull;
 constexpr u64 kVtHeightField = 0x141207508ull;
@@ -28,18 +28,18 @@ void copia32(void* d, std::size_t od, const void* s, std::size_t os) { gr<u32>(d
 __m128 sx(__m128 v) { return _mm_shuffle_ps(v, v, 0x00); }
 __m128 sy(__m128 v) { return _mm_shuffle_ps(v, v, 0x55); }
 __m128 sz(__m128 v) { return _mm_shuffle_ps(v, v, 0xaa); }
-// (y + x) + z em todas as raias
+// (y + x) + z in all lanes
 __m128 soma3(__m128 v) { return _mm_add_ps(_mm_add_ps(sy(v), sx(v)), sz(v)); }
 
 struct Xf { __m128 c0, c1, c2, p; };
 Xf le_xf(const void* x) { return {lv(x, 0), lv(x, 0x10), lv(x, 0x20), lv(x, 0x30)}; }
-// ((y*c1 + x*c0) + z*c2) + p   (Capsule/Sphere/Triangle AABB simples)
+// ((y*c1 + x*c0) + z*c2) + p   (Capsule/Sphere/Triangle simple AABB)
 __m128 aplica_yx(__m128 v, const Xf& t) {
     __m128 r = _mm_add_ps(_mm_mul_ps(sy(v), t.c1), _mm_mul_ps(sx(v), t.c0));
     r = _mm_add_ps(r, _mm_mul_ps(sz(v), t.c2));
     return _mm_add_ps(r, t.p);
 }
-// ((x*c0 + y*c1) + z*c2) + p   (varridas)
+// ((x*c0 + y*c1) + z*c2) + p   (swept ones)
 __m128 aplica_xy(__m128 v, const Xf& t) {
     __m128 r = _mm_add_ps(_mm_mul_ps(sx(v), t.c0), _mm_mul_ps(sy(v), t.c1));
     r = _mm_add_ps(r, _mm_mul_ps(sz(v), t.c2));
@@ -48,7 +48,7 @@ __m128 aplica_xy(__m128 v, const Xf& t) {
 
 }  // namespace
 
-// ---------------------------------------------------------------- lote 1
+// ---------------------------------------------------------------- batch 1
 
 void dmBody_SetAwake(void* b, u8 acordado) {
     const u8 f = le<u8>(b, 8);
@@ -275,7 +275,7 @@ void obj_ctor_78c60(void* o) {
     gr<u64>(o, 0, kVtShape);
 }
 
-// ---------------------------------------------------------------- lote 2
+// ---------------------------------------------------------------- batch 2
 
 bool dmBody_ShouldCollide(const void* w, const void* a, const void* b) {
     if ((le<u8>(a, 4) & 7) != 0 && (le<u8>(b, 4) & 7) != 0) return false;
@@ -305,7 +305,7 @@ void dmBody_estatisticas(void* w, void* out) {
     gr<u64>(w, 0x150, 0);
     auto inc = [w](std::size_t o) { gr<u32>(w, o, le<u32>(w, o) + 1); };
     for (i32 i = 0; i < n; i++, corpo += 0x1a0) {
-        if (le<u32>(corpo, 0) != static_cast<u32>(i)) continue;  // slot livre: id != índice
+        if (le<u32>(corpo, 0) != static_cast<u32>(i)) continue;  // free slot: id != index
         const i32 tipo = static_cast<i32>(le<u32>(corpo, 4) << 29) >> 29;
         if (tipo == 0) {
             inc(0x148);
@@ -332,7 +332,7 @@ void dmWorld_limpa_indices_ilha(void* w) {
 
 namespace {
 
-struct Pool { std::size_t passo, base, campo; };  // passo 0 = tipo sem âncora
+struct Pool { std::size_t passo, base, campo; };  // stride 0 = type without anchor
 
 __m128 distancia_ancora(const void* j, const void* w, std::size_t corpo_off, const Pool (&t)[7]) {
     const std::int64_t corpo = le<i32>(j, corpo_off);
@@ -382,7 +382,7 @@ float dmDynamicTree_GetAreaRatio(const void* tree) {
     if (raiz == -1) return 0.0f;
     const u8* nos = le<const u8*>(tree, 0);
     const std::int64_t cap = le<i32>(tree, 8);
-    // 2 * (x*(z+y) + z*y), só a raia 0 é usada
+    // 2 * (x*(z+y) + z*y), only lane 0 is used
     auto area = [](const u8* no) {
         const __m128 d = _mm_sub_ps(lv(no, 0x10), lv(no, 0));
         __m128 z = sz(d);
@@ -426,7 +426,7 @@ void* dmPolytope_ctor(void* p) {
 
 bool normal_valida_60dd0(const void* dados, const void* n) {
     const __m128 v = lv(n, 0), nf = lv(dados, 0x30);
-    const __m128 lim = _mm_castsi128_ps(_mm_set1_epi32(0x3f7f064f));  // cos 5 graus (.rdata 12073c0)
+    const __m128 lim = _mm_castsi128_ps(_mm_set1_epi32(0x3f7f064f));  // cos 5 degrees (.rdata 12073c0)
     if (_mm_movemask_ps(_mm_cmplt_ps(lim, soma3(_mm_mul_ps(v, nf)))) == 0xf) return true;
 
     const __m128 c = lv(dados, 0x70);

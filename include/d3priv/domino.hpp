@@ -1,8 +1,8 @@
 #pragma once
-// Frente domino: puras da faixa 0xe40000-0xe80000 (física Domino, middleware Blizzard).
-// Lotes 1 e 2 de work/domino/reconhecimento.md. Byte-a-byte vs original (tools/domino_runner.cpp).
-// Nomes e semântica são [SUPOSIÇÃO]; assinaturas e offsets foram lidos no assembly.
-// Os objetos são opacos (ponteiros crus + offsets); x86-64 com SSE.
+// domino front: pure functions of range 0xe40000-0xe80000 (Domino physics, Blizzard middleware).
+// Batches 1 and 2 of work/domino/reconhecimento.md. Byte-for-byte vs original (tools/domino_runner.cpp).
+// Names and semantics are [ASSUMPTION]; signatures and offsets were read from the assembly.
+// The objects are opaque (raw pointers + offsets); x86-64 with SSE.
 #include <cstdint>
 #include <xmmintrin.h>
 
@@ -14,7 +14,7 @@ using u32 = std::uint32_t;
 using u64 = std::uint64_t;
 using i32 = std::int32_t;
 
-// ---- lote 1 ----
+// ---- batch 1 ----
 void dmBody_SetAwake(void* body, u8 acordado);                               // e40bf0
 void obj_ctor_vt_shape(void* o);                                             // e44c30
 bool u16_igual(u16 a, u16 b);                                                // e44c40
@@ -51,7 +51,7 @@ void joint_cache_init_69480(void* cache, const void* def);                   // 
 void flag_ou_menos1_785d0(void* o, i32 a, i32 b);                            // e785d0
 void obj_ctor_78c60(void* o);                                                // e78c60
 
-// ---- lote 2 ----
+// ---- batch 2 ----
 bool dmBody_ShouldCollide(const void* world, const void* a, const void* b);  // e41070
 void dmBody_estatisticas(void* world, void* stats);                          // e46d70
 void dmWorld_limpa_indices_ilha(void* world);                                // e47d90

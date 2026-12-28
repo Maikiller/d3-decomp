@@ -1,7 +1,7 @@
 #pragma once
 
-// Lado offline da Fase 3b: contexto de UM registro do traço, entregue a cada
-// adaptador do replay_runner. Só depende do formato em trace.hpp.
+// Offline side of Phase 3b: context of ONE trace record, handed to each
+// replay_runner adapter. Only depends on the format in trace.hpp.
 
 #include "d3priv/trace.hpp"
 
@@ -10,28 +10,28 @@
 
 namespace d3priv::trace {
 
-// Um blob carregado do arquivo.
+// A blob loaded from the file.
 struct Regiao {
     Blob cab;
     std::vector<unsigned char> dados;
 };
 
-// Blobs de um Reg + ARENA com cópia MUTÁVEL de cada blob de ENTRADA.
+// Blobs of a Reg + ARENA with a MUTABLE copy of each INPUT blob.
 //
-// blob_por_arg devolve os bytes como foram gravados (nunca mudam). A função com
-// estado roda sobre a arena (local_de_va) e o adaptador compara a arena depois
-// com os blobs de SAÍDA. `blobs` tem de viver mais que o Contexto, e os
-// ponteiros devolvidos valem enquanto o Contexto existir.
+// blob_por_arg returns the bytes as recorded (they never change). The stateful
+// function runs over the arena (local_de_va) and the adapter then compares the arena
+// with the OUTPUT blobs. `blobs` has to outlive the Contexto, and the
+// returned pointers are valid while the Contexto exists.
 //
-// Limite: cada blob tem a sua própria cópia. Se dois blobs de entrada se
-// sobrepõem em VA, escrever numa cópia não aparece na outra.
+// Limitation: each blob has its own copy. If two input blobs
+// overlap in VA, writing to one copy does not show in the other.
 class Contexto {
 public:
     explicit Contexto(const std::vector<Regiao>& blobs) : blobs_(blobs) {
         for (const Regiao& b : blobs_) {
             if (b.cab.quando != kEntrada) continue;
             Copia c{b.cab.va, b.cab.tam, b.dados};
-            if (c.dados.empty()) c.dados.resize(1);  // blob vazio ainda tem endereço
+            if (c.dados.empty()) c.dados.resize(1);  // an empty blob still has an address
             arena_.push_back(std::move(c));
         }
     }
@@ -39,8 +39,8 @@ public:
     Contexto(const Contexto&) = delete;
     Contexto& operator=(const Contexto&) = delete;
 
-    // Primeiro blob com (de_arg, quando); nullptr se não houver. Blob presente com
-    // 0 bytes devolve ponteiro não-nulo. tam_out é opcional (0 se ausente).
+    // First blob with (de_arg, quando); nullptr if none. A present blob with
+    // 0 bytes returns a non-null pointer. tam_out is optional (0 if absent).
     const std::uint8_t* blob_por_arg(int de_arg, std::uint8_t quando,
                                      std::uint32_t* tam_out) const {
         static const std::uint8_t kVazio = 0;
@@ -53,9 +53,9 @@ public:
         return nullptr;
     }
 
-    // Traduz um VA do jogo para a arena: início de um blob de entrada ou qualquer
-    // byte DENTRO dele; senão nullptr. Com mais de um candidato, vence o que
-    // começa exatamente em va e, depois, o maior.
+    // Translates a game VA to the arena: start of an input blob or any
+    // byte INSIDE it; otherwise nullptr. With more than one candidate, the one that
+    // starts exactly at va wins and, then, the largest.
     void* local_de_va(std::uint64_t va) {
         Copia* melhor = nullptr;
         for (Copia& c : arena_) {

@@ -1,21 +1,21 @@
-// F4BC runner — TIER B ENCADEADO float, frente B. Molde arena em f4b_arena.hpp.
-// Auto-contido: edite SÓ este arquivo + o seu CSV docs/data/f4bc-float-b.csv.
+// F4BC runner — CHAINED TIER B float, front B. Arena template in f4b_arena.hpp.
+// Self-contained: edit ONLY this file + its CSV docs/data/f4bc-float-b.csv.
 //
-// ENCADEADO = a função faz deref de um ponteiro CARREGADO de uma base que NÃO é
-// o próprio arg (ex.: p = [rcx+0x10]; usa [p+0x8]). Para validar na arena, no
-// lambda `setup` escreva um ponteiro VÁLIDO dentro da arena no offset de onde a
-// função carrega, p/ o deref cair numa região mapeada. Ex.:
-//   roda("nome", N, seed,
+// CHAINED = the function derefs a pointer LOADED from a base that is NOT
+// the arg itself (e.g. p = [rcx+0x10]; uses [p+0x8]). To validate in the arena, in
+// the `setup` lambda write a VALID pointer inside the arena at the offset the
+// function loads from, so that the deref falls in a mapped region. E.g.:
+//   roda("name", N, seed,
 //        [](Rng& r, char* m){ wq(m, R0+0x10, end_de(m+R1)); /* [obj+0x10] -> R1 */
 //                             preenche_aleatorio(r, m+R1, 0x80); },
 //        [&](char* m){ o(m+R0); return fecha(m); },
 //        [&](char* m){ nossa(m+R0); return fecha(m); });
-// Regras (docs/f4-layout.md): PROIBIDO chamar a original / inline asm / truque;
-// ordem FP = ordem do disasm; int = comparação estrita (hash do buffer).
-// Normalize ponteiros p/ dentro do buffer via fecha()/norm_self (ver f4b_int_a_runner).
-// Disasm (exe r-------- do d3rea):
+// Rules (docs/f4-layout.md): FORBIDDEN to call the original / inline asm / tricks;
+// FP order = disasm order; int = strict comparison (buffer hash).
+// Normalize pointers into the buffer via fecha()/norm_self (see f4b_int_a_runner).
+// Disasm (exe r-------- of d3rea):
 //   objdump -d --start-address=0xVA --stop-address=0x(VA+tam) D3_280_x64.exe
-//   uso: f4bc_float_b_runner <exe> [N]
+//   usage: f4bc_float_b_runner <exe> [N]
 #include <immintrin.h>
 
 #include <algorithm>
@@ -55,13 +55,13 @@ u64 fecha(char* m, const void* ret = nullptr) {
     return estrito(m, (r >= b && r < b + kBuf) ? r - b : r);
 }
 
-// ---- arena grande local ----
-// roda() do header tem buffer fixo de 512 B e roda o setup só no buffer-base
-// (ponteiro armado apontaria p/ fora das cópias). Aqui: buffer de 4 KiB e o
-// setup roda em CADA lado (mesmo estado de Rng), armando ponteiros próprios.
+// ---- local large arena ----
+// The header's roda() has a fixed 512 B buffer and runs setup only on the base buffer
+// (a set up pointer would point outside the copies). Here: 4 KiB buffer and
+// setup runs on EACH side (same Rng state), setting up its own pointers.
 constexpr int kG = 4096;
 
-// estrito=true: byte a byte (saída int16/ponteiro, onde "NaN" seria mascarar dif).
+// estrito=true: byte by byte (int16/pointer output, where "NaN" would mask a diff).
 template <class Setup, class Orig, class Nossa>
 void roda_g(const char* nome, long N, u64 seed, bool estr, Setup setup, Orig o, Nossa nv) {
     Rng rng(seed);
@@ -70,7 +70,7 @@ void roda_g(const char* nome, long N, u64 seed, bool estr, Setup setup, Orig o, 
     for (long i = 0; i < N + N / 2; i++) {
         rng.extremo = i >= N;
         for (int k = 0; k < kG; k += kBuf) preenche(rng, base + k);
-        if (i & 1)  // metade "mansa": só floats finitos (valores, não só NaN/inf)
+        if (i & 1)  // "tame" half: finite floats only (values, not only NaN/inf)
             for (int k = 0; k < kG; k += 4) {
                 const float f = rng.uni(-4.0f, 4.0f);
                 std::memcpy(base + k, &f, 4);
@@ -116,7 +116,7 @@ void roda_g(const char* nome, long N, u64 seed, bool estr, Setup setup, Orig o, 
                 difs == 0 ? "OK" : "XX");
 }
 
-// constantes .rdata usadas pelas funções
+// .rdata constants used by the functions
 const float k_frac = std::bit_cast<float>(u32{0x2f800000u});   // 0x140fd1b3c
 const float k_min = std::bit_cast<float>(u32{0x7f7fffffu});     // 0x14104d194
 
@@ -141,9 +141,9 @@ inline float fadd(float a, float b) { return _mm_cvtss_f32(_mm_add_ss(_mm_set_ss
 inline float fsub(float a, float b) { return _mm_cvtss_f32(_mm_sub_ss(_mm_set_ss(a), _mm_set_ss(b))); }
 #define SPLAT(v, i) _mm_shuffle_ps((v), (v), (i) * 0x55)
 
-// ---- reimpls portáveis ----
+// ---- portable reimpls ----
 
-// 0x140f43f20: classifica *x (inf -> x*0, NaN -> x*x, finito -> nada).
+// 0x140f43f20: classifies *x (inf -> x*0, NaN -> x*x, finite -> nothing).
 int nv_f43f20(char* x, char* out) {
     const u32 v = rd(x, 0);
     if ((v & 0x7f800000u) != 0x7f800000u) return 0;
@@ -155,7 +155,7 @@ int nv_f43f20(char* x, char* out) {
     return 0;
 }
 
-// 0x140ead850: ponto contra 6 planos (nx,ny,nz,d), do 5 ao 0.
+// 0x140ead850: point against 6 planes (nx,ny,nz,d), from 5 down to 0.
 int nv_ead850(const char* planos, const char* p) {
     const float z = rf(p, 8), x = rf(p, 0), y = rf(p, 4);
     for (int i = 5; i >= 0; i--) {
@@ -171,7 +171,7 @@ int nv_ead850(const char* planos, const char* p) {
     return 1;
 }
 
-// 0x140eae620: esfera contra 6 planos.
+// 0x140eae620: sphere against 6 planes.
 int nv_eae620(const char* planos, const char* s) {
     const float raio = rf(s, 12), z = rf(s, 8), x = rf(s, 0), y = rf(s, 4);
     for (int i = 5; i >= 0; i--) {
@@ -187,7 +187,7 @@ int nv_eae620(const char* planos, const char* s) {
     return 1;
 }
 
-// 0x140eae4f0: AABB (centro, extensão) contra 6 planos.
+// 0x140eae4f0: AABB (center, extent) against 6 planes.
 int nv_eae4f0(const char* planos, const char* bx) {
     const float ex = rf(bx, 12), ey = rf(bx, 16), ez = rf(bx, 20);
     const float cx = rf(bx, 0), cy = rf(bx, 4), cz = rf(bx, 8);
@@ -264,7 +264,7 @@ void nv_eb52c0(const char* p0, const char* p1, const char* p2, const char* p3, f
     wf(out, 4, y);
 }
 
-// 0x140de0f30: transformação in-place de coeficientes (d[0..n]).
+// 0x140de0f30: in-place transform of coefficients (d[0..n]).
 void nv_de0f30(char* d, int n) {
     wf(d, 0, fmul(rf(d, 0), 0.5f));
     for (int k = 2; k <= n; k++)
@@ -275,7 +275,7 @@ void nv_de0f30(char* d, int n) {
         }
 }
 
-// 0x140d4dd30: reamostragem mono int16->float, posição 32.32 em *pos.
+// 0x140d4dd30: mono int16->float resampling, 32.32 position at *pos.
 void nv_d4dd30(char* out, int n, const char* tab, char* pos, const char* passo) {
     auto amostra = [&]() {
         const u32 idx = rd(pos, 4);
@@ -299,7 +299,7 @@ void nv_d4dd30(char* out, int n, const char* tab, char* pos, const char* passo) 
     }
 }
 
-// 0x140d463e0: idem, estéreo (pares SIMD + cauda).
+// 0x140d463e0: same, stereo (SIMD pairs + tail).
 void nv_d463e0(char* out, int n, const char* tab, char* pos, const char* passo) {
     const u64 p = rq(passo, 0);
     u64 l0 = rq(pos, 0), l1 = rq(pos, 0) + p;
@@ -331,7 +331,7 @@ void nv_d463e0(char* out, int n, const char* tab, char* pos, const char* passo) 
     }
 }
 
-// 0x140d4d640: mono -> 8 canais, ganho por canal em coef[k*0x80]; acumula se flag==0.
+// 0x140d4d640: mono -> 8 channels, per-channel gain at coef[k*0x80]; accumulates if flag==0.
 void nv_d4d640(const char* in, char* out, u32 n, const char* coef, int flag) {
     float g[8];
     for (int c = 0; c < 8; c++) g[c] = rf(coef, c * 0x80);
@@ -346,7 +346,7 @@ void nv_d4d640(const char* in, char* out, u32 n, const char* coef, int flag) {
     }
 }
 
-// 0x140d4d750: ganho único sobre n floats; acumula se flag==0.
+// 0x140d4d750: single gain over n floats; accumulates if flag==0.
 void nv_d4d750(const char* in, char* out, int n, const char* coef, int flag) {
     const float g = rf(coef, 0);
     for (int i = 0; i < n; i++) {
@@ -356,7 +356,7 @@ void nv_d4d750(const char* in, char* out, int n, const char* coef, int flag) {
     }
 }
 
-// 0x140d4da20: ganho estéreo (coef[0], coef[0x84]) sobre n frames.
+// 0x140d4da20: stereo gain (coef[0], coef[0x84]) over n frames.
 void nv_d4da20(const char* in, char* out, int n, const char* coef, int flag) {
     const float g[2] = {rf(coef, 0), rf(coef, 0x84)};
     for (int i = 0; i < 2 * n; i++) {
@@ -366,7 +366,7 @@ void nv_d4da20(const char* in, char* out, int n, const char* coef, int flag) {
     }
 }
 
-// 0x140d4d850: estéreo -> 8 canais (matriz 2x8).
+// 0x140d4d850: stereo -> 8 channels (2x8 matrix).
 void nv_d4d850(const char* in, char* out, u32 n, const char* coef, int flag) {
     float a[8], b[8];
     for (int c = 0; c < 8; c++) {
@@ -390,7 +390,7 @@ void nv_d4d850(const char* in, char* out, u32 n, const char* coef, int flag) {
     }
 }
 
-// 0x140d4d440: 8 canais -> 8 canais (matriz 8x8 via vdpps por metade de 128b).
+// 0x140d4d440: 8 channels -> 8 channels (8x8 matrix via vdpps per 128b half).
 void nv_d4d440(const char* in, char* out, u32 n, const char* coef, int flag) {
     __m128 m[8][2];
     for (int k = 0; k < 8; k++) {
@@ -399,7 +399,7 @@ void nv_d4d440(const char* in, char* out, u32 n, const char* coef, int flag) {
     }
     for (u32 i = 0; i < n; i++) {
         const int off = static_cast<int>(i) * 32;
-        __m128 a[2], b[2];  // a = linhas pares (0,2,4,6), b = ímpares; [metade]
+        __m128 a[2], b[2];  // a = even rows (0,2,4,6), b = odd ones; [half]
         for (int h = 0; h < 2; h++) {
             const __m128 x = ld(in + off + 16 * h);
             auto dp = [&](int lin) {
@@ -422,7 +422,7 @@ void nv_d4d440(const char* in, char* out, u32 n, const char* coef, int flag) {
     }
 }
 
-// 0x140d4b660 / 0x140d4b9a0: downmix de 8 canais (transposição + soma ponderada).
+// 0x140d4b660 / 0x140d4b9a0: 8-channel downmix (transpose + weighted sum).
 void nv_d4b660(const char* in, char* saida, u32 n) {
     n >>= 2;
     if (n == 0) return;
@@ -502,7 +502,7 @@ void nv_d4b9a0(const char* in, char* saida, u32 n) {
     }
 }
 
-// 0x140d4c930: intercala 8 canais (ponteiros em in[0..7]) em frames de 8.
+// 0x140d4c930: interleaves 8 channels (pointers in in[0..7]) into frames of 8.
 void nv_d4c930(const char* in, char* out, u32 n) {
     n >>= 2;
     for (u32 i = 0; i < n; i++) {
@@ -518,7 +518,7 @@ void nv_d4c930(const char* in, char* out, u32 n) {
     }
 }
 
-// 0x140d68790: passo de borboleta (MDCT) de trás p/ frente, 8 floats por vez.
+// 0x140d68790: butterfly step (MDCT) back to front, 8 floats at a time.
 void nv_d68790(const char* tw, char* data, int n, int passo) {
     const std::int64_t s = passo;
     std::int64_t lo = static_cast<std::int64_t>((static_cast<std::int64_t>(n) >> 1) - 8) * 4;
@@ -564,7 +564,7 @@ void nv_d68790(const char* tw, char* data, int n, int passo) {
     } while (lo >= 0);
 }
 
-// 0x140d4a6d0: multiplicação com janela deslizante de 4 em 4 floats.
+// 0x140d4a6d0: multiplication with a window sliding 4 floats at a time.
 void nv_d4a6d0(const char* in, char* out, const char* in2, int n) {
     const int meio = n / 2;
     __m128 x7 = ld(in + static_cast<std::int64_t>(meio * 2) * 4);
@@ -614,7 +614,7 @@ void nv_d4a6d0(const char* in, char* out, const char* in2, int n) {
     }
 }
 
-// 0x140e583e0: AABB varrida por 2 matrizes (A,B) + raio obj+0xc.
+// 0x140e583e0: AABB swept by 2 matrices (A,B) + radius obj+0xc.
 char* nv_e583e0(const char* obj, char* out, const char* A, const char* B) {
     __m128 x2 = _mm_set_ss(rf(obj, 0xc));
     __m128 x7 = ld(obj + 0x20), x6 = x7;
@@ -672,7 +672,7 @@ char* nv_e583e0(const char* obj, char* out, const char* A, const char* B) {
     return out;
 }
 
-// 0x140e69ff0: impulso de restrição entre 2 corpos (velocidades via solver+0x48).
+// 0x140e69ff0: constraint impulse between 2 bodies (velocities via solver+0x48).
 void nv_e69ff0(char* c, char* solver, const char* j) {
     char* v = rp(solver, 0x48);
     __m128 x4 = ld(c + 0x50);
@@ -728,7 +728,7 @@ void nv_e69ff0(char* c, char* solver, const char* j) {
     st(rp(solver, 0x48) + ib + 16, x5);
 }
 
-// 0x140dffca0: avança iterador de hash até nó com chave ctx+0x38; copia p/ ret.
+// 0x140dffca0: advances hash iterator to the node with key ctx+0x38; copies into ret.
 char* nv_dffca0(char* ret, char* it, const char* fim, const char* ctx) {
     u64 cur = rq(it, 0);
     const u64 end = rq(fim, 0);
@@ -760,7 +760,7 @@ char* nv_dffca0(char* ret, char* it, const char* fim, const char* ctx) {
     return ret;
 }
 
-// 0x140e7fe20: espalha floats/vetores de elementos (0x1f0 B) p/ seus destinos.
+// 0x140e7fe20: scatters floats/vectors of elements (0x1f0 B) to their destinations.
 void nv_e7fe20(char* obj) {
     for (int i = 0; i < static_cast<std::int32_t>(rd(obj, 0x30)); i++) {
         const std::size_t be = 0x1f0 * static_cast<std::size_t>(i);
@@ -782,7 +782,7 @@ void nv_e7fe20(char* obj) {
     }
 }
 
-// 0x140d4db40: float -> int16 com saturação e strides.
+// 0x140d4db40: float -> int16 with saturation and strides.
 void nv_d4db40(char* out, const char* in, int n, int so, int si, float esc) {
     for (int i = 0; i < n; i++) {
         const int v = _mm_cvttss_si32(_mm_mul_ss(_mm_set_ss(esc), _mm_set_ss(rf(in, 4 * i * si))));
@@ -791,8 +791,8 @@ void nv_d4db40(char* out, const char* in, int n, int so, int si, float esc) {
     }
 }
 
-// 0x140d4bb20 / bcb0 / b110 / b290 / b4b0 / b7a0: downmixes SoA. `in` é
-// intercalado, saídas são planos separados (ponteiros em saida[0..]).
+// 0x140d4bb20 / bcb0 / b110 / b290 / b4b0 / b7a0: SoA downmixes. `in` is
+// interleaved, outputs are separate planes (pointers in saida[0..]).
 template <int CH>
 inline void transp(const char* s, __m128 (&c)[CH]) {
     for (int ch = 0; ch < CH; ch++)
@@ -883,7 +883,7 @@ void nv_d4b7a0(const char* in, char* saida, u32 n) {
     });
 }
 
-// 0x140eaca30: quaternion + escala + translação -> matriz 4x4.
+// 0x140eaca30: quaternion + scale + translation -> 4x4 matrix.
 void nv_eaca30(const char* q, char* out) {
     const float y = rf(q, 4), z = rf(q, 8), x = rf(q, 0), w = rf(q, 12);
     const float wy = fmul(w, y);
@@ -939,7 +939,7 @@ void nv_eaca30(const char* q, char* out) {
     wd(out, 0x3c, 0x3f800000u);
 }
 
-// 0x140d6b620: pós-processamento de FFT real (split) in-place.
+// 0x140d6b620: in-place real FFT post-processing (split).
 void nv_d6b620(const char* obj, char* data) {
     const std::int64_t n = static_cast<std::int32_t>(rd(obj, 0));
     const char* idx = rp(obj, 0x10);
@@ -979,7 +979,7 @@ void nv_d6b620(const char* obj, char* data) {
     }
 }
 
-// 0x140d446a0: reamostragem linear mono float, posição 32.32.
+// 0x140d446a0: mono float linear resampling, 32.32 position.
 void nv_d446a0(char* out, int n, const char* tab, char* pos, const char* passo) {
     for (int i = 0; i < n; i++) {
         const float f = fmul(static_cast<float>(rd(pos, 0)), k_frac);
@@ -992,7 +992,7 @@ void nv_d446a0(char* out, int n, const char* tab, char* pos, const char* passo) 
     }
 }
 
-// 0x140d44850: idem estéreo intercalado.
+// 0x140d44850: same, interleaved stereo.
 void nv_d44850(char* out, int n, const char* tab, char* pos, const char* passo) {
     for (int i = 0; i < n; i++) {
         const float f = fmul(static_cast<float>(rd(pos, 0)), k_frac);
@@ -1007,7 +1007,7 @@ void nv_d44850(char* out, int n, const char* tab, char* pos, const char* passo) 
     }
 }
 
-// 0x140d45710: float -> int16 (arredonda + satura) com strides.
+// 0x140d45710: float -> int16 (round + saturate) with strides.
 void nv_d45710(char* out, const char* in, int n, int so, int si, float esc) {
     const int blocos = n > 3 ? n & ~3 : 0;
     auto conv = [&](int i) {
@@ -1016,11 +1016,11 @@ void nv_d45710(char* out, const char* in, int n, int so, int si, float esc) {
     };
     auto grava = [&](int i, short v) { ws(out, 2 * static_cast<std::int64_t>(i) * so, v); };
     for (int i = 0; i < blocos; i++) grava(i, conv(i));
-    // cauda grava do último p/ o primeiro (observável quando so==0)
+    // tail writes from last to first (observable when so==0)
     for (int i = n - 1; i >= blocos; i--) grava(i, conv(i));
 }
 
-// 0x140d46250: reamostragem sem interpolação int16->float (grupos de 4 + cauda).
+// 0x140d46250: int16->float resampling without interpolation (groups of 4 + tail).
 void nv_d46250(char* out, int n, const char* tab, char* pos, const char* passo) {
     const u64 p = rq(passo, 0), base = rq(pos, 0);
     u64 l[4] = {base, base + p, base + p * 2, base + p * 3};
@@ -1047,7 +1047,7 @@ void nv_d46250(char* out, int n, const char* tab, char* pos, const char* passo) 
     }
 }
 
-// 0x140e46ec0: AABB de caixa transformada por duas matrizes.
+// 0x140e46ec0: AABB of a box transformed by two matrices.
 char* nv_e46ec0(const char* obj, char* out, const char* A, const char* B) {
     const __m128 A0 = ld(A), A1 = ld(A + 16), A2 = ld(A + 32), A3 = ld(A + 48);
     const __m128 B0 = ld(B), B1 = ld(B + 16), B2 = ld(B + 32), B3 = ld(B + 48);
@@ -1077,7 +1077,7 @@ char* nv_e46ec0(const char* obj, char* out, const char* A, const char* B) {
     return out;
 }
 
-// 0x140e617b0: menor distância (w - dot3) entre ponto e lista de planos.
+// 0x140e617b0: smallest distance (w - dot3) between a point and a list of planes.
 float nv_e617b0(const char* obj) {
     const int n = static_cast<std::int32_t>(rd(obj, 0x44));
     float m = k_min;
@@ -1095,7 +1095,7 @@ float nv_e617b0(const char* obj) {
     return m;
 }
 
-// 0x140da4150: insere (x, w) em duas listas ordenadas de entradas de 32 B.
+// 0x140da4150: inserts (x, w) into two sorted lists of 32 B entries.
 void nv_da4150(u8 flag, u32 n, const char* pts, char* la, char* lb) {
     int ca = static_cast<std::int32_t>(rd(la, 0)), cb = static_cast<std::int32_t>(rd(lb, 0));
     if (n > 1) {
@@ -1139,9 +1139,9 @@ void nv_da4150(u8 flag, u32 n, const char* pts, char* la, char* lb) {
     wd(lb, 0, static_cast<u32>(cb));
 }
 
-// 0x140e50af0: DFS recursivo em malha half-edge (horizonte de casco convexo).
-// face: +0 1ª aresta, +0x20 normal, +0x50 offset, +0x68 marca.
-// aresta: +8 face, +0x18 próxima, +0x20 gêmea.
+// 0x140e50af0: recursive DFS on a half-edge mesh (convex hull horizon).
+// face: +0 1st edge, +0x20 normal, +0x50 offset, +0x68 mark.
+// edge: +8 face, +0x18 next, +0x20 twin.
 void nv_e50af0(char* ctx, const char* plano, char* ini, char* face) {
     wd(face, 0x68, 2);
     wp(ctx, 0x828 + 8 * static_cast<std::int32_t>(rd(ctx, 0xc28)), face);
@@ -1173,7 +1173,7 @@ void nv_e50af0(char* ctx, const char* plano, char* ini, char* face) {
     } while (e != fim);
 }
 
-// 0x140eb4210: busca recursiva do nó-folha mais próximo (árvore de esferas).
+// 0x140eb4210: recursive search for the closest leaf node (sphere tree).
 char* nv_eb4210(void* self, char* no, const char* q, char* melhor) {
     if (no == nullptr) return nullptr;
     float dy = fsub(rf(q, 4), rf(no, 4));
@@ -1205,7 +1205,7 @@ char* nv_eb4210(void* self, char* no, const char* q, char* melhor) {
     return res;
 }
 
-// ---- casos ----
+// ---- cases ----
 using FI2 = int(MS*)(void*, void*);
 using F4P = void(MS*)(void*, void*, void*, void*);
 using FEB = void(MS*)(void*, void*, void*, void*, float, void*);
@@ -1232,7 +1232,7 @@ void run(long N, u64 seed) {
                [&](char* m) { return ret(o(m, m + 0x40)); },
                [&](char* m) { return ret(nv_f43f20(m, m + 0x40)); });
     }
-    // planos @0, ponto/volume @0x100; planos zerados em parte p/ exercitar "dentro".
+    // planes @0, point/volume @0x100; planes partly zeroed to exercise "inside".
     auto planos = [](Rng& r, char* m) {
         if (r.g() & 1)
             for (int i = 0; i < 6; i++)
@@ -1268,7 +1268,7 @@ void run(long N, u64 seed) {
                [&](char* m) { nv_de0f30(m, n); return u64{0}; });
     }
     {
-        // out @0, tabela int16 @0x400, pos @0x800, passo @0x810
+        // out @0, int16 table @0x400, pos @0x800, step @0x810
         int n = 0;
         auto s = [&](Rng& r, char* m) {
             n = static_cast<int>(r.g() % 13);
@@ -1306,7 +1306,7 @@ void run(long N, u64 seed) {
         caso("d4d440", 0x140d4d440, 12, nv_d4d440);
     }
     {
-        // in @0, out @0x400 (b660/b9a0: ponteiros de saída em 0x800)
+        // in @0, out @0x400 (b660/b9a0: output pointers at 0x800)
         u32 n = 0;
         auto s = [&](Rng& r, char* m) {
             n = static_cast<u32>(r.g() % 25);
@@ -1323,7 +1323,7 @@ void run(long N, u64 seed) {
         caso("d4b9a0", 0x140d4b9a0, nv_d4b9a0);
     }
     {
-        // in @0, até 8 planos de saída @0x400+0x80*k, tabela de ponteiros @0x800
+        // in @0, up to 8 output planes @0x400+0x80*k, pointer table @0x800
         u32 n = 0;
         auto s8 = [&](Rng& r, char* m) {
             n = static_cast<u32>(r.g() % 25);
@@ -1343,7 +1343,7 @@ void run(long N, u64 seed) {
         caso("d4b7a0", 0x140d4b7a0, false, nv_d4b7a0);
     }
     {
-        // tabela de 8 ponteiros @0, canais @0x100.., out @0x800
+        // table of 8 pointers @0, channels @0x100.., out @0x800
         auto o = reinterpret_cast<F3U>(ar.at(0x140d4c930));
         u32 n = 0;
         roda_g("d4c930", N / 4, seed, true,
@@ -1355,7 +1355,7 @@ void run(long N, u64 seed) {
                [&](char* m) { nv_d4c930(m, m + 0x800, n); return u64{0}; });
     }
     {
-        // twiddle @0, dados @0x900
+        // twiddle @0, data @0x900
         auto o = reinterpret_cast<FBF>(ar.at(0x140d68790));
         int n = 0, passo = 0;
         roda_g("d68790", N / 4, seed, false,
@@ -1381,7 +1381,7 @@ void run(long N, u64 seed) {
                [&](char* m) { return end_de(nv_e583e0(m, m + 0x100, m + 0x200, m + 0x300)) - end_de(m); });
     }
     {
-        // restrição @0, solver @0x100, junta @0x200, velocidades @0x400
+        // constraint @0, solver @0x100, joint @0x200, velocities @0x400
         auto o = reinterpret_cast<F3P>(ar.at(0x140e69ff0));
         roda_g("e69ff0", N, seed, false,
                [](Rng& r, char* m) {
@@ -1393,14 +1393,14 @@ void run(long N, u64 seed) {
                [&](char* m) { nv_e69ff0(m, m + 0x100, m + 0x200); return u64{0}; });
     }
     {
-        // ret @0, iterador @0x40, fim @0x80, ctx @0xc0, buckets @0x200, nós @0x400
+        // ret @0, iterator @0x40, end @0x80, ctx @0xc0, buckets @0x200, nodes @0x400
         auto o = reinterpret_cast<FBB>(ar.at(0x140dffca0));
         auto s = [](Rng& r, char* m) {
             constexpr int kNos = 8, kB = 6;
             auto no = [m](u64 i) { return m + 0x400 + 0x80 * i; };
             const u64 chave = r.w();
             wq(m, 0xf8, chave);
-            u64 ant = 0;  // encadeia nós 0..7 em buckets crescentes
+            u64 ant = 0;  // chains nodes 0..7 in increasing buckets
             int b = 0;
             for (int k = 0; k < kB; k++) wq(m, 0x200 + 8 * k, 0);
             for (int i = 0; i < kNos; i++) {
@@ -1426,7 +1426,7 @@ void run(long N, u64 seed) {
                [&](char* m) { return end_de(nv_dffca0(m, m + 0x40, m + 0x80, m + 0xc0)) - end_de(m); });
     }
     {
-        // obj @0, elementos @0x100, destinos @0x600, tabela @0xa00
+        // obj @0, elements @0x100, destinations @0x600, table @0xa00
         auto o = reinterpret_cast<V1>(ar.at(0x140e7fe20));
         roda_g("e7fe20", N / 4, seed, false,
                [](Rng& r, char* m) {
@@ -1466,7 +1466,7 @@ void run(long N, u64 seed) {
                [&](char* m) { nv_eaca30(m, m + 0x100); return u64{0}; });
     }
     {
-        // obj @0, idx @0x100, tw @0x400, dados @0x800
+        // obj @0, idx @0x100, tw @0x400, data @0x800
         auto o = reinterpret_cast<V2>(ar.at(0x140d6b620));
         roda_g("d6b620", N / 4, seed, false,
                [](Rng& r, char* m) {
@@ -1481,7 +1481,7 @@ void run(long N, u64 seed) {
                [&](char* m) { nv_d6b620(m, m + 0x800); return u64{0}; });
     }
     {
-        // out @0, tabela float @0x400, pos @0x800, passo @0x810
+        // out @0, float table @0x400, pos @0x800, step @0x810
         int n = 0;
         auto s = [&](Rng& r, char*m) {
             n = static_cast<int>(r.g() % 13);
@@ -1533,7 +1533,7 @@ void run(long N, u64 seed) {
                [&](char* m) { return bits(nv_e617b0(m)); });
     }
     {
-        // pontos @0, listas @0x400 e @0x800
+        // points @0, lists @0x400 and @0x800
         using FDA = void(MS*)(void*, u64, u32, void*, void*, void*);
         auto o = reinterpret_cast<FDA>(ar.at(0x140da4150));
         u32 n = 0;
@@ -1558,7 +1558,7 @@ void run(long N, u64 seed) {
                [&](char* m) { nv_da4150(flag, n, m, m + 0x400, m + 0x800); return u64{0}; });
     }
     {
-        // ctx @0, faces @0x100 (0x80), arestas @0x440 (0x30), plano @0xe00
+        // ctx @0, faces @0x100 (0x80), edges @0x440 (0x30), plane @0xe00
         auto o = reinterpret_cast<F4P>(ar.at(0x140e50af0));
         roda_g("e50af0", N / 4, seed, true,
                [](Rng& r, char* m) {
@@ -1583,7 +1583,7 @@ void run(long N, u64 seed) {
                [&](char* m) { nv_e50af0(m, m + 0xe00, nullptr, m + 0x100); return u64{0}; });
     }
     {
-        // consulta @0, melhor @0x40, nós @0x100 (0x40)
+        // query @0, best @0x40, nodes @0x100 (0x40)
         auto o = reinterpret_cast<FBB>(ar.at(0x140eb4210));
         auto s = [](Rng& r, char* m) {
             constexpr int kN = 15;
@@ -1597,7 +1597,7 @@ void run(long N, u64 seed) {
                     if (f < kN && r.g() % 4 != 0) wp(no(i), 0x20 + 8 * c, no(f));
                     else if (r.g() % 8 == 0) wp(no(i), 0x20 + 8 * c, m);
                 }
-                // "filho == consulta" é pulado, nunca visitado
+                // "child == query" is skipped, never visited
             }
         };
         auto rel = [](char* r, char* m) { return r ? end_de(r) - end_de(m) : u64{0}; };

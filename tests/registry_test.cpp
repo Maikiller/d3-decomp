@@ -1,5 +1,5 @@
-// Teste do registro e do relatório, no host. Cobre a decisão (os três modos, o
-// interruptor geral, a guarda de SHA e de bytes) e a gravação do relatório.
+// Test of the registry and the report, on the host. Covers the decision (the three modes, the
+// master switch, the SHA and bytes guard) and the writing of the report.
 
 #include "d3priv/config.hpp"
 #include "d3priv/registry.hpp"
@@ -26,7 +26,7 @@ std::string ler(const std::string& p) {
 int main() {
     using namespace d3priv;
 
-    // Decisão pura, uma entrada por caso (Entry tem atômicos: não se copia nem move).
+    // Pure decision, one entry per case (Entry has atomics: cannot be copied or moved).
     struct R { bool armado; Skip motivo; };
     auto caso = [](Mode m, bool geral, bool sha, bool prol) -> R {
         Entry e("f", 0x1000, {0x40, 0x53});
@@ -42,7 +42,7 @@ int main() {
     check(caso(Mode::nossa, true, true, true).armado, "nossa + tudo ok = armada");
     check(caso(Mode::comparar, true, true, true).armado, "comparar + tudo ok = armada");
 
-    // Registro + ini.
+    // Registry + ini.
     Registry reg;
     reg.add("crc32", 0x140c24b70ull, {0x57, 0x48, 0x8d, 0x3d});
     reg.add("hashnome", 0x140010000ull, {0x48, 0x89});
@@ -51,18 +51,18 @@ int main() {
     check(reg.find("crc32")->modo == Mode::comparar, "ini -> modo crc32");
     check(reg.find("hashnome")->modo == Mode::nossa, "ini -> modo hashnome");
 
-    // Decisão em massa: SHA ok, prólogo ok só para crc32.
+    // Bulk decision: SHA ok, prologue ok only for crc32.
     reg.decide_all(c.geral, true, [](const Entry& e) { return e.nome == "crc32"; });
     check(reg.find("crc32")->armado, "crc32 armada");
     check(!reg.find("hashnome")->armado && reg.find("hashnome")->motivo == Skip::bytes_iniciais,
           "hashnome reprovada no prologo");
 
-    // SHA global reprova tudo.
+    // Global SHA rejects everything.
     reg.decide_all(c.geral, false, [](const Entry&) { return true; });
     check(!reg.find("crc32")->armado && reg.find("crc32")->motivo == Skip::sha_exe, "sha global reprova");
 
-    // Relatório: grava, conta e lê de volta.
-    const std::string path = "registry_report.txt";  // no diretório de trabalho do teste
+    // Report: writes, counts and reads back.
+    const std::string path = "registry_report.txt";  // in the test's working directory
     check(report().open(path), "abre relatorio");
     reg.find("crc32")->chamadas.fetch_add(7);
     reg.find("crc32")->diferencas.fetch_add(0);

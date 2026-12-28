@@ -1,5 +1,5 @@
-// PURAS-CORE lote 1: ver include/d3priv/pano_a.hpp. Compilar com -ffp-contract=off.
-// A ordem das operacoes em float e a ordem de leitura/escrita seguem o assembly.
+// PURE-CORE batch 1: see include/d3priv/pano_a.hpp. Compile with -ffp-contract=off.
+// The order of the float operations and the read/write order follow the assembly.
 #include "d3priv/pano_a.hpp"
 
 #include "core_pool.hpp"
@@ -48,12 +48,12 @@ void* pool_94_proximo(const void* p, u16* it, void** cur) noexcept {
 void pool_27c_zera(void* p) noexcept { zera<Plano<0x27c>>(p); }
 void pool_27c_libera(void* p, void* e) noexcept { libera<Plano<0x27c>>(p, e); }
 
-// ---- ordenacao ----
+// ---- sorting ----
 void ordena_u64(u64* ini, u64* fim, i64 limite) noexcept {
     while (fim - ini > 32 && limite > 0) {
         u64* const ult = fim - 1;
         std::swap(*mediana9_u64(ini, fim), *ult);
-        u64 *i = ini, *j = ult, *ig_e = ini, *ig_d = ult;  // iguais ao pivo vao para as pontas
+        u64 *i = ini, *j = ult, *ig_e = ini, *ig_d = ult;  // equal to the pivot go to the ends
         for (;;) {
             const u64 piv = *ult;
             while (*i < piv) i++;
@@ -147,7 +147,7 @@ void heap_ordena_u64(u64* ini, u64* fim) noexcept {
     }
 }
 
-// ---- animacao / particula ----
+// ---- animation / particle ----
 void anim_mistura_inicia(void* q) noexcept {
     W(q, 0, 1.0f);
     gr<u32>(q, 4, 0);
@@ -248,7 +248,7 @@ i32 ator_valor_se_tipo_0_ou_5(const void* p) noexcept {
     return tipo_0_ou_5(le<i32>(p, 0x2a30)) ? le<i32>(p, 0x2a34) : -1;
 }
 
-// ---- memoria / geometria de tela ----
+// ---- memory / screen geometry ----
 void* copia_faixa_128(const void* ini, const void* fim, void* dst) noexcept {
     const i64 bytes = static_cast<const u8*>(fim) - static_cast<const u8*>(ini);
     const i64 n = bytes / 0x128;
@@ -283,7 +283,7 @@ i32 tri_buffer_adiciona(void* b, const float* xy, float z, const u8* cor) noexce
     return 1;
 }
 i32 tri_buffer_le(const void* b, i32 i, float* xy) noexcept {
-    // o limite e em vertices, mas o indice e em triangulos: erro da original, mantido
+    // the limit is in vertices, but the index is in triangles: original's bug, kept
     if (i < 0 || i >= static_cast<i32>(D(b) * 3u)) return 0;
     const u8* v = le<const u8*>(b, 8) + static_cast<i64>(static_cast<i32>(static_cast<u32>(i) * 3u)) * 0x10;
     for (int k = 0; k < 3; k++) {
@@ -293,7 +293,7 @@ i32 tri_buffer_le(const void* b, i32 i, float* xy) noexcept {
     return 1;
 }
 
-// ---- instancia de modelo ----
+// ---- model instance ----
 void instancia_testa_frustum(void* o, const void* vis, const float* fr) noexcept {
     if (!(le<u8>(o, 0x250) & 1)) return;
     float x, y, z, r;
@@ -434,7 +434,7 @@ void camera_estado_interpola(void* out, const void* a, const void* b, float t) n
     transform_interpola_sem_escala(static_cast<const float*>(a), static_cast<const float*>(b), t,
                                    static_cast<float*>(out));
     for (i64 o : {0x44, 0x4c, 0x50}) W(out, o, lerp_em(a, b, t, o));
-    for (i64 o : {0x54, 0x60}) {  // cada terno e lido inteiro antes de ser escrito
+    for (i64 o : {0x54, 0x60}) {  // each triple is read entirely before being written
         const float x = lerp_em(a, b, t, o), y = lerp_em(a, b, t, o + 4), z = lerp_em(a, b, t, o + 8);
         W(out, o, x);
         W(out, o + 4, y);

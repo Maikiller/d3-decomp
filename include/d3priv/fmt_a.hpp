@@ -1,7 +1,7 @@
 #pragma once
-// Frente fmt_a: puras da faixa 0xc00000-0xc2ffff (hash/formatacao A).
-// Byte-a-byte vs original (D3_280_x64.exe), validado offline por tools/fmt_a_runner.cpp.
-// Nomes e semantica sao suposicao; o RVA identifica a original.
+// fmt_a front: pure functions of range 0xc00000-0xc2ffff (hash/formatting A).
+// Byte-for-byte vs original (D3_280_x64.exe), validated offline by tools/fmt_a_runner.cpp.
+// Names and semantics are assumptions; the RVA identifies the original.
 #include <cstddef>
 #include <cstdint>
 
@@ -15,7 +15,7 @@ std::uint32_t murmur3_32(const void* k, std::uint64_t len, std::uint32_t semente
 void murmur3_128_final(std::uint64_t* out, std::uint64_t h1, std::uint64_t h2,
                        std::uint64_t len);                                              // c15a20
 
-// ---- numero <-> texto ----
+// ---- number <-> text ----
 std::uint32_t u32_para_texto(char* buf, std::uint64_t cap, std::uint32_t v);  // c1e290
 bool multiplo_de_pow5(std::uint64_t v, std::uint32_t p);                      // c23d40 (v != 0)
 std::uint64_t texto_para_u8_digitos(const std::uint8_t* s, std::uint64_t n, std::uint8_t* out,
@@ -35,7 +35,7 @@ std::uint64_t hex_decodifica(std::uint8_t* dst, std::uint64_t cap, const std::ui
 std::uint64_t percent_decodifica(std::uint8_t* dst, std::uint64_t cap, const std::uint8_t* src,
                                  std::uint64_t n);  // c20990
 
-// ---- UTF-8 -> UTF-16 incremental (estado de 32 bits) ----
+// ---- incremental UTF-8 -> UTF-16 (32-bit state) ----
 bool utf8_byte_inicial(std::uint8_t c, std::uint32_t* est);       // c1b550
 bool utf8_byte_continua(std::uint8_t c, std::uint32_t* est);      // c1b600
 bool utf8_valida_segundo(std::uint8_t c, std::uint32_t* est);     // c1b640
@@ -43,8 +43,8 @@ int utf8_passo(std::uint8_t c, std::uint32_t* cp, std::uint32_t* est);          
 int utf8_para_utf16(std::uint8_t c, std::uint16_t* out, std::uint32_t* est);      // c1b6b0
 std::uint32_t utf8_inicio_do_char(const std::uint8_t* p, std::int32_t i);         // c246f0
 
-// ---- caminhos ----
-bool nome_e_ponto(const char* s);                  // c16c30  "." ou ".."
+// ---- paths ----
+bool nome_e_ponto(const char* s);                  // c16c30  "." or ".."
 const char* caminho_ultimo_componente(const char* s);      // c176d0
 const char* caminho_ponto_extensao(const char* s);       // c17720
 bool caminho_absoluto(const char* s);              // c17770
@@ -63,10 +63,10 @@ struct FatiaTexto {
     const char* p;
     std::uint64_t len;
 };
-// obj+0x28 = const char* da query string.
+// obj+0x28 = const char* of the query string.
 bool query_busca_param(const void* obj, const char* nome, FatiaTexto* out);  // c206c0
 
-// ---- escritor de texto em buffer {?, +8 buf, +0x10 cur, +0x18 cap, +0x20 total} ----
+// ---- text writer into buffer {?, +8 buf, +0x10 cur, +0x18 cap, +0x20 total} ----
 void escritor_enche(void* w, std::uint8_t c, std::uint64_t n);                  // c1a980
 void escritor_copia(void* w, const std::uint8_t* s, std::uint64_t n);           // c1a9d0
 void escritor_enche_sem_total(void* w, std::uint8_t c, std::uint64_t n);        // c1aa20
@@ -78,12 +78,12 @@ std::uint64_t escritor_termina(void* w);                                        
 std::uint64_t escritor_termina_w(void* w);                                      // c1ab80
 int texto_copia_um_char(char* dst, std::uint64_t cap, const char* src);         // c21ca0
 
-// ---- argumentos estilo printf ----
+// ---- printf-style arguments ----
 void fmt_arg_estende(std::int32_t tipo, std::uint64_t v, std::uint64_t* out);  // c1ac80
 bool fmt_args_numera(void* lista);                                             // c1ac00
 bool fmt_args_insere(void* lista, void* no);                                   // c1a820
 
-// ---- classificacao / mapas de codigo ----
+// ---- classification / code maps ----
 int double_classifica(double d);                   // c235e0
 int erro_win32_para_codigo(std::uint32_t e);       // c162f0
 std::uint8_t codigo_para_grupo(std::uint32_t c);   // c0f070

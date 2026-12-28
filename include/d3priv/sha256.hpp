@@ -1,8 +1,8 @@
 #pragma once
 
-// SHA-256 portável, para a conferência de identidade do executável antes de
-// qualquer troca de função (regra do PLANO: se o SHA não bater, não troca).
-// Implementação própria, sem depender de CryptoAPI/OpenSSL.
+// Portable SHA-256, to check the identity of the executable before
+// any function swap (PLAN rule: if the SHA does not match, do not swap).
+// Own implementation, without depending on CryptoAPI/OpenSSL.
 
 #include <array>
 #include <cstddef>
@@ -18,7 +18,7 @@ public:
     Sha256() noexcept { reset(); }
     void reset() noexcept;
     void update(const void* data, std::size_t len) noexcept;
-    [[nodiscard]] Sha256Digest finish() noexcept;  // consome o estado; chame reset() para reusar
+    [[nodiscard]] Sha256Digest finish() noexcept;  // consumes the state; call reset() to reuse
 
 private:
     void block(const std::uint8_t* p) noexcept;
@@ -28,13 +28,13 @@ private:
     std::size_t have_ = 0;
 };
 
-// Digest de um buffer inteiro.
+// Digest of a whole buffer.
 [[nodiscard]] Sha256Digest sha256(const void* data, std::size_t len) noexcept;
-// Digest de um arquivo no disco, em pedaços; vazio em caso de erro de leitura.
+// Digest of a file on disk, in chunks; empty in case of read error.
 [[nodiscard]] bool sha256_file(const char* path, Sha256Digest& out) noexcept;
-// 64 hex minúsculos.
+// 64 lowercase hex.
 [[nodiscard]] std::string to_hex(const Sha256Digest& d);
-// Compara com uma string hex (ignora caixa); false se o tamanho não for 64.
+// Compares with a hex string (ignores case); false if the length is not 64.
 [[nodiscard]] bool equals_hex(const Sha256Digest& d, std::string_view hex) noexcept;
 
 }  // namespace d3priv

@@ -1,26 +1,26 @@
-// F4B runner da frente TIER B FLAT int — LOTE B (últimas ~57 do pool int).
-// Molde: harness arena reusável em f4b_arena.hpp. Auto-contido (zero colisão
-// com as outras frentes: edite SÓ este arquivo e o CSV docs/data/f4b-flat-int.csv).
+// F4B runner of the TIER B FLAT int front — BATCH B (last ~57 of the int pool).
+// Template: reusable arena harness in f4b_arena.hpp. Self-contained (zero collision
+// with the other fronts: edit ONLY this file and the CSV docs/data/f4b-flat-int.csv).
 //
-// COMO ADICIONAR UMA FUNÇÃO (pool: docs/data/f4b-flat-int.csv, metade de baixo):
-//  1. objdump da função (via .pdata begin/end) e decodifique a semântica.
-//  2. reimplemente PORTÁVEL em C++ aqui (função estática local reimpl_<nome>).
-//     Regra anti-cheat: nada de chamar a original / inline asm / truque. Ordem FP
-//     = ordem do disassembly. Para int, comparação estrita.
-//  3. acrescente um bloco em run() chamando roda(...) com original vs reimpl.
-//  4. compile (cmake --build build --target f4b_int_b_runner) e rode como d3rea;
-//     só marque status=feito no CSV quando difs=0 em 3 sementes.
-//   uso: f4b_int_b_runner <exe> [N]
+// HOW TO ADD A FUNCTION (pool: docs/data/f4b-flat-int.csv, lower half):
+//  1. objdump of the function (via .pdata begin/end) and decode the semantics.
+//  2. reimplement PORTABLY in C++ here (local static function reimpl_<nome>).
+//     Anti-cheat rule: no calling the original / inline asm / tricks. FP order
+//     = disassembly order. For int, strict comparison.
+//  3. add a block in run() calling roda(...) with original vs reimpl.
+//  4. compile (cmake --build build --target f4b_int_b_runner) and run as d3rea;
+//     only mark status=feito in the CSV when difs=0 on 3 seeds.
+//   usage: f4b_int_b_runner <exe> [N]
 #include "f4b_arena.hpp"
 
 using namespace f4b;
 
 namespace {
 
-// Harness local (mesmo modelo do f4b::roda) com buffer de tamanho por função:
-// várias funções daqui escrevem/leem além dos 512 bytes de kBuf. Ponteiros de
-// 8 bytes (alinhados) que apontam p/ dentro do próprio buffer viram offset
-// antes da comparação (ctors que gravam ponteiro para si mesmos).
+// Local harness (same model as f4b::roda) with a per-function buffer size:
+// several functions here write/read beyond the 512 bytes of kBuf. 8-byte
+// (aligned) pointers that point into the buffer itself become offsets
+// before the comparison (ctors that store a pointer to themselves).
 template <int SZ, class Setup, class Orig, class Nossa>
 void rodaG(const char* nome, long N, u64 seed, Setup setup, Orig o, Nossa nv) {
     Rng rng(seed);
@@ -83,9 +83,9 @@ inline u64 P(const void* p) { return reinterpret_cast<u64>(p); }
 inline u64 VT(u64 va) { return P(ar.at(va)); }
 inline i32 sar(u32 v, int n) { return static_cast<i32>(v) >> n; }
 
-// ---- reimpls portáveis ----
+// ---- portable reimpls ----
 
-// 0x140ed0250 / ed3f90 / ed4000 / ed4030 / ed4060 / ed5fa0 (corpos idênticos)
+// 0x140ed0250 / ed3f90 / ed4000 / ed4030 / ed4060 / ed5fa0 (identical bodies)
 char* reimpl_init_id(char* t) {
     w64(t, 0, 8);
     w64(t, 0x10, 0);
@@ -335,7 +335,7 @@ int reimpl_varint_c5b900(char* dst, u64 v) {
     }
     return n;
 }
-// ctors de array de {qword 0, vtable} a cada 0x20 bytes
+// array ctors of {qword 0, vtable} every 0x20 bytes
 char* reimpl_arr_ctor(char* t, int ultimo) {
     const u64 vt = VT(0x140fce128ull);
     for (int k = 0; k <= ultimo; k += 0x20) {
@@ -404,11 +404,11 @@ void reimpl_bounds_90ea10(char* t, u64 a, u64 b) {
     w64(t, 0x28, 0);
     w64(t, 0x30, 0);
 }
-// parser de quantificador "n}" / "n,m}"
+// quantifier parser "n}" / "n,m}"
 const u8* reimpl_quant_a0eed0(const u8* p, char* pmin, char* pmax, char* perr) {
     i32 n = 0, m = -1;
     auto digito = [](u8 c) { return c >= 0x30 && c <= 0x39; };
-    // acumula dígitos; false = estourou 0xffff
+    // accumulates digits; false = overflowed 0xffff
     auto acumula = [&](i32& acc) {
         u8 c = *p;
         while (digito(c)) {
@@ -446,7 +446,7 @@ const u8* reimpl_quant_a0eed0(const u8* p, char* pmin, char* pmax, char* perr) {
     return p;
 }
 u64 reimpl_tempo_c55020(i32 seg, i32 min, i32 hora, i32 dia, i32 mes, i32 ano) {
-    // tabela const .rdata 0x14118e430 (dias acumulados por mês)
+    // const table .rdata 0x14118e430 (cumulative days per month)
     static const i32 acum[12] = {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
     const i32 y = static_cast<i32>(static_cast<u32>(ano) - (mes <= 1 ? 1u : 0u));
     const i32 bissextos = y / 4 + (y / 400 - y / 100) - 477;
@@ -599,7 +599,7 @@ void reimpl_idct_ea5280(char* out, const char* in) {
     w32(out, 0x10, d(p3 - o7));
     w32(out, 0x0c, d(p3 + o7));
 }
-// tabela const .rdata 0x14117f180
+// const table .rdata 0x14117f180
 constexpr u32 kTabBf6220[16] = {0x049396b8, 0x72a82a9b, 0xee626cca, 0x9917754f, 0x15de40b1,
     0xf5a8a9b6, 0x421eac7e, 0xa9d55c9a, 0x317fd40c, 0x04faf80d, 0x3d6be971, 0x52933cfd,
     0x27f64b7d, 0xc6f5c11b, 0xd5757e3a, 0x6c388745};
@@ -618,7 +618,7 @@ F orig(u64 va) {
     return reinterpret_cast<F>(ar.at(va));
 }
 
-// args escalares do caso corrente (mesmos nos dois lados)
+// scalar args of the current case (same on both sides)
 struct Args {
     u64 a, b, c, d, e, f;
 };
@@ -910,7 +910,7 @@ void run(long N, u64 seed) {
             [&](char* m) { reimpl_idct_ea5280(m, m + 0x40); return 0ull; });
     }
     {
-        // retorno é bool (só AL é definido)
+        // return is bool (only AL is defined)
         auto o = orig<u8(MS*)(const u8*, u64)>(0x140bf6220ull);
         static long verdadeiros;
         verdadeiros = 0;
@@ -918,7 +918,7 @@ void run(long N, u64 seed) {
             "check_bf6220", N, seed,
             [](Rng& r, char* m) {
                 g.b = r.g();
-                if (r.g() % 2) {  // força casamento em metade dos casos
+                if (r.g() % 2) {  // forces a match in half of the cases
                     const u64 fim = g.b + 30;
                     const u32 want = static_cast<u32>(fim) ^ kTabBf6220[fim & 0xf];
                     u8 t[4] = {0, 0, 0, 0};

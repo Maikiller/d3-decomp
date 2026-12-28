@@ -1,5 +1,5 @@
-// PURAS-CORE lote 3: ver include/d3priv/cor_a.hpp. Compilar com -ffp-contract=off.
-// A ordem das operacoes em float e a ordem de leitura/escrita seguem o assembly.
+// PURE-CORE batch 3: see include/d3priv/cor_a.hpp. Compile with -ffp-contract=off.
+// The order of the float operations and the read/write order follow the assembly.
 #include "d3priv/cor_a.hpp"
 
 #include "core_apoio.hpp"
@@ -27,7 +27,7 @@ float curva_max(const void* c) noexcept {
     return mx;
 }
 
-// Leva a para [0, 2pi]; limita antes a +-16pi (NaN vira -16pi).
+// Maps a to [0, 2pi]; first limits to +-16pi (NaN becomes -16pi).
 float volta_positiva(float a) noexcept {
     a = a >= -k16Pi ? mins(a, k16Pi) : -k16Pi;
     while (a < 0.0f) a += k2Pi;
@@ -35,8 +35,8 @@ float volta_positiva(float a) noexcept {
     return a;
 }
 
-// Passo comum de 589b10/589d20: d = distancia com sinal, |d| >= eps. Devolve falso se o
-// passo alcanca o alvo; senao *passo.
+// Common step of 589b10/589d20: d = signed distance, |d| >= eps. Returns false if the
+// step reaches the target; otherwise *passo.
 bool passo_com_freada(float v, float d, float vmax, float acel, float limiar, float* passo) noexcept {
     if (v > 0.0f) {
         if (d < 0.0f) v = 0.0f;
@@ -52,7 +52,7 @@ bool passo_com_freada(float v, float d, float vmax, float acel, float limiar, fl
     return true;
 }
 
-// Indice do primeiro grupo (0x24 bytes, chave em +0x20) com a chave, a partir de i.
+// Index of the first group (0x24 bytes, key at +0x20) with the key, starting at i.
 u32 acha_grupo(const void* def, i32 id, u32 i = 0) noexcept {
     const u32 n = D(def, 0x14);
     const u8* g = le<const u8*>(def, 0x20);
@@ -62,7 +62,7 @@ u32 acha_grupo(const void* def, i32 id, u32 i = 0) noexcept {
 
 }  // namespace
 
-// ---- cor / imagem / curva ----
+// ---- color / image / curve ----
 void extensao_acumula(void* c, const void* filho) noexcept {
     const bool vert = D(c, 0xa60) != 0;
     const float v = F(filho, vert ? 0x504 : 0x508);
@@ -114,7 +114,7 @@ void particula_ajusta_duracao(void* p) noexcept {
     if (!(D(p, 8) & 0x20)) W(p, 0x8dc, particula_duracao(p));
 }
 
-// ---- nomes / texto ----
+// ---- names / text ----
 const char* denuncia_nome(i32 motivo) noexcept {
     static const char* const nomes[] = {
         "spam", "harassment", "real_life_threat", "inappropriate_name", "inappropriate_battletag",
@@ -147,9 +147,9 @@ u32 texto_para_u32(const char* s) noexcept {
     return v;
 }
 
-// ---- malha animada ----
+// ---- animated mesh ----
 void* camera_evento_inicia(void* o, const void* dono) noexcept {
-    gr<u64>(o, 0, 0x141064e20ull);  // vtables do exe
+    gr<u64>(o, 0, 0x141064e20ull);  // exe vtables
     gr<u64>(o, 8, 0x141064eb0ull);
     gr<const void*>(o, 0x10, dono);
     gr<u8>(o, 0x18, 0);
@@ -282,7 +282,7 @@ i32 canal_em_movimento(const void* c) noexcept {
     return D(c, 0x4c) != 0;
 }
 
-// ---- movimento ----
+// ---- movement ----
 void gira_ate_angulo(float vel, float ang, float vmax, float acel, float limiar, float alvo,
                      float* out) noexcept {
     float d = volta_positiva(alvo - ang);
@@ -300,7 +300,7 @@ void move_ate_valor(float vel, float pos, float vmax, float acel, float limiar, 
     *out = passo_com_freada(vel, d, vmax, acel, limiar, &passo) ? passo + pos : alvo;
 }
 
-// ---- memoria / som ----
+// ---- memory / sound ----
 void* pool_embutido_inicia(void* p) noexcept {
     gr<u64>(p, 0, 0);
     gr<u64>(p, 8, 0);
@@ -322,7 +322,7 @@ void* pool_embutido_inicia(void* p) noexcept {
 }
 i32 som_canais_do_tipo(i32 tipo) noexcept { return tipo >= 1 && tipo <= 6 ? tipo + 1 : 0; }
 void lista_move_para_fim(void* lista, void* const* no) noexcept {
-    void* n = *no;  // no: +8 anterior, +0x10 proximo; lista: +0 inicio, +8 fim
+    void* n = *no;  // node: +8 previous, +0x10 next; list: +0 start, +8 end
     void* prox = le<void*>(n, 0x10);
     if (prox == nullptr) return;
     void* ant = le<void*>(n, 8);

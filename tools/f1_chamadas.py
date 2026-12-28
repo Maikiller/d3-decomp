@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Exporta quem chama quem, pelo REA. Uso: f1_chamadas.py <catalogo-do-ghidra.txt> <saida.tsv> [url]
-Saída: uma linha por função que chama alguém: endereço<TAB>chamados separados por espaço."""
+"""Exports who calls whom, via REA. Usage: f1_chamadas.py <catalogo-do-ghidra.txt> <saida.tsv> [url]
+Output: one line per function that calls someone: address<TAB>callees separated by spaces."""
 import json, re, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -12,7 +12,7 @@ def chamados(a):
     try:
         r = json.load(urllib.request.urlopen(p, timeout=60))["structuredContent"]
         return a, sorted(set(re.findall(r"0x[0-9a-f]{9}", json.dumps(r.get("normalized_result", r.get("result"))))))
-    except Exception as e:  # conta e segue: uma falha não derruba a exportação
+    except Exception as e:  # count and go on: one failure does not take down the export
         return a, e
 
 

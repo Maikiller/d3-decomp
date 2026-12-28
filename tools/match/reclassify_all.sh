@@ -1,9 +1,9 @@
 #!/bin/bash
-# Reclassifica TODO src/matched/*.c com o criterio atual (EXACT/STRUCT/NOMATCH),
-# tentando uma ESCADA de flags (para byte-identico; o binario e /GS- e parece
-# usar /d2SSAOptimizer-). Para no 1o EXACT; senao guarda o melhor STRUCT.
-# Saida: contagem + listas em /tmp/d3/reclass_{exact,struct,nomatch}.txt (va,size[,flag])
-# NAO altera matched.csv (consolidacao e do orquestrador apos revisar).
+# Reclassifies ALL src/matched/*.c with the current criterion (EXACT/STRUCT/NOMATCH),
+# trying a LADDER of flags (for byte-identical; the binary is /GS- and appears to
+# use /d2SSAOptimizer-). Stops at the 1st EXACT; otherwise keeps the best STRUCT.
+# Output: count + lists in /tmp/d3/reclass_{exact,struct,nomatch}.txt (va,size[,flag])
+# Does NOT change matched.csv (consolidation is the orchestrator's, after review).
 set -u
 cd "$(dirname "$0")/../.." || exit 1
 OUT=/tmp/d3/reclass

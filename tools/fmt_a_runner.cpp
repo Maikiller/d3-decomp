@@ -1,7 +1,7 @@
-// Frente fmt_a: diferencial das puras de 0xc00000-0xc2ffff contra as originais do
-// exe mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64). Copia adaptada de
+// fmt_a front: differential of the pure functions of 0xc00000-0xc2ffff against the originals of the
+// exe mapped at 0x140000000 (ms_abi + mmap, Linux x86-64). Adapted copy of
 // tools/utila_runner.cpp.
-// Uso: fmt_a_runner <exe> [N] [--seed S] [--so <trecho-do-nome>]
+// Usage: fmt_a_runner <exe> [N] [--seed S] [--so <name-fragment>]
 #include "d3priv/fmt_a.hpp"
 
 #include <sys/mman.h>
@@ -90,7 +90,7 @@ struct Args {
     float f[4] = {};
     double g[3] = {};
     int np = 0;
-    int p[24];  // palavras que contem ponteiro (guardado como deslocamento em bytes)
+    int p[24];  // words that contain a pointer (stored as a byte offset)
     int usado = 512;
     void ptr(float* m, int palavra, int alvo_palavra) {
         poe<u64>(m, palavra, static_cast<u64>(alvo_palavra) * 4);
@@ -174,7 +174,7 @@ void roda(const char* nome, long N, u64 seed, Gera gera, Orig o, Nossa nv, Nan m
     std::fflush(stdout);
 }
 
-// ---- geradores ----
+// ---- generators ----
 static const u32 hi[] = {0, 0x80000000u, 0x000fffffu, 0x00100000u, 0x7ff00000u, 0xfff00000u,
                                           0x7ff80000u, 0xfff80000u, 0x7ff40000u, 0x7ff00001u, 0x3ff00000u};
                  static const u32 lo[] = {0, 1, 0xffffffffu};
@@ -186,7 +186,7 @@ template <class T>
 void pb(float* m, int off, T v) { std::memcpy(B(m, off), &v, sizeof v); }
 template <class T>
 T lb(float* m, int off) { T v; std::memcpy(&v, B(m, off), sizeof v); return v; }
-void ptrb(float* m, Args& x, int off, int alvo) {  // offsets em bytes (multiplos de 4)
+void ptrb(float* m, Args& x, int off, int alvo) {  // offsets in bytes (multiples of 4)
     pb<u64>(m, off, static_cast<u64>(alvo));
     x.p[x.np++] = off / 4;
 }
@@ -197,7 +197,7 @@ u8 de_alfabeto(Rng& r, const char* alfa, int extra) {
     if (r.n(extra) == 0) return static_cast<u8>(r.g());
     return static_cast<u8>(alfa[r.n(static_cast<int>(std::strlen(alfa)))]);
 }
-// string com terminador; pode conter nul no meio por acaso
+// terminated string; may contain a nul in the middle by chance
 void texto(Rng& r, float* m, int off, int n, const char* alfa, int extra = 24) {
     for (int k = 0; k < n; k++) {
         u8 c = de_alfabeto(r, alfa, extra);
@@ -241,7 +241,7 @@ void testes_hash(long N, u64 seed) {
              [](Rng& r, float* m, Args& x) {
                  lixo(r, m, 0, 256);
                  x.a = r.n(40);
-                 x.b = r.n(4) == 0 ? 16 + 4 * r.n(x.a + 1) : 0;  // h dentro dos blocos
+                 x.b = r.n(4) == 0 ? 16 + 4 * r.n(x.a + 1) : 0;  // h inside the blocks
              },
              ORIG(T, 0x140c1e790)(em<u32>(m, x.b / 4), em<u32>(m, 4), x.a); return 0;,
              murmur3_32_corpo(em<u32>(m, x.b / 4), em<u32>(m, 4), x.a); return 0;);
@@ -313,19 +313,19 @@ void testes_numero(long N, u64 seed) {
                      for (int i = 0; i < k; i++)
                          if (v <= ~0ull / 5) v *= 5;
                  }
-                 if (!v) v = 5;  // v == 0 nao termina no original
+                 if (!v) v = 5;  // v == 0 does not terminate in the original
                  x.i = static_cast<i64>(v);
                  x.a = r.n(8) == 0 ? static_cast<int>(r.w()) : k + r.n(5) - 2;
              },
              return ORIG(T, 0x140c23d40)(x.i, x.a);,
              return multiplo_de_pow5(x.i, x.a););
     }
-    // parse: texto em [64), saida em 0, estouro em 16
+    // parse: text at [64), output at 0, overflow at 16
     auto gp = [](Rng& r, float* m, Args& x) {
         x.a = r.n(48);
         texto(r, m, 64, x.a, "01234567890123456789 \t\n+-.ax9999999", 40);
         int i = 0;
-        if (r.n(2)) {  // espacos, sinal, zeros, numero perto do limite
+        if (r.n(2)) {  // spaces, sign, zeros, number near the limit
             while (i < 4 && r.n(2)) B(m, 64)[i++] = " \t\r\v"[r.n(4)];
             if (r.n(2)) B(m, 64)[i++] = r.n(2) ? '+' : '-';
             static const char* lim[] = {"0", "00", "255", "256", "260", "127", "4294967295", "4294967296",
@@ -357,7 +357,7 @@ void testes_numero(long N, u64 seed) {
             if (r.n(3) == 0 && n) B(m, 256)[r.n(n)] = 0;
             x.b = n;
             x.i = static_cast<i64>(cap_de(r, 30));
-            x.a = r.n(8) == 0 ? 256 : 16;  // no lugar
+            x.a = r.n(8) == 0 ? 256 : 16;  // in place
             x.c = r.n(20) == 0;
         };
         RODA("hex_decodifica", g,
@@ -415,7 +415,7 @@ void testes_utf8(long N, u64 seed) {
     }
     {
         typedef MS u32 (*T)(u8, std::uint16_t*, u32*);
-        // sequencia inteira: 16 bytes de entrada pelo mesmo estado
+        // whole sequence: 16 input bytes through the same state
         auto gs = [](Rng& r, float* m, Args& x) {
             poe<u32>(m, 0, r.n(3) == 0 ? estado_utf8(r) : 0u);
             u8* s = B(m, 256);
@@ -456,7 +456,7 @@ void testes_utf8(long N, u64 seed) {
                  for (int k = 0; k < 96; k++) B(m, 16)[k] = byte_utf8(r);
                  B(m, 16)[0] = 'a';
                  x.a = r.n(17);             // base
-                 x.b = r.n(64) - x.a;       // indice (pode ser negativo)
+                 x.b = r.n(64) - x.a;       // index (may be negative)
                  if (x.a + x.b < 0) x.b = -x.a;
              },
              return ORIG(T, 0x140c246f0)(B(m, 16 + x.a), x.b);,
@@ -505,7 +505,7 @@ void testes_caminho(long N, u64 seed) {
                      }
                      s[i] = 0;
                  }
-                 x.a = r.n(8) == 0 ? 1024 : 512;  // no lugar
+                 x.a = r.n(8) == 0 ? 1024 : 512;  // in place
                  x.b = r.n(3) == 0 ? 1 + r.n(12) : 200;
              },
              ORIG(T, 0x140c177d0)(reinterpret_cast<char*>(B(m, x.a)), x.b, C(m, 1024)); return 0;,
@@ -548,7 +548,7 @@ void testes_url(long N, u64 seed) {
             texto(r, m, 256, r.n(3) == 0 ? r.n(48) : r.n(14), "aab==&&&xy", 60);
             texto(r, m, 512, r.n(4), "aabxy=&", 60);
         };
-        // o ponteiro de saida vira deslocamento para comparar os dois buffers
+        // the output pointer becomes an offset to compare the two buffers
 #define QUERY(f)                                                                        \
         const u8 q = f(m, C(m, 512), reinterpret_cast<FatiaTexto*>(B(m, 768)));         \
         const u64 p = lb<u64>(m, 768);                                                  \
@@ -559,7 +559,7 @@ void testes_url(long N, u64 seed) {
     }
 }
 
-// escritor: struct em 0, buffer em 256, fonte em 1024
+// writer: struct at 0, buffer at 256, source at 1024
 void g_escritor(Rng& r, float* m, Args& x, bool buf_nulo, bool cur_valido) {
     lixo(r, m, 128, 512);
     lixo(r, m, 1024, 128);
@@ -620,14 +620,14 @@ void testes_escritor(long N, u64 seed) {
              [](Rng& r, float* m, Args& x) {
                  lixo(r, m, 0, 64);
                  x.i = static_cast<i64>(cap_de(r, 4));
-                 x.a = r.n(4) == 0 ? r.n(3) : 32;  // fonte sobreposta
+                 x.a = r.n(4) == 0 ? r.n(3) : 32;  // overlapping source
              },
              return ORIG(T, 0x140c21ca0)(reinterpret_cast<char*>(B(m, 0)), x.i, C(m, x.a));,
              return texto_copia_um_char(reinterpret_cast<char*>(B(m, 0)), x.i, C(m, x.a)););
     }
 }
 
-// lista em 0 (0x328 bytes), nos de 64 bytes a partir de 1024
+// list at 0 (0x328 bytes), 64-byte nodes from 1024
 constexpr int kNo = 1024;
 void g_nos(Rng& r, float* m, int n) {
     const bool sem_pos = r.n(2);
@@ -677,7 +677,7 @@ void testes_fmt(long N, u64 seed) {
             for (int o = 0x300; o < 0x320; o += 8) pb<u64>(m, o, 0);
             pb<u32>(m, 0x324, r.n(2) ? 0u : r.w());
         };
-        // insere os nos um a um e troca os ponteiros por deslocamentos no fim
+        // inserts the nodes one by one and replaces the pointers with offsets at the end
 #define INSERE(f)                                                                      \
         u64 h = 0;                                                                     \
         for (int k = 0; k < x.a; k++) h = h * 3 + (f(m, B(m, kNo + 64 * k)) ? 1 : 2);  \

@@ -22,7 +22,7 @@ def va2off(va):
     return None
 dd3=opt+112+3*8; pr,ps=struct.unpack_from('<II',f,dd3); pdo=va2off(IMG+pr)
 
-# --- .pdata com COSTURA de chunks (CHAININFO -> pai) ---
+# --- .pdata with chunk STITCHING (CHAININFO -> parent) ---
 entries=[]           # (begin, end, is_chain, parent_begin|None)
 for i in range(ps//12):
     b,e2,u=struct.unpack_from('<III',f,pdo+i*12)
@@ -31,7 +31,7 @@ for i in range(ps//12):
         if (f[uo]>>3)&0x4:               # UNW_FLAG_CHAININFO
             is_chain=True
             cnt=f[uo+2]                   # CountOfCodes
-            coff=uo+4+((cnt+1)&~1)*2      # slots pareados -> RUNTIME_FUNCTION do pai
+            coff=uo+4+((cnt+1)&~1)*2      # paired slots -> RUNTIME_FUNCTION of the parent
             if coff+4<=len(f):
                 parent=IMG+struct.unpack_from('<I',f,coff)[0]
     entries.append((IMG+b,IMG+e2,is_chain,parent))
@@ -49,7 +49,7 @@ def root_of(b):
 chunks=defaultdict(list)                  # root -> [(begin,end)]
 for (b,e2,ic,pa) in entries:
     chunks[root_of(b)].append((b,e2))
-intervals=[]                              # (begin,end,root) p/ localizar instrucao
+intervals=[]                              # (begin,end,root) to locate an instruction
 for r,cl in chunks.items():
     for (b,e2) in cl: intervals.append((b,e2,r))
 intervals.sort(); IB=[x[0] for x in intervals]
@@ -64,8 +64,8 @@ def internal(root,t):
 
 ARGBASE=re.compile(r'PTR \[(rcx|rdx|r8|r9)\b')
 MEMBASE=re.compile(r'PTR \[([a-z][a-z0-9]*)')
-# bases "planas": args (rcx/rdx/r8/r9), pilha (rsp/rbp), const (rip). Qualquer
-# outra base (rax/rbx/rsi/rdi/r10-r15) = ponteiro computado/carregado -> ENCADEADO.
+# "flat" bases: args (rcx/rdx/r8/r9), stack (rsp/rbp), const (rip). Any
+# other base (rax/rbx/rsi/rdi/r10-r15) = computed/loaded pointer -> ENCADEADO (chained).
 OKBASE={'rcx','rdx','r8','r9','rsp','rbp','rip'}
 LINE=re.compile(r'^\s+([0-9a-f]+):\t[0-9a-f ]+\t([a-z][a-z0-9]*)\s*(.*)$')
 RIP=re.compile(r'#\s*0x([0-9a-f]+)')
@@ -108,7 +108,7 @@ for ln in sys.stdin:
     for bm in MEMBASE.finditer(ops):
         if bm.group(1) not in OKBASE: d['derefo']+=1
 
-# tamanho (soma dos chunks) e span por raiz
+# size (sum of the chunks) and span per root
 def tam_de(r):
     return sum(e2-b for (b,e2) in chunks[r])
 def nchunks(r):
@@ -125,13 +125,13 @@ for r,d in F.items():
     base_sig='float' if isf else 'int'
     if d['hw']>0: cat='excl_hw'
     elif d['callind']>0: cat='excl_indireto'
-    elif d['ret']==0: cat='excl_noret'                 # nunca retorna (thrower/noreturn)
+    elif d['ret']==0: cat='excl_noret'                 # never returns (thrower/noreturn)
     elif d['wdata']>0: cat='excl_escreve_global'
     elif tam>2000 or d['n']>600: cat='excl_grande'
     elif leaf and d['rdata_w']>0: cat='leaf_le_global'
     elif leaf and d['argptr']>0:
-        if d['derefo']>0: cat=('tierBc_float' if isf else 'tierBc_int')   # ENCADEADO (defer)
-        else: cat=('tierBf_float' if isf else 'tierBf_int')               # FLAT (arena direta)
+        if d['derefo']>0: cat=('tierBc_float' if isf else 'tierBc_int')   # ENCADEADO (chained, defer)
+        else: cat=('tierBf_float' if isf else 'tierBf_int')               # FLAT (direct arena)
     elif leaf: cat=('tierA_float' if isf else 'tierA_int')
     elif d['calltx']>0: cat='chama_text'
     else: cat='outro'

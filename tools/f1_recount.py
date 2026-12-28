@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Recontagem das "nao sei" de mapa/funcoes-v2.csv: qual e o alvo real de decode manual.
+"""Recount of the "nao sei" (unknown) of mapa/funcoes-v2.csv: what is the real manual decode target.
 
-Classifica cada "nao sei" em provavel-lib / provavel-gerado / provavel-jogo / sem-sinal.
-Tudo e HIPOTESE de triagem; o mapa NAO e alterado. So leitura do exe (sem ferramenta de RE).
+Classifies each "nao sei" as provavel-lib / provavel-gerado / provavel-jogo / sem-sinal.
+Everything is a triage HYPOTHESIS; the map is NOT changed. Only reads the exe (no RE tool).
 
-Uso (na raiz do repo):  python3 -I tools/f1_recount.py
-Saidas: docs/data/recount-naosei.csv e docs/RECOUNT.md
+Usage (at the repo root):  python3 -I tools/f1_recount.py
+Outputs: docs/data/recount-naosei.csv and docs/RECOUNT.md
 """
 import argparse, bisect, collections, csv, random, re, struct
 import capstone
 
 IB = 0x140000000
-LIM_JOGO = 0x140722400          # docs/F1-mapa.md: ate aqui se concentra o jogo
-NVAPI_QI = 0x14185E458          # docs/F1-orfas-analise.md: ponteiro dos stubs NVAPI
+LIM_JOGO = 0x140722400          # docs/F1-mapa.md: the game is concentrated up to here
+NVAPI_QI = 0x14185E458          # docs/F1-orfas-analise.md: pointer of the NVAPI stubs
 CATS = ("provavel-lib", "provavel-gerado", "provavel-jogo", "sem-sinal")
 
-# Faixas dominadas por biblioteca estatica (ancoras do proprio mapa; bignum: docs/F1-bignum-id.md).
-# So valem quando a funcao nao tem nenhum sinal proprio de jogo.
+# Ranges dominated by a static library (anchors of the map itself; bignum: docs/F1-bignum-id.md).
+# They only count when the function has no game signal of its own.
 FAIXAS_LIB = [
     (0x140A00000, 0x140A40000, "PCRE"),
     (0x140A40000, 0x140A4BCD0, "sljit/snowcrypt/libtommath"),
@@ -30,7 +30,7 @@ FAIXAS_LIB = [
     (0x140E40000, 0x140E80000, "Domino"),
 ]
 
-# Texto citado pela propria funcao. Termos especificos: o jogo tambem chama e loga libs.
+# Text cited by the function itself. Specific terms: the game also calls and logs libs.
 STR_LIB = [(n, re.compile(p)) for n, p in [
     ("curl", r"libcurl|CURLOPT|SOCKS[45]|Couldn't resolve (host|proxy)|Proxy-Authorization"),
     ("zlib", r"incorrect header check|invalid distance too far|invalid stored block lengths|(in|de)flate 1\.\d"),
@@ -44,7 +44,7 @@ STR_LIB = [(n, re.compile(p)) for n, p in [
     ("ICU", r"^U_[A-Z_]+_ERROR"),
 ]]
 STR_JOGO = re.compile(r"Error_(Party|Group|Clan)_|>>> Bnet|Bnet\w+::|\bsUI[A-Z]|Root\.NormalLayer|DT_[A-Z_]{4,}|\bx1_[A-Z]|Diablo")
-GRUPOS_FORA = {"nao-classificado", "utilitarios-comuns"}   # M4: nao provam que e jogo
+GRUPOS_FORA = {"nao-classificado", "utilitarios-comuns"}   # M4: they do not prove it is game
 
 
 class Exe:
@@ -78,7 +78,7 @@ class Exe:
 
 
 def varre(exe, funcs):
-    """Desmonta cada funcao: textos citados, referencias a outras funcoes, stub NVAPI, thunk."""
+    """Disassembles each function: cited texts, references to other functions, NVAPI stub, thunk."""
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     inicios = {f[0] for f in funcs}
     textos, sai, nvapi, thunk = {}, {}, set(), set()
@@ -108,7 +108,7 @@ def varre(exe, funcs):
 
 
 class Estrutural:
-    """Regras que dependem so do rotulo dos outros (vizinhanca e grafo): as que da para medir."""
+    """Rules that depend only on the label of others (neighborhood and graph): the ones that can be measured."""
 
     def __init__(self, rotulo, ordem, sai, entra):
         self.rot, self.sai, self.entra = rotulo, sai, entra
@@ -137,7 +137,7 @@ class Estrutural:
             return "lib", "vizinhanca-lib", "baixa"
         if not cham:
             usa = {self.rot[c] for c in self.sai.get(va, ()) if c in self.rot}
-            if "jogo" in usa:          # lib nao chama jogo; o inverso nao prova nada
+            if "jogo" in usa:          # lib does not call game; the reverse proves nothing
                 return "jogo", "chama-jogo", "baixa"
         if viz == "jogo" and va < LIM_JOGO:
             return "jogo", "vizinhanca-jogo", "baixa"
@@ -145,7 +145,7 @@ class Estrutural:
 
 
 def mede(rotulo, ordem, sai, entra, confirmados):
-    """Esconde 20% dos blocos de 16 KiB e ve se as regras estruturais recuperam o rotulo."""
+    """Hides 20% of the 16 KiB blocks and checks whether the structural rules recover the label."""
     res = collections.defaultdict(collections.Counter)
     for semente in range(5):
         rnd = random.Random(20261225 + semente)

@@ -1,14 +1,14 @@
-// Fase 3 COL-2: diferencial das 26 funcoes de colisao/geometria/2D/grade contra as
-// originais do exe mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64).
-// Uso: colb_runner <exe> [N] [--seed S] [--so <trecho-do-nome>]
-//   N casos dirigidos (~80%) + brutos (~20%) por funcao (padrao 400000) + N/2 extremos.
-// Compilar (da raiz): g++ -std=c++20 -O2 -ffp-contract=off -fno-math-errno
+// Phase 3 COL-2: differential of the 26 collision/geometry/2D/grid functions against the
+// originals of the exe mapped at 0x140000000 (ms_abi + mmap, Linux x86-64).
+// Usage: colb_runner <exe> [N] [--seed S] [--so <name-fragment>]
+//   N directed (~80%) + raw (~20%) cases per function (default 400000) + N/2 extremes.
+// Compile (from the root): g++ -std=c++20 -O2 -ffp-contract=off -fno-math-errno
 //   -Iinclude tools/colb_runner.cpp src/portable/{col_b,col_a,mov_a,mov_b,math_anim}.cpp
 //
-// Cada caso monta um buffer unico de floats (entradas + saidas), copia para os
-// dois lados e compara o buffer INTEIRO e o retorno.
+// Each case builds a single float buffer (inputs + outputs), copies it to
+// both sides and compares the WHOLE buffer and the return.
 #include "d3priv/col_b.hpp"
-#include "d3priv/mov_a.hpp"  // quat_rotaciona_vec3 (so no gerador)
+#include "d3priv/mov_a.hpp"  // quat_rotaciona_vec3 (only in the generator)
 
 #include <sys/mman.h>
 
@@ -83,7 +83,7 @@ struct Rng {
         s = std::sqrt(s);
         for (int i = 0; i < n_; i++) p[i] /= s;
     }
-    // fator ao redor de 1 (limite exato, vizinhos e folga)
+    // factor around 1 (exact limit, neighbors and slack)
     float perto() {
         switch (n(5)) {
             case 0: return 1.0f;
@@ -108,12 +108,12 @@ struct Stats {
 };
 
 long g_total_difs = 0;
-// saidas inteiras: bytes com padrao de NaN nao podem virar "nan_only"
+// integer outputs: bytes with a NaN pattern cannot become "nan_only"
 bool g_inteiro = false;
 const char* g_filtro = nullptr;
 
-// gera(rng, mem) monta o caso; o/nv chamam e devolvem o retorno; hit diz se o
-// caso "acertou" (usa a saida da original); tipo_hit 0 = sem fracao.
+// gera(rng, mem) builds the case; o/nv call and return the return value; hit says whether the
+// case "hit" (uses the original's output); tipo_hit 0 = no fraction.
 template <class Gera, class Orig, class Nossa, class Hit>
 void roda(const char* nome, long N, std::uint64_t seed, Gera gera, Orig o, Nossa nv, Hit hit,
           bool com_hit = true) {
@@ -164,7 +164,7 @@ void roda(const char* nome, long N, std::uint64_t seed, Gera gera, Orig o, Nossa
     std::printf("\n");
 }
 
-// Saida disjunta na maioria; em ~12% sobreposta as entradas.
+// Disjoint output in most; in ~12% overlapping the inputs.
 int saida(Rng& r, int normal, int hi) { return r.n(8) == 0 ? r.n(hi + 1) : normal; }
 int talvez_nulo(Rng& r, int o) { return r.n(8) == 0 ? NUL : o; }
 bool bruto(Rng& r) { return r.n(5) == 0; }
@@ -187,14 +187,14 @@ std::int32_t li(const float* m) {
     return v;
 }
 
-// ---- geradores ----
+// ---- generators ----
 void g_cilindro(Rng& r, float* c) {
     r.vec(c, 3, 50);
     c[3] = r.n(20) == 0 ? 0.0f : r.uni(0.1f, 15);
     c[4] = r.n(20) == 0 ? 0.0f : r.uni(0.1f, 8);
 }
 
-// raio[7] mirado num ponto dentro/perto do cilindro
+// ray[7] aimed at a point inside/near the cylinder
 void g_raio_cil(Rng& r, float* raio, float* c) {
     g_cilindro(r, c);
     float u[2], alvo[3];
@@ -205,7 +205,7 @@ void g_raio_cil(Rng& r, float* raio, float* c) {
     alvo[2] = c[2] + c[3] * r.uni(-0.4f, 1.4f);
     if (r.n(16) == 0) alvo[2] = c[2] + (r.n(2) ? c[3] : 0.0f);
     r.vec(raio, 3, 60);
-    if (r.n(6) == 0) {  // origem dentro
+    if (r.n(6) == 0) {  // origin inside
         raio[0] = c[0] + r.uni(-0.7f, 0.7f) * c[4];
         raio[1] = c[1] + r.uni(-0.7f, 0.7f) * c[4];
         raio[2] = c[2] + r.uni(-0.1f, 1.1f) * c[3];
@@ -233,13 +233,13 @@ void g_capsula(Rng& r, float* c) {
 void g_obb(Rng& r, float* o) {
     r.unit(o, 4);
     if (r.n(8) == 0) { o[0] = o[1] = o[2] = 0.0f; o[3] = 1.0f; }
-    if (r.n(3) == 0) {  // so yaw
+    if (r.n(3) == 0) {  // yaw only
         const float a = r.uni(-3.2f, 3.2f);
         o[0] = o[1] = 0.0f;
         o[2] = std::sin(a);
         o[3] = std::cos(a);
     }
-    if (r.n(20) == 0) r.vec(o, 4, 2);  // nao unitario
+    if (r.n(20) == 0) r.vec(o, 4, 2);  // non-unit
     r.vec(o + 4, 3, 50);
     for (int i = 0; i < 3; i++) {
         o[7 + i] = r.uni(0.1f, 12);
@@ -248,7 +248,7 @@ void g_obb(Rng& r, float* o) {
     }
 }
 
-// ponto em coordenadas locais k*semi levado ao mundo
+// point in local coordinates k*half taken to the world
 void no_obb(Rng& r, const float* o, float* p, float alcance) {
     float loc[3], w[3];
     const bool dentro = r.n(2) == 0;
@@ -461,7 +461,7 @@ void run(long N, std::uint64_t seed) {
     }
     {
         auto o = orig<V3>(0x140eafc80);
-        // acerto = ponto dentro (o mais proximo e o proprio ponto, com folga)
+        // hit = point inside (the closest is the point itself, with slack)
         roda("eafc80 ponto_mais_proximo_obb", N, seed,
              [](Rng& r, float* m) {
                  float *p = m + A, *ob = m + B;
@@ -509,7 +509,7 @@ void run(long N, std::uint64_t seed) {
              [](Rng& r, float* m) {
                  float *q = m + A, *ob = m + B;
                  g_obb(r, ob);
-                 if (r.n(4) != 0) {  // a conta e 2D: so yaw na maioria
+                 if (r.n(4) != 0) {  // the math is 2D: yaw only in most
                      const float a = r.uni(-3.2f, 3.2f);
                      ob[0] = ob[1] = 0.0f;
                      ob[2] = std::sin(a * 0.5f);
@@ -563,7 +563,7 @@ void run(long N, std::uint64_t seed) {
     {
         using Fn = void(MS*)(float*, float*, float*, float*, float*);
         auto o = orig<Fn>(0x140eb60b0);
-        // acerto = soma dentro da faixa (nao caiu em 1/3)
+        // hit = sum inside the range (did not fall into 1/3)
         roda("eb60b0 baricentricas_triangulo", N, seed,
              [](Rng& r, float* m) {
                  float *t = m + A, *p = m + B;
@@ -617,7 +617,7 @@ void run(long N, std::uint64_t seed) {
     {
         using Fn = void(MS*)(float*, float*, float);
         auto o = orig<Fn>(0x140eabba0);
-        // acerto = o retangulo foi movido
+        // hit = the rectangle was moved
         roda("eabba0 ret2d_empurra", N, seed,
              [](Rng& r, float* m) {
                  float *q = m + A, *l = m + B;
@@ -671,7 +671,7 @@ void run(long N, std::uint64_t seed) {
                  const std::int32_t x0 = r.n(4000) - 2000, y0 = r.n(4000) - 2000;
                  si(b, x0);
                  si(b + 1, y0);
-                 si(b + 2, x0 + (r.n(12) == 0 ? -r.n(50) : r.n(3000)));  // largura negativa
+                 si(b + 2, x0 + (r.n(12) == 0 ? -r.n(50) : r.n(3000)));  // negative width
                  si(b + 3, y0 + (r.n(12) == 0 ? -r.n(50) : r.n(3000)));
                  if (bruto(r))
                      for (int i = 0; i < 4; i++) si(b + i, static_cast<std::int32_t>(r.g()));
@@ -684,7 +684,7 @@ void run(long N, std::uint64_t seed) {
              OR { o(PA, PB, PC); return 0; },
              NO { d::reti_de_fracao(PA, IP(PB), IP(PC)); return 0; }, nada, false);
     }
-    g_inteiro = false;  // saidas float daqui em diante
+    g_inteiro = false;  // float outputs from here on
     {
         auto o = orig<V3>(0x140eac110);
         roda("eac110 reti_para_fracao", N, seed,
@@ -751,7 +751,7 @@ void run(long N, std::uint64_t seed) {
                  xy[0] = r.uni(-0.2f, 1.4f) * w * 2.5f;
                  xy[1] = r.uni(-0.2f, 1.4f) * h * 2.5f;
                  if (r.n(12) == 0) xy[r.n(2)] = r.n(2) ? 0.0f : -0.0f;
-                 if (r.n(12) == 0) xy[0] = static_cast<float>(w) * 2.5f;  // na borda
+                 if (r.n(12) == 0) xy[0] = static_cast<float>(w) * 2.5f;  // on the edge
                  if (bruto(r)) lixo(r, xy, 2);
                  if (r.extremo) {
                      fim(r, xy, 2);
@@ -765,7 +765,7 @@ void run(long N, std::uint64_t seed) {
     }
     {
         auto o = orig<V4>(0x1408cd940);
-        // acerto = bloco x valido (>= 0 no ramo do idiv)
+        // hit = valid x block (>= 0 in the idiv branch)
         roda("8cd940 grade_celula_bloco", N, seed,
              [](Rng& r, float* m) {
                  float *g = m + A, *xy = m + B;
@@ -784,10 +784,10 @@ void run(long N, std::uint64_t seed) {
                      fim(r, xy, 2);
                      for (int k = r.n(4); k > 0; k--) si(g + r.n(6), iesp(r));
                  }
-                 // IDIV: divisor 0 derruba o processo (dividendo e >= 0, sem INT_MIN/-1)
+                 // IDIV: divisor 0 kills the process (dividend is >= 0, no INT_MIN/-1)
                  for (int i = 0; i < 2; i++)
                      if (li(g + i) == 0) si(g + i, 7);
-                 // ox nunca sobre g[1]: a escrita poderia zerar o divisor de y
+                 // ox never over g[1]: the write could zero the y divisor
                  int ox = r.n(5) == 0 ? r.n(36) : OUT;
                  if (ox == A + 1) ox = OUT;
                  const int oy = r.n(5) == 0 ? r.n(36) : OUT + 1;
@@ -799,9 +799,9 @@ void run(long N, std::uint64_t seed) {
     }
     g_inteiro = false;
     {
-        // s em mem[0..40); cabeca em mem[48]; nos de 24 B em mem[56..86); objetos a
-        // partir de mem[90] (float em obj+0x50). Ponteiros ficam como deslocamento
-        // no buffer e sao relocados em cada lado antes da chamada.
+        // s at mem[0..40); head at mem[48]; 24 B nodes at mem[56..86); objects
+        // from mem[90] on (float at obj+0x50). Pointers are stored as offsets
+        // in the buffer and are relocated on each side before the call.
         using Fn = void(MS*)(char*, float);
         auto o = orig<Fn>(0x140eab0f0);
         static auto slots = [](float* m, int nos) {
@@ -836,7 +836,7 @@ void run(long N, std::uint64_t seed) {
                  pt(0x98 / 4, 48);
                  pt(48, nos ? 56 : -1);
                  for (int k = 0; k < nos; k++) {
-                     const int obj = r.n(10) == 0 ? 0 : 90 + r.n(40);  // 0: objeto = o proprio s
+                     const int obj = r.n(10) == 0 ? 0 : 90 + r.n(40);  // 0: object = s itself
                      pt(56 + 6 * k, obj);
                      pt(56 + 6 * k + 4, k + 1 < nos ? 56 + 6 * (k + 1) : -1);
                  }

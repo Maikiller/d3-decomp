@@ -1,7 +1,7 @@
-// PURAS-CORE: harness comum dos runners de lote (pano_a, ...). Derivado de
-// tools/utila_runner.cpp, mesmo criterio: buffer inteiro + retorno, bit a bit; NaN x NaN
-// so e tolerado onde a saida e float. Diferencas: um processo por funcao, IAT resolvida
-// por nome e --so exige o nome exato.
+// PURE-CORE: common harness of the batch runners (pano_a, ...). Derived from
+// tools/utila_runner.cpp, same criterion: whole buffer + return, bit for bit; NaN x NaN
+// is only tolerated where the output is float. Differences: one process per function, IAT resolved
+// by name and --so requires the exact name.
 #ifndef D3PRIV_CORE_HARNESS_HPP
 #define D3PRIV_CORE_HARNESS_HPP
 
@@ -75,7 +75,7 @@ struct Arena {
             const std::size_t s = op + so + 40 * i;
             std::memcpy(base + r(s + 12), &d[r(s + 20)], std::min(r(s + 8), r(s + 16)));
         }
-        // IAT pelo nome: math/mem do host; qualquer outro import aborta o filho.
+        // IAT by name: host math/mem; any other import aborts the child.
         const std::map<std::string, void*> host = {
 #define H(n, f) {n, reinterpret_cast<void*>(&f)}
             H("fmod", fmod_host), H("powf", powf_host), H("cosf", cosf_host), H("sinf", sinf_host),
@@ -85,7 +85,7 @@ struct Arena {
             H("memmove", memcpy_host), H("memset", memset_host), H("memcmp", memcmp_host)};
 #undef H
         auto m32 = [&](u64 rva) { u32 x; std::memcpy(&x, base + rva, 4); return x; };
-        // o cabecalho nao e mapeado: o diretorio de imports vem do arquivo
+        // the header is not mapped: the import directory comes from the file
         for (u64 d0 = r(op + 120); m32(d0 + 12) != 0; d0 += 20) {
             const u64 iat = m32(d0 + 16), ilt = m32(d0) ? m32(d0) : iat;
             for (u64 k = 0;; k += 8) {
@@ -135,7 +135,7 @@ T* em(float* m, int palavra) { return reinterpret_cast<T*>(m + palavra); }
 template <class T>
 u64 cru(T v) { u64 r = 0; std::memcpy(&r, &v, sizeof v); return r; }
 
-constexpr int kMax = 16384;  // palavras; so as Args::usado primeiras contam
+constexpr int kMax = 16384;  // words; only the first Args::usado count
 
 struct Args {
     int a = 0, b = 0, c = 0, d = 0, e = 0;
@@ -143,7 +143,7 @@ struct Args {
     float f[8] = {};
     double g[3] = {};
     int np = 0;
-    int p[160];  // palavras que contem ponteiro (guardado como deslocamento em bytes)
+    int p[160];  // words that contain a pointer (stored as a byte offset)
     int usado = 512;
     void ptr(float* m, int palavra, int alvo_palavra) {
         poe<u64>(m, palavra, static_cast<u64>(alvo_palavra) * 4);
@@ -176,7 +176,7 @@ void para_endereco(float* m, const Args& x, bool ida) {
     for (int k = 0; k < x.np; k++) {
         u64 v = pega<u64>(m, x.p[k]);
         const u64 base = reinterpret_cast<u64>(m);
-        // nulo escrito pela funcao vira ~0 (deslocamento 0 e um ponteiro valido)
+        // null written by the function becomes ~0 (offset 0 is a valid pointer)
         if (ida) v = v == ~0ull ? 0 : v + base;
         else v = v == 0 ? ~0ull : v - base;
         poe(m, x.p[k], v);
@@ -186,7 +186,7 @@ void para_endereco(float* m, const Args& x, bool ida) {
 template <class Gera, class Orig, class Nossa>
 void roda(const char* nome, long N, u64 seed, Gera gera, Orig o, Nossa nv, Nan modo, Ret rm = INT) {
     if (g_filtro && std::strcmp(nome, g_filtro) != 0) return;
-    // Um processo por funcao: paraleliza e isola um eventual crash.
+    // One process per function: parallelizes and isolates an eventual crash.
     while (static_cast<int>(g_filhos.size()) >= g_jobs) espera_um();
     std::fflush(stdout);
     const pid_t pid = fork();
@@ -252,18 +252,18 @@ void roda(const char* nome, long N, u64 seed, Gera gera, Orig o, Nossa nv, Nan m
     _exit(difs ? 1 : 0);
 }
 
-// Caso com m (buffer) e x (Args) visiveis nas expressoes da original e da nossa.
+// Case with m (buffer) and x (Args) visible in the expressions of the original and ours.
 #define CASO(nome, n, g, modo, rm, eo, en)                              \
     roda(nome, n, seed, g, [](float* m, const Args& x) -> u64 {         \
         (void)m; (void)x; return static_cast<u64>(eo); },               \
         [](float* m, const Args& x) -> u64 {                            \
         (void)m; (void)x; return static_cast<u64>(en); }, modo, rm)
 
-// ---- geradores ----
+// ---- generators ----
 void bytes_rand(Rng& r, float* m, int palavra, int np) {
     for (int k = 0; k < np; k++) poe(m, palavra + k, r.n(16) == 0 ? (r.n(2) ? 0u : ~0u) : r.w());
 }
-// float no dominio; nos extremos troca alguns por especiais
+// float within the domain; in the extremes swaps some for specials
 float fv(Rng& r, float a, float b) {
     if (r.extremo && r.n(5) == 0) return r.especial();
     if (r.n(64) == 0) return 0.0f;

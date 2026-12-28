@@ -6,7 +6,7 @@ namespace d3priv {
 
 namespace {
 
-// tabelas .rdata 0x140fc6ee0 (comprimento), fc6eb8 (offset), fc6fe0 (prefixo)
+// .rdata tables 0x140fc6ee0 (length), fc6eb8 (offset), fc6fe0 (prefix)
 constexpr std::uint32_t tam_lider(std::uint8_t b) {
     if (b == 0) return 0;
     if (b < 0xc0) return 1;
@@ -20,7 +20,7 @@ constexpr std::uint32_t kOffset[7] = {0,          0,          0x3080,    0xE2080
                                       0x3C82080,  0xFA082080, 0x82082080};
 constexpr std::uint8_t kPrefixo[7] = {0, 0, 0xc0, 0xe0, 0xf0, 0xf8, 0xfc};
 
-// endereços como inteiro: a original soma cap-1 ao ponteiro e deixa dar a volta
+// addresses as integer: the original adds cap-1 to the pointer and lets it wrap
 std::uintptr_t end_de(const void* p) { return reinterpret_cast<std::uintptr_t>(p); }
 
 std::uint32_t bytes_de(std::uint32_t c) {
@@ -33,7 +33,7 @@ std::uint32_t bytes_de(std::uint32_t c) {
     return 2;
 }
 
-// grava len bytes de trás para frente
+// writes len bytes backwards
 void grava_utf8(std::uint8_t* o, std::uint32_t c, std::uint32_t len) {
     for (std::uint32_t i = len - 1; i > 0; i--) {
         o[i] = static_cast<std::uint8_t>((c & 0x3f) | 0x80);

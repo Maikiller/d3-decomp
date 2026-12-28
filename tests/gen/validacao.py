@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Prova que o gerador RECUSA linhas erradas na fonte única (gen.py:parse).
-Cada caso abaixo deve falhar; se algum passar, o teste reprova."""
+"""Proves the generator REJECTS wrong lines in the single source (gen.py:parse).
+Each case below must fail; if any passes, the test fails."""
 import importlib.util
 import os
 import sys
@@ -34,7 +34,7 @@ def falha(texto):
         t.write(CAB + texto + "\n"); caminho = t.name
     try:
         gen.parse(caminho)
-        return False  # NÃO recusou -> ruim
+        return False  # did NOT reject -> bad
     except SystemExit:
         return True
     finally:
@@ -42,7 +42,7 @@ def falha(texto):
 
 
 ruins = 0
-# o caso bom tem de passar
+# the good case has to pass
 try:
     with tempfile.NamedTemporaryFile("w", suffix=".lista", delete=False) as t:
         t.write(CAB + OK + "\n"); bom = t.name

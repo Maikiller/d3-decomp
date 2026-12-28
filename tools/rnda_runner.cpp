@@ -1,13 +1,13 @@
-// Fase 3 RND-1: diferencial das 20 funcoes de render/matriz/cor/util contra as
-// originais do exe mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64).
-// Uso: rnda_runner <exe> [N] [--seed S] [--so <trecho-do-nome>]
-//   N casos dirigidos (~80%) + brutos (~20%) por funcao (padrao 400000) + N/2 extremos.
+// Phase 3 RND-1: differential of the 20 render/matrix/color/util functions against the
+// originals of the exe mapped at 0x140000000 (ms_abi + mmap, Linux x86-64).
+// Usage: rnda_runner <exe> [N] [--seed S] [--so <name-fragment>]
+//   N directed (~80%) + raw (~20%) cases per function (default 400000) + N/2 extremes.
 //
-// Cada caso monta um buffer unico de 160 floats (entradas + saidas), copia para
-// os dois lados e compara o buffer INTEIRO e o retorno. Retorno/saida float que
-// e NaN dos dois lados com bits diferentes conta em nan_only.
-// Dependencias injetadas iguais nos dois lados: tanf do host (escrita na IAT do
-// exe) e o sincos estatico da propria original (0x140c71c40).
+// Each case builds a single buffer of 160 floats (inputs + outputs), copies it to
+// both sides and compares the WHOLE buffer and the return. Float return/output that
+// is NaN on both sides with different bits counts in nan_only.
+// Injected dependencies equal on both sides: host tanf (written into the exe's
+// IAT) and the static sincos of the original itself (0x140c71c40).
 #include "d3priv/rnd_a.hpp"
 
 #include <sys/mman.h>
@@ -91,7 +91,7 @@ struct Rng {
         s = std::sqrt(s);
         for (int i = 0; i < n_; i++) p[i] /= s;
     }
-    // fator ao redor de 1 (limite exato, vizinhos e folga)
+    // factor around 1 (exact limit, neighbors and slack)
     float perto() {
         switch (n(5)) {
             case 0: return 1.0f;
@@ -165,7 +165,7 @@ void roda(const char* nome, long N, std::uint64_t seed, Gera gera, Orig o, Nossa
     std::printf("%-40s casos=%ld difs=%ld nan_only=%ld\n", nome, casos, difs, nan_only);
 }
 
-// ---- geradores ----
+// ---- generators ----
 bool bruto(Rng& r) { return r.n(5) == 0; }
 void lixo(Rng& r, float* p, int n_) {
     if (r.n(2)) r.vec(p, n_, r.n(2) ? 2.0f : 1000.0f);
@@ -178,13 +178,13 @@ void lixo(Rng& r, float* p, int n_) {
 void fim(Rng& r, float* p, int n_) {
     if (r.extremo) r.estraga(p, n_);
 }
-// bruto + extremo
+// raw + extreme
 void suja(Rng& r, float* p, int n_) {
     if (bruto(r)) lixo(r, p, n_);
     fim(r, p, n_);
 }
 float sinal(Rng& r) { return r.n(2) ? 1.0f : -1.0f; }
-// escalar em torno de um limite
+// scalar around a limit
 float perto_de(Rng& r, float k) {
     switch (r.n(5)) {
         case 0: return k;
@@ -210,10 +210,10 @@ std::int32_t iesp(Rng& r) {
         default: return static_cast<std::int32_t>(r.g());
     }
 }
-// saida: disjunta na maioria; em ~12% sobreposta as entradas [0, hi]
+// output: disjoint in most; in ~12% overlapping the inputs [0, hi]
 int saida(Rng& r, int hi) { return r.n(8) == 0 ? r.n(hi + 1) : OUT; }
 
-// mat4 linha-major, vetor-linha: rotacao (quat unitario) + translacao
+// mat4 row-major, row-vector: rotation (unit quat) + translation
 void rotmat4(Rng& r, float* m) {
     float q[4];
     r.unit(q, 4);
@@ -234,14 +234,14 @@ void mat_n(Rng& r, float* m, int lado) {
         case 0:
             for (int i = 0; i < n_; i++) m[i] = (i % (lado + 1)) == 0 ? 1.0f : 0.0f;
             break;
-        case 1: {  // singular: linha repetida
+        case 1: {  // singular: repeated row
             r.vec(m, n_, 10);
             const int i = r.n(lado), j = (i + 1) % lado;
             std::memcpy(m + lado * j, m + lado * i, 4 * lado);
             break;
         }
         case 2:
-        case 3: {  // rotacao
+        case 3: {  // rotation
             float t[16];
             rotmat4(r, t);
             for (int i = 0; i < lado; i++) std::memcpy(m + lado * i, t + 4 * i, 4 * lado);
@@ -337,8 +337,8 @@ void run(long N, std::uint64_t seed) {
         static auto o = orig<float(MS*)(float, float)>(0x140e708d0);
         roda("e708d0 atan2_aprox", N, seed,
              [](Rng& r, float*) {
-                 float y = r.uni(-100, 100), t = r.uni(-100, 100);  // 4 quadrantes
-                 if (r.n(8) == 0) y = r.n(2) ? 0.0f : -0.0f;        // eixos
+                 float y = r.uni(-100, 100), t = r.uni(-100, 100);  // 4 quadrants
+                 if (r.n(8) == 0) y = r.n(2) ? 0.0f : -0.0f;        // axes
                  if (r.n(8) == 0) t = r.n(2) ? 0.0f : -0.0f;
                  if (r.n(5) == 0) t = sinal(r) * perto_de(r, std::fabs(y));
                  y = escalar(r, y);
@@ -366,7 +366,7 @@ void run(long N, std::uint64_t seed) {
              OR { o(PA, PB, PC); return 0; }, NO { d::raio_de_dois_pontos(PA, PB, PC); return 0; });
     }
 
-    // ---- pack / cor / uv / atenuacao ----
+    // ---- pack / color / uv / attenuation ----
     {
         static auto o = orig<std::uint8_t*(MS*)(std::uint8_t*, float*)>(0x1405a1ad0);
         roda("5a1ad0 vec4_snorm_para_u8x4", N, seed,
@@ -423,7 +423,7 @@ void run(long N, std::uint64_t seed) {
              OR { o(PA, x.u, x.v, IP(PB)); return 0; },
              NO { d::uv_escala_offset_de_retangulo(PA, x.u, x.v, IP(PB)); return 0; });
     }
-    // ponto a distancia ~155/160 do centro
+    // point at distance ~155/160 from the center
     static auto g_pc = [](Rng& r, float* p, float* c) {
         r.vec(c, 3, 500);
         float u[3];
@@ -472,7 +472,7 @@ void run(long N, std::uint64_t seed) {
                  r.vec(m + A, 3, 100);
                  vec3q(r, m + B);
                  r.vec(m + C, 3, 100);
-                 if (r.n(4) == 0)  // alinhado com dir (perto de 255)
+                 if (r.n(4) == 0)  // aligned with dir (near 255)
                      for (int i = 0; i < 3; i++) m[C + i] = m[A + i] + m[B + i] * r.uni(-3, 3);
                  if (r.n(10) == 0) std::memcpy(m + C, m + A, 12);
                  else if (r.n(10) == 0)
@@ -486,7 +486,7 @@ void run(long N, std::uint64_t seed) {
              NO { return static_cast<std::uint32_t>(d::intensidade_direcional_u8(PA, PB, PC)); });
     }
 
-    // ---- matrizes ----
+    // ---- matrices ----
     {
         static auto o = orig<float(MS*)(float, float, float, float, float, float, float, float, float)>(
             0x14018acb0);
@@ -538,14 +538,14 @@ void run(long N, std::uint64_t seed) {
                  if (r.n(8) == 0) r.vec(m + B, 16, 10);
                  else rotmat4(r, m + B);
                  suja(r, m + B, 16);
-                 // out sempre alinhado em 16 (mulps na original); ~25% sobreposto
+                 // out always aligned to 16 (mulps in the original); ~25% overlapping
                  const int out = r.n(4) == 0 ? 4 * r.n(13) : OUT;
                  return Args{out, B, 0, 0, {}, 0, 0};
              },
              OR { return ptr(o(PA, PB)); }, NO { return ptr(d::mat4_inversa_rigida(PA, PB)); });
     }
 
-    // ---- projecao / view / rotacao ----
+    // ---- projection / view / rotation ----
     static auto g_proj = [](Rng& r, float* m, bool persp) {
         float p0 = persp ? r.uni(0.1f, 3.0f) : r.uni(0.1f, 2000.0f);
         float asp = r.uni(0.5f, 2.5f), zn = r.uni(0.1f, 10), zf = zn + r.uni(1, 10000);
@@ -584,7 +584,7 @@ void run(long N, std::uint64_t seed) {
                  r.vec(olho, 3, 1000);
                  vec3q(r, dir);
                  vec3q(r, cima);
-                 if (r.n(10) == 0) {  // paralelos
+                 if (r.n(10) == 0) {  // parallel
                      const float k = r.uni(-2, 2);
                      for (int i = 0; i < 3; i++) cima[i] = dir[i] * k;
                  }
@@ -595,7 +595,7 @@ void run(long N, std::uint64_t seed) {
                  suja(r, dir, 3);
                  suja(r, cima, 3);
                  const std::int32_t lh = r.n(8) == 0 ? iesp(r) : r.n(2);
-                 // saida sobreposta a olho/dir/cima em ~25%
+                 // output overlapping eye/dir/up in ~25%
                  const int out = r.n(4) == 0 ? r.n(12) : OUT;
                  return Args{out, A, A + 4, A + 8, {}, static_cast<std::uint32_t>(lh), 0};
              },

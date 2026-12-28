@@ -1,21 +1,21 @@
 #pragma once
-// Frente domino_d: puras CLASSE D da física Domino (faixa 0xe40000-0xe80000), isto é, as que
-// passam pelo caminho de assert (e3de20, flag 14185e970). No release o assert é no-op: a flag
-// ligada só pula a chamada e a função segue. Byte-a-byte vs original (tools/domino_d_runner.cpp).
-// Nomes e semântica são [SUPOSIÇÃO]; assinaturas e offsets foram lidos no assembly.
-// Os objetos são opacos (ponteiros crus + offsets); x86-64 com SSE.
+// domino_d front: CLASS D pure functions of the Domino physics (range 0xe40000-0xe80000), that is, the ones
+// that go through the assert path (e3de20, flag 14185e970). In release the assert is a no-op: the enabled
+// flag only skips the call and the function continues. Byte-for-byte vs original (tools/domino_d_runner.cpp).
+// Names and semantics are [ASSUMPTION]; signatures and offsets were read from the assembly.
+// The objects are opaque (raw pointers + offsets); x86-64 with SSE.
 #include <cstdint>
 #include <xmmintrin.h>
 
 namespace d3priv::domino {
 
-// ---- matemática / shapes ----
-// out: só 0x00..0x2f (3 colunas). inercia: 3 vec4; centro: vec4; massa escalar.
+// ---- math / shapes ----
+// out: only 0x00..0x2f (3 columns). inertia: 3 vec4; center: vec4; mass scalar.
 void* inercia_diagonal_43160(void* out, const void* inercia, const void* centro, float massa);  // e43160
 void* dmShape_ComputeSweptAABB_default(const void* s, void* out);                               // e46e70
 void dmProxy_Set(void* proxy, const void* shape);                                               // e59df0
 void* dmProxy_GetVertex(const void* proxy, void* out, std::int32_t i);                          // e56ce0
-// MassData de 0x54 bytes. ATENÇÃO: out+0x30..0x3f no original é lixo de pilha; aqui é zero.
+// MassData of 0x54 bytes. NOTE: out+0x30..0x3f in the original is stack garbage; here it is zero.
 void dmSphere_ComputeMass(const void* s, void* out, float densidade);                           // e57d10
 void dmCapsule_ComputeMass(const void* c, void* out, float densidade);                          // e577e0
 void dmPolytope_ComputeMass(const void* p, void* out, float densidade);                         // e60fe0

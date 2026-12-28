@@ -1,21 +1,21 @@
-// F4BC runner — TIER B leaf_le_global (le tabela global const). Molde arena em f4b_arena.hpp.
-// Auto-contido: edite SÓ este arquivo + o seu CSV docs/data/f4-leaf-global.csv.
+// F4BC runner — TIER B leaf_le_global (reads a const global table). Arena template in f4b_arena.hpp.
+// Self-contained: edit ONLY this file + its CSV docs/data/f4-leaf-global.csv.
 //
-// ENCADEADO = a função faz deref de um ponteiro CARREGADO de uma base que NÃO é
-// o próprio arg (ex.: p = [rcx+0x10]; usa [p+0x8]). Para validar na arena, no
-// lambda `setup` escreva um ponteiro VÁLIDO dentro da arena no offset de onde a
-// função carrega, p/ o deref cair numa região mapeada. Ex.:
-//   roda("nome", N, seed,
+// CHAINED = the function derefs a pointer LOADED from a base that is NOT
+// the arg itself (e.g. p = [rcx+0x10]; uses [p+0x8]). To validate in the arena, in
+// the `setup` lambda write a VALID pointer inside the arena at the offset the
+// function loads from, so that the deref falls in a mapped region. E.g.:
+//   roda("name", N, seed,
 //        [](Rng& r, char* m){ wq(m, R0+0x10, end_de(m+R1)); /* [obj+0x10] -> R1 */
 //                             preenche_aleatorio(r, m+R1, 0x80); },
 //        [&](char* m){ o(m+R0); return fecha(m); },
 //        [&](char* m){ nossa(m+R0); return fecha(m); });
-// Regras (docs/f4-layout.md): PROIBIDO chamar a original / inline asm / truque;
-// ordem FP = ordem do disasm; int = comparação estrita (hash do buffer).
-// Normalize ponteiros p/ dentro do buffer via fecha()/norm_self (ver f4b_int_a_runner).
-// Disasm (exe r-------- do d3rea):
+// Rules (docs/f4-layout.md): FORBIDDEN to call the original / inline asm / tricks;
+// FP order = disasm order; int = strict comparison (buffer hash).
+// Normalize pointers into the buffer via fecha()/norm_self (see f4b_int_a_runner).
+// Disasm (exe r-------- of d3rea):
 //   objdump -d --start-address=0xVA --stop-address=0x(VA+tam) D3_280_x64.exe
-//   uso: f4lg_runner <exe> [N]
+//   usage: f4lg_runner <exe> [N]
 #include <immintrin.h>
 
 #include "f4b_arena.hpp"
@@ -52,14 +52,14 @@ u64 fecha(char* m, const void* ret = nullptr) {
     return estrito(m, (r >= b && r < b + kBuf) ? r - b : r);
 }
 
-// ---- infra local ----
+// ---- local infra ----
 
-// Memoria auxiliar grande (estruturas que nao cabem nos 512 B): somente-leitura
-// para as funcoes testadas, portanto compartilhada pelos dois lados.
+// Large auxiliary memory (structures that do not fit in the 512 B): read-only
+// for the tested functions, therefore shared by both sides.
 alignas(16) char g_aux[0x10000];
 
-// Ponteiros globais de runtime (singletons): arma o mesmo endereco que a original
-// le; a reimpl le de volta via ar.at().
+// Runtime global pointers (singletons): sets up the same address the original
+// reads; the reimpl reads it back via ar.at().
 void gset(u64 va, const void* v) {
     char* p = static_cast<char*>(ar.at(va));
     mprotect(reinterpret_cast<void*>(reinterpret_cast<u64>(p) & ~0xfffull), 0x2000,
@@ -89,14 +89,14 @@ inline m4 sub(m4 a, m4 b) { return _mm_sub_ps(a, b); }
 inline bool todos(m4 v) { return _mm_movemask_ps(v) == 0xf; }
 inline m4 hsum3(m4 v) { return add(add(SW(v, 0x55), SW(v, 0)), SW(v, 0xaa)); }
 inline m4 hsum4(m4 v) { return add(add(add(SW(v, 0x55), SW(v, 0)), SW(v, 0xaa)), SW(v, 0xff)); }
-// 1/sqrt(x) com um passo de Newton (rsqrtps).
+// 1/sqrt(x) with one Newton step (rsqrtps).
 inline m4 inv_raiz(m4 x, m4 meio) {
     const m4 e = _mm_rsqrt_ps(x);
     const m4 t = mul(mul(e, e), mul(meio, x));
     return add(mul(sub(meio, t), e), e);
 }
 inline m4 absv(m4 d) { return _mm_max_ps(sub(_mm_setzero_ps(), d), d); }
-// 1/det com um passo de Newton, zerado quando |det| <= eps.
+// 1/det with one Newton step, zeroed when |det| <= eps.
 inline m4 inv_seguro(m4 det) {
     const m4 r = _mm_rcp_ps(det);
     const m4 e = mul(sub(K(0x14185e9e0), mul(det, r)), r);
@@ -105,7 +105,7 @@ inline m4 inv_seguro(m4 det) {
 // cross "c9/d2": a.d2*b.c9 - a.c9*b.d2
 inline m4 cruz(m4 a, m4 b) { return sub(mul(SW(a, 0xd2), SW(b, 0xc9)), mul(SW(a, 0xc9), SW(b, 0xd2))); }
 
-// ---- reimpls portaveis: inteiras ----
+// ---- portable reimpls: integer ----
 
 void n_315e20() {
     char* o = pp(ar.at(0x14166efe0));
@@ -172,7 +172,7 @@ char* n_dffd30(char* it, char* fim, const char* chave) {
     return it;
 }
 
-// construtor: so o estado final das escritas (vtables intermediarias sobrescritas).
+// constructor: only the final state of the writes (intermediate vtables overwritten).
 void* n_e68250(char* o) {
     wr<u64>(o, 0x1412076c8ull);
     wr<u64>(o + 8, 4);
@@ -419,7 +419,7 @@ u32 n_832bb0(int ini) {
         i -= static_cast<long long>(voltas * 2);
         do {
             a += rd<u32>(p + 0x190) + rd<u32>(p);
-            p -= 0xb0;  // o segundo par ja usa o ponteiro decrementado
+            p -= 0xb0;  // the second pair already uses the decremented pointer
             b += rd<u32>(p + 0x1e8) + rd<u32>(p + 0x58);
         } while (--voltas);
     }
@@ -447,7 +447,7 @@ void n_c15960(u64* h1, u64* h2, const u64* dado, long long n) {
     } while (--n);
 }
 
-// ---- reimpls portaveis: float/SSE ----
+// ---- portable reimpls: float/SSE ----
 
 void* n_4eb850(char* out, const float* v) {
     const float x = v[0], y = v[1], z = v[2];
@@ -939,7 +939,7 @@ void* n_e815e0(const char* o, char* out, int i) {
 
 // ---- setups ----
 
-// Metade dos casos: floats "geometricos" pequenos (exercita os ramos).
+// Half of the cases: small "geometric" floats (exercises the branches).
 void suave(Rng& r, char* m, int ini = 0, int fim = kBuf) {
     const u32 modo = r.w() % 4;
     if (modo == 0) return;
@@ -978,7 +978,7 @@ void run_int(long N, u64 seed) {
          [](char* m) { int x = n_26ea90(m, reinterpret_cast<u8*>(m + R1));
                        return fecha(m) ^ static_cast<u32>(x); });
 
-    // 6b9100: ate 8 elementos de 0x28; objetos em 0x180/0x1b0.
+    // 6b9100: up to 8 elements of 0x28; objects at 0x180/0x1b0.
     auto arma_6b = [](char* m) {
         const int cnt = static_cast<u8>(m[0x1fc]) % 9;
         for (int i = 0; i < 8; i++) {
@@ -986,13 +986,13 @@ void run_int(long N, u64 seed) {
             ptr(m, i * 0x28 + 0x18, m + (s == 1 ? 0x180 : 0x1b0));
             if (s == 0) wq(m, i * 0x28 + 0x18, 0);
         }
-        ptr(m, 0x158, m + 0x1b0);  // padrao: [g+0x18]
+        ptr(m, 0x158, m + 0x1b0);  // default: [g+0x18]
         gset(0x1418085b0, m + 0x140);
         return m + cnt * 0x28;
     };
     roda("6b9100", n, seed,
          [](Rng& r, char* m) {
-             // valores de um alfabeto pequeno p/ haver match
+             // values from a small alphabet so there are matches
              for (int b : {0x180, 0x1b0})
                  for (int k = 0x18; k < 0x2c; k += 4) wr<u32>(m + b + k, poucos(r, 8) ? 7 : 8);
              for (u64 va : {0x1417ef220ull, 0x1417ef224ull, 0x1417ef228ull, 0x1417ef22cull, 0x1417ef230ull}) {
@@ -1036,7 +1036,7 @@ void run_int(long N, u64 seed) {
          [](char* m) { auto* p = reinterpret_cast<void*(MS*)(void*)>(ar.at(0x140e68250))(m); return fecha(m, p); },
          [](char* m) { auto* p = n_e68250(m); return fecha(m, p); });
 
-    // 5f6ba0: lista de ate 4 nos (0x30) em 0x40..; chave em R1.
+    // 5f6ba0: list of up to 4 nodes (0x30) at 0x40..; key at R1.
     auto arma_5f = [](char* m) {
         const int cnt = static_cast<u8>(m[0x1fc]) % 5;
         for (int i = 0; i < 4; i++) {
@@ -1068,7 +1068,7 @@ void run_int(long N, u64 seed) {
                         auto* p = reinterpret_cast<void*(MS*)(void*, void*, void*)>(ar.at(0x1405f6ba0))(nullptr, m, m + R1); return fecha(m, p); },
          [&](char* m) { arma_5f(m); auto* p = n_5f6ba0(nullptr, m, m + R1); return fecha(m, p); });
 
-    // 369df0: lista em R0 {itens, n}; itens em g_aux (constantes), obj na arena.
+    // 369df0: list at R0 {items, n}; items in g_aux (constants), obj in the arena.
     auto arma_369 = [](char* m) {
         ptr(m, R0, g_aux + 0x1000);
         gset(0x141672b18, (static_cast<u8>(m[0x1f0]) % 4) ? m + R1 : nullptr);
@@ -1089,7 +1089,7 @@ void run_int(long N, u64 seed) {
                         reinterpret_cast<void(MS*)(int, void*)>(ar.at(0x140369df0))(rd<int>(m + 0x180), m); return fecha(m); },
          [&](char* m) { arma_369(m); n_369df0(rd<int>(m + 0x180), m); return fecha(m); });
 
-    // 6abe10/6abea0: vetor de ponteiros em R1; objetos constantes em g_aux.
+    // 6abe10/6abea0: array of pointers at R1; constant objects in g_aux.
     auto arma_6a = [](char* m) {
         const int cnt = static_cast<u8>(m[0x1fc]) % 5;
         for (int i = 0; i < 4; i++) ptr(m, R1 + i * 8, g_aux + 0x100 * (1 + static_cast<u8>(m[0x1e0 + i]) % 4));
@@ -1195,7 +1195,7 @@ void run_int(long N, u64 seed) {
                         u64 x = reinterpret_cast<u64(MS*)(void*, void*)>(ar.at(0x1405e3ae0))(nullptr, m); return fecha(m) ^ x; },
          [&](char* m) { arma_5e(m); u64 x = n_5e3ae0(nullptr, m); return fecha(m) ^ x; });
 
-    // 635bd0: vetor em R1 (ate 4), par em R2 {k1*, k2*}.
+    // 635bd0: array at R1 (up to 4), pair at R2 {k1*, k2*}.
     auto arma_635 = [](char* m) {
         const int cnt = static_cast<u8>(m[0x1fc]) % 5;
         for (int i = 0; i < 4; i++) ptr(m, R1 + i * 8, g_aux + 0x100 * (1 + static_cast<u8>(m[0x1e0 + i]) % 4));
@@ -1211,7 +1211,7 @@ void run_int(long N, u64 seed) {
             ptr(g_aux, 0x100 * i + 0x48, g_aux + 0x500 + 0x80 * (i - 1));
             if (poucos(r, 4) == 0) wq(g_aux, 0x100 * i + 0x48, 0);
         }
-        for (int i = 0; i < 5; i++) {  // i==4: padrao (c)
+        for (int i = 0; i < 5; i++) {  // i==4: default (c)
             char* c = g_aux + 0x500 + 0x80 * i;
             ptr(c, 0x18, g_aux + 0xc00 + 0x40 * poucos(r, 3));
             if (poucos(r, 4) == 0) wq(c, 0x18, 0);
@@ -1251,7 +1251,7 @@ void run_int(long N, u64 seed) {
                                 reinterpret_cast<const u64*>(m + R1), rd<long long>(m + 0x1f8)); return fecha(m); });
 }
 
-// Retorno em xmm0: grava no fim do buffer p/ roda() comparar (NaN tolerado).
+// Return in xmm0: stores at the end of the buffer for roda() to compare (NaN tolerated).
 inline u64 ret_xmm(char* m, m4 v) { S(m + 0x1f0, v); return 0; }
 inline u64 ret_ptr(const void* p) { return reinterpret_cast<u64>(p); }
 
@@ -1302,7 +1302,7 @@ void run_float(long N, u64 seed) {
          },
          [](char* m) { ORIG(0x140e55330, V2)(m, m + R1); return 0ull; },
          [](char* m) { n_e55330(m, m + R1); return 0ull; });
-    // splats: replica a 1a lane p/ os testes "todas as lanes" passarem.
+    // splats: replicates the 1st lane so that the "all lanes" tests pass.
     auto replica = [](char* m, int off) { for (int k = 4; k < 16; k += 4) std::memcpy(m + off + k, m + off, 4); };
     roda("e58050", n, seed,
          [&](Rng& r, char* m) { suave(r, m); if (poucos(r, 2)) replica(m, 0x1c0); },
@@ -1346,7 +1346,7 @@ void run_float(long N, u64 seed) {
          [](char* m) { return ret_xmm(m, ORIG(0x140e63930, m4(MS*)(void*, void*, void*, void*, void*))(
                            m, m + 0x40, m + R1, m + R2, m + 0x1c0)); },
          [](char* m) { return ret_xmm(m, n_e63930(m, m + 0x40, m + R1, m + R2, m + 0x1c0)); });
-    // e6a630: corpo 0..0x120, mundo 0x130 {lim, arr@+0x48}, arr em 0x1a0 (3 x 32), def em g_aux.
+    // e6a630: body 0..0x120, world 0x130 {lim, arr@+0x48}, arr at 0x1a0 (3 x 32), def in g_aux.
     roda("e6a630", n, seed,
          [&](Rng& r, char* m) {
              suave(r, m);
@@ -1368,7 +1368,7 @@ void run_float(long N, u64 seed) {
          },
          [](char* m) { ORIG(0x140e800b0, void(MS*)(void*, void*, void*))(m, m + R1, m + 0x140); return 0ull; },
          [](char* m) { n_e800b0(m, m + R1, m + 0x140); return 0ull; });
-    // e815e0: malha/half-edges/vertices constantes em g_aux.
+    // e815e0: constant mesh/half-edges/vertices in g_aux.
     roda("e815e0", n, seed,
          [](Rng& r, char* m) {
              suave(r, m);

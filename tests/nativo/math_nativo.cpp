@@ -1,5 +1,5 @@
-// Uso: math_nativo <exe> <casos>. Compilar: g++ -std=c++20 -O2 -ffp-contract=off -fno-math-errno -Iinclude tests/nativo/math_nativo.cpp src/portable/math_anim.cpp
-// Roda as originais nativamente (funções puras, sem import) e compara bits com as nossas.
+// Usage: math_nativo <exe> <casos>. Compile: g++ -std=c++20 -O2 -ffp-contract=off -fno-math-errno -Iinclude tests/nativo/math_nativo.cpp src/portable/math_anim.cpp
+// Runs the originals natively (pure functions, no import) and compares bits with ours.
 #include "d3priv/math_anim.hpp"
 #include <sys/mman.h>
 #include <cstdio>

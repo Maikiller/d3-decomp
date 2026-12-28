@@ -1,5 +1,5 @@
-// Puras da física Domino (0xe40000-0xe80000), lotes 3 e 4. Ver include/d3priv/domino_b.hpp.
-// A ordem dos operandos SSE e a ordem de leitura/escrita seguem o assembly (NaN e alias).
+// Pure functions of the Domino physics (0xe40000-0xe80000), batches 3 and 4. See include/d3priv/domino_b.hpp.
+// The order of the SSE operands and the read/write order follow the assembly (NaN and aliasing).
 #include "d3priv/domino_b.hpp"
 
 #include <cstddef>
@@ -30,10 +30,10 @@ __m128 zero() { return _mm_setzero_ps(); }
 __m128 sx(__m128 v) { return _mm_shuffle_ps(v, v, 0x00); }
 __m128 sy(__m128 v) { return _mm_shuffle_ps(v, v, 0x55); }
 __m128 sz(__m128 v) { return _mm_shuffle_ps(v, v, 0xaa); }
-// (y + x) + z em todas as raias
+// (y + x) + z in all lanes
 __m128 soma3(__m128 v) { return add(add(sy(v), sx(v)), sz(v)); }
 bool todas(__m128 m) { return _mm_movemask_ps(m) == 0xf; }
-// 1/x por rcpps + um passo de Newton: (r + r) - (r*r)*x
+// 1/x by rcpps + one Newton step: (r + r) - (r*r)*x
 __m128 rcp_nr(__m128 x) {
     const __m128 r = _mm_rcp_ps(x);
     return sub(add(r, r), mul(mul(r, r), x));
@@ -88,7 +88,7 @@ void pool_compacta(void* p, std::size_t stride, std::size_t idoff) {
     gr<i32>(p, 0x18, le<i32>(p, 0x14));
 }
 
-// ---------------------------------------------------------------- árvore
+// ---------------------------------------------------------------- tree
 u8* no(const void* t, std::int64_t id) { return ptr(t, 0) + id * 0x40; }
 void uniao(u8* dst, const u8* a, const u8* b) {
     gv(dst, 0, mn(lv(a), lv(b)));
@@ -106,7 +106,7 @@ void troca_filho(void* t, i32 pai, i32 antigo, i32 novo) {
 
 }  // namespace
 
-// ---------------------------------------------------------------- pools (14 irmãs)
+// ---------------------------------------------------------------- pools (14 siblings)
 void pool_compacta_1a0(void* p) { pool_compacta(p, 0x1a0, 0); }
 void pool_compacta_58(void* p) { pool_compacta(p, 0x58, 0); }
 void pool_compacta_48f60(void* p) { pool_compacta(p, 0x10, 0); }
@@ -122,7 +122,7 @@ void pool_compacta_2e0(void* p) { pool_compacta(p, 0x2e0, 0); }
 void pool_compacta_49da0(void* p) { pool_compacta(p, 0x180, 0); }
 void pool_compacta_1e0(void* p) { pool_compacta(p, 0x1e0, 0); }
 
-// ---------------------------------------------------------------- corpos
+// ---------------------------------------------------------------- bodies
 void dmBody_propaga_massa(void* body, void* world, float a, float b, void* pai) {
     gr<u8>(body, 8, static_cast<u8>(le<u8>(body, 8) | 0x10));
     if ((le<u8>(body, 4) & 7) == 0) {
@@ -196,7 +196,7 @@ void dmBody_propaga_massa(void* body, void* world, float a, float b, void* pai) 
 }
 
 // ---------------------------------------------------------------- hull
-// vértice: pos@0, prev@0x18, next@0x20, face@0x28; face: conflitos@8
+// vertex: pos@0, prev@0x18, next@0x20, face@0x28; face: conflicts@8
 void hull_conflito_insere(void* hull, void* v, void* f) {
     gr<void*>(v, 0x28, f);
     u8* h = ptr(f, 8);
@@ -243,7 +243,7 @@ void hull_conflito_remove(void* hull, void* v) {
     gr<u64>(v, 0x28, 0);
 }
 
-// face: aresta@0, normal@0x20, offset@0x50, marca@0x68; aresta: face@8, next@0x18, twin@0x20
+// face: edge@0, normal@0x20, offset@0x50, mark@0x68; edge: face@8, next@0x18, twin@0x20
 void hull_horizonte_DFS(void* hull, const void* olho, void* e, void* f) {
     gr<u32>(f, 0x68, 2);
     const i32 nf = le<i32>(hull, 0xc28);
@@ -310,8 +310,8 @@ void hull_conflitos_redistribui(void* hull, void* antiga, void* nova) {
     gr<u64>(antiga, 8, 0);
 }
 
-// ---------------------------------------------------------------- árvore dinâmica
-// nó (0x40): min@0, max@0x10, pai@0x28, filho1@0x2c, filho2@0x30, altura@0x34
+// ---------------------------------------------------------------- dynamic tree
+// node (0x40): min@0, max@0x10, parent@0x28, child1@0x2c, child2@0x30, height@0x34
 i32 dmDynamicTree_Balance(void* t, i32 ia) {
     u8* A = no(t, ia);
     const i32 ib = le<i32>(A, 0x2c);
@@ -329,8 +329,8 @@ i32 dmDynamicTree_Balance(void* t, i32 ia) {
         gr<i32>(A, 0x28, ic);
         troca_filho(t, le<i32>(C, 0x28), ia, ic);
         const bool fmaior = alt(F) > alt(G);
-        u8* fica = fmaior ? F : G;   // continua filho de C
-        u8* desce = fmaior ? G : F;  // passa para A
+        u8* fica = fmaior ? F : G;   // stays a child of C
+        u8* desce = fmaior ? G : F;  // moves to A
         gr<i32>(C, 0x30, fmaior ? i_f : ig);
         gr<i32>(A, 0x30, fmaior ? ig : i_f);
         gr<i32>(desce, 0x28, ia);
@@ -438,7 +438,7 @@ void dmDynamicTree_OtimizaNo(void* t, i32 ia) {
     u8* G = no(t, ig);
     const __m128 fmin = lv(F), fmax = lv(F, 0x10), emin = lv(E), emax = lv(E, 0x10);
     const __m128 gmin = lv(G), gmax = lv(G, 0x10), dmin = lv(D), dmax = lv(D, 0x10);
-    // 2 * (x*(z+y) + z*y) de uma extensão
+    // 2 * (x*(z+y) + z*y) of an extent
     auto area2 = [](__m128 d) {
         const __m128 m = add(mul(sx(d), add(sz(d), sy(d))), mul(sz(d), sy(d)));
         return add(m, m);
@@ -452,7 +452,7 @@ void dmDynamicTree_OtimizaNo(void* t, i32 ia) {
     const __m128 c0 = add(de, fg), c1 = add(dg, ef), c2 = add(df, eg);
     if (todas(_mm_cmple_ps(c0, mn(c1, c2)))) return;
     __m128 cmin;
-    if (todas(_mm_cmple_ps(c1, c2))) {  // troca E <-> G
+    if (todas(_mm_cmple_ps(c1, c2))) {  // swap E <-> G
         gr<i32>(B, 0x30, ig);
         gr<i32>(G, 0x28, ib);
         uniao(B, D, G);
@@ -463,7 +463,7 @@ void dmDynamicTree_OtimizaNo(void* t, i32 ia) {
         gv(C, 0, cmin);
         gv(C, 0x10, mx(lv(F, 0x10), lv(E, 0x10)));
         gr<i32>(C, 0x34, maxi(alt(F), alt(E)) + 1);
-    } else {  // troca E <-> F
+    } else {  // swap E <-> F
         gr<i32>(B, 0x30, i_f);
         gr<i32>(F, 0x28, ib);
         uniao(B, D, F);
@@ -517,7 +517,7 @@ void dmBroadPhase_DestroyProxy(void* bp, i32 id) {
 }
 
 // ---------------------------------------------------------------- clipping / manifold
-// vértice de clip (0x20): pos@0, id@0x10 (dword), extra@0x18
+// clip vertex (0x20): pos@0, id@0x10 (dword), extra@0x18
 i32 dmClipSegmentoPlano(void* out, const void* in, const void* n, const void* off, u8 aresta) {
     const __m128 nn = lv(n);
     const __m128 d0 = sub(soma3(mul(nn, lv(in, 0))), lv(off));
@@ -620,7 +620,7 @@ i32 dmClipPoligonoPlano(void* out_, const void* in_, i32 n, const void* plano, c
     return 0;
 }
 
-// ctx: eixos 0/0x10/0x20, transf 0x40..0x70, ponto 0x90, triângulo*@0x80, politopo*@0x88
+// ctx: axes 0/0x10/0x20, transf 0x40..0x70, point 0x90, triangle*@0x80, polytope*@0x88
 bool manifold_arestas_Minkowski(const void* ctx, const i32* par) {
     const u8* poly = ptr(ctx, 0x88);
     const std::int64_t i2 = par[1];
@@ -681,9 +681,9 @@ void* manifold_consulta_face(const void* ctx, void* out, void* q, i32 idx) {
     return out;
 }
 
-// ---------------------------------------------------------------- solvers de junta
-// data: h/dt@0, velocidades@0x48 (0x20: v, w), inércias@0x50 (0x40: 3 colunas);
-// step: invMassa@0x80/0x84, índices@0xb8/0xbc
+// ---------------------------------------------------------------- joint solvers
+// data: h/dt@0, velocities@0x48 (0x20: v, w), inertias@0x50 (0x40: 3 columns);
+// step: invMass@0x80/0x84, indices@0xb8/0xbc
 namespace {
 struct Passo {
     std::size_t va, vb, ia, ib;
@@ -767,7 +767,7 @@ void joint_t3_resolve_velocidade(void* j, const void* data, const void* step) {
         wb = add(wb, mul(d, rB));
     }
     const u32 estado = le<u32>(j, 0x1a4);
-    if (estado > 1) {  // limite
+    if (estado > 1) {  // limit
         const __m128 a8 = mul(J180, wa);
         const __m128 a7 = mul(J190, wb);
         const __m128 a2 = mul(sub(vb, va), lv(j, 0x90));
@@ -792,7 +792,7 @@ void joint_t3_resolve_velocidade(void* j, const void* data, const void* step) {
         wa = add(wa, mul(imp, rA));
         wb = add(wb, mul(imp, rB));
     }
-    // ponto
+    // point
     {
         const __m128 dw = sub(wa, wb);
         __m128 t = add(mul(sy(dw), lv(j, 0x120)), mul(sx(dw), lv(j, 0x110)));
@@ -873,7 +873,7 @@ void joint_t4_resolve_velocidade(void* j, const void* data, const void* step) {
         wb = add(wb, mul(lv(j, 0xd0), d));
     }
     const u32 estado = le<u32>(j, 0x2ac);
-    if (estado > 1) {  // limite
+    if (estado > 1) {  // limit
         __m128 c = soma3(mul(lv(j, 0xb0), sub(wb, wa)));
         c = _mm_mul_ss(c, ls(j, 0x260));
         __m128 imp = _mm_xor_ps(c, sinal);
@@ -890,7 +890,7 @@ void joint_t4_resolve_velocidade(void* j, const void* data, const void* step) {
         wa = sub(wa, mul(lv(j, 0xc0), d));
         wb = add(wb, mul(lv(j, 0xd0), d));
     }
-    // bloco angular 3x3
+    // 3x3 angular block
     {
         const __m128 J1e0 = lv(j, 0x1e0);
         const __m128 dw = sub(wb, wa);
@@ -910,7 +910,7 @@ void joint_t4_resolve_velocidade(void* j, const void* data, const void* step) {
         wb = add(wb, db);
         wa = sub(wa, da);
     }
-    // ponto
+    // point
     {
         __m128 b = add(mul(sy(wb), lv(j, 0x130)), mul(sx(wb), lv(j, 0x120)));
         const __m128 ay = mul(sy(wa), lv(j, 0xf0));
@@ -1005,7 +1005,7 @@ void joint_t7_resolve_velocidade(void* j, const void* data, const void* step) {
     gv(ptr(data, 0x48), s.vb + 0x10, add(sub(zero(), iB), wb));
 }
 
-// solver: constraints(0x1f0)@0x10, pontos(0x60)@0x20, n@0x30
+// solver: constraints(0x1f0)@0x10, points(0x60)@0x20, n@0x30
 void dmContactSolver_StoreImpulses(void* sv) {
     for (i32 i = 0; i < le<i32>(sv, 0x30); i++) {
         const u8* c = ptr(sv, 0x10) + static_cast<std::int64_t>(i) * 0x1f0;

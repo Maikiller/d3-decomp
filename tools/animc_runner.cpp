@@ -1,11 +1,11 @@
-// Fase 3 ANIM-3: diferencial de trig/conversão/vértice/spline contra as originais do
-// exe mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64).
-// Uso: animc_runner <exe> [N] [--seed S]
-//   N casos comuns por função (padrão 400000) + N/2 extremos.
+// Phase 3 ANIM-3: differential of trig/conversion/vertex/spline against the originals of the
+// exe mapped at 0x140000000 (ms_abi + mmap, Linux x86-64).
+// Usage: animc_runner <exe> [N] [--seed S]
+//   N common cases per function (default 400000) + N/2 extremes.
 //
-// Os dois lados rodam no mesmo buffer (mesmos ponteiros, inclusive sobrepostos);
-// o buffer INTEIRO e o retorno (ponteiro, inteiro ou bits do float) são
-// comparados. NaN dos dois lados com bits diferentes conta em nan_only.
+// Both sides run on the same buffer (same pointers, including overlapping ones);
+// the WHOLE buffer and the return (pointer, integer or float bits) are
+// compared. NaN on both sides with different bits counts in nan_only.
 #include "d3priv/anim_c.hpp"
 
 #include <sys/mman.h>
@@ -82,14 +82,14 @@ constexpr int kMem = 256;  // floats
 alignas(64) float W[kMem];
 
 struct Caso {
-    int p[5] = {0, 0, 0, 0, 0};  // offsets (em floats) no buffer
+    int p[5] = {0, 0, 0, 0, 0};  // offsets (in floats) in the buffer
     float f[5] = {0, 0, 0, 0, 0};
 };
 
 long g_total_difs = 0;
 long g_n = 400000;
 
-// Escalar com fronteiras: em modo extremo, especiais ou vizinhos (ulp) de um marco.
+// Scalar with boundaries: in extreme mode, specials or neighbors (ulp) of a mark.
 float escalar(Rng& r, float a, float b, std::initializer_list<float> marcos = {}) {
     if (marcos.size() && r.n(r.extremo ? 3 : 16) == 0) {
         const float m = marcos.begin()[r.n(static_cast<int>(marcos.size()))];
@@ -117,14 +117,14 @@ void bytes_aleatorios(Rng& r, float* p, int n) {
     for (int i = 0; i < n; i++) p[i] = deu32(r.u32());
 }
 
-// eh_float: retorno é float (NaN x NaN com bits diferentes vai para nan_only).
+// eh_float: return is float (NaN x NaN with different bits goes to nan_only).
 template <class Gera, class Orig, class Nossa>
 void roda(const char* nome, Rng& rng, bool eh_float, Gera gera, Orig o, Nossa nv) {
     long casos = 0, difs = 0, nan_only = 0;
     static float base[kMem], mo[kMem];
     for (long i = 0; i < g_n + g_n / 2; i++) {
         rng.extremo = i >= g_n;
-        // fundo aleatório: acusa escrita a mais ou a menos
+        // random background: flags one write too many or too few
         for (int k = 0; k < kMem; k++) base[k] = rng.uni(-100, 100);
         const Caso x = gera(rng, base);
         std::memcpy(W, base, sizeof W);
@@ -173,9 +173,9 @@ std::uint64_t ri(int32_t x) { return static_cast<uint32_t>(x); }
 float* F(int off) { return W + off; }
 uint8_t* B(int off, int desl = 0) { return reinterpret_cast<uint8_t*>(W + off) + desl; }
 
-// ---- geradores ----
+// ---- generators ----
 
-// saída sobre a entrada (exata ou deslocada) em parte dos casos
+// output over the input (exact or shifted) in part of the cases
 int saida(Rng& r, int longe, int entrada, int n) {
     switch (r.n(6)) {
         case 0: return entrada;
@@ -191,7 +191,7 @@ void uianim_gera(Rng& r, float* m, Caso& x) {
     const int n = 1 + r.n(kMax);
     int ordem[kMax];
     for (int i = 0; i < kMax; i++) ordem[i] = i;
-    std::shuffle(ordem, ordem + kMax, r.g);  // nós fora de ordem na memória
+    std::shuffle(ordem, ordem + kMax, r.g);  // nodes out of order in memory
 
     float tempos[kMax];
     const float amp = r.n(2) ? 1.0f : 1000.0f;
@@ -222,7 +222,7 @@ void uianim_gera(Rng& r, float* m, Caso& x) {
         default: x.f[0] = a + (b - a) * r.uni(0, 1); break;
     }
     x.p[0] = CUR;
-    x.p[1] = r.n(5) == 0 ? CHV + r.n(4 * kMax - 1) : SAI;  // out sobre as chaves
+    x.p[1] = r.n(5) == 0 ? CHV + r.n(4 * kMax - 1) : SAI;  // out over the keys
 }
 
 void run(std::uint64_t seed) {
@@ -297,7 +297,7 @@ void run(std::uint64_t seed) {
              [](const Caso& x) { return rf(resolve_quadratica(x.f[0], x.f[1], x.f[2], x.f[3], x.f[4])); });
     }
 
-    // ---- float -> campos i32 ----
+    // ---- float -> i32 fields ----
     constexpr int OBJ = 32, V = 64;
     auto valor = [](Rng& r) {
         switch (r.n(4)) {
@@ -320,7 +320,7 @@ void run(std::uint64_t seed) {
              [=](Rng& r, float* m) {
                  Caso x;
                  x.p[0] = OBJ;
-                 // em parte dos casos o vetor cai sobre os campos do objeto (e a flag em +8)
+                 // in part of the cases the vector falls over the object fields (and the flag at +8)
                  x.p[1] = r.n(4) == 0 ? OBJ + r.n(12) : V;
                  for (int i = 0; i < n; i++) m[x.p[1] + i] = valor(r);
                  m[OBJ + 2] = deu32(r.u32());
@@ -332,7 +332,7 @@ void run(std::uint64_t seed) {
     vec_i32("vec4_para_i32_x1000", 0x14039bd80, vec4_para_i32_x1000, 4);
     vec_i32("vec2_para_i32_x1000", 0x14039be20, vec2_para_i32_x1000, 2);
 
-    // ---- cor / vértice ----
+    // ---- color / vertex ----
     constexpr int E = 32, S = 64;
     {
         auto o = orig<void(MS*)(uint8_t*, const float*)>(0x1403a3410);
@@ -341,7 +341,7 @@ void run(std::uint64_t seed) {
                  Caso x;
                  x.p[0] = E;
                  x.p[1] = r.n(4) == 0 ? E + r.n(5) - 1 : S;
-                 x.p[2] = r.n(4);  // desalinhamento da saída
+                 x.p[2] = r.n(4);  // output misalignment
                  for (int i = 0; i < 4; i++)
                      m[E + i] = r.n(4) == 0
                                     ? (static_cast<float>(r.n(256)) + 0.5f) / 255.0f
@@ -359,7 +359,7 @@ void run(std::uint64_t seed) {
                  Caso x;
                  x.p[0] = E;
                  x.p[1] = saida(r, S, E, 3);
-                 x.p[2] = r.n(4);  // desalinhamento da entrada
+                 x.p[2] = r.n(4);  // input misalignment
                  bytes_aleatorios(r, m + E, 2);
                  return x;
              },
@@ -391,7 +391,7 @@ void run(std::uint64_t seed) {
     codif("codif_uv_u16x2", 0x1401a9170, codif_uv_u16x2, 70.0f, 1.0f / 512.0f);
     codif("codif_normal_u8x3", 0x1401a91e0, codif_normal_u8x3, 1.2f, 1.0f / 256.0f);
 
-    // ---- geometria ----
+    // ---- geometry ----
     {
         auto o = orig<void(MS*)(const float*, const float*, const float*, const float*, float,
                                 float*)>(0x140eb52c0);
@@ -417,7 +417,7 @@ void run(std::uint64_t seed) {
                  return 0;
              });
     }
-    // seg/raio: origem[3], direção[3], comprimento
+    // seg/ray: origin[3], direction[3], length
     auto reta = [](Rng& r, float* s) {
         const float amp = r.n(2) ? 1.0f : 5000.0f;
         preenche(r, s, 3, -amp, amp);
@@ -436,7 +436,7 @@ void run(std::uint64_t seed) {
                  x.p[1] = 48;
                  reta(r, m + 32);
                  preenche(r, m + 48, 3, -5000, 5000);
-                 if (r.n(3) == 0)  // ponto junto do segmento
+                 if (r.n(3) == 0)  // point next to the segment
                      for (int i = 0; i < 3; i++)
                          m[48 + i] = m[32 + i] + m[35 + i] * m[38] * r.uni(-0.5f, 1.5f);
                  x.p[2] = saida(r, 64, r.n(2) ? x.p[0] : x.p[1], 5);

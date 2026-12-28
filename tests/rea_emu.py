@@ -1,10 +1,10 @@
-"""Motor genérico para rodar UMA função do exe no Unicorn e comparar com a nossa.
+"""Generic engine to run ONE exe function on Unicorn and compare it with ours.
 
-Mapeia o Diablo III64.exe uma vez (parse de PE manual, sem pefile) em IMAGE_BASE
-e expõe Emu.call(...) para chamar qualquer função com a ABI do Windows x64:
-argumentos em rcx/rdx/r8/r9, em XMM0..3 (float), extras na pilha, buffers/structs
-escritos na memória de rascunho, e retorno em eax/rax/xmm0 ou lido de um struct de
-saída. Usado pelos testes diferenciais (crc32, gbid, vetor, quaternion, osso).
+Maps Diablo III64.exe once (manual PE parse, without pefile) at IMAGE_BASE
+and exposes Emu.call(...) to call any function with the Windows x64 ABI:
+arguments in rcx/rdx/r8/r9, in XMM0..3 (float), extras on the stack, buffers/structs
+written to scratch memory, and return in eax/rax/xmm0 or read from an output
+struct. Used by the differential tests (crc32, gbid, vector, quaternion, bone).
 """
 import struct
 
@@ -13,11 +13,11 @@ MASK64 = (1 << 64) - 1
 
 
 class Emu:
-    SCRATCH = 0x200000000      # buffers/structs de entrada e saída
+    SCRATCH = 0x200000000      # input and output buffers/structs
     SCRATCH_SZ = 0x00400000
     STACK = 0x300000000
     STACK_SZ = 0x00020000
-    RET = 0x3FF00000           # endereço de retorno sentinela
+    RET = 0x3FF00000           # sentinel return address
 
     def __init__(self, exe_path):
         from unicorn import Uc, UC_ARCH_X86, UC_MODE_64, UC_PROT_ALL
@@ -54,11 +54,11 @@ class Emu:
 
     def call(self, func, rcx=0, rdx=0, r8=0, r9=0, xmm=None, stack=None, mem=None,
              ret="eax", ret_mem=None, with_scalar=False):
-        """Chama `func`. xmm: lista de (indice 0..3, bytes de 16). stack: inteiros
-        (5o argumento em diante). mem: lista de (endereco, bytes) a escrever antes.
-        ret: 'eax'|'rax'|'xmm0'. ret_mem: (endereco, tamanho) para ler um struct
-        de saída (tem precedência sobre ret). with_scalar+ret_mem: devolve a tupla
-        (escalar de `ret`, bytes do struct) — p/ função que retorna E escreve."""
+        """Calls `func`. xmm: list of (index 0..3, 16 bytes). stack: integers
+        (5th argument onwards). mem: list of (address, bytes) to write beforehand.
+        ret: 'eax'|'rax'|'xmm0'. ret_mem: (address, size) to read an output
+        struct (takes precedence over ret). with_scalar+ret_mem: returns the tuple
+        (scalar of `ret`, struct bytes) — for a function that returns AND writes."""
         from unicorn.x86_const import (UC_X86_REG_RCX, UC_X86_REG_RDX, UC_X86_REG_R8,
                                        UC_X86_REG_R9, UC_X86_REG_RSP, UC_X86_REG_EAX,
                                        UC_X86_REG_RAX, UC_X86_REG_XMM0, UC_X86_REG_XMM1,
@@ -73,8 +73,8 @@ class Emu:
         for idx, val in (xmm or []):
             self.uc.reg_write(xmmregs[idx], int.from_bytes(val, "little"))
         sp = self.STACK + 0x8000
-        self.uc.mem_write(sp, struct.pack("<Q", self.RET))  # retorno sentinela
-        for i, v in enumerate(stack or []):                 # args a partir do 5o (após shadow 0x20)
+        self.uc.mem_write(sp, struct.pack("<Q", self.RET))  # sentinel return
+        for i, v in enumerate(stack or []):                 # args from the 5th (after shadow 0x20)
             self.uc.mem_write(sp + 0x28 + 8 * i, struct.pack("<Q", v & MASK64))
         self.uc.reg_write(UC_X86_REG_RSP, sp)
         self.uc.emu_start(func, self.RET)

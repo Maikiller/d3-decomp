@@ -1,8 +1,8 @@
-// Fase 3 TXT-1: diferencial das puras de texto (include/d3priv/txt_a.hpp) contra as
-// originais do exe mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64).
-// Uso: txta_runner <exe> [N] [--seed S] [--so nome]
-// Método: cada lado roda sobre a sua cópia de uma arena idêntica; compara retorno
-// (ponteiro = deslocamento na arena) e a arena inteira (pega escrita a mais e aliasing).
+// Phase 3 TXT-1: differential of the pure text functions (include/d3priv/txt_a.hpp) against the
+// originals of the exe mapped at 0x140000000 (ms_abi + mmap, Linux x86-64).
+// Usage: txta_runner <exe> [N] [--seed S] [--so nome]
+// Method: each side runs over its own copy of an identical arena; compares the return
+// (pointer = offset in the arena) and the whole arena (catches extra writes and aliasing).
 #include "d3priv/txt_a.hpp"
 
 #include <sys/mman.h>
@@ -67,11 +67,11 @@ F orig(u64 va) {
     return reinterpret_cast<F>(g_exe + (va - kBase));
 }
 
-// Arena: X (entrada 1) 64.., Y (entrada 2) 1024.., Z (saídas) 2048.., ponteiros de
-// saída 3200.., e do 3328 ao fim zeros (toda leitura sem limite termina ali).
+// Arena: X (input 1) 64.., Y (input 2) 1024.., Z (outputs) 2048.., output
+// pointers 3200.., and zeros from 3328 to the end (every unbounded read ends there).
 constexpr std::size_t kTam = 4096;
 constexpr std::size_t X = 64, Y = 1024, Z = 2048, P = 3200, FIM = 3328;
-alignas(16) u8 A[kTam], B[kTam], M[kTam];  // original, nossa, molde
+alignas(16) u8 A[kTam], B[kTam], M[kTam];  // original, ours, template
 
 struct Rng {
     std::mt19937_64 g;
@@ -122,7 +122,7 @@ u32 codepoint(Rng& g) {
     return static_cast<u32>(g.u()) >> g.r(32);
 }
 
-// UTF-8 antigo, válido e inválido; devolve o comprimento antes do NUL final
+// old UTF-8, valid and invalid; returns the length before the final NUL
 std::size_t utf8(Rng& g, u8* d, std::size_t alvo) {
     std::size_t n = 0;
     const bool limpo = g.p(30);
@@ -137,12 +137,12 @@ std::size_t utf8(Rng& g, u8* d, std::size_t alvo) {
             if (limpo) cp %= 0x110000;
             if (!cp) cp = 'z';
             if (cp > 0x7fffffff) cp &= 0x7fffffff;
-            d3priv::utf8_codifica(reinterpret_cast<char*>(t), cp);  // só gera entrada
+            d3priv::utf8_codifica(reinterpret_cast<char*>(t), cp);  // only generates input
             while (t[m]) m++;
-            if (!limpo && g.p(20) && m > 1) m = 1 + g.r(m - 1);  // truncado
+            if (!limpo && g.p(20) && m > 1) m = 1 + g.r(m - 1);  // truncated
             if (!limpo && g.p(8) && m > 1) t[1 + g.r(m - 1)] = static_cast<u8>(1 + g.r(255));
         } else if (k == 8) {
-            t[m++] = static_cast<u8>(0x80 + g.r(64));  // continuação solta
+            t[m++] = static_cast<u8>(0x80 + g.r(64));  // lone continuation
         } else if (k == 9) {
             static const u8 ov[][4] = {{2, 0xc0, 0x80}, {2, 0xc1, 0xbf}, {3, 0xe0, 0x80, 0x80}, {3, 0xed, 0xa0, 0x80}};
             const u8* o = ov[g.r(4)];
@@ -153,7 +153,7 @@ std::size_t utf8(Rng& g, u8* d, std::size_t alvo) {
         } else if (k == 11) {
             t[m++] = static_cast<u8>(0xc0 + g.r(64));
         } else if (k == 12) {
-            t[m++] = static_cast<u8>(g.r(256));  // pode ser NUL no meio
+            t[m++] = static_cast<u8>(g.r(256));  // may be a NUL in the middle
         } else {
             t[m++] = static_cast<u8>(0xc2 + g.r(50));
             for (u64 i = g.r(5); i; i--) t[m++] = static_cast<u8>(0x80 + g.r(64));
@@ -178,8 +178,8 @@ std::size_t utf16(Rng& g, u8* d, std::size_t alvo) {
                 v.push_back(static_cast<u16>(0xd800 + g.r(0x400)));
                 v.push_back(static_cast<u16>(0xdc00 + g.r(0x400)));
                 break;
-            case 6: v.push_back(static_cast<u16>(0xd800 + g.r(0x400))); break;  // alto órfão
-            case 7: v.push_back(static_cast<u16>(0xdc00 + g.r(0x400))); break;  // baixo órfão
+            case 6: v.push_back(static_cast<u16>(0xd800 + g.r(0x400))); break;  // orphan high
+            case 7: v.push_back(static_cast<u16>(0xdc00 + g.r(0x400))); break;  // orphan low
             default: v.push_back(g.p(30) ? 0 : static_cast<u16>(g.p(50) ? 0xe000 : 0xffff)); break;
         }
     }
@@ -220,8 +220,8 @@ i64 rel(const void* p, const u8* base) {
     return p ? static_cast<i64>(reinterpret_cast<const u8*>(p) - base) : -999999;
 }
 
-// caso(g, lado_original, base) monta os argumentos a partir de uma cópia do Rng,
-// de modo que os dois lados recebam exatamente os mesmos.
+// caso(g, original_side, base) builds the arguments from a copy of the Rng,
+// so that both sides receive exactly the same ones.
 template <class Gera, class Chama>
 void roda(const char* nome, long N, u64 seed, Gera gera, Chama chama) {
     if (g_filtro && std::strcmp(g_filtro, nome)) return;
@@ -306,7 +306,7 @@ void run(long N, u64 seed) {
                 std::size_t ld = 0;
                 if (cat && !g.p(10)) ld = cstr(g, M + c.dst, g.p(5) ? 0 : g.r(200));
                 const bool alias = g.p(12);
-                if (alias) {  // src dentro da região do dst, cap pequeno
+                if (alias) {  // src inside the dst region, small cap
                     if (!cat) ld = cstr(g, M + c.dst, g.len() % 200);
                     c.src = c.dst + g.r(ld + 8) - (g.p(25) ? g.r(16) : 0);
                 }
@@ -337,7 +337,7 @@ void run(long N, u64 seed) {
         roda("str_copy_n", N, seed, gera(false), chama(orig<F>(0x14010fb00), &d::str_copy_n));
         roda("str_cat_n", N, seed, gera(true), chama(orig<F>(0x14010f400), &d::str_cat_n));
     }
-    // buscas
+    // searches
     {
         struct C { std::size_t h, a; u64 n; };
         auto gera = [](int tipo) {
@@ -348,7 +348,7 @@ void run(long N, u64 seed) {
                     case 0: la = cstr(g, M + Y, 0); break;
                     case 1: la = cstr(g, M + Y, g.r(6)); break;
                     case 2: la = cstr(g, M + Y, lh + g.r(4)); std::memcpy(M + Y, M + X, lh); break;
-                    default: {  // recorte do palheiro: início, meio ou fim
+                    default: {  // haystack slice: start, middle or end
                         const std::size_t i = g.p(25) ? 0 : g.r(lh + 1);
                         la = std::min<std::size_t>(lh - i, 1 + g.r(8));
                         if (g.p(20)) la = lh - i;
@@ -368,16 +368,16 @@ void run(long N, u64 seed) {
                     case 6: c.n = g.p(50) ? 0x8000000000000000ull + g.r(3) : ~0ull >> g.r(2); break;
                     default: c.n = g.r(lh + 8);
                 }
-                if (tipo == 2) {  // pbrk: conjunto curto, n de 32 bits
+                if (tipo == 2) {  // pbrk: short set, 32-bit n
                     if (g.p(60)) la = cstr(g, M + Y, g.r(5));
                     if (g.p(5)) c.n = g.p(50) ? 0x7fffffffu : 0x80000000u;
                     if (g.p(4)) c.h = 0;
                     if (g.p(4)) c.a = 0;
-                } else if (tipo == 1) {  // rstr aceita NULL
+                } else if (tipo == 1) {  // rstr accepts NULL
                     if (g.p(4)) c.h = 0;
                     if (g.p(4)) c.a = 0;
                 } else if (!la && g.p(20)) {
-                    c.h = 0;  // str_str: palheiro NULL só com agulha vazia
+                    c.h = 0;  // str_str: NULL haystack only with an empty needle
                 }
                 return c;
             };
@@ -522,7 +522,7 @@ void run(long N, u64 seed) {
                          : d::utf8_para_utf16(dst, c.cap, a + X, c.n, ud, us);
         });
     }
-    // números
+    // numbers
     {
         struct C { u64 v; std::size_t buf; };
         auto gera = [](Rng& g) { return C{inteiro(g), Z + g.r(32)}; };
@@ -559,11 +559,11 @@ void run(long N, u64 seed) {
                 case 5: c.cap = enorme_n ? g.r(100) : (g.p(50) ? ~0ull : 1ull << 62); break;
                 default: c.cap = g.r(140);
             }
-            if (enorme_n) {  // n enorme só com cap pequeno (senão lê fora)
+            if (enorme_n) {  // huge n only with small cap (otherwise reads outside)
                 c.n = (g.p(50) ? 1ull << 63 : ~0ull - g.r(4));
                 c.cap = g.r(100);
             }
-            if (g.p(8)) c.src = c.dst + g.r(8);  // sobreposição
+            if (g.p(8)) c.src = c.dst + g.r(8);  // overlap
             if (enorme_n && c.src != X) c.src = X;
             if (g.p(3)) c.dst = 0;
             return c;

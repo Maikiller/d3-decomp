@@ -1,8 +1,8 @@
 #pragma once
-// Frente domino_b: puras da faixa 0xe40000-0xe80000 (física Domino), lotes 3 e 4 de
-// work/domino/reconhecimento.md. Byte-a-byte vs original (tools/domino_b_runner.cpp).
-// Nomes e semântica são [SUPOSIÇÃO]; assinaturas e offsets foram lidos no assembly.
-// Os objetos são opacos (ponteiros crus + offsets); x86-64 com SSE.
+// domino_b front: pure functions of range 0xe40000-0xe80000 (Domino physics), batches 3 and 4 of
+// work/domino/reconhecimento.md. Byte-for-byte vs original (tools/domino_b_runner.cpp).
+// Names and semantics are [ASSUMPTION]; signatures and offsets were read from the assembly.
+// The objects are opaque (raw pointers + offsets); x86-64 with SSE.
 #include "d3priv/domino.hpp"
 
 namespace d3priv::domino_b {
@@ -12,8 +12,8 @@ using domino::u32;
 using domino::u64;
 using domino::u8;
 
-// ---- lote 4: pools ({itens@0, n@0xc, cap@0x10, primeiro livre@0x14, marca@0x18}) ----
-// stride e offset do campo "id" variam por irma (ver domino_b.cpp).
+// ---- batch 4: pools ({items@0, n@0xc, cap@0x10, first free@0x14, mark@0x18}) ----
+// stride and offset of the "id" field vary per sibling (see domino_b.cpp).
 void pool_compacta_1a0(void* p);   // e48ca0
 void pool_compacta_58(void* p);    // e48e10
 void pool_compacta_48f60(void* p); // e48f60  stride 0x10
@@ -29,7 +29,7 @@ void pool_compacta_2e0(void* p);   // e49c30
 void pool_compacta_49da0(void* p); // e49da0  stride 0x180
 void pool_compacta_1e0(void* p);   // e49f10
 
-// ---- lote 3 ----
+// ---- batch 3 ----
 void dmBody_propaga_massa(void* body, void* world, float a, float b, void* pai);       // e415d0
 void hull_conflito_insere(void* hull, void* v, void* f);                               // e4e9e0
 void* hull_distancia_face(const void* ctx, void* out, const void* c);                  // e50320
@@ -49,7 +49,7 @@ void* manifold_consulta_face(const void* ctx, void* out, void* q, i32 idx);     
 i32 dmClipPoligonoPlano(void* out, const void* in, i32 n, const void* plano, const void* off,
                         u8 aresta);                                                    // e7cde0
 
-// ---- lote 4: solvers ----
+// ---- batch 4: solvers ----
 void joint_t1_resolve_velocidade(void* j, const void* data, const void* step);  // e69ff0
 void joint_t3_resolve_velocidade(void* j, const void* data, const void* step);  // e6d010
 void joint_t4_resolve_velocidade(void* j, const void* data, const void* step);  // e70370

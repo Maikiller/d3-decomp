@@ -1,6 +1,6 @@
-// PURAS-CORE lote 2: diferencial das folhas de fita_a contra as originais do exe
-// mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64). Criterio: ver core_harness.hpp.
-// Uso: fita_a_runner <exe> [N] [--seed S] [--so nome] [--jobs J]
+// PURE-CORE batch 2: differential of the fita_a leaves against the exe originals
+// mapped at 0x140000000 (ms_abi + mmap, Linux x86-64). Criterion: see core_harness.hpp.
+// Usage: fita_a_runner <exe> [N] [--seed S] [--so nome] [--jobs J]
 #include "d3priv/fita_a.hpp"
 
 #include "core_harness.hpp"
@@ -9,7 +9,7 @@ namespace {
 
 using namespace d3priv;
 
-void verts(Rng& r, float* m, int w, int n) {  // 21 palavras por vertice
+void verts(Rng& r, float* m, int w, int n) {  // 21 words per vertex
     for (int i = 0; i < n; i++) {
         vec(r, m, w + 21 * i, 16, 10.0f);
         poe<i32>(m, w + 21 * i + 16, r.n(4));
@@ -28,7 +28,7 @@ void t_padrao(const char* nome, long N, u64 seed, u64 va, P nossa) {
          [=](float* m, const Args&) -> u64 { ORIG(T, va)(nullptr, m); return 0; },
          [=](float* m, const Args&) -> u64 { nossa(m); return 0; }, ESTRITO);
 }
-// Chave variante em w (16 palavras); textos em 600 + 8*t, reps em 560 + 4*t (t = 0..3)
+// Variant key in w (16 words); texts at 600 + 8*t, reps at 560 + 4*t (t = 0..3)
 void chave(Rng& r, float* m, Args& x, int w) {
     bytes_rand(r, m, w, 2);
     poe<u32>(m, w + 2, static_cast<u32>(r.n(8) == 0 ? r.n(5) : 1 + r.n(2)));
@@ -49,7 +49,7 @@ void textos(Rng& r, float* m) {
 }
 
 void testes(long N, u64 seed) {
-    // ---- fita ----
+    // ---- ribbon ----
     {
         typedef MS void (*T)(const void*, void*, const float*, float);
         typedef MS void (*T5)(const void*, void*, const float*, float, i32);
@@ -118,7 +118,7 @@ void testes(long N, u64 seed) {
              [](float* m, const Args&) -> u64 { return static_cast<u32>(fita_segue_anexos(m, em<void*>(m, 158))); }, FLOAT);
     }
 
-    // ---- mapas de cor / tabelas ----
+    // ---- color maps / tables ----
     {
         typedef MS void* (*T)(void*);
         auto g = [](Rng& r, float* m, Args& x) { x.usado = 560; bytes_rand(r, m, 0, 560); };
@@ -194,7 +194,7 @@ void testes(long N, u64 seed) {
     {
         typedef MS u64 (*T)(i32);
         roda("evento_indice", N, seed,
-             [](Rng& r, float*, Args& x) {  // so codigos existentes: a original nao termina nos outros
+             [](Rng& r, float*, Args& x) {  // only existing codes: the original does not terminate on the others
                  x.a = pega<i32>(static_cast<const float*>(ar.at(0x14106c8c4)), 6 * r.n(135));
              },
              [](float*, const Args& x) -> u64 { return (ORIG(T, 0x1405dad10)(x.a) - 0x14106c8c0ull) / 0x18; },
@@ -213,13 +213,13 @@ void testes(long N, u64 seed) {
              [](float* m, const Args&) -> u64 { pano_descreve_buffers(m, m + 100, m + 20); return 0; }, ESTRITO);
     }
 
-    // ---- padroes ----
+    // ---- defaults ----
     t_padrao("padrao_ambient_sound_group", N, seed, 0x1405d0d10, padrao_ambient_sound_group);
     t_padrao("padrao_explosion_group", N, seed, 0x1405d0e10, padrao_explosion_group);
     t_padrao("padrao_cloth_group", N, seed, 0x1405d32d0, padrao_cloth_group);
     t_padrao("padrao_animation2d_group", N, seed, 0x1405d9660, padrao_animation2d_group);
 
-    // ---- chaves / hash ----
+    // ---- keys / hash ----
     {
         typedef MS u8 (*T)(const void*, const void*);
         auto g = [](Rng& r, float* m, Args&) {
@@ -249,7 +249,7 @@ void testes(long N, u64 seed) {
     }
     auto procura = [=](const char* nome, u64 va, auto nossa, int desloc) {
         typedef MS void* (*T)(void*, void*, const void*, const void*);
-        // out 0, it 8, fim 16, chave 20, baldes 40 (ate 8), nos 60 + 24*k (ate 12)
+        // out 0, it 8, end 16, key 20, buckets 40 (up to 8), nodes 60 + 24*k (up to 12)
         roda(nome, N, seed,
              [=](Rng& r, float* m, Args& x) {
                  x.usado = 640;

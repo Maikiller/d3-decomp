@@ -1,4 +1,4 @@
-// Contrato e proveniência: d3priv/mov_b.hpp. Comparações reproduzem COMISS:
+// Contract and provenance: d3priv/mov_b.hpp. Comparisons reproduce COMISS:
 //   jae = (a >= b); jb = !(a >= b); ja = (a > b); jbe = !(a > b).
 
 #include "d3priv/mov_b.hpp"
@@ -21,7 +21,7 @@ constexpr float kEps = 9.999999747378752e-05f;   // 0x14120b96c
 constexpr float kEpsLen = 9.999999974752427e-07f;  // 0x140fcd918
 constexpr float kLimite = 100000.0f;             // 0x140fe8948
 
-// cópia de 32 bits sem passar por registrador FP (MOV eax)
+// 32-bit copy without going through an FP register (MOV eax)
 inline void copia(float* d, const float* s) noexcept {
     std::uint32_t u;
     std::memcpy(&u, s, 4);
@@ -31,7 +31,7 @@ inline void copia(float* d, const float* s) noexcept {
 }  // namespace
 
 float* transform_compoe(const float* a, float* out, const float* b) noexcept {
-    // Parte 1: posição = rot(a.q, a.s * b.p) + a.p
+    // Part 1: position = rot(a.q, a.s * b.p) + a.p
     {
         const float s = a[7];
         const float py = s * b[5], px = s * b[4], pz = s * b[6];
@@ -47,7 +47,7 @@ float* transform_compoe(const float* a, float* out, const float* b) noexcept {
         out[5] = oy;
         out[6] = oz;
     }
-    // Parte 2: rotação. Relê a e b DEPOIS das escritas acima (igual à original).
+    // Part 2: rotation. Rereads a and b AFTER the writes above (same as the original).
     const float w = a[3], bw = b[3];
     const float x = a[0], y = a[1], z = a[2];
     const float bz = b[2], bx = b[0], by = b[1];
@@ -64,7 +64,7 @@ float* transform_compoe(const float* a, float* out, const float* b) noexcept {
 }
 
 void transform_interpola(const float* a, const float* b, float t, float* out) noexcept {
-    // 0x14018b8f0: sinal de a pelo produto escalar, depois nlerp
+    // 0x14018b8f0: sign of a from the dot product, then nlerp
     float tmp[4];
     quat_dot_sinal(a, b, tmp);
     quat_nlerp(tmp, b, t, out);
@@ -95,7 +95,7 @@ void transform_para_mat4(const float* t, float* out) noexcept {
     out[1] = (wz + xy) * s2;
     out[4] = (xy - wz) * s2;
     out[2] = (xz - wy) * s2;
-    const float m5 = (1.0f - (zz + xx)) * t[7];  // relê a escala
+    const float m5 = (1.0f - (zz + xx)) * t[7];  // rereads the scale
     out[7] = 0.0f;
     out[8] = (wy + xz) * s2;
     out[5] = m5;
@@ -111,12 +111,12 @@ void transform_para_mat4(const float* t, float* out) noexcept {
 }
 
 // r[i][j] = (a[i0]*b[0j] + a[i1]*b[1j]) + (a[i2]*b[2j] + a[i3]*b[3j]).
-// A original carrega parte de b em registrador antes de escrever e relê o
-// resto da memória; cada leitura abaixo fica no mesmo lado de cada escrita.
+// The original loads part of b into a register before writing and rereads the
+// rest from memory; each read below stays on the same side of each write.
 float* mat4_mul(const float* a, float* out, const float* b) noexcept {
     auto soma = [](float alto, float baixo) { return alto + baixo; };
 
-    // linha 0
+    // row 0
     const float a0 = a[0], a1 = a[1], a2 = a[2], a3 = a[3];
     const float a4 = a[4];
     const float b3 = b[3], b7 = b[7], b9 = b[9], b10 = b[10];
@@ -131,7 +131,7 @@ float* mat4_mul(const float* a, float* out, const float* b) noexcept {
     const float a6 = a[6], a5 = a[5];
     out[2] = r2;
 
-    // linha 1
+    // row 1
     const float r3 = soma(a3 * b15 + a2 * b11, a0 * b3 + a1 * b7);
     const float a7 = a[7];
     const float q0 = a6 * b[8], q1 = a4 * b[0];
@@ -146,7 +146,7 @@ float* mat4_mul(const float* a, float* out, const float* b) noexcept {
     const float r7 = soma(a7 * b15 + a6 * b11, a4 * b3 + a5 * b7);
     out[5] = r5;
 
-    // linha 2
+    // row 2
     const float a9 = a[9];
     const float q4 = a9 * b[4];
     const float a8 = a[8];
@@ -163,7 +163,7 @@ float* mat4_mul(const float* a, float* out, const float* b) noexcept {
     const float r10 = soma(a11 * b14 + a10 * b10, p10 + a9 * b[6]);
     out[10] = r10;
 
-    // linha 3
+    // row 3
     const float a14 = a[14];
     const float s8 = a14 * b[8];
     const float a13 = a[13], a12 = a[12];
@@ -260,12 +260,12 @@ int esfera_uniao(const float* ctx, float* out, const float* s1, const float* s2)
     }
     const float r2 = s2[3], r1 = s1[3];
     float x, r;
-    if (r1 > r2 + len) {  // s1 contém s2
+    if (r1 > r2 + len) {  // s1 contains s2
         out[0] = x = s1x;
         copia(out + 1, s1 + 1);
         copia(out + 2, s1 + 2);
         r = s1[3];
-    } else if (r2 > r1 + len) {  // s2 contém s1
+    } else if (r2 > r1 + len) {  // s2 contains s1
         out[0] = x = s2x;
         copia(out + 1, s2 + 1);
         copia(out + 2, s2 + 2);
@@ -277,7 +277,7 @@ int esfera_uniao(const float* ctx, float* out, const float* s1, const float* s2)
         out[1] = ym;
         out[0] = xm;
         out[2] = zm;
-        const float dr = s2[3] - s1[3];  // relê após as escritas
+        const float dr = s2[3] - s1[3];  // rereads after the writes
         x = (dr * dx) * 0.5f + xm;
         const float y = (dr * dy) * 0.5f + ym;
         const float z = (dr * dz) * 0.5f + zm;
@@ -293,7 +293,7 @@ int esfera_uniao(const float* ctx, float* out, const float* s1, const float* s2)
     return !(std::fabs(r) >= kLimite) ? 1 : 0;
 }
 
-// ---- folhas sobre structs do jogo ----
+// ---- leaves over game structs ----
 namespace {
 
 inline std::uint32_t campo_u32(const void* o, std::size_t off) noexcept {
@@ -320,7 +320,7 @@ void flag_liga_0x100000(void* obj) noexcept {
 int ragdoll_predicado_5b1310(const void* obj) noexcept {
     if (campo_u32(obj, 0x309c) != 0 || campo_u32(obj, 0x3098) != 0) return 1;
     const float f = campo_f32(obj, 0x3074);
-    if (!(f < 0.0f || f > 0.0f)) return 1;  // ucomiss + je: igual ou não ordenado
+    if (!(f < 0.0f || f > 0.0f)) return 1;  // ucomiss + je: equal or unordered
     return (campo_u32(obj, 0x30a0) != 0 || campo_u32(obj, 0x308c) != 0) ? 1 : 0;
 }
 

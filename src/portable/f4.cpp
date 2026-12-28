@@ -1,4 +1,4 @@
-// F4 — armazenamento do registro global (ver include/d3priv/f4.hpp).
+// F4 — storage of the global registry (see include/d3priv/f4.hpp).
 #include "d3priv/f4.hpp"
 
 namespace d3priv {

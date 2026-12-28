@@ -1,6 +1,6 @@
-// Contrato e proveniência: d3priv/anim_a.hpp. Comparações reproduzem COMISS:
-//   jae = (a >= b); jb = !(a >= b); jbe = !(a > b). A ordem dos operandos e das
-// leituras/escritas segue o assembly (importa para NaN e sobreposição).
+// Contract and provenance: d3priv/anim_a.hpp. Comparisons reproduce COMISS:
+//   jae = (a >= b); jb = !(a >= b); jbe = !(a > b). The order of the operands and of the
+// reads/writes follows the assembly (matters for NaN and overlap).
 
 #include "d3priv/anim_a.hpp"
 
@@ -23,13 +23,13 @@ constexpr float kEps = 9.999999974752427e-07f;  // 0x140fcd918 (0x358637bd)
 constexpr float kQuaseUm = 0x1.ffffdep-1f;       // 0x141048f08 (0x3f7fffef)
 constexpr float kQuadro = 0x1.111112p-6f;       // 0x140fe5bfc (1/60, 0x3c888889)
 
-// CVTTSS2SI de 32 bits: fora da faixa ou NaN vira INT_MIN.
+// 32-bit CVTTSS2SI: out of range or NaN becomes INT_MIN.
 inline int32_t trunca(float x) noexcept {
     if (x >= -2147483648.0f && x < 2147483648.0f) return static_cast<int32_t>(x);
     return INT32_MIN;
 }
 
-// aritmética inteira com estouro em complemento de 2, como ADD/SUB/IMUL
+// integer arithmetic with two's complement overflow, like ADD/SUB/IMUL
 inline int32_t soma(int32_t a, int32_t b) noexcept {
     return static_cast<int32_t>(static_cast<uint32_t>(a) + static_cast<uint32_t>(b));
 }
@@ -54,7 +54,7 @@ inline void copia(void* dst, const void* src) noexcept {
     std::memcpy(dst, &u, 4);
 }
 
-// busca linear: a partir de i, devolve o índice anterior à 1ª chave com !(t >= tempo)
+// linear search: from i, returns the index before the 1st key with !(t >= time)
 template <int Stride>
 inline int32_t busca(const uint8_t* chaves, int32_t n, int32_t i, float t) noexcept {
     for (; i < n; i++)
@@ -69,14 +69,14 @@ inline int32_t acha(const Curva* c, float t) noexcept {
     return busca<Stride>(static_cast<const uint8_t*>(c->chaves), n, 0, t);
 }
 
-// (t - t_i) / (t_{i+1} - t_i), com o tempo no fim da chave
+// (t - t_i) / (t_{i+1} - t_i), with the time at the end of the key
 inline float peso(const uint8_t* k, int stride, float t) noexcept {
     const float num = t - f(k, stride - 4);
     const float den = f(k, 2 * stride - 4) - f(k, stride - 4);
     return num / den;
 }
 
-// a + ((b - a) * p >> 8), truncado em 8 bits
+// a + ((b - a) * p >> 8), truncated to 8 bits
 inline uint8_t mistura_u8(uint8_t a, uint8_t b, int32_t p) noexcept {
     const int32_t prod = static_cast<int32_t>(static_cast<uint32_t>(int32_t{b} - int32_t{a}) *
                                               static_cast<uint32_t>(p));
@@ -118,7 +118,7 @@ int32_t round_f32_i32(float x) noexcept {
         if (x >= 0.0f) return trunca(x + 0.5f);
         return trunca(x - 0.5f);
     }
-    // |x| pequeno (ou NaN): o arredondamento sai da mantissa após somar 2^23
+    // small |x| (or NaN): rounding comes out of the mantissa after adding 2^23
     if (x > 0.0f) {
         const float y = x + 8388608.0f;
         return static_cast<int32_t>(le<uint32_t>(&y) & 0x7fffffu);
@@ -283,7 +283,7 @@ void curva_vec3_limites(const Curva* c, float* min3, float* max3) noexcept {
     for (int j = 0; j < 3; j++) copia(max3 + j, k + 12 + 4 * j);
     for (int32_t i = 1; i < c->n; i++) {
         for (int j = 0; j < 3; j++) {
-            // MINSS/MAXSS: empate ou NaN ficam com o valor acumulado
+            // MINSS/MAXSS: tie or NaN keep the accumulated value
             const float lo = f(chave(c, i, 28), 4 * j);
             const float m = lo < min3[j] ? lo : min3[j];
             copia(min3 + j, &m);
@@ -324,7 +324,7 @@ float curva_fase_mistura(const Curva* c, const TempoCurva* tp) noexcept {
 
 float curva_tempo_ciclo_suave(const Curva* c, const TempoCurvaF* tp) noexcept {
     const float p = tp->periodo;
-    // UCOMISS + JE: igual ou não ordenado
+    // UCOMISS + JE: equal or unordered
     if (p != p || p == 0.0f || p == kQuadro) return 0.0f;
     if (tp->modo == 0) return tp->t / p;
     float ini = c->inicio_laco;

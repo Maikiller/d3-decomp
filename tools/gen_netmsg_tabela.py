@@ -20,7 +20,7 @@ for op in range(1, 0x231):
         seq.append(i); a += i.size
         if i.mnemonic == "ret": break
     s = [f"{i.mnemonic} {i.op_str}" for i in seq]
-    # forma exata do caso; qualquer desvio aborta a geração
+    # exact shape of the case; any deviation aborts the generation
     assert len(s) == 7 and s[0].startswith("mov rax, qword ptr [rip") and s[1] == "mov qword ptr [rdx], rax", (op, s)
     assert s[2].startswith("lea rax, [rip") and s[3].startswith("mov dword ptr [r8], ") and s[4] == "mov qword ptr [r9], rax" and s[5] == "mov eax, 1", (op, s)
     rip = lambda i: i.address + i.size + int(i.op_str.split("rip + ")[1].rstrip("]"), 16)
@@ -31,7 +31,7 @@ for op in range(1, 0x231):
     assert 0 < tam <= 0xffff and IB < obj < IB + 2**32
     rows.append((obj - IB, tam, g))
 assert rb(0x140fc6ead, 1) == b"\0"
-# escritas diretas (mov [rip+x], r64) nos globais de tipo em .text
+# direct writes (mov [rip+x], r64) to the type globals in .text
 vs, va, rs, rp = SEC[0]
 t = d[rp:rp+rs]; w = []
 for i in range(len(t)-7):

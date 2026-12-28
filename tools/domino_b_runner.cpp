@@ -1,12 +1,12 @@
-// Fase 3 DOMINO (lotes 3 e 4): diferencial das puras da fisica Domino contra as originais
-// do exe mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64). Copia adaptada de domino_runner.
-// Ponteiros gravados pela funcao (absolutos, base diferente nos dois lados) sao normalizados:
-// todo u64 alinhado que cai dentro do buffer vira deslocamento antes da comparacao.
-// Uso: domino_b_runner <exe> [N] [--seed S] [--so <trecho-do-nome>]
-//   N casos por funcao (padrao 300000) + N/2 extremos.
-// Cada caso monta um buffer unico (alinhado a 16), copia para os dois lados e compara o buffer
-// INTEIRO e o retorno. NaN nos dois lados com bits diferentes so e tolerado em modo FLOAT.
-// Retornos ponteiro viram deslocamento dentro do buffer; bool compara so AL.
+// Phase 3 DOMINO (batches 3 and 4): differential of the pure Domino physics functions against the originals
+// of the exe mapped at 0x140000000 (ms_abi + mmap, Linux x86-64). Adapted copy of domino_runner.
+// Pointers written by the function (absolute, different base on the two sides) are normalized:
+// every aligned u64 that falls inside the buffer becomes an offset before the comparison.
+// Usage: domino_b_runner <exe> [N] [--seed S] [--so <name-fragment>]
+//   N cases per function (default 300000) + N/2 extremes.
+// Each case builds a single buffer (16-aligned), copies it to both sides and compares the WHOLE
+// buffer and the return. NaN on both sides with different bits is only tolerated in FLOAT mode.
+// Pointer returns become an offset inside the buffer; bool compares only AL.
 #include "d3priv/domino_b.hpp"
 
 #include <sys/mman.h>
@@ -96,7 +96,7 @@ struct Args {
     float f[4] = {};
     double g[3] = {};
     int np = 0;
-    int p[512];  // palavras que contem ponteiro (guardado como deslocamento em bytes)
+    int p[512];  // words that contain a pointer (stored as a byte offset)
     int usado = 512;
     void ptr(float* m, int palavra, int alvo_palavra) {
         poe<u64>(m, palavra, static_cast<u64>(alvo_palavra) * 4);
@@ -182,7 +182,7 @@ void roda(const char* nome, long N, u64 seed, Gera gera, Orig o, Nossa nv, Nan m
     std::fflush(stdout);
 }
 
-// ---- geradores ----
+// ---- generators ----
 void bytes_rand(Rng& r, float* m, int palavra, int np) {
     for (int k = 0; k < np; k++) poe(m, palavra + k, r.n(16) == 0 ? (r.n(2) ? 0u : ~0u) : r.w());
 }
@@ -191,7 +191,7 @@ float fv(Rng& r, float a, float b) {
     if (r.n(64) == 0) return 0.0f;
     return r.uni(a, b);
 }
-// vetores de 4 floats; as vezes inteiros pequenos (empates)
+// vectors of 4 floats; sometimes small integers (ties)
 void fl(Rng& r, float* m, int palavra, int np, float esc) {
     for (int k = 0; k < np; k++) m[palavra + k] = fv(r, -esc, esc);
     if (r.n(12) == 0) for (int k = 0; k < np; k++) m[palavra + k] = static_cast<float>(r.n(5) - 2);
@@ -202,13 +202,13 @@ u64 off(const void* p, const float* m) {
 u8* by(float* m) { return reinterpret_cast<u8*>(m); }
 
 #define ORIG(T, va) reinterpret_cast<T>(ar.at(va))
-// GEN(nome, corpo) / lambdas dos dois lados
+// GEN(nome, body) / lambdas of the two sides
 #define GEN [](Rng& r, float* m, Args& x)
 #define LADO [](float* m, const Args& x) -> u64
 
-// ---- arvore dinamica ----
-// cabecalho @0: nos*@0, cap@2, count@3, free@4, raiz@5, proxies@6, cursor@7, flag@8,
-// moveBuffer*@10, n@13, contador@18; nos (16 palavras) @64; moveBuffer @1500
+// ---- dynamic tree ----
+// header @0: nodes*@0, cap@2, count@3, free@4, root@5, proxies@6, cursor@7, flag@8,
+// moveBuffer*@10, n@13, counter@18; nodes (16 words) @64; moveBuffer @1500
 struct Arv {
     int cap, raiz;
     std::vector<int> folhas, internos;
@@ -240,7 +240,7 @@ Arv monta_arvore(Rng& r, float* m, Args& x) {
         pend.push_back(i);
         a.folhas.push_back(i);
     }
-    const bool torto = r.n(3) == 0;  // cadeias (forcam rotacoes)
+    const bool torto = r.n(3) == 0;  // chains (force rotations)
     while (pend.size() > 1) {
         const int ka = torto ? static_cast<int>(pend.size()) - 1 : r.n(static_cast<int>(pend.size()));
         const int ia = pend[ka];
@@ -295,7 +295,7 @@ int escolhe_id(Rng& r, const Arv& a, const std::vector<int>& pref) {
 }
 
 // ---- pools ----
-// pool @0: itens*@0, n@3, cap@4, primeiro@5, marca@6; itens @64
+// pool @0: items*@0, n@3, cap@4, first@5, mark@6; items @64
 void gera_pool(Rng& r, float* m, Args& x, int stride, int idoff) {
     x.usado = kMax;
     int maxn = (kMax * 4 - 256) / stride - 2;
@@ -309,7 +309,7 @@ void gera_pool(Rng& r, float* m, Args& x, int stride, int idoff) {
     }
     x.ptr(m, 0, 64);
     poe<i32>(m, 3, r.n(4) == 0 ? r.n(n + 1) : n);
-    poe<i32>(m, 4, r.n(4) == 0 ? r.n(n + 1) : n);  // cap < 0 sairia do buffer
+    poe<i32>(m, 4, r.n(4) == 0 ? r.n(n + 1) : n);  // cap < 0 would go out of the buffer
     int primeiro = r.n(n + 1) - 1, marca = r.n(n + 2) - 1;
     if (r.n(3) && primeiro > marca) std::swap(primeiro, marca);
     if (r.n(3) == 0) primeiro = 0;
@@ -318,12 +318,12 @@ void gera_pool(Rng& r, float* m, Args& x, int stride, int idoff) {
 }
 
 // ---- hull ----
-// hull @0 (800 palavras; free@0xc40, cab@0xc38, tol@0xc50), faces(28)@800, arestas(10)@1024,
-// vertices(12)@1280, olho@1500
+// hull @0 (800 words; free@0xc40, cab@0xc38, tol@0xc50), faces(28)@800, edges(10)@1024,
+// vertices(12)@1280, eye@1500
 constexpr int kF = 800, kE = 1024, kV = 1280;
 struct Hul {
     int nf, nv;
-    std::vector<int> lista;  // vertices na lista de conflitos, em ordem
+    std::vector<int> lista;  // vertices in the conflict list, in order
     std::vector<int> face_de;
 };
 Hul monta_conflitos(Rng& r, float* m, Args& x) {
@@ -342,8 +342,8 @@ Hul monta_conflitos(Rng& r, float* m, Args& x) {
         poe<u64>(face, 2, 0);
     }
     fl(r, m, 788, 4, 0.5f);
-    // blocos contiguos por face, num prefixo dos vertices
-    const int na_lista = r.n(h.nv);  // sobra pelo menos um vertice fora
+    // contiguous blocks per face, in a prefix of the vertices
+    const int na_lista = r.n(h.nv);  // at least one vertex is left out
     std::vector<int> ordem_f(h.nf);
     for (int f = 0; f < h.nf; f++) ordem_f[f] = f;
     for (int k = h.nf - 1; k > 0; k--) std::swap(ordem_f[k], ordem_f[r.n(k + 1)]);
@@ -374,7 +374,7 @@ Hul monta_conflitos(Rng& r, float* m, Args& x) {
 }
 
 // ---- solvers ----
-// junta @0, data @256 (vel*@0x48, inercia*@0x50), step @300, vel @400, inercia @480
+// joint @0, data @256 (vel*@0x48, inertia*@0x50), step @300, vel @400, inertia @480
 void gera_solver(Rng& r, float* m, Args& x) {
     x.usado = 1024;
     fl(r, m, 0, 200, 3.0f);
@@ -422,7 +422,7 @@ void testes(long N, u64 seed) {
     POOL("e49da0_pool_180", 0x140e49da0, pool_compacta_49da0, 0x180, 0)
     POOL("e49f10_pool_1e0", 0x140e49f10, pool_compacta_1e0, 0x1e0, 0)
 
-    // ---- arvore ----
+    // ---- tree ----
 #define ARV(nome, va, fn, pref)                                                         \
     {                                                                                   \
         typedef MS void (*T)(V, i32);                                                   \
@@ -471,9 +471,9 @@ void testes(long N, u64 seed) {
              LADO { d::dmBroadPhase_DestroyProxy(m, x.a); return 0; }, FLOAT);
     }
 
-    // ---- corpos ----
+    // ---- bodies ----
     {
-        // world @0, corpos(104)@300 (4 + 1 "pai" extra), juntas(52)@820, pools @1140
+        // world @0, bodies(104)@300 (4 + 1 extra "parent"), joints(52)@820, pools @1140
         typedef MS void (*T)(V, V, float, float, V);
         roda("e415d0_body_propaga_massa", N / 2, seed,
              GEN {
@@ -506,7 +506,7 @@ void testes(long N, u64 seed) {
                      poe<i32>(c, 0x15c / 4, k < 4 ? cabeca[k] : -1);
                      for (int o : {0xc4, 0xd8, 0x160, 0x164}) c[o / 4] = fv(r, -1.0f, 10.0f);
                  }
-                 x.a = r.n(3);  // 0 = sem pai, 1 = pai extra, 2 = um dos corpos
+                 x.a = r.n(3);  // 0 = no parent, 1 = extra parent, 2 = one of the bodies
                  x.b = r.n(nb);
                  x.c = r.n(nb);
                  x.f[0] = fv(r, 0.0f, 10.0f);
@@ -604,7 +604,7 @@ void testes(long N, u64 seed) {
 
     // ---- clipping ----
     {
-        // in: n vertices de 8 palavras @0; plano @128; off @136; out @200 (as vezes sobreposto)
+        // in: n vertices of 8 words @0; plane @128; off @136; out @200 (sometimes overlapping)
         auto g = GEN {
             x.usado = 1024;
             bytes_rand(r, m, 0, 128);
@@ -635,7 +635,7 @@ void testes(long N, u64 seed) {
 
     // ---- manifold ----
     {
-        // ctx @0, triangulo @64, politopo @128, arestas @200, planos @300, verts @400
+        // ctx @0, triangle @64, polytope @128, edges @200, planes @300, verts @400
         auto g = GEN {
             x.usado = 1024;
             fl(r, m, 0, 40, 2.0f);
@@ -693,7 +693,7 @@ void testes(long N, u64 seed) {
     SOLVER("e70370_joint_t4_vel", 0x140e70370, joint_t4_resolve_velocidade)
     SOLVER("e776a0_joint_t7_vel", 0x140e776a0, joint_t7_resolve_velocidade)
     {
-        // solver @0, constraints(124)@64, pontos(24)@600, manifolds(80)@1200
+        // solver @0, constraints(124)@64, points(24)@600, manifolds(80)@1200
         typedef MS void (*T)(V);
         roda("e7fe20_store_impulses", N, seed,
              GEN {

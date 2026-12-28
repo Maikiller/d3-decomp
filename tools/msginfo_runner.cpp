@@ -1,8 +1,8 @@
-// Diferencial de get_message_info contra a original (0x1408a6e00) no exe mapeado
-// em 0x140000000: opcodes 0..0x240 e alguns extremos.
+// Differential of get_message_info against the original (0x1408a6e00) in the exe mapped
+// at 0x140000000: opcodes 0..0x240 and some extremes.
 //
-// Uso: msginfo_runner <exe>
-// Compilar (da raiz): g++ -std=c++20 -O2 -Iinclude -I. tools/msginfo_runner.cpp
+// Usage: msginfo_runner <exe>
+// Compile (from the root): g++ -std=c++20 -O2 -Iinclude -I. tools/msginfo_runner.cpp
 //   src/portable/netmsg.cpp
 #include "d3priv/netmsg.hpp"
 
@@ -24,7 +24,7 @@ struct Arena {
     char* base = nullptr;
     void* at(std::uint64_t va) const { return base + (va - 0x140000000ull); }
 
-    // Mesma técnica de tests/nativo/math_nativo.cpp: copia as seções p/ o VA real.
+    // Same technique as tests/nativo/math_nativo.cpp: copies the sections to the real VA.
     bool carrega(const char* caminho) {
         std::ifstream f(caminho, std::ios::binary);
         std::vector<char> d((std::istreambuf_iterator<char>(f)), {});
@@ -48,7 +48,7 @@ struct Arena {
 
 using Original = int(__attribute__((ms_abi)) *)(int, const void**, std::int32_t*, const char**);
 
-// Saídas pré-preenchidas com sentinela: detecta escrita a mais ou a menos.
+// Outputs pre-filled with a sentinel: detects one write too many or too few.
 struct Saida {
     const void* tipo = reinterpret_cast<const void*>(0x5a5a5a5a5a5a5a5aull);
     std::int32_t tam = 0x5a5a5a5a;

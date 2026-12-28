@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Funde as arestas de referência (trilha REF) e mede quanto do 'sem chamador' fica ancorado.
-Uso: python3 -I tools/f1_ref_integra.py [dir-ref=work/ref] [sem-chamador.txt]
-Lê: dir/edges-*.csv (funcao,referenciador,tipo,secao), dir/func-em-tabela.txt, dir/tabelas-ponteiros.csv.
-Escreve: dir/ref-resumo.md e dir/ancoradas.csv (funcao,tipos,em_tabela)."""
+"""Merges the reference edges (REF track) and measures how much of the 'no caller' gets anchored.
+Usage: python3 -I tools/f1_ref_integra.py [dir-ref=work/ref] [sem-chamador.txt]
+Reads: dir/edges-*.csv (funcao,referenciador,tipo,secao), dir/func-em-tabela.txt, dir/tabelas-ponteiros.csv.
+Writes: dir/ref-resumo.md and dir/ancoradas.csv (funcao,tipos,em_tabela)."""
 import sys, glob, csv, os
 from collections import defaultdict, Counter
 
@@ -13,7 +13,7 @@ def norm(a): return int(a, 16) if isinstance(a, str) and a.startswith("0x") else
 
 sem = set()
 sc_path = SC or (os.path.join(D, "sem-chamador.txt") if os.path.exists(os.path.join(D,"sem-chamador.txt")) else None)
-# reconstruir sem-chamador a partir dos shards se não houver arquivo único
+# rebuild sem-chamador from the shards if there is no single file
 if sc_path and os.path.exists(sc_path):
     sem = {int(l,16) for l in open(sc_path) if l.strip()}
 else:
@@ -21,7 +21,7 @@ else:
         sem |= {int(l,16) for l in open(s) if l.strip()}
 print(f"sem-chamador: {len(sem)}")
 
-tipos = defaultdict(set)   # func -> {tipos}
+tipos = defaultdict(set)   # func -> {types}
 refcount = Counter()
 edge_files = sorted(glob.glob(os.path.join(D, "edges-*.csv")))
 print(f"edges files: {len(edge_files)}")
@@ -41,14 +41,14 @@ if os.path.exists(ft):
     em_tabela = {int(l,16) for l in open(ft) if l.strip()}
 print(f"func em tabela (datascan): {len(em_tabela)}")
 
-# ancoradas = sem-chamador que ganharam aresta util (lea ou data) OU estão em tabela
+# anchored = sem-chamador that gained a useful edge (lea or data) OR are in a table
 def util(fn):
     t = tipos.get(fn, set())
     return bool(t & {"lea","data"}) or fn in em_tabela
 
 anc = {fn for fn in sem if util(fn)}
 orfas = sem - anc
-# contagem por tipo entre as sem-chamador
+# count per type among the sem-chamador
 by = Counter()
 for fn in sem:
     t = tipos.get(fn, set())

@@ -1,18 +1,18 @@
 #pragma once
 
-// Dois hashes de nome do Diablo III 2.8.0 (funções do jogo, não biblioteca).
-// Mesma conta h = h*33 + c; diferem só na conversão para minúscula.
+// Two name hashes of Diablo III 2.8.0 (game functions, not a library).
+// Same math h = h*33 + c; they differ only in the lowercase conversion.
 //
-// hash_nome          0x14017da10 (36 bytes, 28 chamadores): SEM conversão.
-// hash_nome_minusculo 0x140189aa0 (61 bytes, 7 chamadores): minúscula só de A–Z.
+// hash_nome          0x14017da10 (36 bytes, 28 callers): NO conversion.
+// hash_nome_minusculo 0x140189aa0 (61 bytes, 7 callers): lowercases A–Z only.
 //
-// Confirmados no REA (desmontagem + chamadores). A conta de hash_nome_minusculo
-// é a mesma do GBID, mas o uso em GBID é HIPÓTESE (não vimos um chamador de GBID;
-// os que vimos são pontos de encaixe tipo "HP_leftWeapon").
+// Confirmed in REA (disassembly + callers). The math of hash_nome_minusculo
+// is the same as GBID's, but its use in GBID is a HYPOTHESIS (we saw no GBID caller;
+// the ones we saw are attachment points like "HP_leftWeapon").
 //
-// Regras fiéis à original: acumulam em uint32_t (dá a volta em 32 bits) e
-// estendem o sinal do byte com int8_t explícito. NÃO tratam ponteiro nulo (a
-// original não trata; quem filtra é o chamador).
+// Rules faithful to the original: accumulate in uint32_t (wraps at 32 bits) and
+// sign-extend the byte with an explicit int8_t. They do NOT handle a null pointer (the
+// original doesn't; the caller is the one that filters).
 
 #include <cstdint>
 

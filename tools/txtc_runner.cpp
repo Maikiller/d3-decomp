@@ -1,8 +1,8 @@
-// Fase 3 TXT-3: diferencial de formatador/escritor/conversão (include/d3priv/txt_c.hpp) contra as
-// originais do exe mapeado em 0x140000000 (ms_abi + mmap, Linux x86-64).
-// Uso: txtc_runner <exe> [N] [--seed S] [--so nome]
-// Método do txtb_runner: cada lado roda sobre a sua cópia de uma arena idêntica; compara
-// retorno (ponteiro = deslocamento na arena) e a arena inteira.
+// Phase 3 TXT-3: differential of formatter/writer/conversion (include/d3priv/txt_c.hpp) against the
+// originals of the exe mapped at 0x140000000 (ms_abi + mmap, Linux x86-64).
+// Usage: txtc_runner <exe> [N] [--seed S] [--so nome]
+// Method of txtb_runner: each side runs over its own copy of an identical arena; compares
+// return (pointer = offset in the arena) and the whole arena.
 #include "d3priv/txt_c.hpp"
 
 #include <sys/mman.h>
@@ -58,7 +58,7 @@ bool carrega(const char* caminho) {
         const std::size_t s = op + so + 40 * i;
         std::memcpy(g_exe + r(s + 12), &d[r(s + 20)], std::min(r(s + 8), r(s + 16)));
     }
-    // thunks "jmp [rip+x]" -> preenche a entrada da IAT de cada um
+    // thunks "jmp [rip+x]" -> fills the IAT entry of each one
     const std::pair<u64, void*> iat[] = {
         {0x140c74380ull, reinterpret_cast<void*>(&strchr_stub)},
         {0x140c74386ull, reinterpret_cast<void*>(&strstr_stub)},
@@ -80,11 +80,11 @@ F orig(u64 va) {
     return reinterpret_cast<F>(g_exe + (va - kBase));
 }
 
-// Arena: X (entrada 1) 64.., Y (entrada 2) 1024.., Z (saídas) 2048.., ponteiros de
-// saída 3200.., e do 3328 ao fim zeros (toda leitura sem limite termina ali).
+// Arena: X (input 1) 64.., Y (input 2) 1024.., Z (outputs) 2048.., output
+// pointers 3200.., and zeros from 3328 to the end (every unbounded read ends there).
 constexpr std::size_t kTam = 4096;
 constexpr std::size_t X = 64, Y = 1024, Z = 2048, P = 3200, FIM = 3328;
-alignas(16) u8 A[kTam], B[kTam], M[kTam];  // original, nossa, molde
+alignas(16) u8 A[kTam], B[kTam], M[kTam];  // original, ours, template
 
 struct Rng {
     std::mt19937_64 g;
@@ -133,8 +133,8 @@ i64 rel(const void* p, const u8* base) {
     return p ? static_cast<i64>(reinterpret_cast<const u8*>(p) - base) : -999999;
 }
 
-// caso(g, lado_original, base) monta os argumentos a partir de uma cópia do Rng,
-// de modo que os dois lados recebam exatamente os mesmos.
+// caso(g, original_side, base) builds the arguments from a copy of the Rng,
+// so that both sides receive exactly the same ones.
 template <class Gera, class Chama>
 void roda(const char* nome, long N, u64 seed, Gera gera, Chama chama) {
     if (g_filtro && std::strcmp(g_filtro, nome)) return;
@@ -171,7 +171,7 @@ void roda(const char* nome, long N, u64 seed, Gera gera, Chama chama) {
 
 #define O(tipo, va) const auto o = orig<tipo>(va)
 
-// ---- geradores ----
+// ---- generators ----
 
 u64 limite_n(Rng& g, std::size_t len) {
     switch (g.r(8)) {
@@ -204,7 +204,7 @@ T* em(u8* a, std::size_t off) {
     return off ? reinterpret_cast<T*>(a + off) : nullptr;
 }
 
-// ponteiro gravado em arena vira deslocamento (A e B têm endereços diferentes)
+// pointer written in the arena becomes an offset (A and B have different addresses)
 void normaliza_ptr(u8* a, std::size_t off) {
     u64 v;
     std::memcpy(&v, a + off, 8);
@@ -215,7 +215,7 @@ void normaliza_ptr(u8* a, std::size_t off) {
     }
 }
 
-// bytes: UTF-8 válido e inválido, ASCII, separadores de formato
+// bytes: valid and invalid UTF-8, ASCII, format separators
 void texto(Rng& g, u8* d, std::size_t n) {
     const int modo = static_cast<int>(g.r(5));
     std::size_t i = 0;
@@ -426,7 +426,7 @@ void run_numeros(long N, u64 seed) {
                                             "%I", "%M", "%S", "%j", "%m", "%p", "%q", "%w", "%y", "%Y",
                                             "%z", "%%", "%",  "%e", "%&", "%\x80", " ", ":", "xy", "-"};
             pedacos(g, M + X, f, std::size(f), 14);
-            // wday/mes >= 0: negativo lê fora da tabela na original
+            // wday/month >= 0: negative reads outside the table in the original
             const i32 campos[10] = {
                 g.p(80) ? static_cast<i32>(g.r(1000000000)) : valor32(g), valor32(g), valor32(g),
                 g.p(70) ? static_cast<i32>(g.r(30)) : valor32(g), valor32(g),
@@ -534,7 +534,7 @@ void run_texto(long N, u64 seed) {
             const std::size_t n = cstr(g, M + X, g.len());
             C c{X, Z, static_cast<u64>(limite_n(g, n))};
             if (g.p(10)) c.s = 0;
-            if (g.p(8)) c.d = 0, c.cap = 0;  // dst nulo só com cap 0
+            if (g.p(8)) c.d = 0, c.cap = 0;  // null dst only with cap 0
             return c;
         }, [&](C c, u8* a, bool orig_) -> i64 {
             char* dst = em<char>(a, c.d);

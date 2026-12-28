@@ -1,6 +1,6 @@
-// Fase 3 DOMINO classe C: diferencial contra o exe mapeado. Copia adaptada de domino_runner.
-// Uso: domino_c_runner <exe> [N] [--seed S] [--so <trecho-do-nome>]
-// Antes dos testes roda os inicializadores 140109fd0..14010a100 (constantes SIMD em .data).
+// Phase 3 DOMINO class C: differential against the mapped exe. Adapted copy of domino_runner.
+// Usage: domino_c_runner <exe> [N] [--seed S] [--so <name-fragment>]
+// Before the tests runs the initializers 140109fd0..14010a100 (SIMD constants in .data).
 #include "d3priv/domino_c.hpp"
 
 #include <sys/mman.h>
@@ -47,12 +47,12 @@ struct Arena {
             const std::size_t s = op + so + 40 * i;
             std::memcpy(base + r(s + 12), &d[r(s + 20)], std::min(r(s + 8), r(s + 16)));
         }
-        // .data precisa continuar gravavel para os inicializadores: imagem RWX.
+        // .data needs to stay writable for the initializers: RWX image.
         if (mprotect(base, r(op + 56), PROT_READ | PROT_WRITE | PROT_EXEC) != 0) return false;
-        // inicializadores das constantes SIMD: movaps xmm0,[rdata]; movaps [data],xmm0; ret
+        // initializers of the SIMD constants: movaps xmm0,[rdata]; movaps [data],xmm0; ret
         for (std::uint64_t va = 0x140109fd0ull; va <= 0x14010a100ull; va += 0x10)
             reinterpret_cast<void(__attribute__((ms_abi))*)()>(at(va))();
-        // confere alguns valores: sem isso o diferencial compararia contra zeros
+        // checks some values: without this the differential would compare against zeros
         auto p32 = [&](std::uint64_t va) { std::uint32_t v; std::memcpy(&v, at(va), 4); return v; };
         return p32(0x14185e9d0) == 0x3f800000u && p32(0x14185ea30) == 0x057a0000u &&
                p32(0x14185eaa0) == 0x40c90fdbu && p32(0x14185eae0) == 0xffffffffu;
@@ -98,7 +98,7 @@ struct Args {
     float f[4] = {};
     double g[3] = {};
     int np = 0;
-    int p[24];  // palavras que contem ponteiro (guardado como deslocamento em bytes)
+    int p[24];  // words that contain a pointer (stored as a byte offset)
     int usado = 512;
     void ptr(float* m, int palavra, int alvo_palavra) {
         poe<u64>(m, palavra, static_cast<u64>(alvo_palavra) * 4);
@@ -182,7 +182,7 @@ void roda(const char* nome, long N, u64 seed, Gera gera, Orig o, Nossa nv, Nan m
     std::fflush(stdout);
 }
 
-// ---- geradores ----
+// ---- generators ----
 void bytes_rand(Rng& r, float* m, int palavra, int np) {
     for (int k = 0; k < np; k++) poe(m, palavra + k, r.n(16) == 0 ? (r.n(2) ? 0u : ~0u) : r.w());
 }
@@ -191,7 +191,7 @@ float fv(Rng& r, float a, float b) {
     if (r.n(64) == 0) return 0.0f;
     return r.uni(a, b);
 }
-// vetores de 4 floats; as vezes inteiros pequenos (empates)
+// vectors of 4 floats; sometimes small integers (ties)
 void fl(Rng& r, float* m, int palavra, int np, float esc) {
     for (int k = 0; k < np; k++) m[palavra + k] = fv(r, -esc, esc);
     if (r.n(12) == 0) for (int k = 0; k < np; k++) m[palavra + k] = static_cast<float>(r.n(5) - 2);
@@ -205,14 +205,14 @@ u8* by(float* m) { return reinterpret_cast<u8*>(m); }
 #define GEN [](Rng& r, float* m, Args& x)
 #define LADO [](float* m, const Args& x) -> u64
 
-// retorno vec4 (xmm0): grava na palavra indicada para entrar na comparacao de memoria
+// vec4 return (xmm0): stores in the given word so it enters the memory comparison
 void guarda(float* m, int palavra, __m128 v) { _mm_storeu_ps(m + palavra, v); }
 
 void testes_mat(long N, u64 seed) {
     namespace d = d3priv::domino_c;
     using V = void*;
     using C = const void*;
-    // matriz @0 (3 colunas), b @16, saida @64 (as vezes sobre a entrada)
+    // matrix @0 (3 columns), b @16, output @64 (sometimes over the input)
     auto g_mat = GEN {
         fl(r, m, 0, 12, 10.0f);
         fl(r, m, 16, 4, 10.0f);
@@ -245,7 +245,7 @@ void testes_forma(long N, u64 seed) {
     namespace d = d3priv::domino_c;
     using V = void*;
     using C = const void*;
-    // forma @0 (r@3, c1@4, c2@8, v3@12), vetor @16, xf @24, saida @64
+    // shape @0 (r@3, c1@4, c2@8, v3@12), vector @16, xf @24, output @64
     auto g_forma = GEN {
         fl(r, m, 0, 16, 20.0f);
         m[3] = fv(r, 0, 5);
@@ -282,7 +282,7 @@ void testes_forma(long N, u64 seed) {
              LADO { return off(d::dmCapsule_AreaProjetada(m, m + x.a, m + 16), m); }, FLOAT);
     }
     {
-        // esfera @0, xf @16 (q,p), normal @32, desloc @40, saidas @48 e @52
+        // sphere @0, xf @16 (q,p), normal @32, offset @40, outputs @48 and @52
         typedef MS void (*T)(C, V, V, C, C, C);
         roda("e58050_sphere_empuxo", N, seed,
              GEN { fl(r, m, 0, 16, 5.0f);
@@ -324,7 +324,7 @@ void testes_corpo(long N, u64 seed) {
              LADO { (void)x; d::dmSweep_Advance(m, m + 64); return 0; }, FLOAT);
     }
     {
-        // contato @0, mundo @64 (0x490 bytes), corpos @400 (4 x 0x1a0), transforms @900, saida @1200
+        // contact @0, world @64 (0x490 bytes), bodies @400 (4 x 0x1a0), transforms @900, output @1200
         typedef MS V (*T)(C, V, C);
         roda("e4bff0_contato_transform", N, seed,
              GEN { fl(r, m, 400, 500, 3.0f); fl(r, m, 900, 80, 3.0f);
@@ -341,7 +341,7 @@ void testes_hull(long N, u64 seed) {
     using V = void*;
     using C = const void*;
     {
-        // conjunto @0 {ptr, n@2}, tol @4, pontos @16 (0x40 cada)
+        // set @0 {ptr, n@2}, tol @4, points @16 (0x40 each)
         typedef MS void (*T)(V, C);
         roda("e4ed10_hull_solda", N, seed,
              GEN { const int n = r.n(10);
@@ -357,7 +357,7 @@ void testes_hull(long N, u64 seed) {
              LADO { (void)x; d::hull_solda_vertices(m, m + 4); return 0; }, FLOAT);
     }
     {
-        // face @0, arestas @64 (0x20 cada: vertice@0, proxima@0x18), vertices @200
+        // face @0, edges @64 (0x20 each: vertex@0, next@0x18), vertices @200
         typedef MS void (*T)(V);
         roda("e4f130_hull_newell", N, seed,
              GEN { const int n = 1 + r.n(7);
@@ -376,7 +376,7 @@ void testes_hull(long N, u64 seed) {
              LADO { (void)x; d::hull_face_normal_tri(m); return 0; }, FLOAT);
     }
     {
-        // qp @0, aabb @16, saida @64
+        // qp @0, aabb @16, output @64
         typedef MS V (*T)(V, C, C);
         roda("e534d0_aabb_transforma", N, seed,
              GEN { fl(r, m, 0, 8, 2.0f); fl(r, m, 16, 8, 20.0f); x.a = r.n(8) == 0 ? 4 * r.n(5) : 64; },
@@ -390,7 +390,7 @@ void testes_bloco2(long N, u64 seed) {
     namespace d = d3priv::domino_c;
     using V = void*;
     using C = const void*;
-    // polytope @0 (r@3, verts ptr@8, n@16), verts @32, xfA @128, xfB @144, saida @192
+    // polytope @0 (r@3, verts ptr@8, n@16), verts @32, xfA @128, xfB @144, output @192
     auto g_poly = GEN {
         fl(r, m, 0, 4, 5.0f);
         m[3] = fv(r, 0, 3);
@@ -433,7 +433,7 @@ void testes_bloco2(long N, u64 seed) {
              LADO { (void)x; d::dmTreeMesh_SetDados(m, m + 64, m + 96); return 0; }, FLOAT);
     }
     {
-        // mesh @0 (r@3, org@8, s@20, verts ptr@30, n@35), xf @64, verts @128, saida @256
+        // mesh @0 (r@3, org@8, s@20, verts ptr@30, n@35), xf @64, verts @128, output @256
         typedef MS V (*T)(C, V, C);
         roda("e683f0_treemesh_aabb", N, seed,
              GEN { fl(r, m, 0, 28, 3.0f); m[3] = fv(r, 0, 2); x.ptr(m, 30, 128);
@@ -443,7 +443,7 @@ void testes_bloco2(long N, u64 seed) {
              LADO { (void)x; return off(d::dmTreeMesh_ComputeAABB(m, m + 256, m + 64), m); }, FLOAT);
     }
     {
-        // esferas @0 e @16; saidas @32 e @36
+        // spheres @0 and @16; outputs @32 and @36
         typedef MS __m128 (*T)(V, V, C, C);
         auto g = GEN { (void)x; const float e = r.n(3) == 0 ? 0.0f : 4.0f;
                        fl(r, m, 0, 8, e + 1.0f); fl(r, m, 16, 8, e + 1.0f);
@@ -461,12 +461,12 @@ void testes_bloco2(long N, u64 seed) {
              LADO { (void)x; return ORIG(U, 0x140e593e0)(m, m + 16); },
              LADO { (void)x; return d::dmCapsule_SobrepoeEsfera(m, m + 16); }, ESTRITO);
     }
-    // triangulo @0 (verts @4,8,12), ray @16 (p1,p2,maxf,raio), xf @40 (q,p), saida @64
+    // triangle @0 (verts @4,8,12), ray @16 (p1,p2,maxf,radius), xf @40 (q,p), output @64
     auto g_ray = GEN {
         (void)x;
         fl(r, m, 0, 16, 5.0f);
         fl(r, m, 16, 8, 8.0f);
-        if (r.n(2)) {  // raio atravessando o centro
+        if (r.n(2)) {  // ray going through the center
             for (int c = 0; c < 3; c++) {
                 const float cen = (m[4 + c] + m[8 + c] + m[12 + c]) / 3.0f;
                 const float alvo = r.n(2) ? cen : m[4 + c];
@@ -495,7 +495,7 @@ void testes_bloco2(long N, u64 seed) {
              LADO { (void)x; return ORIG(T, 0x140e592a0)(m, m + 64, m + 16, m + 40); },
              LADO { (void)x; return d::dmTriangle_RayCast(m, m + 64, m + 16, m + 40); }, FLOAT);
     }
-    // esfera @0 (r@3, c@4), ray @16, xf @40
+    // sphere @0 (r@3, c@4), ray @16, xf @40
     auto g_esf = GEN {
         (void)x;
         fl(r, m, 0, 8, 3.0f);
@@ -547,7 +547,7 @@ void testes_bloco2(long N, u64 seed) {
              LADO { (void)x; d::joint_t2_resolve_velocidade(m, m + 128, m + 160); return 0; }, FLOAT);
     }
     {
-        // poly @0, verts @64, planos @128, faceEdge(bytes) @192, edges @208
+        // poly @0, verts @64, planes @128, faceEdge(bytes) @192, edges @208
         typedef MS void (*T)(V, C);
         roda("e60be0_polytope_scale", N, seed,
              GEN { const int nv = 3 + r.n(10), nf = r.n(5);
@@ -578,7 +578,7 @@ void testes_bloco3(long N, u64 seed) {
     using V = void*;
     using C = const void*;
     {
-        // capsula @0 (r@3, c1@4, c2@8), esfera @16, saidas @32 e @36
+        // capsule @0 (r@3, c1@4, c2@8), sphere @16, outputs @32 and @36
         typedef MS __m128 (*T)(V, V, C, C);
         roda("e5a280_closest_capsula_esfera", N, seed,
              GEN { (void)x; fl(r, m, 0, 12, 4.0f); fl(r, m, 16, 8, 4.0f); m[3] = fv(r, 0, 2); m[19] = fv(r, 0, 2);
@@ -587,7 +587,7 @@ void testes_bloco3(long N, u64 seed) {
              LADO { (void)x; guarda(m, 128, d::closest_capsula_esfera(m + 32, m + 36, m, m + 16)); return 0; }, FLOAT);
     }
     {
-        // capsula @0, ray @16 (p1,p2,maxf,raio), xf @40, saida @64
+        // capsule @0, ray @16 (p1,p2,maxf,radius), xf @40, output @64
         typedef MS u8 (*T)(C, V, C, C);
         roda("e585d0_capsule_raycast", N, seed,
              GEN { (void)x; fl(r, m, 0, 12, 3.0f); m[3] = fv(r, 0, 2); fl(r, m, 16, 8, 8.0f);
@@ -610,7 +610,7 @@ void testes_bloco3(long N, u64 seed) {
              LADO { (void)x; return d::dmCapsule_RayCast(m, m + 64, m + 16, m + 40); }, FLOAT);
     }
     {
-        // simplex @0 (vertices de 0x50, n@0x140), dir @128
+        // simplex @0 (vertices of 0x50, n@0x140), dir @128
         typedef MS u8 (*T)(V, V);
         roda("e5b650_simplex_solve2", N, seed,
              GEN { (void)x; fl(r, m, 0, 82, 5.0f); if (r.n(10) == 0) std::memcpy(m + 20, m, 16); },
@@ -618,7 +618,7 @@ void testes_bloco3(long N, u64 seed) {
              LADO { (void)x; return d::dmSimplex_Solve2(m + 128, m); }, FLOAT);
     }
     {
-        // hf @0 (r@3, linhas@6, cols@7, dx@8, base@9, escala@10, data ptr@12), xf @32, dados @64, saida @256
+        // hf @0 (r@3, rows@6, cols@7, dx@8, base@9, scale@10, data ptr@12), xf @32, data @64, output @256
         typedef MS V (*T)(C, V, C);
         roda("e66340_heightfield_aabb", N, seed,
              GEN { fl(r, m, 0, 12, 3.0f); m[3] = fv(r, 0, 2);
@@ -645,8 +645,8 @@ void testes_bloco4(long N, u64 seed) {
              FLOAT);
     }
     {
-        // ctx @0 (matriz 0x40, tri ptr@0x80, poly ptr@0x88, raio@0x90), tri verts @64 (+0x70 = centro),
-        // poly @128 (verts ptr@0x20, arestas ptr@0x38), verts @160, arestas @224, out @256, query @260, par @272
+        // ctx @0 (matrix 0x40, tri ptr@0x80, poly ptr@0x88, radius@0x90), tri verts @64 (+0x70 = center),
+        // poly @128 (verts ptr@0x20, edges ptr@0x38), verts @160, edges @224, out @256, query @260, par @272
         typedef MS V (*T)(C, V, V, C);
         roda("e7c2f0_manifold_aresta", N, seed,
              GEN { fl(r, m, 0, 16, 2.0f); x.ptr(m, 32, 64); x.ptr(m, 34, 128); fl(r, m, 36, 4, 1.0f);
@@ -667,7 +667,7 @@ void testes_bloco4(long N, u64 seed) {
              GEN { (void)x; fl(r, m, 4, 24, 5.0f);
                    u8* f = reinterpret_cast<u8*>(m) + 0x88;
                    for (int i = 0; i < 3; i++) f[i] = static_cast<u8>(r.n(3));
-                   if (r.n(3) == 0) {  // vizinhos coplanares
+                   if (r.n(3) == 0) {  // coplanar neighbors
                        for (int p = 0; p < 3; p++)
                            for (int c = 0; c < 4; c++)
                                m[16 + 4 * p + c] = m[4 + c] + m[8 + c] - m[12 + c] + (r.n(2) ? 0.0f : r.uni(-1e-5f, 1e-5f));
@@ -676,7 +676,7 @@ void testes_bloco4(long N, u64 seed) {
              LADO { (void)x; d::polytope_monta_tri(m + 64, m); return 0; }, FLOAT);
     }
     {
-        // capsulas @0 e @16 (r@3, c1@4, c2@8), saidas @32 e @36
+        // capsules @0 and @16 (r@3, c1@4, c2@8), outputs @32 and @36
         typedef MS __m128 (*T)(V, V, C, C);
         roda("e59e90_closest_capsulas", N, seed,
              GEN { (void)x; fl(r, m, 0, 12, 4.0f); fl(r, m, 16, 12, 4.0f); m[3] = fv(r, 0, 2); m[19] = fv(r, 0, 2);
@@ -693,7 +693,7 @@ void testes_bloco5(long N, u64 seed) {
     namespace d = d3priv::domino_c;
     using V = void*;
     using C = const void*;
-    // joint @0 (0x2d8), data @200 (h; vel ptr@+0x48; inercia ptr@+0x50), step @240, vel @320, inercia @360
+    // joint @0 (0x2d8), data @200 (h; vel ptr@+0x48; inertia ptr@+0x50), step @240, vel @320, inertia @360
     auto g = GEN {
         fl(r, m, 0, 182, 2.0f);
         fl(r, m, 200, 4, 1.0f);

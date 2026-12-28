@@ -8,7 +8,7 @@ namespace {
 
 bool separador(char c) { return c == '/' || c == '\\'; }
 
-// fim como inteiro: a original soma n ao ponteiro e deixa dar a volta
+// end as integer: the original adds n to the pointer and lets it wrap
 std::uintptr_t end_de(const void* p) { return reinterpret_cast<std::uintptr_t>(p); }
 
 const char* extensao(const char* s, int pula) {  // 0x14010fdc0
@@ -38,13 +38,13 @@ U parse_nucleo(char c, const char* resto, const char** fim, std::uint32_t base, 
 }
 
 struct Prefixo {
-    char c;             // primeiro caractere do número
-    const char* resto;  // byte seguinte
+    char c;             // first character of the number
+    const char* resto;  // following byte
     std::uint32_t base;
     bool menos;
 };
 
-// espaço, sinal e 0x/0 comuns às três variantes
+// space, sign and 0x/0 common to the three variants
 Prefixo parse_prefixo(const char* s, std::int32_t base) {
     char c;
     do {
@@ -179,7 +179,7 @@ char* caminho_normaliza_separador(const char* src, char* dst, std::int32_t cap) 
         return dst;
     }
     char* d = dst;
-    char sep = 0;  // 0 até aparecer o primeiro separador
+    char sep = 0;  // 0 until the first separator appears
     for (;;) {
         char c = *src++;
         cap--;
@@ -192,7 +192,7 @@ char* caminho_normaliza_separador(const char* src, char* dst, std::int32_t cap) 
         else if (sep && separador(c)) c = sep;
         *d = c;
         if (primeiro) {
-            if (cap <= 0) return dst;  // original não termina aqui
+            if (cap <= 0) return dst;  // original does not terminate here
         } else if (!cap) {
             *d = 0;
             return dst;
@@ -237,7 +237,7 @@ std::int32_t char_no_conjunto(char c, const char* conjunto) noexcept {
 
 namespace {
 
-// parte comum de cat_cap/cat_cap_n: contas em 32 bits, comparação com sinal
+// common part of cat_cap/cat_cap_n: 32-bit math, signed comparison
 std::uint64_t cat_cap(char* dst, std::uint64_t cap, const char* src, const std::int32_t* n) {
     std::uint64_t len = 0;
     while (dst[len]) len++;
@@ -288,7 +288,7 @@ std::int32_t str_prefixo_comum(char* out, const char* a, const char* b) noexcept
 
 bool str_token(TokenEstado* estado, char* out, std::uint32_t cap) noexcept {
     const char* p = estado->p;
-    if (!*p) return false;  // não grava nada
+    if (!*p) return false;  // writes nothing
     std::uint32_t n = 0;
     do {
         if (char_no_conjunto(*p, estado->delim)) {

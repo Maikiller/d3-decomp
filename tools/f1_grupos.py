@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Fase 1, trilha M4 — reparte o codigo do jogo em partes (subsistemas) para a Fase 3.
+"""Phase 1, track M4 — splits the game code into parts (subsystems) for Phase 3.
 
-So le arquivos (sem REA). Sementes = classes do RTTI e os poucos caminhos-fonte do jogo; o resto
-e rotulado por propagacao no grafo de chamadas (mais um elo fraco entre vizinhas de endereco).
-O que nenhuma semente alcanca vira comunidade sem nome. Deterministico.
+Only reads files (no REA). Seeds = RTTI classes and the few game source paths; the rest
+is labeled by propagation over the call graph (plus a weak link between address neighbors).
+What no seed reaches becomes a nameless community. Deterministic.
 
-Uso:  python3 -I tools/f1_grupos.py [--funcoes P] [--dados DIR] [--ghidra P] [--indiretas P]
-Saidas: work/grupos-jogo.csv e docs/F1-grupos.md
+Usage:  python3 -I tools/f1_grupos.py [--funcoes P] [--dados DIR] [--ghidra P] [--indiretas P]
+Outputs: work/grupos-jogo.csv and docs/F1-grupos.md
 """
 import argparse, collections, csv, importlib.util, json, os, random, re, sys
 
@@ -17,16 +17,16 @@ f1 = importlib.util.module_from_spec(_spec)
 sys.dont_write_bytecode = True
 _spec.loader.exec_module(f1)
 
-HUB = 40          # grau acima disto = utilitario comum: nao transmite rotulo
-PESO_END = 0.25   # elo entre funcoes consecutivas no executavel (mesmo .obj, provavel)
-VAO_END = 0x40    # vao maximo entre o fim de uma e o inicio da outra
+HUB = 40          # degree above this = common utility: does not transmit a label
+PESO_END = 0.25   # link between consecutive functions in the executable (same .obj, likely)
+VAO_END = 0x40    # maximum gap between the end of one and the start of the other
 MIN_COMUNIDADE = 15
 
-# (grupo, regex no rotulo da classe); a primeira que casar vale
+# (group, regex on the class label); the first one that matches counts
 CATEGORIAS = [
     ("dados-serializacao", r"TypeDescriptor|GroupDef$|^XVar|DescribedType"),
     ("render-d3d", r"^GFX|Shader|Texture|ImageCompress|Sprite(?!.*UI)"),
-    # widgets (UIListItem, UIAnimation...) sao interface, mesmo citando item/animacao no nome
+    # widgets (UIListItem, UIAnimation...) are interface, even when mentioning item/animation in the name
     ("interface-ui", r"(^|::|\?\$)UI[A-Z]|CreationParams|UIElements"),
     ("movimento-fisica", r"Movement|Ragdoll|Physics|Collision"),
     ("mundo-mapas", r"Marker|Weather|World|LevelArea|Scene"),
@@ -39,7 +39,7 @@ CATEGORIAS = [
     ("sistema-memoria", r"Heap|Allocator|Job|Thread"),
 ]
 
-# grupo: (conferibilidade 1..3, como conferir)
+# group: (verifiability 1..3, how to verify)
 CONFERIR = {
     "movimento-fisica": (3, "lógica quase pura (vetores, estado do ator): compara entrada e saída no runner nativo"),
     "dados-serializacao": (3, "funções pequenas e repetitivas por tipo: mesma entrada, mesma saída; um molde cobre várias"),
@@ -60,7 +60,7 @@ def categoria(rotulo):
 
 
 def le_grafo(caminho, grafo):
-    """Acrescenta as arestas do TSV ao grafo dirigido {chamador: {chamado}}."""
+    """Adds the TSV edges to the directed graph {caller: {callee}}."""
     for linha in open(caminho):
         p = linha.rstrip("\n").split("\t")
         if len(p) != 2:
@@ -81,8 +81,8 @@ def classes_por_funcao(caminho):
 
 
 def espalha(sementes, adj, fixos):
-    """Rotula por rodadas: cada no sem rotulo fica com o de maior peso entre os vizinhos.
-    Sincrono (so enxerga a rodada anterior) e com desempate pelo nome: independe de ordem."""
+    """Labels in rounds: each unlabeled node takes the one with the largest weight among its neighbors.
+    Synchronous (only sees the previous round) and with tie-break by name: independent of order."""
     rotulo = dict(sementes)
     origem = {}
     while True:
@@ -107,7 +107,7 @@ def espalha(sementes, adj, fixos):
 
 
 def comunidades(nos, adj):
-    """Propagacao de rotulos sem sementes, assincrona em ordem de endereco (deterministica)."""
+    """Seedless label propagation, asynchronous in address order (deterministic)."""
     com = {f: f for f in nos}
     for _ in range(30):
         mudou = False
@@ -129,7 +129,7 @@ def comunidades(nos, adj):
 
 
 def mede(sementes, adj, fixos):
-    """Esconde 20% das sementes (5 sorteios fixos) e confere o rotulo recuperado."""
+    """Hides 20% of the seeds (5 fixed draws) and checks the recovered label."""
     ok = err = nao = 0
     chaves = sorted(sementes)
     for s in range(5):
@@ -174,7 +174,7 @@ def main():
             if c != t and c in tam and t in tam:
                 vizinhos[c].add(t); vizinhos[t].add(c); chamadores[t].add(c)
 
-    # universo: jogo + "nao sei" a um passo (abaixo do limite de endereco, ou so o jogo a chama)
+    # universe: game + "nao sei" one step away (below the address limit, or only the game calls it)
     jogo = {f for f, x in mapa.items() if x["grupo"] == "jogo"}
     perto = set()
     for f in jogo:
@@ -195,7 +195,7 @@ def main():
         if 0 <= y - fim <= VAO_END and y not in adj[x]:
             adj[x][y] = adj[y][x] = (PESO_END, False)
 
-    # sementes
+    # seeds
     classes = classes_por_funcao(os.path.join(a.dados, "rtti_vtables.json"))
     nome_classe, sementes, origem_sem = {}, {}, {}
     for f in sorted(universo):
@@ -208,7 +208,7 @@ def main():
         cats = {categoria(r) for r in rots} - {None}
         if len(cats) == 1:
             sementes[f], origem_sem[f] = cats.pop(), "rtti"
-    # caminho-fonte do jogo (fora o gerado)
+    # game source path (excluding the generated)
     caminhos = json.load(open(os.path.join(a.dados, "src_paths.json")))
     for s, refs in sorted(json.load(open(os.path.join(a.dados, "src_xrefs.json"))).items()):
         v = caminhos.get(s, "")
@@ -218,7 +218,7 @@ def main():
                 if f in universo and f not in sementes:
                     sementes[f], origem_sem[f] = "dados-serializacao", "caminho"
 
-    # hubs: muito chamados/chamadores; nao recebem nem passam rotulo pelo grafo
+    # hubs: heavily called/calling; they neither receive nor pass labels through the graph
     hubs = {f for f in universo if len(vizinhos.get(f, ())) > HUB and f not in sementes}
 
     rotulo, origem = espalha(sementes, adj, hubs)
@@ -244,7 +244,7 @@ def main():
         for f in ordem:
             w.writerow([f"0x{f:x}", rotulo[f], nome_classe.get(f, ""), tam[f], origem[f]])
 
-    # --- metricas por grupo ---
+    # --- per-group metrics ---
     st = collections.defaultdict(collections.Counter)
     exemplos = collections.defaultdict(collections.Counter)
     for f in ordem:
@@ -271,7 +271,7 @@ def main():
         return k["dentro"] / t if t else 0.0
 
     def nota(g):
-        # isolamento x parte com nome de classe x conferibilidade (+0.1 evita zerar grupo sem aresta)
+        # isolation x share with class name x verifiability (+0.1 avoids zeroing a group without edges)
         k = st[g]
         return (isol(g) + 0.1) * (k["classe"] / k["n"]) * CONFERIR[g][0]
 

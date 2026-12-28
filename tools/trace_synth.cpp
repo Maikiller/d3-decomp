@@ -1,9 +1,9 @@
-// Simula o que a DLL de captura gravaria (Fase 3b), usando a função ORIGINAL do exe
-// mapeado em 0x140000000. O traço gerado é consumido pelo tools/replay_runner.cpp.
-// Usa o mesmo d3priv::trace::Writer do lado Windows, para exercitá-lo no Linux.
+// Simulates what the capture DLL would write (Phase 3b), using the ORIGINAL exe function
+// mapped at 0x140000000. The generated trace is consumed by tools/replay_runner.cpp.
+// Uses the same d3priv::trace::Writer as the Windows side, to exercise it on Linux.
 //
-// Uso: trace_synth <exe> <saida.bin> [crc32|msginfo]   (padrão: crc32)
-// Compilar (da raiz): g++ -std=c++20 -O2 -Iinclude -I. tools/trace_synth.cpp
+// Usage: trace_synth <exe> <saida.bin> [crc32|msginfo]   (default: crc32)
+// Compile (from the root): g++ -std=c++20 -O2 -Iinclude -I. tools/trace_synth.cpp
 //   src/portable/crc32.cpp src/portable/trace_writer.cpp -o /tmp/trace_synth
 #include "d3priv/trace.hpp"
 #include "d3priv/trace_writer.hpp"
@@ -36,7 +36,7 @@ using Crc32Original = std::uint32_t(__attribute__((ms_abi)) *)(std::uint32_t, co
 using MsgInfoOriginal = int(__attribute__((ms_abi)) *)(int, const void**, std::int32_t*,
                                                        const char**);
 
-// Cópia da Arena de tools/orig_runner.cpp.
+// Copy of the Arena of tools/orig_runner.cpp.
 struct Arena {
     char* base = nullptr;
     void* at(std::uint64_t va) const { return base + (va - 0x140000000ull); }
@@ -101,12 +101,12 @@ bool sintetiza_crc32(const Arena& ar, tr::Writer& w, std::uint32_t& gravados) {
     return true;
 }
 
-// Saídas via out-pointer: um blob kSaida por ponteiro que a original preencheu.
+// Outputs via out-pointer: one kSaida blob per pointer the original filled.
 bool sintetiza_msginfo(const Arena& ar, tr::Writer& w, std::uint32_t& gravados) {
     const auto original = reinterpret_cast<MsgInfoOriginal>(ar.at(tr::kBaseImagem + kRvaMsgInfo));
 
     for (int opcode = 1; opcode <= kMaxOpcode; opcode++) {
-        // Sentinela não nula: se a original deixar de escrever, o replay acusa.
+        // Non-null sentinel: if the original stops writing, the replay flags it.
         const void* tipo = reinterpret_cast<const void*>(~std::uintptr_t{0});
         std::int32_t tam = -1;
         const char* nome = nullptr;
@@ -120,7 +120,7 @@ bool sintetiza_msginfo(const Arena& ar, tr::Writer& w, std::uint32_t& gravados) 
         reg.n_blobs_in = 0;
         reg.n_blobs_out = ret ? 3 : 2;
 
-        // va = 0: os out-pointers são locais deste gerador, sem endereço de jogo.
+        // va = 0: the out-pointers are locals of this generator, without a game address.
         const tr::BlobRef blobs[3] = {
             {{0, sizeof tipo, tr::kSaida, 1, 0}, &tipo},
             {{0, sizeof tam, tr::kSaida, 2, 0}, &tam},
@@ -147,7 +147,7 @@ int main(int argc, char** argv) {
         return 2;
     }
     tr::Writer w;
-    if (!w.abrir(argv[2], nullptr, tr::kBaseImagem)) {  // sha_exe nulo: traço sintético
+    if (!w.abrir(argv[2], nullptr, tr::kBaseImagem)) {  // null sha_exe: synthetic trace
         std::fprintf(stderr, "nao consegui criar %s\n", argv[2]);
         return 2;
     }

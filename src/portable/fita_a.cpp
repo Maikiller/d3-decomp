@@ -1,5 +1,5 @@
-// PURAS-CORE lote 2: ver include/d3priv/fita_a.hpp. Compilar com -ffp-contract=off.
-// A ordem das operacoes em float e a ordem de leitura/escrita seguem o assembly.
+// PURE-CORE batch 2: see include/d3priv/fita_a.hpp. Compile with -ffp-contract=off.
+// The order of the float operations and the read/write order follow the assembly.
 #include "d3priv/fita_a.hpp"
 
 #include "core_apoio.hpp"
@@ -25,7 +25,7 @@ void move_vertice(u8* v, const float* xf, float peso) noexcept {
     W(v, 8, ((r[2] + xf[6]) - z) * peso + z);
 }
 
-// Janela [0.5 - t, 0.5 - m) U (0.5 + m, 0.5 + t), m = max(t - 0.5, 0)
+// Window [0.5 - t, 0.5 - m) U (0.5 + m, 0.5 + t), m = max(t - 0.5, 0)
 struct Janela {
     float t, ini, m;
     explicit Janela(float x) noexcept : t(x), ini(0.5f - x), m(maxs(x - 0.5f, 0.0f)) {}
@@ -93,7 +93,7 @@ void* hash_procura(void* out, void* it, const void* fim, const void* chave) noex
 
 }  // namespace
 
-// ---- fita ----
+// ---- ribbon ----
 void fita_move_vertices(const void* f, void* verts, const float* xf, float peso) noexcept {
     for (i64 i = le<i32>(f, 0x48); i <= le<i32>(f, 0x4c); i++) move_vertice(desl(verts, i * 0x54), xf, peso);
 }
@@ -157,7 +157,7 @@ void fita_recalcula_normais(const void* f, void* const* m) noexcept {
 }
 i32 fita_segue_anexos(void* f, void* const* m) noexcept {
     const i32 forca = le<i32>(f, 0x3c);
-    i32 solto = 0;  // uma vez ligado, vale para os anexos seguintes
+    i32 solto = 0;  // once set, it applies to the following attachments
     for (i32 i = 0; i < le<i32>(f, 0x270); i++) {
         u8* a = le<u8*>(f, 0x268) + static_cast<i64>(i) * 0x58;
         if (D(a, 0x44) == 0) continue;
@@ -166,7 +166,7 @@ i32 fita_segue_anexos(void* f, void* const* m) noexcept {
             peso = 1.0f;
             solto = 1;
         }
-        // T = atual * inverso(anterior)
+        // T = current * inverse(previous)
         const float ax = -F(a, 0), ay = -F(a, 4), az = -F(a, 8), aw = F(a, 0xc);
         const float inv = 1.0f / F(a, 0x1c);
         const float q[4] = {ax, ay, az, aw};
@@ -196,7 +196,7 @@ i32 fita_segue_anexos(void* f, void* const* m) noexcept {
     return solto;
 }
 
-// ---- mapas de cor / tabelas ----
+// ---- color maps / tables ----
 void* imagem_dupla_inicia(void* p) noexcept {
     for (int k = 0; k < 0x210; k += 4) {
         gr<u32>(p, k, kPreto);
@@ -275,7 +275,7 @@ void pano_descreve_buffers(void* out, const void* p, const void* def) noexcept {
     gr<const void*>(out, 0x30, desl(p, 0x7c));
 }
 
-// ---- padroes ----
+// ---- defaults ----
 void padrao_ambient_sound_group(void* d) noexcept {
     std::memset(d, 0, 0x9c);
     gr<u64>(d, 0x10, ~0ull);
@@ -313,7 +313,7 @@ void padrao_animation2d_group(void* d) noexcept {
     gr<u32>(d, 0x28, ~0u);
 }
 
-// ---- chaves / tabela hash ----
+// ---- keys / hash table ----
 bool id96_igual(const void* a, const void* b) noexcept { return std::memcmp(a, b, 12) == 0; }
 bool id128_igual(const void* a, const void* b) noexcept { return std::memcmp(a, b, 16) == 0; }
 bool texto_rep_igual(const void* a, const void* b) noexcept {

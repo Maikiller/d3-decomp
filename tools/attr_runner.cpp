@@ -1,10 +1,10 @@
-// Fase 2 L2g: valida os 8 metodos de AttributeCompressor, o despacho (attr_ler /
-// attr_gravar, com a tabela REAL montada por 0x1400907f0), o acessor e attr_chave.
-//  A: diferencial (retorno, stream, buffer+guardas, AttrVal, log)
-//  B: ida-e-volta (grava original/nossa x le original/nossa)
-//  C: fora da faixa no gravar (assert), em fork
-// Uso: attr_runner <exe> [N] [--seed S] [--filhos F]. So Linux x86-64.
-// Compilar (da raiz): g++ -std=c++20 -O2 -Iinclude tools/attr_runner.cpp src/portable/bits.cpp src/portable/attr.cpp
+// Phase 2 L2g: validates the 8 AttributeCompressor methods, the dispatch (attr_ler /
+// attr_gravar, with the REAL table built by 0x1400907f0), the accessor and attr_chave.
+//  A: differential (return, stream, buffer+guards, AttrVal, log)
+//  B: round trip (writes original/ours x reads original/ours)
+//  C: out of range in write (assert), in a fork
+// Usage: attr_runner <exe> [N] [--seed S] [--filhos F]. Linux x86-64 only.
+// Compile (from the root): g++ -std=c++20 -O2 -Iinclude tools/attr_runner.cpp src/portable/bits.cpp src/portable/attr.cpp
 #include "d3priv/attr.hpp"
 
 #include <asm/prctl.h>
@@ -104,7 +104,7 @@ bool carrega(const char* caminho) {
     return true;
 }
 
-// TEB falso, como no desc_runner (o inicializador pode tocar gs:)
+// fake TEB, as in desc_runner (the initializer may touch gs:)
 bool teb_falso() {
     static std::uint64_t teb[512], vetor[64];
     static unsigned char bloco[1 << 16];
@@ -133,7 +133,7 @@ struct Rng {
             0xc77fffff, 0xc7800000, 0xc7800001, 0x38000000, 0x37ffffff, 0x38000001};
         switch (g() % 4) {
             case 0: return esp[g() % (sizeof esp / 4)];
-            case 1: {  // faixa usual do jogo, em torno do limiar
+            case 1: {  // usual game range, around the threshold
                 const float f = static_cast<float>(static_cast<std::int64_t>(g() % 280001) - 140000) *
                                 ((g() & 1) ? 1.0f : 0.001f);
                 std::uint32_t x;
@@ -145,7 +145,7 @@ struct Rng {
     }
 };
 
-// ---------------------------------------------------------------- metodos
+// ---------------------------------------------------------------- methods
 using FnLer = int(MS*)(const AttrCompressor*, BitStream*, AttrVal*);
 using FnGravar = int(MS*)(const AttrCompressor*, BitStream*, const AttrVal*);
 
@@ -184,7 +184,7 @@ const Classe& classe_de(int tipo) {
     std::exit(2);
 }
 
-// slots da vtable: original ou nossa (o despacho chama pela vtable)
+// vtable slots: original or ours (the dispatch calls through the vtable)
 void troca_slots(bool nosso) {
     for (const Classe& c : kClasses) {
         std::uint64_t* v = reinterpret_cast<std::uint64_t*>(at(c.vtbl));
@@ -194,7 +194,7 @@ void troca_slots(bool nosso) {
     }
 }
 
-// (min,max) do BoundedInt levantados no l2f.md
+// (min,max) of BoundedInt surveyed in l2f.md
 const std::int32_t kPares[35][2] = {
     {-4095, 16383}, {-1, 2},    {-1, 3},   {-1, 6},   {-1, 7},   {-1, 8},     {-1, 9},
     {-1, 11},       {-1, 23},   {-1, 28},  {-1, 30},  {-1, 31},  {-1, 70},    {-1, 77},
@@ -208,7 +208,7 @@ std::uint32_t bits_da_faixa(std::uint32_t faixa) {  // 0x14017d940 + 1
     return n + 1;
 }
 
-// volta = true: parametros coerentes (ida-e-volta definida)
+// volta = true: coherent parameters (round trip defined)
 AttrCompressor sintetiza(Rng& rng, const Classe& k, bool volta) {
     AttrCompressor c;
     rng.fill(&c, sizeof c);
@@ -228,13 +228,13 @@ AttrCompressor sintetiza(Rng& rng, const Classe& k, bool volta) {
         } else {
             std::int32_t a = static_cast<std::int32_t>(rng.u()), b = static_cast<std::int32_t>(rng.u());
             if (m == 6) a = INT32_MIN, b = INT32_MAX;
-            if (m == 7) b = a;  // faixa 0
-            if (m == 8) b = a == INT32_MAX ? a : a + 1;  // faixa 1
+            if (m == 7) b = a;  // range 0
+            if (m == 8) b = a == INT32_MAX ? a : a + 1;  // range 1
             c.p18 = std::min(a, b);
             c.p1c = std::max(a, b);
         }
         c.p20 = bits_da_faixa(static_cast<std::uint32_t>(c.p1c) - static_cast<std::uint32_t>(c.p18));
-        // diferencial: bits incoerentes com a faixa (inclui limites que rejeitam)
+        // differential: bits incoherent with the range (includes bounds that reject)
         if (!volta && rng.u() % 8 == 0) c.p20 = static_cast<std::uint32_t>(rng.ate(32));
     }
     return c;
@@ -255,7 +255,7 @@ AttrVal valor(Rng& rng, const AttrCompressor& c) {
     return v;
 }
 
-// ---------------------------------------------------------------- placar
+// ---------------------------------------------------------------- scoreboard
 struct Conta {
     long casos = 0, difs = 0, ret0 = 0, ret1 = 0, ret2 = 0;
 };
@@ -290,7 +290,7 @@ BitStream stream(std::uint64_t vtbl, std::size_t n, std::uint64_t pos) {
     return s;
 }
 
-// buffer e posicao de leitura: curto, no fim, alem do fim e folgado
+// read buffer and position: short, at the end, past the end and roomy
 BitStream stream_ler(Rng& rng) {
     lixo(rng);
     if (rng.u() % 4 == 0) std::memset(g_tot, 0xff, kTot);
@@ -301,7 +301,7 @@ BitStream stream_ler(Rng& rng) {
     return stream(kVtblDec, n, pos);
 }
 
-// posicao de gravacao: folgada, na borda do espaco (+-3 bits) e sem espaco
+// write position: roomy, at the edge of the space (+-3 bits) and without space
 BitStream stream_gravar(Rng& rng, std::uint64_t custo) {
     lixo(rng);
     const std::size_t n = rng.u() % 4 ? kMax : rng.ate(8);
@@ -315,7 +315,7 @@ BitStream stream_gravar(Rng& rng, std::uint64_t custo) {
     return stream(kVtblEnc, n, pos);
 }
 
-// roda original e nossa a partir do mesmo estado e compara tudo
+// runs original and ours from the same state and compares everything
 template <class O, class N>
 const char* compara(BitStream& s, AttrVal& v, O original, N nossa, int& ret) {
     std::uint8_t antes[kTot], depois[kTot];
@@ -391,7 +391,7 @@ std::uint32_t volta_esperada(const AttrCompressor& c, const AttrVal& v) {
     return u;
 }
 
-// grava (original/nossa) e le (original/nossa); g/l recebem o lado
+// writes (original/ours) and reads (original/ours); g/l receive the side
 template <class G, class L>
 void volta(Rng& rng, const std::string& nome, long id, const AttrCompressor& c, const AttrVal& v, G g, L l) {
     for (int gw = 0; gw < 2; gw++) {
@@ -430,7 +430,7 @@ void volta_classes(Rng& rng, long N) {
     }
 }
 
-// ---------------------------------------------------------------- despacho
+// ---------------------------------------------------------------- dispatch
 const AttrCompressor* entrada(std::uint32_t i) {
     const AttrCompressor* c;
     std::memcpy(&c, at(kTabela + std::uint64_t{i} * 0x40 + 0x30), 8);
@@ -461,20 +461,20 @@ int nossa_attr_gravar(BitStream* s, const AttrVal* v) {
     return r;
 }
 
-// ids com compressor (o init grava NULL em alguns; 8c0160 nao testa nulo)
+// ids with compressor (init stores NULL in some; 8c0160 does not test null)
 std::vector<std::uint32_t> g_validos;
 
-// cada id com compressor ao menos uma vez, depois sorteio
+// each id with a compressor at least once, then random
 std::uint32_t id_valido(Rng& rng, long i) {
     const std::size_t n = g_validos.size();
     return g_validos[static_cast<std::size_t>(i) < n ? static_cast<std::size_t>(i) : rng.ate(n - 1)];
 }
 
 void despacho(Rng& rng, long N) {
-    // entradas logo apos a tabela recebem um compressor valido: sem isso o limite
-    // 0x5CC nao e observavel (a memoria seguinte e zero e o ramo nulo da 2 igual)
+    // entries right after the table get a valid compressor: without this the limit
+    // 0x5CC is not observable (the following memory is zero and the null branch gives 2 as well)
     for (std::uint32_t i = kIds; i < kIds + 3; i++) define_entrada(i, entrada(0));
-    // ler: todos os ids validos, depois sorteio (validos, borda e invalidos)
+    // read: all valid ids, then random (valid, edge and invalid)
     for (long i = 0; i < N; i++) {
         AttrVal v;
         rng.fill(&v, sizeof v);
@@ -486,11 +486,11 @@ void despacho(Rng& rng, long N) {
         const char* dif = compara(s, v, orig_attr_ler, nossa_attr_ler, ret);
         registra("A 8c00c0 attr_ler", dif, i, ret);
     }
-    // ler com compressor nulo
+    // read with null compressor
     for (long i = 0; i < N; i++) {
         AttrVal v;
         rng.fill(&v, sizeof v);
-        v.id = static_cast<std::uint32_t>(rng.ate(kIds - 1));  // inclui os nulos reais
+        v.id = static_cast<std::uint32_t>(rng.ate(kIds - 1));  // includes the real nulls
         const AttrCompressor* antigo = entrada(v.id);
         define_entrada(v.id, nullptr);
         BitStream s = stream_ler(rng);
@@ -500,7 +500,7 @@ void despacho(Rng& rng, long N) {
         define_entrada(id, antigo);
         registra("A 8c00c0 compressor nulo", dif, i, ret);
     }
-    // gravar: id so vale nos 12 bits baixos (o original nao testa)
+    // write: id only counts in the low 12 bits (the original does not test)
     for (long i = 0; i < N; i++) {
         const std::uint32_t id = id_valido(rng, i);
         const AttrCompressor& c = *entrada(id);
@@ -511,7 +511,7 @@ void despacho(Rng& rng, long N) {
         const char* dif = compara(s, v, orig_attr_gravar, nossa_attr_gravar, ret);
         registra("A 8c0160 attr_gravar", dif, i, ret);
     }
-    // gravar em indice alem da tabela (0x5CD..0xFFF): planta um compressor e restaura
+    // write at an index past the table (0x5CD..0xFFF): plants a compressor and restores it
     for (long i = 0; i < N; i++) {
         const std::uint32_t idx = kIds + static_cast<std::uint32_t>(rng.ate(0xfff - kIds));
         const Classe& k = kClasses[rng.ate(3)];
@@ -526,7 +526,7 @@ void despacho(Rng& rng, long N) {
         define_entrada(idx, antigo);
         registra("A 8c0160 indice alem da tabela", dif, i, ret);
     }
-    // ida-e-volta pelo despacho
+    // round trip through the dispatch
     for (long i = 0; i < N; i++) {
         const std::uint32_t id = id_valido(rng, i);
         const AttrCompressor& c = *entrada(id);
@@ -537,7 +537,7 @@ void despacho(Rng& rng, long N) {
             [](bool n, BitStream* s, const AttrVal* a) { return (n ? nossa_attr_gravar : orig_attr_gravar)(s, a); },
             [](bool n, BitStream* s, AttrVal* a) { return (n ? nossa_attr_ler : orig_attr_ler)(s, a); });
     }
-    // acessor e chave
+    // accessor and key
     for (long i = 0; i < N; i++) {
         const std::uint32_t chave = static_cast<std::uint32_t>(rng.u());
         const AttrCompressor* o = orig<const AttrCompressor*(MS*)(std::uint32_t)>(0x14077c4f0)(chave);
@@ -583,7 +583,7 @@ void aborts(Rng& rng, long F) {
         AttrVal v = valor(rng, c);
         do {
             v.val.i = static_cast<std::int32_t>(rng.u());
-            if (rng.u() & 1)  // logo alem da borda
+            if (rng.u() & 1)  // just past the edge
                 v.val.u = (rng.u() & 1) ? static_cast<std::uint32_t>(c.p18) - 1
                                         : static_cast<std::uint32_t>(c.p1c) + 1;
         } while (v.val.i >= c.p18 && v.val.i <= c.p1c);
@@ -600,7 +600,7 @@ void aborts(Rng& rng, long F) {
     }
 }
 
-// inventario da tabela real e conferencia com o l2f
+// inventory of the real table and check against l2f
 bool confere_tabela() {
     std::map<int, int> por_tipo;
     std::map<std::pair<std::int32_t, std::int32_t>, int> pares;
@@ -658,7 +658,7 @@ int main(int argc, char** argv) {
     d3priv::g_bits_abort = &abort_nosso;
     d3priv::g_attr_tabela = reinterpret_cast<const unsigned char*>(at(kTabela));
 
-    // os slots das vtables precisam ser os enderecos que dizemos validar
+    // the vtable slots need to be the addresses we claim to validate
     for (const Classe& k : kClasses) {
         const std::uint64_t* v = reinterpret_cast<const std::uint64_t*>(at(k.vtbl));
         if (v[1] != k.va_gravar || v[2] != k.va_ler) {
@@ -666,7 +666,7 @@ int main(int argc, char** argv) {
             return 2;
         }
     }
-    // sem relocacao: imagem na base preferida, os ponteiros ja valem
+    // no relocation: image at the preferred base, the pointers are already valid
     orig<void(MS*)()>(kInitTabela)();
     if (!confere_tabela()) return 2;
 

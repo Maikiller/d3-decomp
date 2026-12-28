@@ -1,8 +1,8 @@
-// Fase 2 L2c/L2e: valida as 5 agregadas e os 5 vetoriais do slot +0x108 contra as
-// originais, usando as instancias reais de TypeDescriptor (roda os inicializadores do exe).
-// Uso: desc_runner <exe> <func-nomeadas-tab.csv> [N] [--seed S] [--info]
-// Plano: docs/F2-L2b-descritores.md. So Linux x86-64.
-// Compilar (da raiz): g++ -std=c++20 -O2 -Iinclude tools/desc_runner.cpp src/portable/bits.cpp
+// Phase 2 L2c/L2e: validates the 5 aggregates and the 5 vector ones of slot +0x108 against the
+// originals, using the real TypeDescriptor instances (runs the exe initializers).
+// Usage: desc_runner <exe> <func-nomeadas-tab.csv> [N] [--seed S] [--info]
+// Plan: docs/F2-L2b-descritores.md. Linux x86-64 only.
+// Compile (from the root): g++ -std=c++20 -O2 -Iinclude tools/desc_runner.cpp src/portable/bits.cpp
 #include "d3priv/bits.hpp"
 
 #include <asm/prctl.h>
@@ -43,7 +43,7 @@ constexpr std::uint64_t kCrtIni = 0x140fc2918ull, kCrtFim = 0x140fc6d10ull;
 char* g_img = nullptr;
 char* at(std::uint64_t va) { return g_img + (va - kBase); }
 
-// ---------------------------------------------------------------- stubs do CRT
+// ---------------------------------------------------------------- CRT stubs
 std::uint64_t g_orig_log = 0;
 int MS log_stub(void*, void*, void*, void*) {
     ++g_orig_log;
@@ -78,7 +78,7 @@ bool carrega(const char* caminho) {
     std::uint16_t ns, so;
     std::memcpy(&ns, &d[pe + 6], 2);
     std::memcpy(&so, &d[pe + 20], 2);
-    // RWX: os inicializadores escrevem em .data/BSS
+    // RWX: the initializers write to .data/BSS
     void* m = mmap(reinterpret_cast<void*>(kBase), r(op + 56), PROT_READ | PROT_WRITE | PROT_EXEC,
                    MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
     if (m != reinterpret_cast<void*>(kBase)) return false;
@@ -94,7 +94,7 @@ bool carrega(const char* caminho) {
     return true;
 }
 
-// TEB falso: [gs:0x58] -> vetor TLS; epoca (+0x60) = INT32_MIN
+// fake TEB: [gs:0x58] -> TLS array; epoch (+0x60) = INT32_MIN
 bool teb_falso() {
     static std::uint64_t teb[512], vetor[64];
     static unsigned char bloco[1 << 16];
@@ -132,7 +132,7 @@ long inicializa(const char* csv) {
     return n;
 }
 
-// passe de bits (0x1408a60e0): vtbl[+0x118] em todo campo de todo composto da lista
+// bit pass (0x1408a60e0): vtbl[+0x118] on every field of every composite in the list
 std::vector<TipoDesc*> passe_bits() {
     std::vector<TipoDesc*> lista;
     TipoDesc* t;
@@ -146,13 +146,13 @@ std::vector<TipoDesc*> passe_bits() {
     return lista;
 }
 
-// -------------------------------------------------------- classificacao de tipos
+// -------------------------------------------------------- type classification
 enum class K { Folha, Stub, Struct, Fixo, Opcional, Var, Variante, Char };
 
 std::uint64_t slot_ler(const TipoDesc* t) {
     return reinterpret_cast<std::uint64_t>(t->vtbl[0x108 / 8]);
 }
-std::map<const void*, std::uint64_t> g_slot_orig;  // vtbl -> slot +0x108 original
+std::map<const void*, std::uint64_t> g_slot_orig;  // vtbl -> original slot +0x108
 
 K classe(const TipoDesc* t) {
     auto it = g_slot_orig.find(t->vtbl);
@@ -164,7 +164,7 @@ K classe(const TipoDesc* t) {
         case 0x1406f8370: return K::Var;
         case 0x1406f84f0: return K::Variante;
         case 0x1406f7f60: return K::Char;
-        // assert puro (tipos sem leitura de bits) e purecall
+        // pure assert (types without bit reading) and purecall
         case 0x140185970: case 0x140187c80: case 0x1406f8340: case 0x1407316b0:
         case 0x140732bf0: case 0x140732e00: case 0x140733330: case 0x140c743a4: return K::Stub;
         default: return K::Folha;
@@ -175,7 +175,7 @@ std::int32_t tamanho(const TipoDesc* t) {
     return reinterpret_cast<std::int32_t(MS*)(const TipoDesc*)>(t->vtbl[2])(t);
 }
 
-// arvore testavel: sem stub e profundidade <= 16
+// testable tree: no stub and depth <= 16
 bool testavel(const TipoDesc* t, const CampoDesc* d, int prof) {
     if (prof > 16) return false;
     switch (classe(t)) {
@@ -195,9 +195,9 @@ bool testavel(const TipoDesc* t, const CampoDesc* d, int prof) {
     }
 }
 
-// bytes que o tipo pode tocar a partir de out
+// bytes the type may touch starting from out
 std::size_t extensao(const TipoDesc* t, const CampoDesc* d) {
-    std::size_t m = 16;  // folhas: no maximo vetor4d
+    std::size_t m = 16;  // leaves: at most vetor4d
     switch (classe(t)) {
         case K::Struct:
             for (int i = 0; i + 1 < t->n_campos; i++) {
@@ -227,8 +227,8 @@ std::size_t extensao(const TipoDesc* t, const CampoDesc* d) {
     return m;
 }
 
-// ------------------------------------------------------------- preparo de out
-// Regiao unica (folga antes do out, out, arenas) no MESMO endereco p/ os dois lados.
+// ------------------------------------------------------------- out preparation
+// Single region (slack before out, out, arenas) at the SAME address for both sides.
 constexpr std::size_t kRegiao = std::size_t{256} << 20;
 constexpr std::size_t kFolga = 4096;
 char* g_reg = nullptr;
@@ -246,14 +246,14 @@ struct Rng {
     std::uint64_t ate(std::uint64_t n) { return g() % n; }
 };
 
-bool g_sem_tag = false;  // borda: variante com discriminador fora das tags
+bool g_sem_tag = false;  // edge: variant with a discriminator outside the tags
 
 struct Plano {
     Rng* rng = nullptr;
     std::vector<Patch> patches = {};
     std::size_t topo = 0;
     bool estourou = false;
-    bool aleatorio = false;  // ha variante: depende do caso
+    bool aleatorio = false;  // there is a variant: depends on the case
 
     std::size_t aloca(std::size_t n) {
         const std::size_t p = (topo + 15) & ~std::size_t{15};
@@ -265,9 +265,9 @@ struct Plano {
         return p;
     }
 
-    // Elementos 1..n-1 recebem os mesmos ponteiros do elemento 0 (blocos filhos
-    // comuns). So replica o que cai DENTRO do elemento: os blocos filhos ficam
-    // adiante na arena e ja foram preparados.
+    // Elements 1..n-1 get the same pointers as element 0 (common child
+    // blocks). Only replicates what falls INSIDE the element: the child blocks are
+    // further on in the arena and have already been prepared.
     void replica(std::size_t marca, std::size_t base, std::size_t es, std::size_t n) {
         const std::size_t fim = patches.size();
         for (std::size_t i = 1; i < n; i++)
@@ -326,8 +326,8 @@ struct Plano {
     }
 };
 
-// ---------------------------------------------------------------- lado "nossa"
-std::map<std::uint64_t, long> g_chamadas;  // slot original -> chamadas na nossa
+// ---------------------------------------------------------------- "ours" side
+std::map<std::uint64_t, long> g_chamadas;  // original slot -> calls into ours
 
 template <auto F, class Out, std::uint64_t VA>
 int MS thunk(const void* self, Out* out, const CampoDesc* d, BitStream* s) {
@@ -337,7 +337,7 @@ int MS thunk(const void* self, Out* out, const CampoDesc* d, BitStream* s) {
              reinterpret_cast<typename std::remove_pointer<Out>::type*>(out), d, s);
 }
 
-// adaptadores: as folhas recebem void* self
+// adapters: the leaves take void* self
 #define FOLHA(nome, T)                                                              \
     int ad_##nome(TipoDesc* self, T* out, const CampoDesc* d, BitStream* s) {       \
         return d3priv::nome(self, out, d, s);                                       \
@@ -384,7 +384,7 @@ std::map<std::uint64_t, FnLer> nossas() {
 }
 std::map<std::uint64_t, FnLer> g_nossas;
 
-// grava (ou restaura) os ponteiros no slot +0x108 das classes
+// writes (or restores) the pointers in slot +0x108 of the classes
 void troca_slots(bool nosso) {
     for (auto& [vtbl, orig] : g_slot_orig) {
         auto it = g_nossas.find(orig);
@@ -394,14 +394,14 @@ void troca_slots(bool nosso) {
     }
 }
 
-// ------------------------------------------------------------------ diferencial
+// ------------------------------------------------------------------ differential
 struct Alvo {
     const TipoDesc* tipo;
     const CampoDesc* campo;
-    // cache do preparo (sem variante)
+    // preparation cache (without variant)
     std::size_t topo = 0, ini_out = 0;
     std::vector<Patch> patches = {};
-    int estado = 0;  // 0 nao medido, 1 cache, 2 refaz por caso, 3 grande demais
+    int estado = 0;  // 0 not measured, 1 cache, 2 redo per case, 3 too big
 };
 
 long g_difs = 0, g_casos = 0;
@@ -433,11 +433,11 @@ void gera_stream(Rng& rng, Caso& c) {
         const std::uint64_t r = rng.u();
         if (modo == 0)
             c.buf[i] = static_cast<std::uint8_t>(r);
-        else if (modo == 1)  // quase tudo zero
+        else if (modo == 1)  // almost all zero
             c.buf[i] = (r & 0xf00) ? 0 : static_cast<std::uint8_t>(r);
-        else if (modo == 2)  // bytes pequenos (contagens validas, strings sem zero)
+        else if (modo == 2)  // small bytes (valid counts, strings without zero)
             c.buf[i] = static_cast<std::uint8_t>(1 + (r % 3));
-        else  // zeros esparsos, um bit por vez
+        else  // sparse zeros, one bit at a time
             c.buf[i] = static_cast<std::uint8_t>(1u << (r & 7));
     }
     c.pos = rng.ate(8) == 0 ? rng.ate(n * 8 + 17) : 0;
@@ -449,7 +449,7 @@ struct Placar {
     std::size_t maior = 0;
 };
 
-// roda um caso; false = alvo grande demais (nao contado)
+// runs one case; false = target too big (not counted)
 bool caso(Rng& rng, Alvo& a, Caso& c, Placar& p, long id) {
     static Plano pl;
     if (a.estado == 3) return false;
@@ -480,7 +480,7 @@ bool caso(Rng& rng, Alvo& a, Caso& c, Placar& p, long id) {
     }
     p.maior = std::max(p.maior, topo);
 
-    // padrao inicial: zero ou ruido
+    // initial pattern: zero or noise
     if (rng.ate(2))
         std::memset(g_reg, 0, topo);
     else {
@@ -544,7 +544,7 @@ void imprime(const char* nome, const Placar& p, std::size_t alvos, long cobertos
     std::fflush(stdout);
 }
 
-// N casos sobre os alvos (cada um ao menos uma vez, depois sorteio)
+// N cases over the targets (each at least once, then random)
 void roda(const char* nome, std::vector<Alvo>& alvos, long N, std::uint64_t seed) {
     Rng rng(seed);
     Placar p;
@@ -562,7 +562,7 @@ void roda(const char* nome, std::vector<Alvo>& alvos, long N, std::uint64_t seed
         g_caso_atual = i;
         const std::size_t k = i < static_cast<long>(alvos.size()) ? i : rng.ate(alvos.size());
         Alvo& a = alvos[k];
-        // alvos com regiao enorme: amostrados com menos frequencia
+        // targets with a huge region: sampled less often
         if (coberto[k] && a.topo > (std::size_t{256} << 10) && rng.ate(a.topo >> 18) != 0) continue;
         gera_stream(rng, c);
         if (caso(rng, a, c, p, i)) coberto[k] = 1;
@@ -579,7 +579,7 @@ void roda(const char* nome, std::vector<Alvo>& alvos, long N, std::uint64_t seed
     }
 }
 
-// Bordas: copia mutada do descritor/campo
+// Edges: mutated copy of the descriptor/field
 template <class Mut>
 void borda(const char* nome, const std::vector<Alvo>& base, long N, std::uint64_t seed, Mut muta) {
     Rng rng(seed);
@@ -600,10 +600,10 @@ void borda(const char* nome, const std::vector<Alvo>& base, long N, std::uint64_
     imprime(nome, p, base.size(), static_cast<long>(base.size()));
 }
 
-// ------------------------------------------------------------------- vetoriais
+// ------------------------------------------------------------------- vector ones
 struct Vetor {
     const char* nome;
-    std::uint64_t inst, slot, global;  // global 0 = sem ramo int (RGBA)
+    std::uint64_t inst, slot, global;  // global 0 = no int branch (RGBA)
     int n;
 };
 constexpr std::uint64_t kTipoFloat = 0x1413e03b8ull, kTipoInt = 0x1413e0398ull;
@@ -617,7 +617,7 @@ constexpr Vetor kVetores[] = {
 
 const std::uint64_t* global_u64(std::uint64_t va) { return reinterpret_cast<const std::uint64_t*>(at(va)); }
 
-// limite de MinMax: mistura valores que aceitam, que rejeitam e especiais
+// MinMax limit: mixes values that accept, that reject and specials
 std::int32_t limite(Rng& r, bool real, bool maximo) {
     if (r.ate(8) == 0) return static_cast<std::int32_t>(r.u());
     if (!real) {
@@ -651,7 +651,7 @@ void roda_vetores(long N, std::uint64_t seed) {
         std::vector<Alvo> alvo = {{t, nullptr}};
         roda(v.nome, alvo, N, seed * 101 + ++k);
 
-        // componentes mutados: bits, half, MinMax (cobre ret 2 e a ordem dos erros)
+        // mutated components: bits, half, MinMax (covers ret 2 and the order of errors)
         auto muta = [&v](bool ramo_float) {
             return [&v, ramo_float](Rng& r, Alvo& a, Caso&, CampoDesc&, unsigned char* tipo) {
                 static CampoDesc comps[4];
@@ -673,7 +673,7 @@ void roda_vetores(long N, std::uint64_t seed) {
         borda(n_mut.c_str(), alvo, N / 2, seed * 101 + ++k, muta(real));
 
         if (!v.global) continue;
-        // ramo oposto: troca o global (vale p/ os dois lados) e restaura
+        // opposite branch: swaps the global (valid for both sides) and restores
         std::uint64_t* g = reinterpret_cast<std::uint64_t*>(at(v.global));
         const std::uint64_t antigo = *g;
         *g = *global_u64(real ? kTipoInt : kTipoFloat);
@@ -715,7 +715,7 @@ int main(int argc, char** argv) {
     std::vector<TipoDesc*> lista = passe_bits();
     std::printf("inicializadores=%ld compostos=%zu\n", n_ini, lista.size());
 
-    // fecho dos tipos alcancaveis -> vtables e campos por agregada
+    // closure of the reachable types -> vtables and fields per aggregate
     std::vector<const TipoDesc*> fila(lista.begin(), lista.end());
     fila.push_back(reinterpret_cast<TipoDesc*>(at(kVariante)));
     for (const Vetor& v : kVetores) fila.push_back(reinterpret_cast<TipoDesc*>(at(v.inst)));
@@ -796,13 +796,13 @@ int main(int argc, char** argv) {
     borda("borda fixedarray contagem", a_fixo, NB, seed * 11 + 7,
           [](Rng& r, Alvo& a, Caso& c, CampoDesc& d, unsigned char*) {
               d = *a.campo;
-              // sem flags&8 o count_off original e lixo (0): gravaria por cima dos
-              // ponteiros do elemento 0 e derrubaria o proprio original
+              // without flags&8 the original count_off is garbage (0): it would write over the
+              // pointers of element 0 and crash the original itself
               if (!(d.flags & 8)) d.count_off = -16;
               d.flags |= 8;
               d.count_bits = static_cast<std::int16_t>(r.ate(2) ? 32 : r.ate(9));
               d.max_count = static_cast<std::int32_t>(r.ate(9)) - 1;
-              if (r.ate(4) == 0 && c.buf.size() >= 4) {  // contagem negativa
+              if (r.ate(4) == 0 && c.buf.size() >= 4) {  // negative count
                   c.pos = 0;
                   c.buf[0] = static_cast<std::uint8_t>(0x01 | (r.u() & 0xff));
               }

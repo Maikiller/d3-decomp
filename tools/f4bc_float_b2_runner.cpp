@@ -1,21 +1,21 @@
-// F4BC runner — TIER B ENCADEADO float, frente B2 (resto). Molde arena em f4b_arena.hpp.
-// Auto-contido: edite SÓ este arquivo + o seu CSV docs/data/f4bc-float-b2.csv.
+// F4BC runner — CHAINED TIER B float, front B2 (rest). Arena template in f4b_arena.hpp.
+// Self-contained: edit ONLY this file + its CSV docs/data/f4bc-float-b2.csv.
 //
-// ENCADEADO = a função faz deref de um ponteiro CARREGADO de uma base que NÃO é
-// o próprio arg (ex.: p = [rcx+0x10]; usa [p+0x8]). Para validar na arena, no
-// lambda `setup` escreva um ponteiro VÁLIDO dentro da arena no offset de onde a
-// função carrega, p/ o deref cair numa região mapeada. Ex.:
-//   roda("nome", N, seed,
+// CHAINED = the function derefs a pointer LOADED from a base that is NOT
+// the arg itself (e.g. p = [rcx+0x10]; uses [p+0x8]). To validate in the arena, in
+// the `setup` lambda write a VALID pointer inside the arena at the offset the
+// function loads from, so that the deref falls in a mapped region. E.g.:
+//   roda("name", N, seed,
 //        [](Rng& r, char* m){ wq(m, R0+0x10, end_de(m+R1)); /* [obj+0x10] -> R1 */
 //                             preenche_aleatorio(r, m+R1, 0x80); },
 //        [&](char* m){ o(m+R0); return fecha(m); },
 //        [&](char* m){ nossa(m+R0); return fecha(m); });
-// Regras (docs/f4-layout.md): PROIBIDO chamar a original / inline asm / truque;
-// ordem FP = ordem do disasm; int = comparação estrita (hash do buffer).
-// Normalize ponteiros p/ dentro do buffer via fecha()/norm_self (ver f4b_int_a_runner).
-// Disasm (exe r-------- do d3rea):
+// Rules (docs/f4-layout.md): FORBIDDEN to call the original / inline asm / tricks;
+// FP order = disasm order; int = strict comparison (buffer hash).
+// Normalize pointers into the buffer via fecha()/norm_self (see f4b_int_a_runner).
+// Disasm (exe r-------- of d3rea):
 //   objdump -d --start-address=0xVA --stop-address=0x(VA+tam) D3_280_x64.exe
-//   uso: f4bc_float_b2_runner <exe> [N]
+//   usage: f4bc_float_b2_runner <exe> [N]
 #include <immintrin.h>
 
 #include <bit>
@@ -54,10 +54,10 @@ u64 fecha(char* m, const void* ret = nullptr) {
     return estrito(m, (r >= b && r < b + kBuf) ? r - b : r);
 }
 
-// ---- harness local ----
-// Original e reimpl rodam no MESMO buffer estático (restaurado entre as duas),
-// p/ ponteiros armados pelo setup valerem nos 2 lados (roda() do header não serve).
-// Comparação byte a byte; só tolera NaN x NaN em palavra float.
+// ---- local harness ----
+// Original and reimpl run on the SAME static buffer (restored between the two),
+// so that pointers set up by setup are valid on both sides (the header's roda() does not serve).
+// Byte-by-byte comparison; only tolerates NaN x NaN in a float word.
 template <int K, class Setup, class Orig, class Nossa>
 void roda_w(const char* nome, long N, u64 seed, Setup setup, Orig o, Nossa nv) {
     Rng rng(seed);
@@ -65,7 +65,7 @@ void roda_w(const char* nome, long N, u64 seed, Setup setup, Orig o, Nossa nv) {
     long casos = 0, difs = 0, nan_only = 0, verdade = 0;
     for (long i = 0; i < N + N / 2; i++) {
         rng.extremo = i >= N;
-        if (i & 1) {  // metade mansa: floats finitos
+        if (i & 1) {  // tame half: finite floats
             for (int k = 0; k < K; k += 4) {
                 const float f = rng.uni(-4.0f, 4.0f);
                 std::memcpy(w + k, &f, 4);
@@ -128,7 +128,7 @@ inline float fsub(float a, float b) { return _mm_cvtss_f32(_mm_sub_ss(_mm_set_ss
 inline float fdiv(float a, float b) { return _mm_cvtss_f32(_mm_div_ss(_mm_set_ss(a), _mm_set_ss(b))); }
 inline float fneg(float a) { return std::bit_cast<float>(std::bit_cast<u32>(a) ^ 0x80000000u); }
 
-// ---- reimpls portáveis ----
+// ---- portable reimpls ----
 
 struct V3 { float x, y, z; };
 inline V3 v3(const char* p) { return {rf(p, 0), rf(p, 4), rf(p, 8)}; }
@@ -136,14 +136,14 @@ inline V3 vsub(V3 a, V3 b) { return {fsub(a.x, b.x), fsub(a.y, b.y), fsub(a.z, b
 inline V3 vmul(V3 a, V3 b) { return {fmul(a.x, b.x), fmul(a.y, b.y), fmul(a.z, b.z)}; }
 inline V3 vneg(V3 a) { return {fsub(0.0f, a.x), fsub(0.0f, a.y), fsub(0.0f, a.z)}; }
 inline float hsum(V3 a) { return fadd(fadd(a.y, a.x), a.z); }
-// linhas da matriz 3x4 em obj+0 / +0x10 / +0x20
+// rows of the 3x4 matrix at obj+0 / +0x10 / +0x20
 inline V3 transforma(const char* m, V3 d) {
     auto c = [&](int k) {
         return fadd(fadd(fmul(d.x, rf(m, k)), fmul(d.y, rf(m, 0x10 + k))), fmul(d.z, rf(m, 0x20 + k)));
     };
     return {c(0), c(4), c(8)};
 }
-// teste de arco (Gauss map) comum a e7c0f0 / e82b90
+// arc test (Gauss map) common to e7c0f0 / e82b90
 inline bool arco_cruza(V3 n1, V3 n2, V3 ea, V3 na, V3 nb, V3 d) {
     const float dn1 = hsum(vmul(n1, ea));
     const float dn2 = hsum(vmul(n2, ea));
@@ -157,7 +157,7 @@ inline bool arco_cruza(V3 n1, V3 n2, V3 ea, V3 na, V3 nb, V3 d) {
 struct Meia { const char* he; const char* verts; const char* normais; };
 inline const char* vert(const char* base, u32 i) { return base + static_cast<u64>(i) * 16; }
 inline u32 by(const char* p, std::int64_t off) { return static_cast<u8>(p[off]); }
-// normais adjacentes e aresta (espaço local) da meia-aresta `i` da malha `m`
+// adjacent normals and edge (local space) of half-edge `i` of mesh `m`
 inline void aresta(const char* m, std::int64_t i, V3& n1, V3& n2, V3& d) {
     const char* he = rp(m, 0x38) + i * 4;
     const char* nrm = rp(m, 0x28);
@@ -168,7 +168,7 @@ inline void aresta(const char* m, std::int64_t i, V3& n1, V3& n2, V3& d) {
     d = vsub(v3(vert(vs, by(he, viz * 4 + 1))), v3(vert(vs, by(he, 1))));
 }
 
-// 0x140e7c0f0: aresta do triângulo (obj+0x80) x aresta da malha (obj+0x88).
+// 0x140e7c0f0: triangle edge (obj+0x80) x mesh edge (obj+0x88).
 int nv_e7c0f0(const char* obj, const char* idx) {
     const char* mb = rp(obj, 0x88);
     const std::int32_t ib = static_cast<std::int32_t>(rd(idx, 4));
@@ -184,7 +184,7 @@ int nv_e7c0f0(const char* obj, const char* idx) {
                       v3(tri + (ia64 + 4) * 16), d);
 }
 
-// 0x140e82b90: aresta da malha A (obj+0x80) x aresta da malha B (obj+0x88).
+// 0x140e82b90: edge of mesh A (obj+0x80) x edge of mesh B (obj+0x88).
 int nv_e82b90(const char* obj, const char* idx) {
     const char* ma = rp(obj, 0x80);
     const std::int32_t ia = static_cast<std::int32_t>(rd(idx, 0));
@@ -198,8 +198,8 @@ int nv_e82b90(const char* obj, const char* idx) {
 
 // ---- mixers ----
 
-// 6 canais: entrada intercalada (6 por quadro), ganhos a cada 0x84 bytes.
-// bloco de 4 quadros = 6 vetores com o padrão a,b,c,a,b,c.
+// 6 channels: interleaved input (6 per frame), gains every 0x84 bytes.
+// block of 4 frames = 6 vectors with the pattern a,b,c,a,b,c.
 void nv_d458b0(const char* in, char* out, u32 n, const char* g, u32 sobrescreve) {
     const float g0 = rf(g, 0), g1 = rf(g, 0x84), g2 = rf(g, 0x108), g3 = rf(g, 0x18c),
                 g4 = rf(g, 0x210), g5 = rf(g, 0x294);
@@ -224,7 +224,7 @@ void nv_d458b0(const char* in, char* out, u32 n, const char* g, u32 sobrescreve)
     }
 }
 
-// mono -> 6 canais, ganhos a cada 0x80 bytes.
+// mono -> 6 channels, gains every 0x80 bytes.
 void nv_d45b60(const char* in, char* out, u32 n, const char* g, u32 sobrescreve) {
     const float g0 = rf(g, 0), g1 = rf(g, 0x80), g2 = rf(g, 0x100), g3 = rf(g, 0x180),
                 g4 = rf(g, 0x200), g5 = rf(g, 0x280);
@@ -256,7 +256,7 @@ void nv_d45b60(const char* in, char* out, u32 n, const char* g, u32 sobrescreve)
     }
 }
 
-// mono -> 8 canais, ganhos a cada 0x80 bytes.
+// mono -> 8 channels, gains every 0x80 bytes.
 void nv_d45d80(const char* in, char* out, u32 n, const char* g, u32 sobrescreve) {
     const __m128 a = _mm_setr_ps(rf(g, 0), rf(g, 0x80), rf(g, 0x100), rf(g, 0x180));
     const __m128 b = _mm_setr_ps(rf(g, 0x200), rf(g, 0x280), rf(g, 0x300), rf(g, 0x380));
@@ -287,7 +287,7 @@ void nv_d45d80(const char* in, char* out, u32 n, const char* g, u32 sobrescreve)
     }
 }
 
-// ---- reamostragem linear, posição 32.32 ----
+// ---- linear resampling, 32.32 position ----
 
 template <class T>
 float amostra_lerp(const char* src, u64 pos, float escala) {
@@ -317,16 +317,16 @@ void reamostra(char* out, int n, const char* src, char* pos, const char* passo, 
         wq(pos, 0, rq(pos, 0) + rq(passo, 0));
     }
 }
-// 0x140d44a10: fonte s16.
+// 0x140d44a10: s16 source.
 void nv_d44a10(char* out, int n, const char* src, char* pos, const char* passo) {
     reamostra<std::int16_t>(out, n, src, pos, passo, kf(0x38000000u));
 }
-// 0x140d45090: fonte s8.
+// 0x140d45090: s8 source.
 void nv_d45090(char* out, int n, const char* src, char* pos, const char* passo) {
     reamostra<signed char>(out, n, src, pos, passo, kf(0x3c000000u));
 }
 
-// 0x140d46530: s16 estéreo -> mono por lerp entre os canais, 4 por vez.
+// 0x140d46530: s16 stereo -> mono by lerp between the channels, 4 at a time.
 void nv_d46530(char* out, int n, const char* src, char* pos, const char* passo) {
     const u64 s = rq(passo, 0);
     const u64 p0 = rq(pos, 0);
@@ -369,7 +369,7 @@ void nv_d46530(char* out, int n, const char* src, char* pos, const char* passo) 
     }
 }
 
-// 0x140d467d0: s16 estéreo -> estéreo, lerp entre quadros, 2 quadros por vez.
+// 0x140d467d0: s16 stereo -> stereo, lerp between frames, 2 frames at a time.
 void nv_d467d0(char* out, int n, const char* src, char* pos, const char* passo) {
     const u64 s = rq(passo, 0);
     u64 p[2] = {rq(pos, 0), rq(pos, 0) + s};
@@ -418,9 +418,9 @@ void nv_d467d0(char* out, int n, const char* src, char* pos, const char* passo) 
     }
 }
 
-// ---- FFT/DCT pós-rotação ----
+// ---- FFT/DCT post-rotation ----
 
-// 0x140d4a470: in -> out (n amostras), tw = fatores iniciais.
+// 0x140d4a470: in -> out (n samples), tw = initial factors.
 void nv_d4a470(const char* in, char* out, const char* tw, int n) {
     const __m128 k9 = k4(0xbf800000u, 0, 0x3f800000u, 0);
     const __m128 k10 = k4(0xbf000000u, 0xbf000000u, 0x3f000000u, 0x3f000000u);
@@ -472,8 +472,8 @@ void nv_d4a470(const char* in, char* out, const char* tw, int n) {
     wd(out + m2 * 4 + 8, 0, guarda);
 }
 
-// 0x140d68190: passo de pós-processamento de FFT com permutação por tabela.
-// in = fatores (lidos em in+4n e in+4(n+n/4)), idx = 4 offsets (bytes) por volta.
+// 0x140d68190: FFT post-processing step with table permutation.
+// in = factors (read at in+4n and in+4(n+n/4)), idx = 4 offsets (bytes) per iteration.
 void nv_d68190(const char* in, const char* idx, int n32, const char* tab, char* out) {
     const std::int64_t n = n32, q = n >> 2, meia = n >> 1;
     const __m128 kA = k4(0x80000000u, 0, 0x80000000u, 0);
@@ -516,7 +516,7 @@ void nv_d68190(const char* in, const char* idx, int n32, const char* tab, char* 
     } while (32 * k < 4 * q);
 }
 
-// ---- raio x triângulo (Möller–Trumbore) ----
+// ---- ray x triangle (Möller–Trumbore) ----
 
 struct Tri { V3 v0, e1, e2; };
 inline Tri tri_de(const char* t) {
@@ -527,7 +527,7 @@ inline V3 cruz(V3 a, V3 b) {  // a x b
     return {fsub(fmul(a.y, b.z), fmul(a.z, b.y)), fsub(fmul(a.z, b.x), fmul(a.x, b.z)),
             fsub(fmul(a.x, b.y), fmul(a.y, b.x))};
 }
-// P = d x e2 (ordem dos operandos do disasm: e2.comp * d.comp)
+// P = d x e2 (operand order of the disasm: e2.comp * d.comp)
 inline V3 pvec(V3 d, V3 e2) {
     return {fsub(fmul(e2.z, d.y), fmul(e2.y, d.z)), fsub(fmul(e2.x, d.z), fmul(e2.z, d.x)),
             fsub(fmul(e2.y, d.x), fmul(e2.x, d.y))};
@@ -537,7 +537,7 @@ inline float dot_dir(V3 q, V3 d) { return fadd(fadd(fmul(q.x, d.x), fmul(q.y, d.
 inline float tvt(V3 T, V3 P) { return fadd(fadd(fmul(T.y, P.y), fmul(T.x, P.x)), fmul(T.z, P.z)); }
 const float k_1e4 = std::bit_cast<float>(u32{0x38d1b717u});  // 0x14120b96c
 
-// 0x140eaf460: duas faces; grava u e v.
+// 0x140eaf460: two-sided; writes u and v.
 int nv_eaf460(const char* ray, const char* t3, char* u_out, char* v_out) {
     const Tri t = tri_de(t3);
     const V3 d = v3(ray + 12);
@@ -560,7 +560,7 @@ int nv_eaf460(const char* ray, const char* t3, char* u_out, char* v_out) {
     return tt > fneg(k_1e4);
 }
 
-// 0x140eaf6f0: duas faces; grava t.
+// 0x140eaf6f0: two-sided; writes t.
 int nv_eaf6f0(const char* ray, const char* t3, char* t_out) {
     const Tri t = tri_de(t3);
     const V3 d = v3(ray + 12);
@@ -583,7 +583,7 @@ int nv_eaf6f0(const char* ray, const char* t3, char* t_out) {
     return tt > fneg(k_1e4);
 }
 
-// 0x140eaf980: só face frontal; grava t (normalizado só quando acerta).
+// 0x140eaf980: front face only; writes t (normalized only on a hit).
 int nv_eaf980(const char* ray, const char* t3, char* t_out) {
     const Tri t = tri_de(t3);
     const V3 d = v3(ray + 12);
@@ -606,9 +606,9 @@ int nv_eaf980(const char* ray, const char* t3, char* t_out) {
     return 1;
 }
 
-// ---- kernels retos (transliteração do fluxo de dados, na ordem do disasm) ----
+// ---- straight kernels (transliteration of the data flow, in disasm order) ----
 
-// 0x140d4a810: fluxo de dados reto (sem desvios), na ordem do disasm.
+// 0x140d4a810: straight data flow (no branches), in disasm order.
 void nv_d4a810(char* a0) {
     const __m128 v1 = ld(reinterpret_cast<char*>(end_de(a0)));
     const __m128 v2 = ld(reinterpret_cast<char*>(end_de(a0) + 32));
@@ -808,7 +808,7 @@ void nv_d4a810(char* a0) {
     st(reinterpret_cast<char*>(end_de(a0) + 48), v188);
 }
 
-// 0x140d4ac90: fluxo de dados reto (sem desvios), na ordem do disasm.
+// 0x140d4ac90: straight data flow (no branches), in disasm order.
 void nv_d4ac90(char* a0) {
     const __m128 v1 = ld(reinterpret_cast<char*>(end_de(a0)));
     const __m128 v2 = ld(reinterpret_cast<char*>(end_de(a0) + 32));
@@ -1007,7 +1007,7 @@ void nv_d4ac90(char* a0) {
     st(reinterpret_cast<char*>(end_de(a0) + 48), v187);
 }
 
-// 0x140d51530: fluxo de dados reto (sem desvios), na ordem do disasm.
+// 0x140d51530: straight data flow (no branches), in disasm order.
 void nv_d51530(char* a0) {
     const __m128 v1 = _mm_load_ss(reinterpret_cast<const float*>(reinterpret_cast<char*>(end_de(a0) + 16)));
     const __m128 v2 = _mm_load_ss(reinterpret_cast<const float*>(reinterpret_cast<char*>(end_de(a0) + 24)));
@@ -1128,7 +1128,7 @@ void nv_d51530(char* a0) {
     _mm_store_ss_u(reinterpret_cast<char*>(end_de(a0) + 44), v101);
 }
 
-// 0x140d52210: fluxo de dados reto (sem desvios), na ordem do disasm.
+// 0x140d52210: straight data flow (no branches), in disasm order.
 void nv_d52210(char* a0) {
     const __m128 v1 = _mm_load_ss(reinterpret_cast<const float*>(reinterpret_cast<char*>(end_de(a0) + 24)));
     const __m128 v2 = _mm_load_ss(reinterpret_cast<const float*>(reinterpret_cast<char*>(end_de(a0) + 28)));
@@ -1248,7 +1248,7 @@ void nv_d52210(char* a0) {
     _mm_store_ss_u(reinterpret_cast<char*>(end_de(a0) + 36), v100);
 }
 
-// 0x140d68390: fluxo de dados reto (sem desvios), na ordem do disasm.
+// 0x140d68390: straight data flow (no branches), in disasm order.
 void nv_d68390(char* a0) {
     const __m128 v1 = k4(0x0u, 0x80000000u, 0x0u, 0x80000000u);
     const __m128 v2 = ld(reinterpret_cast<char*>(end_de(a0) + 32));
@@ -1428,7 +1428,7 @@ void nv_d68390(char* a0) {
     st(reinterpret_cast<char*>(end_de(a0) + 112), v152);
 }
 
-// 0x140e776a0: fluxo de dados reto (sem desvios), na ordem do disasm.
+// 0x140e776a0: straight data flow (no branches), in disasm order.
 void nv_e776a0(char* a0, char* a1, char* a2) {
     const u64 i1 = static_cast<u64>(static_cast<std::int64_t>(static_cast<std::int32_t>(rd(reinterpret_cast<char*>(end_de(a2) + 184), 0))));
     const u64 i2 = static_cast<u64>(static_cast<std::int64_t>(static_cast<std::int32_t>(rd(reinterpret_cast<char*>(end_de(a2) + 188), 0))));
@@ -1590,13 +1590,13 @@ void run(long N, u64 seed) {
     auto wp = [](char* m, int off, const void* v) { wq(m, off, end_de(v)); };
     auto sem = [](Rng&, char*) {};
 
-    // --- encadeados: malha de meias-arestas ---
-    // obj@0, idx@0xc0, matriz em obj+0..0x2c; malhas/triângulo em regiões próprias.
+    // --- chained: half-edge mesh ---
+    // obj@0, idx@0xc0, matrix at obj+0..0x2c; meshes/triangle in their own regions.
     auto malha = [wp](Rng& r, char* m, int desc, int he, int verts, int nrm) {
         wp(m, desc + 0x38, m + he);
         wp(m, desc + 0x28, m + nrm);
         wp(m, desc + 0x20, m + verts);
-        // 16 meias-arestas de 4 bytes: {vizinha relativa, vértice, face, -}
+        // 16 half-edges of 4 bytes: {relative neighbor, vertex, face, -}
         for (int k = 0; k < 16; k++) {
             m[he + 4 * k] = static_cast<char>(static_cast<int>(r.g() % 16) - k);
             m[he + 4 * k + 1] = static_cast<char>(r.g() % 16);
@@ -1625,7 +1625,7 @@ void run(long N, u64 seed) {
         [](char* m) -> u64 { return reinterpret_cast<int(MS*)(void*, void*)>(ar.at(0x140e82b90))(m, m + 0xc0) & 0xff; },
         [](char* m) -> u64 { return nv_e82b90(m, m + 0xc0); });
 
-    // --- mixers: in@0, out@0x400, ganhos@0x900; n em 0..10, flag no 7º arg ---
+    // --- mixers: in@0, out@0x400, gains@0x900; n in 0..10, flag in the 7th arg ---
     using MIX = void(MS*)(void*, void*, u32, void*, u64, u64, u32);
     static u32 n_, flag_;
     auto arma_mix = [](Rng& r, char*) {
@@ -1635,7 +1635,7 @@ void run(long N, u64 seed) {
     struct M { const char* nome; u64 va; void (*nv)(const char*, char*, u32, const char*, u32); };
     for (const M& k : {M{"d458b0", 0x140d458b0, nv_d458b0}, M{"d45b60", 0x140d45b60, nv_d45b60},
                        M{"d45d80", 0x140d45d80, nv_d45d80},
-                       // mesmo cálculo dos dois acima, compilado de outra forma no exe
+                       // same computation as the two above, compiled differently in the exe
                        M{"d42990", 0x140d42990, nv_d45b60}, M{"d42d00", 0x140d42d00, nv_d45d80}})
         roda_w<4096>(k.nome, N / 4, seed, arma_mix,
             [&](char* m) -> u64 {
@@ -1647,12 +1647,12 @@ void run(long N, u64 seed) {
                 return 0;
             });
 
-    // --- reamostragem: out@0, fonte@0x100, pos@0x300, passo@0x310 ---
+    // --- resampling: out@0, source@0x100, pos@0x300, step@0x310 ---
     using RS = void(MS*)(void*, int, void*, void*, void*);
     static int ns_;
     auto arma_rs = [](Rng& r, char* m) {
         ns_ = static_cast<int>(r.g() % 25);
-        // posição inicial < 8 amostras, passo < 2 amostras (32.32)
+        // initial position < 8 samples, step < 2 samples (32.32)
         wq(m, 0x300, r.g() % (8ull << 32));
         wq(m, 0x310, r.g() % (2ull << 32));
     };
@@ -1670,8 +1670,8 @@ void run(long N, u64 seed) {
                 return 0;
             });
 
-    // --- d4a470: in@0, out@0x200, tw@0x600. n/2 par (o original faz shufps com
-    // operando de memória em in+4n-32: n/2 ímpar = #GP por desalinhamento) ---
+    // --- d4a470: in@0, out@0x200, tw@0x600. n/2 even (the original does shufps with a
+    // memory operand at in+4n-32: odd n/2 = #GP from misalignment) ---
     static int nd_;
     roda_w<2048>("d4a470", N / 2, seed, [](Rng& r, char*) { nd_ = 4 * (1 + static_cast<int>(r.g() % 16)) + static_cast<int>(r.g() & 1); },
         [](char* m) -> u64 {
@@ -1683,7 +1683,7 @@ void run(long N, u64 seed) {
             return 0;
         });
 
-    // --- d68190: in@0, idx@0x600, tabela@0x800, out@0xc00; n múltiplo de 32 ---
+    // --- d68190: in@0, idx@0x600, table@0x800, out@0xc00; n multiple of 32 ---
     static int nf_;
     roda_w<4096>("d68190", N / 2, seed,
         [](Rng& r, char* m) {
@@ -1700,9 +1700,9 @@ void run(long N, u64 seed) {
             return 0;
         });
 
-    // --- raio x triângulo: raio@0, tri@0x40, saídas@0x80/0x90 ---
+    // --- ray x triangle: ray@0, tri@0x40, outputs@0x80/0x90 ---
     using RT = int(MS*)(void*, void*, void*, void*);
-    // metade dos casos mansos com coordenadas pequenas -> há acertos
+    // half of the tame cases with small coordinates -> there are hits
     roda_w<512>("eaf460", N, seed, sem,
         [](char* m) -> u64 { return reinterpret_cast<RT>(ar.at(0x140eaf460))(m, m + 0x40, m + 0x80, m + 0x90); },
         [](char* m) -> u64 { return nv_eaf460(m, m + 0x40, m + 0x80, m + 0x90); });
@@ -1713,7 +1713,7 @@ void run(long N, u64 seed) {
         [](char* m) -> u64 { return reinterpret_cast<RT>(ar.at(0x140eaf980))(m, m + 0x40, m + 0x80, nullptr); },
         [](char* m) -> u64 { return nv_eaf980(m, m + 0x40, m + 0x80); });
 
-    // --- kernels retos in-place ---
+    // --- in-place straight kernels ---
     struct U { const char* nome; u64 va; void (*nv)(char*); };
     for (const U& k : {U{"d4a810", 0x140d4a810, nv_d4a810}, U{"d4ac90", 0x140d4ac90, nv_d4ac90},
                        U{"d51530", 0x140d51530, nv_d51530}, U{"d52210", 0x140d52210, nv_d52210},
@@ -1728,7 +1728,7 @@ void run(long N, u64 seed) {
                 return 0;
             });
 
-    // --- e776a0: a0@0, a1@0x200, a2@0x280, registros 32 B@0x400, 64 B@0x600 ---
+    // --- e776a0: a0@0, a1@0x200, a2@0x280, 32 B records@0x400, 64 B@0x600 ---
     roda_w<2048>("e776a0", N, seed,
         [wp](Rng& r, char* m) {
             wp(m, 0x200 + 0x48, m + 0x400);

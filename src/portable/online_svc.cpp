@@ -1,4 +1,4 @@
-// Getters de OnlineService::. Contrato e proveniência: include/d3priv/online_svc.hpp.
+// OnlineService:: getters. Contract and provenance: include/d3priv/online_svc.hpp.
 
 #include "d3priv/online_svc.hpp"
 

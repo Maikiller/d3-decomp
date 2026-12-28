@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# Fase 3b: mapa VA-funcao -> strings referenciadas (assert/.cpp/format) + imports.
-# Uma passada linear de disassembly do .text, atribuindo refs rip->.rdata/.data
-# a funcao-pai (por range pdata ordenado). Saida: /tmp/d3/strref.csv
+# Phase 3b: map VA-function -> referenced strings (assert/.cpp/format) + imports.
+# A linear disassembly pass of .text, assigning rip->.rdata/.data refs
+# to the parent function (by sorted pdata range). Output: /tmp/d3/strref.csv
 import struct, re, csv, bisect, capstone, sys
 
 EXE = 'D3_280_x64.exe'
@@ -28,7 +28,7 @@ def file_off(rva):
     _, o = sec_of(rva)
     return o
 
-# strings ASCII em secoes de dados (>=4 chars imprimiveis, termina em NUL)
+# ASCII strings in data sections (>=4 printable chars, ends in NUL)
 STR = {}  # rva -> str
 for name, va, vs, rp, rs in secs:
     if name not in ('.rdata', '.data'):
@@ -38,7 +38,7 @@ for name, va, vs, rp, rs in secs:
         s = m.group()[:-1].decode('latin1')
         STR[IB + va + m.start()] = s
 
-# imports (IAT): rva do slot -> nome
+# imports (IAT): slot rva -> name
 IMP = {}
 dd = opt + 112  # data directory
 imp_rva, imp_sz = struct.unpack_from('<II', b, dd + 8)  # import table [1]
@@ -64,7 +64,7 @@ if imp_rva:
             j += 1
         k += 1
 
-# funcoes pdata (primarias): va -> size
+# pdata functions (primaries): va -> size
 funcs = []
 for r in csv.reader(open('tools/splat/functions_pdata.csv')):
     if r and r[0].startswith('0x'):
@@ -74,7 +74,7 @@ for r in csv.reader(open('tools/splat/functions_pdata.csv')):
             pass
 funcs = sorted(set(funcs))
 
-# varredura POR FUNCAO (range pdata): robusto a dado/padding entre funcoes
+# PER-FUNCTION scan (pdata range): robust to data/padding between functions
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 md.detail = True
 refs = {}  # owner_va -> {'str':set,'imp':set}

@@ -1,14 +1,14 @@
-// F4A runner — TIER A int (escalar, SEM arg-ponteiro). Molde arena só p/ mmap+Rng.
-// Auto-contido: edite SÓ este arquivo + docs/data/f4a-int.csv.
+// F4A runner — TIER A int (scalar, NO pointer arg). Arena template only for mmap+Rng.
+// Self-contained: edit ONLY this file + docs/data/f4a-int.csv.
 //
-// TIER A = função escalar (int/uint in, int out), sem ponteiro. Chame a original
-// com args sorteados (padrão de bits completo p/ cobrir o domínio) e compare o
-// retorno bit a bit (int = estrito). Reimplemente PORTÁVEL em C++.
-// Regras (docs/f4-layout.md): PROIBIDO chamar a original / inline asm / truque;
-// ordem das operações = ordem do disasm.
-// Disasm (exe r-------- do d3rea):
+// TIER A = scalar function (int/uint in, int out), no pointer. Call the original
+// with random args (full bit pattern to cover the domain) and compare the
+// return bit by bit (int = strict). Reimplement PORTABLY in C++.
+// Rules (docs/f4-layout.md): FORBIDDEN to call the original / inline asm / tricks;
+// operation order = disasm order.
+// Disasm (exe r-------- of d3rea):
 //   objdump -d --start-address=0xVA --stop-address=0x(VA+tam) D3_280_x64.exe
-//   uso: f4a_int_runner <exe> [N]
+//   usage: f4a_int_runner <exe> [N]
 #include <cstddef>
 
 #include "f4b_arena.hpp"
@@ -29,13 +29,13 @@ void relata(const char* nome, long casos, long dif) {
     g_dif += dif;
 }
 
-// Torna gravável (só no harness) a faixa de DADOS [va, va+n) p/ armar tabelas globais.
+// Makes writable (only in the harness) the DATA range [va, va+n) to arm global tables.
 bool libera(u64 va, u64 n) {
     const u64 ini = va & ~0xfffull, fim = (va + n + 0xfff) & ~0xfffull;
     return mprotect(ar.at(ini), fim - ini, PROT_READ | PROT_WRITE) == 0;
 }
 
-// int32 com mistura de valores pequenos, extremos e aleatórios.
+// int32 with a mix of small, extreme and random values.
 u32 mix(Rng& r) {
     static const u32 e[] = {0, 1, 2, 0xffffffffu, 0x7fffffffu, 0x80000000u, 0x80000001u, 0x7ffffffeu};
     switch (r.g() % 4) {
@@ -45,9 +45,9 @@ u32 mix(Rng& r) {
     }
 }
 
-// ---- reimpls portáveis ----
+// ---- portable reimpls ----
 
-// 0x14011bdf0: preenche 32 qwords; retorna o valor (ou p+0xf8 se o ponteiro der wrap).
+// 0x14011bdf0: fills 32 qwords; returns the value (or p+0xf8 if the pointer wraps).
 u64 fill32q(u64* p, u64 v) {
     const u64 b = reinterpret_cast<u64>(p), fim = b + 0xf8;
     if (b > fim) return fim;
@@ -55,7 +55,7 @@ u64 fill32q(u64* p, u64 v) {
     return v;
 }
 
-// 0x140123950: popcount 64 bits (4 bits por iteração, a partir do topo).
+// 0x140123950: 64-bit popcount (4 bits per iteration, from the top).
 u32 popcnt64(u64 x) {
     u32 a = 0, b = 0, c = 0, d = 0;
     u64 m = 0x8000000000000000ull;
@@ -68,10 +68,10 @@ u32 popcnt64(u64 x) {
     return d + c + b + a;
 }
 
-// preço de um bit (range coder LZMA): tabela de 512 entradas.
+// price of a bit (LZMA range coder): table of 512 entries.
 inline u32 preco(const u32* T, u32 v, u32 b) { return T[(((v - b) ^ (0u - b)) >> 2) & 0x1ff]; }
 
-// 0x1401682c0: preço de árvore reversa.
+// 0x1401682c0: reverse tree price.
 u32 preco_reverso(const u32* probs, u32 n, u32 sym, const u32* T) {
     u32 soma = 0, m = 1;
     for (; n != 0; n--) {
@@ -83,7 +83,7 @@ u32 preco_reverso(const u32* probs, u32 n, u32 sym, const u32* T) {
     return soma;
 }
 
-// 0x14016a320: tabela de 16 preços de alinhamento (4 bits reversos).
+// 0x14016a320: table of 16 align prices (4 reverse bits).
 void preenche_align(char* ctx, const u32* T) {
     auto prob = [&](u32 i) { u32 v; std::memcpy(&v, ctx + 0x28dd0 + 4ull * i, 4); return v; };
     for (u32 i = 0; i < 16; i++) {
@@ -103,7 +103,7 @@ void preenche_align(char* ctx, const u32* T) {
     std::memcpy(ctx + 0x33bb4, &z, 4);
 }
 
-// 0x14016c560: preço de literal (com/sem byte de match).
+// 0x14016c560: literal price (with/without match byte).
 u32 preco_literal(const u32* probs, u8 usa_match, u8 match, u8 sym, const u32* T) {
     u32 soma = 0, m = 1, k = 8;
     if (usa_match != 0) {
@@ -130,7 +130,7 @@ u32 preco_literal(const u32* probs, u8 usa_match, u8 match, u8 sym, const u32* T
     return soma;
 }
 
-// 0x14016f280: GetMatchesSpec1 (match finder BT do LZMA).
+// 0x14016f280: GetMatchesSpec1 (LZMA BT match finder).
 u32* bt_get_matches(u32 lenLimit, u32 curMatch, u32 pos, const u8* cur, u32* son, u32 cbp, u32 cbs,
                     u32 cut, u32* dist, u32 maxLen) {
     u32* ptr0 = son + static_cast<u32>(cbp * 2) + 1;
@@ -216,7 +216,7 @@ void bt_skip(u32 lenLimit, u32 curMatch, u32 pos, const u8* cur, u32* son, u32 c
     *ptr0 = 0;
 }
 
-// 0x140250b50 (domínio tipo 0..6; fora disso a original lê lixo de pilha).
+// 0x140250b50 (domain type 0..6; outside that the original reads stack garbage).
 u32 tipo_mais(u32 tipo, u32 flag) {
     const u32 z = (flag == 0);
     if (tipo - 5u <= 1u) return z;
@@ -224,7 +224,7 @@ u32 tipo_mais(u32 tipo, u32 flag) {
     return z + tab[tipo];
 }
 
-// 0x1403961c0: busca binária em registros de 0xa0 bytes.
+// 0x1403961c0: binary search over records of 0xa0 bytes.
 const char* busca160(const char* tab, i32 n, i32 chave) {
     if (tab == nullptr) return nullptr;
     i32 hi = static_cast<i32>(static_cast<u32>(n) - 1u), lo = 0;
@@ -241,7 +241,7 @@ const char* busca160(const char* tab, i32 n, i32 chave) {
     return nullptr;
 }
 
-// 0x1404a35a0: compara dois ids pelo grupo (2 tabelas de grupos de 3 ids, stride 0x40).
+// 0x1404a35a0: compares two ids by group (2 tables of groups of 3 ids, stride 0x40).
 int cmp_grupo(const u32* a, const u32* b, const char* tabA, i32 na, const char* tabB, i32 nb) {
     auto acha = [](u32 v, const char* t, i32 n, i32& res) {
         for (i32 i = 0; i < n && res == 0x7fffffff; i++) {
@@ -269,7 +269,7 @@ int indice_cento(int, int v) {
     return -1;
 }
 
-// 0x1409f0a10: códigos Huffman canônicos.
+// 0x1409f0a10: canonical Huffman codes.
 void huff_codigos(u32* out, const u8* lens, i32 mn, i32 mx, i32 n) {
     u32 code = 0;
     if (mn > mx) return;
@@ -293,10 +293,10 @@ u8* transforma(const u8* f, const u8* l, u8* o, Mapa fn) {
     return o;
 }
 
-// 0x140b19dd0: par substituto UTF-16 -> codepoint.
+// 0x140b19dd0: UTF-16 surrogate pair -> codepoint.
 u32 surrogate(u32 hi, u32 lo) { return (((hi - 0xd800u) << 10) | (lo - 0xdc00u)) + 0x10000u; }
 
-// 0x140c15a20: mistura 128 bits (fmix64 do Murmur3).
+// 0x140c15a20: 128-bit mix (Murmur3 fmix64).
 u64 fmix64(u64 k) {
     k ^= k >> 33;
     k *= 0xff51afd7ed558ccdull;
@@ -317,7 +317,7 @@ void mistura128(u64* out, u64 a, u64 b, u64 seed) {
     out[1] = v;
 }
 
-// 0x140c1bfc0: ns desde epoch + offset (min) -> struct tm estendida (10 ints).
+// 0x140c1bfc0: ns since epoch + offset (min) -> extended struct tm (10 ints).
 void ns_para_tm(i32* tm, u64 ns, i32 offMin) {
     const u64 q = ns / 1000000000ull;
     const u32 nsec = static_cast<u32>(ns) - static_cast<u32>(q) * 1000000000u;
@@ -365,7 +365,7 @@ inline bool eh_hex(u8 c) {
     return static_cast<u8>(c - 0x30) <= 9 || static_cast<u8>(c - 0x61) <= 5 ||
            static_cast<u8>(c - 0x41) <= 5;
 }
-// combina dois dígitos hex (o 1º dígito decimal fica sem ajuste: some no shl 4).
+// combines two hex digits (the 1st decimal digit is left unadjusted: it vanishes in the shl 4).
 inline u8 junta_hex(u8 a, u8 d) {
     if (static_cast<u8>(a - 0x30) > 9) {
         if (static_cast<u8>(a - 0x61) <= 5) a = static_cast<u8>(a - 0x57);
@@ -401,7 +401,7 @@ i64 hex_decode(u8* out, u64 cap, const u8* in, u64 len) {
     return static_cast<i64>(p - in) / 2;
 }
 
-// 0x140c20990: percent-decode; retorna o tamanho total necessário ou -1.
+// 0x140c20990: percent-decode; returns the total size needed or -1.
 i64 percent_decode(u8* out, u64 cap, const u8* in, u64 len) {
     u64 n = 0, total = 0, i = 0;
     bool cheio = false;
@@ -463,7 +463,7 @@ u32 crc32_s4(u32 crc, const u8* p, u64 len) {
     return ~c;
 }
 
-// 0x140c7a740: procura n bits zero consecutivos.
+// 0x140c7a740: looks for n consecutive zero bits.
 struct Bitmap {
     const u8* bits;
     u8 pad[0x338];
@@ -498,7 +498,7 @@ int acha_zeros(const Bitmap* bm, i32 pos, i32 fim, i32 n) {
     return -1;
 }
 
-// 0x140ca6ed0: strnicmp (ASCII, minúsculas).
+// 0x140ca6ed0: strnicmp (ASCII, lowercase).
 int strnicmp_min(const u8* a, const u8* b, i32 n) {
     auto baixa = [](u8 c) { return static_cast<u8>(c - 0x41) <= 0x19 ? static_cast<u8>(c + 0x20) : c; };
     i32 i = 0;
@@ -511,7 +511,7 @@ int strnicmp_min(const u8* a, const u8* b, i32 n) {
     return static_cast<int>(static_cast<signed char>(x)) - static_cast<int>(static_cast<signed char>(y));
 }
 
-// 0x140cbcd30: permutação split-radix (recursiva).
+// 0x140cbcd30: split-radix permutation (recursive).
 void split_radix(u32* out, u32 a, u32 passo, i32 n, u32 mask) {
     if (n != 1) {
         for (;;) {
@@ -535,7 +535,7 @@ void split_radix(u32* out, u32 a, u32 passo, i32 n, u32 mask) {
     out[0] = a & mask;
 }
 
-// 0x140d52920: intercala canais (planar -> interleaved).
+// 0x140d52920: interleaves channels (planar -> interleaved).
 void intercala(const u32* const* canais, u32* out, i32 nch, u32 frames) {
     if (frames == 0) return;
     u32 f = 0;
@@ -557,7 +557,7 @@ int teste_delta(u32 a, u32 b, u32 c, u32 d) {
     return l < r;
 }
 
-// 0x140d725b0: mul 32x32 -> 64 em meias-palavras.
+// 0x140d725b0: mul 32x32 -> 64 in half-words.
 void mul64(u32 a, u32 b, u32* out) {
     const u32 bl = b & 0xffff, bh = b >> 16, al = a & 0xffff, ah = a >> 16;
     const u32 p1 = bl * ah;
@@ -572,7 +572,7 @@ void mul64(u32 a, u32 b, u32* out) {
     out[1] = hi;
 }
 
-// 0x140d79120: insertion sort (int crescente).
+// 0x140d79120: insertion sort (ascending int).
 void ordena(u32 n, i32* a) {
     for (u32 i = 1; i < n; i++) {
         u32 j = i;
@@ -587,7 +587,7 @@ void ordena(u32 n, i32* a) {
     }
 }
 
-// 0x140d7da30: (x*z + y*w + 0x2000) >> 14 em meias-palavras.
+// 0x140d7da30: (x*z + y*w + 0x2000) >> 14 in half-words.
 u32 sar32(u32 v, int s) { return static_cast<u32>(static_cast<i32>(v) >> s); }
 u32 dot_q14(u32 x, u32 y, u32 z, u32 w) {
     u32 yl = y & 0xffff;
@@ -612,7 +612,7 @@ u32 dot_q14(u32 x, u32 y, u32 z, u32 w) {
     return (hi << 18) | (l3 >> 14);
 }
 
-// 0x140dba6d0: filtro de deblocking, 8 colunas na borda horizontal.
+// 0x140dba6d0: deblocking filter, 8 columns on the horizontal edge.
 void deblock8(u8* src, i32 stride, const i32* tab) {
     const i64 s = stride;
     for (int x = 0; x < 8; x++) {
@@ -634,7 +634,7 @@ void deblock8(u8* src, i32 stride, const i32* tab) {
     }
 }
 
-// 0x140e44530: ordena 3 chaves com comparador.
+// 0x140e44530: sorts 3 keys with a comparator.
 using Menor = u8(MS*)(const u64*, const u64*);
 void ordena3(u64* a, u64* b, u64* c, Menor menor) {
     auto troca = [](u64* p, u64* q) { const u64 t = *p; const u64 u = *q; *q = t; *p = u; };
@@ -645,7 +645,7 @@ void ordena3(u64* a, u64* b, u64* c, Menor menor) {
     }
 }
 
-// 0x140e97260: igualdade case-insensitive (maiúsculas).
+// 0x140e97260: case-insensitive equality (uppercase).
 int iguais_ci(const u8* a, const u8* b) {
     auto alta = [](u8 c) { return static_cast<u8>(c - 0x61) <= 0x19 ? static_cast<u8>(c - 0x20) : c; };
     for (;;) {
@@ -655,11 +655,11 @@ int iguais_ci(const u8* a, const u8* b) {
     }
 }
 
-// callbacks próprios do harness (passados às duas versões).
+// harness' own callbacks (passed to both versions).
 MS u8 cb_mapa(int c) { return static_cast<u8>(c * 7 + 3); }
 MS u8 cb_menor(const u64* x, const u64* y) { return (*x & 7) < (*y & 7); }
 
-// ---- comparações ----
+// ---- comparisons ----
 
 u32 T_preco[512];
 
@@ -668,7 +668,7 @@ void arma_tabela_preco(Rng& r) {
     std::memcpy(ar.at(0x14146a850), T_preco, sizeof(T_preco));
 }
 
-// bytes "de texto": enviesado p/ letras, hex, '%' e NUL.
+// "text" bytes: biased towards letters, hex, '%' and NUL.
 u8 ch(Rng& r) {
     static const char s[] = "aAbBfFgGzZ0129%@[`{_ ";
     const u32 k = r.w();
@@ -847,7 +847,7 @@ void run_lzma(long N, u64 seed) {
             }
             o(x.data());
             preenche_align(y.data(), T_preco);
-            // faixa de entrada+saída em todo caso; buffer inteiro periodicamente.
+            // input+output range in every case; whole buffer periodically.
             bool dif = std::memcmp(&x[0x33b00], &y[0x33b00], 0x100) != 0 ||
                        std::memcmp(&x[0x28d00], &y[0x28d00], 0x200) != 0;
             if (i % 1000 == 0) dif = dif || x != y;
@@ -1166,7 +1166,7 @@ void run_buffers(long N, u64 seed) {
         for (long i = 0; i < N; i++) {
             u64 x[3], y[3];
             for (int k = 0; k < 3; k++) x[k] = y[k] = r.g();
-            // às vezes com ponteiros repetidos (aliasing).
+            // sometimes with repeated pointers (aliasing).
             const int p = (i % 8 == 0) ? static_cast<int>(r.w() % 3) : 0;
             const int q = (i % 8 == 0) ? static_cast<int>(r.w() % 3) : 1;
             const int s = (i % 8 == 0) ? static_cast<int>(r.w() % 3) : 2;
@@ -1181,7 +1181,7 @@ void run_buffers(long N, u64 seed) {
 void run(long N, u64 seed) {
     std::printf("--- semente 0x%llx ---\n", (unsigned long long)seed);
     run_escalares(N, seed);
-    // páginas de dados usadas como tabelas globais precisam ser graváveis no harness.
+    // data pages used as global tables need to be writable in the harness.
     if (!libera(0x14146a850, sizeof(T_preco))) {
         relata("mprotect_tabela", 0, 1);
         return;

@@ -278,7 +278,7 @@ std::int32_t tamanho_de(const TipoDesc* t) {
 
 }  // namespace
 
-// 0x1406f7e30. n_campos-1 sem sinal: n_campos == 0 da laco enorme, como no original.
+// 0x1406f7e30. unsigned n_campos-1: n_campos == 0 gives a huge loop, as in the original.
 int dt_struct(const TipoDesc* self, char* out, const CampoDesc*, BitStream* s) {
     const std::uint32_t n = static_cast<std::uint32_t>(self->n_campos) - 1u;
     if (n == 0) return 0;
@@ -292,7 +292,7 @@ int dt_struct(const TipoDesc* self, char* out, const CampoDesc*, BitStream* s) {
     return 0;
 }
 
-// 0x1406f8090. Contagem maior que o maximo (com sinal) retorna 2 sem log.
+// 0x1406f8090. Count greater than the maximum (signed) returns 2 without log.
 int dt_fixedarray(const TipoDesc*, char* out, const CampoDesc* d, BitStream* s) {
     const TipoDesc* e = d->elemento;
     std::int32_t n = d->max_count;
@@ -315,8 +315,8 @@ int dt_fixedarray(const TipoDesc*, char* out, const CampoDesc* d, BitStream* s) 
     return 0;
 }
 
-// 0x1406f82b0. O marcador fica em out+tam(E); se a leitura falha, vale o valor
-// antigo dele (mas o retorno continua sendo o erro da leitura).
+// 0x1406f82b0. The marker stays at out+tam(E); if the read fails, its old value
+// applies (but the return is still the read error).
 int dt_optional(const TipoDesc*, char* out, const CampoDesc* d, BitStream* s) {
     const TipoDesc* e = d->elemento;
     char* marcador = out + tamanho_de(e);
@@ -327,8 +327,8 @@ int dt_optional(const TipoDesc*, char* out, const CampoDesc* d, BitStream* s) {
     return r;
 }
 
-// 0x1406f8370 (DT_VARIABLEARRAY e DT_CSTRING). out guarda o ponteiro do bloco,
-// lido ANTES da contagem; contagem sempre com 8 bits.
+// 0x1406f8370 (DT_VARIABLEARRAY and DT_CSTRING). out holds the block pointer,
+// read BEFORE the count; count always with 8 bits.
 int dt_variablearray(const TipoDesc*, char* out, const CampoDesc* d, BitStream* s) {
     char* bloco;
     std::memcpy(&bloco, out, 8);
@@ -347,8 +347,8 @@ int dt_variablearray(const TipoDesc*, char* out, const CampoDesc* d, BitStream* 
     return 0;
 }
 
-// 0x1406f84f0. Discriminador lido uma vez (self+0x60 = offset dele em out);
-// roda TODOS os ramos com tag igual ou -1, ate a sentinela.
+// 0x1406f84f0. Discriminator read once (self+0x60 = its offset in out);
+// runs ALL branches with an equal tag or -1, until the sentinel.
 int dt_variant(const TipoDesc* self, char* out, const CampoDesc*, BitStream* s) {
     std::int32_t disc;
     std::memcpy(&disc, out + self->disc_off, 4);
@@ -362,14 +362,14 @@ int dt_variant(const TipoDesc* self, char* out, const CampoDesc*, BitStream* s) 
     return 0;
 }
 
-// ---- Vetoriais ----
+// ---- Vector ones ----
 
 GlobaisVetor g_vetor = {};
 
 namespace {
 
-// Le TODOS os componentes, mesmo apos erro; retorna o 1o erro na ordem de leitura.
-// Componente i = self->campos[i] (FUN_140188d10); desl[i] = posicao dele em out.
+// Reads ALL components, even after an error; returns the 1st error in read order.
+// Component i = self->campos[i] (FUN_140188d10); desl[i] = its position in out.
 template <int N>
 int ler_vetor(const TipoDesc* self, char* out, BitStream* s, bool real, const int (&desl)[N]) {
     int ret = 0;
@@ -407,12 +407,12 @@ int dt_vector4d(const TipoDesc* self, char* out, const CampoDesc*, BitStream* s)
     return ler_vetor(self, out, s, e_float(g_vetor.vector4d), {0, 4, 8, 12});
 }
 
-// 0x140188070: o 1o componente vai para +0xC.
+// 0x140188070: the 1st component goes to +0xC.
 int dt_rgbacolor(const TipoDesc* self, char* out, const CampoDesc*, BitStream* s) {
     return ler_vetor(self, out, s, true, {12, 0, 4, 8});
 }
 
-// ---- Lote 2d: codificadores ----
+// ---- Batch 2d: encoders ----
 
 void (*g_bits_abort)() = nullptr;
 
@@ -426,7 +426,7 @@ static inline std::uint8_t* destino(BitStream* s) { return const_cast<std::uint8
 // 0x14018a060
 void bits_definir_pos(BitStream* s, std::uint64_t pos_bits) { s->pos_bits = pos_bits; }
 
-// 0x14018a070: grava zeros ate o proximo byte.
+// 0x14018a070: writes zeros up to the next byte.
 void bits_alinhar_gravando(BitStream* s) {
     bits_gravar(s, 0, ((s->pos_bits + 7) & ~std::uint64_t{7}) - s->pos_bits);
 }
@@ -434,7 +434,7 @@ void bits_alinhar_gravando(BitStream* s) {
 // 0x14018a0c0
 void bits_gravar32(BitStream* s, std::uint32_t v) { bits_gravar(s, v, 32); }
 
-// 0x14018a0d0: o 1o pedaco leva os bits altos de v; preserva o resto do byte.
+// 0x14018a0d0: the 1st piece takes the high bits of v; preserves the rest of the byte.
 void bits_gravar(BitStream* s, std::uint32_t v, std::uint64_t n) {
     while (n != 0) {
         if (s->pos_bits >= s->limite_bits) refill(s);
@@ -450,8 +450,8 @@ void bits_gravar(BitStream* s, std::uint32_t v, std::uint64_t n) {
     }
 }
 
-// 0x14018a170: big-endian, byte inteiro em pos>>3. n_bits fora de multiplo de 8
-// estoura o contador e termina no erro de buffer, como na original.
+// 0x14018a170: big-endian, whole byte at pos>>3. n_bits not a multiple of 8
+// overflows the counter and ends in the buffer error, as in the original.
 void bits_gravar_bytes_be(BitStream* s, std::uint32_t v, std::uint64_t n_bits) {
     while (n_bits != 0) {
         if (s->pos_bits >= s->limite_bits) refill(s);
@@ -461,7 +461,7 @@ void bits_gravar_bytes_be(BitStream* s, std::uint32_t v, std::uint64_t n_bits) {
     }
 }
 
-// Cauda comum de string/blob: junta `n` bytes em BE numa unica chamada.
+// Common tail of string/blob: packs `n` bytes in BE into a single call.
 static void gravar_resto(BitStream* s, const std::uint8_t* p, std::uint64_t n,
                          std::uint64_t n_bits) {
     std::uint32_t v = 0;
@@ -476,7 +476,7 @@ static std::uint32_t ler_be32(const std::uint8_t* p) {
            (std::uint32_t{p[2]} << 8) | p[3];
 }
 
-// 0x14018a1e0: sem terminador e sem rejeitar byte 0. Sobram de 1 a 4 bytes na cauda.
+// 0x14018a1e0: no terminator and no rejection of byte 0. 1 to 4 bytes remain in the tail.
 void bits_gravar_string(BitStream* s, const std::uint8_t* str, std::uint64_t len) {
     bits_alinhar_gravando(s);
     while (len > 4) {
@@ -490,7 +490,7 @@ void bits_gravar_string(BitStream* s, const std::uint8_t* str, std::uint64_t len
 // 0x14018a2a0
 void bits_gravar_bool(BitStream* s, std::uint32_t v) { bits_gravar(s, v != 0, 1); }
 
-// 0x14018a2c0: pedacos de 32 bits + resto (0 a 3 bytes).
+// 0x14018a2c0: 32-bit pieces + remainder (0 to 3 bytes).
 void bits_gravar_blob(BitStream* s, const std::uint8_t* buf, std::uint64_t n_bytes) {
     std::uint64_t bits = n_bytes * 8;
     bits_alinhar_gravando(s);
@@ -511,14 +511,14 @@ void bits_gravar64(BitStream* s, std::uint64_t v, std::uint64_t n) {
     }
 }
 
-// 0x14018a3f0: zera ate o fim do byte e restaura pos.
+// 0x14018a3f0: zeroes to the end of the byte and restores pos.
 void bits_fechar_byte(BitStream* s) {
     std::uint64_t pos = s->pos_bits;
     bits_alinhar_gravando(s);
     s->pos_bits = pos;
 }
 
-// 0x140189b70: trunca; expoente < 0x70 vira 0 (mantissa fica); sem saturacao.
+// 0x140189b70: truncates; exponent < 0x70 becomes 0 (mantissa stays); no saturation.
 std::uint16_t* float_para_half(std::uint16_t* out, float v) {
     std::uint32_t x;
     std::memcpy(&x, &v, 4);
@@ -545,11 +545,11 @@ int bits_gravar_int_minmax(const std::int32_t* v, const CampoDesc* d, BitStream*
     return 1;
 }
 
-// 0x140188a60: a checagem de espaco usa d->bits, mas grava sempre 32 bits.
+// 0x140188a60: the space check uses d->bits, but always writes 32 bits.
 int bits_gravar_float(const float* v, const CampoDesc* d, BitStream* s) {
     if (sem_espaco(d, s)) return 0;
     float x = *v;
-    // min NaN ou v NaN abortam; max NaN passa.
+    // NaN min or NaN v abort; NaN max passes.
     if ((d->flags & 0x10) && !((x >= d->min_f()) && !(x > d->max_f()))) abortar_faixa();
     if (d->flags & 0x80) {
         std::uint16_t h;

@@ -1,8 +1,8 @@
-// F4B runner da frente FLOAT (equipe). Harness arena reusável em f4b_arena.hpp.
-// Verifica funções TIER B FLAT (arg-ponteiro, offset fixo) da frente float/
-// calibração contra as originais. Cada frente TIER B tem o SEU runner fino
-// (este é o molde); zero colisão num run() compartilhado.
-//   uso: f4b_runner <exe> [N]
+// F4B runner of the FLOAT front (team). Reusable arena harness in f4b_arena.hpp.
+// Verifies TIER B FLAT functions (pointer arg, fixed offset) of the float front/
+// calibration against the originals. Each TIER B front has ITS own thin runner
+// (this is the template); zero collision on a shared run().
+//   usage: f4b_runner <exe> [N]
 #include "f4b_arena.hpp"
 
 #include "d3priv/f4b.hpp"
@@ -31,12 +31,12 @@ using V2 = void(MS*)(void*, void*);
 using VI4 = int(MS*)(void*, void*, void*, void*);
 using LOOKAT = void(MS*)(void*, void*, void*, void*, int);
 using F3 = float(MS*)(void*, void*, void*);
-using W2I = void*(MS*)(void*, void*, u32);  // 2 ponteiros + 1 inteiro por valor
-using GEOBAKE = void(MS*)(void*, float, float, float, float, float);  // this + 5 floats (2 na pilha)
+using W2I = void*(MS*)(void*, void*, u32);  // 2 pointers + 1 integer by value
+using GEOBAKE = void(MS*)(void*, float, float, float, float, float);  // this + 5 floats (2 on the stack)
 
-// Retorno float: NaN==NaN tolerado (convencao do doc — payload de NaN nao e
-// significativo). Canonicaliza qualquer NaN dos DOIS lados p/ o mesmo valor;
-// retornos nao-NaN continuam comparados bit a bit.
+// Float return: NaN==NaN tolerated (doc convention — NaN payload is not
+// significant). Canonicalizes any NaN on BOTH sides to the same value;
+// non-NaN returns are still compared bit by bit.
 inline u64 fbits(float f) {
     if (std::isnan(f)) return 0x7fc00000u;
     u32 u;
@@ -45,7 +45,7 @@ inline u64 fbits(float f) {
 }
 
 void run(long N, u64 seed) {
-    {  // 0x140362a30 grid_map: void(rect*, ponto*, saida*)
+    {  // 0x140362a30 grid_map: void(rect*, point*, out*)
         auto o = reinterpret_cast<V3>(ar.at(0x140362a30ull));
         roda(
             "grid_map", N, seed, [](Rng&, char*) {},
@@ -59,14 +59,14 @@ void run(long N, u64 seed) {
             [&](char* m) { o(m + R0); return 0ull; },
             [&](char* m) { d3priv::f4b_norm4(m + R0); return 0ull; });
     }
-    {  // 0x1404c1f70 quad_setup: void(saida*, entrada*)
+    {  // 0x1404c1f70 quad_setup: void(out*, in*)
         auto o = reinterpret_cast<V2>(ar.at(0x1404c1f70ull));
         roda(
             "quad_setup", N, seed, [](Rng&, char*) {},
             [&](char* m) { o(m + R0, m + R1); return 0ull; },
             [&](char* m) { d3priv::f4b_quad_setup(m + R0, m + R1); return 0ull; });
     }
-    {  // 0x14012d3d0 str_ctor: void*(obj*) — retorna o ponteiro
+    {  // 0x14012d3d0 str_ctor: void*(obj*) — returns the pointer
         auto o = reinterpret_cast<V1R>(ar.at(0x14012d3d0ull));
         roda(
             "str_ctor", N, seed, [](Rng&, char*) {},
@@ -80,7 +80,7 @@ void run(long N, u64 seed) {
             [&](char* m) { return static_cast<u64>(static_cast<u32>(o(m + R0))); },
             [&](char* m) { return static_cast<u64>(static_cast<u32>(d3priv::f4b_trunc_y(m + R0))); });
     }
-    {  // 0x140837a60 grid_index: int(grade*, ponto*)
+    {  // 0x140837a60 grid_index: int(grid*, point*)
         auto o = reinterpret_cast<VI2>(ar.at(0x140837a60ull));
         roda(
             "grid_index", N, seed, [](Rng&, char*) {},
@@ -96,21 +96,21 @@ void run(long N, u64 seed) {
             [&](char* m) { return reinterpret_cast<u64>(o(m + R0)); },
             [&](char* m) { return reinterpret_cast<u64>(d3priv::f4b_vtbl_ctor(m + R0)); });
     }
-    {  // 0x140e43340 mat_inverse: void(saida*, entrada*)
+    {  // 0x140e43340 mat_inverse: void(out*, in*)
         auto o = reinterpret_cast<V2>(ar.at(0x140e43340ull));
         roda(
             "mat_inverse", N, seed, [](Rng&, char*) {},
             [&](char* m) { o(m + R0, m + R1); return 0ull; },
             [&](char* m) { d3priv::f4b_mat_inverse(m + R0, m + R1); return 0ull; });
     }
-    {  // 0x140e582f0 obb_xform: void*(a*, out*, m*) — m@R2 (mulps-mem exige align)
+    {  // 0x140e582f0 obb_xform: void*(a*, out*, m*) — m@R2 (mulps-mem requires alignment)
         auto o = reinterpret_cast<V3R>(ar.at(0x140e582f0ull));
         roda(
             "obb_xform", N, seed, [](Rng&, char*) {},
             [&](char* m) { return reinterpret_cast<u64>(o(m + R0, m + R1, m + R2)); },
             [&](char* m) { return reinterpret_cast<u64>(d3priv::f4b_obb_xform(m + R0, m + R1, m + R2)); });
     }
-    {  // 0x140e58540 aabb_xform2: void*(a*, out*, m1*, m2*) — m1@R2, m2@R3 (alinhados)
+    {  // 0x140e58540 aabb_xform2: void*(a*, out*, m1*, m2*) — m1@R2, m2@R3 (aligned)
         auto o = reinterpret_cast<V4R>(ar.at(0x140e58540ull));
         roda(
             "aabb_xform2", N, seed, [](Rng&, char*) {},
@@ -133,7 +133,7 @@ void run(long N, u64 seed) {
             [&](char* m) { return fbits(o(m + R0)); },
             [&](char* m) { return fbits(d3priv::f4b_tri_area(m + R0)); });
     }
-    {  // 0x1407e8530 reflect: void*(_, out*, v*, q*) — arg0 ignorado
+    {  // 0x1407e8530 reflect: void*(_, out*, v*, q*) — arg0 ignored
         auto o = reinterpret_cast<V4R>(ar.at(0x1407e8530ull));
         roda(
             "reflect", N, seed, [](Rng&, char*) {},
@@ -156,7 +156,7 @@ void run(long N, u64 seed) {
             [&](char* m) { o(m + R0, m + R1, m + R2); return 0ull; },
             [&](char* m) { d3priv::f4b_box_scale(m + R0, m + R1, m + R2); return 0ull; });
     }
-    {  // 0x14092b500 init_fade: void*(out*, cfg*, u32 count) — count lido do buffer (R3) p/ ambos
+    {  // 0x14092b500 init_fade: void*(out*, cfg*, u32 count) — count read from the buffer (R3) for both
         auto o = reinterpret_cast<W2I>(ar.at(0x14092b500ull));
         auto cnt = [](char* m) { u32 c; std::memcpy(&c, m + R3, 4); return c; };
         roda(
@@ -164,7 +164,7 @@ void run(long N, u64 seed) {
             [&](char* m) { return reinterpret_cast<u64>(o(m + R0, m + R1, cnt(m))); },
             [&](char* m) { return reinterpret_cast<u64>(d3priv::f4b_init_fade(m + R0, m + R1, cnt(m))); });
     }
-    {  // 0x140be9ef0 struct_move: void*(dst*, src*) — ~0xc0 bytes; dst@R0, src@R3 (regioes grandes)
+    {  // 0x140be9ef0 struct_move: void*(dst*, src*) — ~0xc0 bytes; dst@R0, src@R3 (large regions)
         auto o = reinterpret_cast<V2R>(ar.at(0x140be9ef0ull));
         roda(
             "struct_move", N, seed, [](Rng&, char*) {},
@@ -178,21 +178,21 @@ void run(long N, u64 seed) {
             [&](char* m) { return reinterpret_cast<u64>(o(m + R0, m + R1)); },
             [&](char* m) { return reinterpret_cast<u64>(d3priv::f4b_float_to_bytes(m + R0, m + R1)); });
     }
-    {  // 0x14012d070 obj_ctor: void*(obj*) — escreve ~0x118 bytes; out@R0 (cabe ate 0x400)
+    {  // 0x14012d070 obj_ctor: void*(obj*) — writes ~0x118 bytes; out@R0 (fits up to 0x400)
         auto o = reinterpret_cast<V1R>(ar.at(0x14012d070ull));
         roda(
             "obj_ctor", N, seed, [](Rng&, char*) {},
             [&](char* m) { return reinterpret_cast<u64>(o(m + R0)); },
             [&](char* m) { return reinterpret_cast<u64>(d3priv::f4b_obj_ctor(m + R0)); });
     }
-    {  // 0x140e46ca0 aabb3: void*(a*, out*, m*) — m@R2 alinhado
+    {  // 0x140e46ca0 aabb3: void*(a*, out*, m*) — m@R2 aligned
         auto o = reinterpret_cast<V3R>(ar.at(0x140e46ca0ull));
         roda(
             "aabb3", N, seed, [](Rng&, char*) {},
             [&](char* m) { return reinterpret_cast<u64>(o(m + R0, m + R1, m + R2)); },
             [&](char* m) { return reinterpret_cast<u64>(d3priv::f4b_aabb3(m + R0, m + R1, m + R2)); });
     }
-    {  // 0x14018c0d0 lerp_norm: void(a*, b*, float t, out*) — t em xmm2 (lido do buffer p/ ambos)
+    {  // 0x14018c0d0 lerp_norm: void(a*, b*, float t, out*) — t in xmm2 (read from the buffer for both)
         auto o = reinterpret_cast<PPFP>(ar.at(0x14018c0d0ull));
         auto tf = [](char* m) { float t; std::memcpy(&t, m + R3, 4); return t; };
         roda(
@@ -200,7 +200,7 @@ void run(long N, u64 seed) {
             [&](char* m) { o(m + R0, m + R1, tf(m), m + R2); return 0ull; },
             [&](char* m) { d3priv::f4b_lerp_norm(m + R0, m + R1, tf(m), m + R2); return 0ull; });
     }
-    {  // 0x1408f4260 classify: int(a*, b*, c*) — grava float em a (R0) e devolve 1..4
+    {  // 0x1408f4260 classify: int(a*, b*, c*) — stores float in a (R0) and returns 1..4
         auto o = reinterpret_cast<VI3>(ar.at(0x1408f4260ull));
         roda(
             "classify", N, seed, [](Rng&, char*) {},
@@ -216,7 +216,7 @@ void run(long N, u64 seed) {
             [&](char* m) { o(m + R0); return 0ull; },
             [&](char* m) { d3priv::f4b_butterfly(m + R0); return 0ull; });
     }
-    {  // 0x1401e7250 round_scale: int(a*, b*, float scale) — scale em xmm2 (lido do buffer)
+    {  // 0x1401e7250 round_scale: int(a*, b*, float scale) — scale in xmm2 (read from the buffer)
         auto o = reinterpret_cast<IPPF>(ar.at(0x1401e7250ull));
         auto sc = [](char* m) { float s; std::memcpy(&s, m + R2, 4); return s; };
         roda(
@@ -235,7 +235,7 @@ void run(long N, u64 seed) {
                 return static_cast<u64>(static_cast<u32>(d3priv::f4b_sphere_box(m + R0, m + R1)));
             });
     }
-    {  // 0x140e62ca0 argmax_row: int(mat*, out*, v*) — mat@R2 alinhado (mulps-mem), out@R0, v@R1
+    {  // 0x140e62ca0 argmax_row: int(mat*, out*, v*) — mat@R2 aligned (mulps-mem), out@R0, v@R1
         auto o = reinterpret_cast<VI3>(ar.at(0x140e62ca0ull));
         roda(
             "argmax_row", N, seed, [](Rng&, char*) {},
@@ -328,7 +328,7 @@ void run(long N, u64 seed) {
             [&](char* m) { o(m + R0, m + R1); return u64{0}; },
             [&](char* m) { d3priv::f4b_dir_to_quat(m + R0, m + R1); return u64{0}; });
     }
-    {  // 0x1404d2140 bigstruct_lerp: void(A*, B*, float t, out*) — t em xmm2 (lido do buffer R3)
+    {  // 0x1404d2140 bigstruct_lerp: void(A*, B*, float t, out*) — t in xmm2 (read from buffer R3)
         auto o = reinterpret_cast<PPFP>(ar.at(0x1404d2140ull));
         auto tf = [](char* m) { float t; std::memcpy(&t, m + R3, 4); return t; };
         roda(
@@ -336,7 +336,7 @@ void run(long N, u64 seed) {
             [&](char* m) { o(m + R0, m + R1, tf(m), m + R2); return 0ull; },
             [&](char* m) { d3priv::f4b_bigstruct_lerp(m + R0, m + R1, tf(m), m + R2); return 0ull; });
     }
-    {  // 0x1403a1c40 struct_lerp17: void(A*, B*, float t, out*) — t em xmm2 (buffer R3)
+    {  // 0x1403a1c40 struct_lerp17: void(A*, B*, float t, out*) — t in xmm2 (buffer R3)
         auto o = reinterpret_cast<PPFP>(ar.at(0x1403a1c40ull));
         auto tf = [](char* m) { float t; std::memcpy(&t, m + R3, 4); return t; };
         roda(
@@ -351,7 +351,7 @@ void run(long N, u64 seed) {
             [&](char* m) { return static_cast<u64>(static_cast<u32>(o(m + R0, m + R1, m + R2, m + R3))); },
             [&](char* m) { return static_cast<u64>(static_cast<u32>(d3priv::f4b_blend_points(m + R0, m + R1, m + R2, m + R3))); });
     }
-    {  // 0x14018d2b0 build_lookat: void(out*, pos*, dir*, up*, int flag) — flag (5o arg, pilha) do buffer
+    {  // 0x14018d2b0 build_lookat: void(out*, pos*, dir*, up*, int flag) — flag (5th arg, stack) from the buffer
         auto o = reinterpret_cast<LOOKAT>(ar.at(0x14018d2b0ull));
         auto fl = [](char* m) { int f; std::memcpy(&f, m + 0x2c0, 4); return f; };
         roda(
@@ -373,7 +373,7 @@ void run(long N, u64 seed) {
             [&](char* m) { return static_cast<u64>(static_cast<u32>(o(m + R0, m + R1, m + R2))); },
             [&](char* m) { return static_cast<u64>(static_cast<u32>(d3priv::f4b_ray_cylinder(m + R0, m + R1, m + R2))); });
     }
-    {  // 0x140d18620 geo_bake: void(this, f1,f2,f3,f5,f6) — this=R0; 5 floats do buffer (0x10..0x20)
+    {  // 0x140d18620 geo_bake: void(this, f1,f2,f3,f5,f6) — this=R0; 5 floats from the buffer (0x10..0x20)
         auto o = reinterpret_cast<GEOBAKE>(ar.at(0x140d18620ull));
         auto a = [](char* m, int off) { float f; std::memcpy(&f, m + off, 4); return f; };
         roda(

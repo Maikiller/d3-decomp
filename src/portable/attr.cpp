@@ -11,7 +11,7 @@ const unsigned char* g_attr_tabela = nullptr;
 
 namespace {
 
-// Comparacao sem sinal em 64 bits, com volta, como no original.
+// Unsigned 64-bit comparison, with wraparound, as in the original.
 bool sem_espaco(const BitStream* s, std::uint32_t n) { return s->limite_bits < s->pos_bits + n; }
 
 int ler_half(BitStream* s, AttrVal* v, std::uint64_t n) {
@@ -25,7 +25,7 @@ int ler_half(BitStream* s, AttrVal* v, std::uint64_t n) {
 
 }  // namespace
 
-// Escreve em val mesmo no erro: bits_ler zera e acumula direto nele.
+// Writes to val even on error: bits_ler zeroes and accumulates directly in it.
 int attr_uncompressed_ler(const AttrCompressor* self, BitStream* s, AttrVal* v) {
     return bits_ler(s, &v->val.u, static_cast<std::uint32_t>(self->p18));
 }
@@ -86,7 +86,7 @@ int attr_float16_gravar(const AttrCompressor* self, BitStream* s, const AttrVal*
     return 1;
 }
 
-// NaN e |f| >= 65536 vao em 32 bits.
+// NaN and |f| >= 65536 go in 32 bits.
 int attr_floatvar_gravar(const AttrCompressor*, BitStream* s, const AttrVal* v) {
     const float f = v->val.f;
     const std::uint32_t n = (f < 65536.0f && f > -65536.0f) ? 16 : 32;

@@ -1,6 +1,6 @@
-// Puras da física Domino, classe C (matemática SIMD). Ver include/d3priv/domino_c.hpp.
-// No exe as constantes vivem em .data (14185e9b0..eae0), preenchidas pelos inicializadores
-// 140109fd0..14010a100; aqui são literais com os mesmos bits.
+// Pure functions of the Domino physics, class C (SIMD math). See include/d3priv/domino_c.hpp.
+// In the exe the constants live in .data (14185e9b0..eae0), filled by the initializers
+// 140109fd0..14010a100; here they are literals with the same bits.
 #include "d3priv/domino_c.hpp"
 
 #include <cstddef>
@@ -48,20 +48,20 @@ __m128 minusculo() { return bits(0x057a0000); }
 __m128 epsilon() { return bits(0x34000000); }
 
 __m128 absm(__m128 d) { return _mm_max_ps(sub(kZero, d), d); }
-// 1/d com um passo de Newton; zero quando |d| <= minúsculo
+// 1/d with one Newton step; zero when |d| <= tiny
 __m128 inv_seguro(__m128 d) {
     const __m128 r = _mm_rcp_ps(d);
     const __m128 e = mul(sub(k(2.0f), mul(d, r)), r);
     return _mm_and_ps(_mm_cmplt_ps(minusculo(), absm(d)), e);
 }
-// v * rsqrt(n) com um passo de Newton (normalização de quaternion)
+// v * rsqrt(n) with one Newton step (quaternion normalization)
 __m128 normaliza(__m128 v, __m128 n) {
     const __m128 h = mul(k(0.5f), n);
     const __m128 r = _mm_rsqrt_ps(n);
     const __m128 t = mul(mul(r, r), h);
     return mul(add(mul(sub(k(0.5f), t), r), r), v);
 }
-// rotação de v pelo quaternion q: 2 q x (q x v + w v) + v
+// rotation of v by quaternion q: 2 q x (q x v + w v) + v
 __m128 rotaciona(__m128 q, __m128 v) {
     const __m128 t = add(sub(mul(zxy(v), yzx(q)), mul(yzx(v), zxy(q))), mul(sw(q), v));
     const __m128 u = sub(mul(zxy(t), yzx(q)), mul(yzx(t), zxy(q)));
@@ -70,7 +70,7 @@ __m128 rotaciona(__m128 q, __m128 v) {
 
 }  // namespace
 
-// ---------------------------------------------------------------- matrizes
+// ---------------------------------------------------------------- matrices
 
 void* mat22_inversa(void* out, const void* m) {
     const __m128 c0 = lv(m), c1 = lv(m, 0x10);
@@ -250,7 +250,7 @@ void* dmSphere_Volume(const void* e, void* out) {
     return out;
 }
 
-// ---------------------------------------------------------------- corpo / sweep / contato
+// ---------------------------------------------------------------- body / sweep / contact
 
 u8 dmBody_teste_repouso(const void* b, const void* lim) {
     __m128 w = lv(b, 0x40);
@@ -456,7 +456,7 @@ void* aabb_transforma_quat(void* out, const void* qp, const void* in) {
     return out;
 }
 
-// ---------------------------------------------------------------- AABB de polytope / tree mesh
+// ---------------------------------------------------------------- AABB of polytope / tree mesh
 
 namespace {
 struct Caixa {
@@ -564,7 +564,7 @@ void* dmTreeMesh_ComputeAABB(const void* m, void* out, const void* xf) {
     return out;
 }
 
-// ---------------------------------------------------------------- distancia / raycast
+// ---------------------------------------------------------------- distance / raycast
 
 __m128 closest_esfera_esfera(void* pa, void* pb, const void* a, const void* b) {
     const __m128 ca = lv(a, 0x10), ra = lf(a, 0xc), rb = lf(b, 0xc), cb = lv(b, 0x10);
@@ -644,7 +644,7 @@ u8 triangulo_RayCast_local(const void* tri, void* out, const void* p1p, const vo
 }
 
 namespace {
-// rotação inversa (conjugado) de v por q
+// inverse rotation (conjugate) of v by q
 __m128 rotaciona_inv(__m128 q, __m128 v) {
     const __m128 t = add(sub(mul(yzx(v), zxy(q)), mul(zxy(v), yzx(q))), mul(sw(q), v));
     const __m128 u = sub(mul(yzx(t), zxy(q)), mul(zxy(t), yzx(q)));
@@ -819,10 +819,10 @@ void dmPolytope_Scale(void* poly, const void* sp) {
     }
 }
 
-// ---------------------------------------------------------------- cápsula, simplex, height field
+// ---------------------------------------------------------------- capsule, simplex, height field
 
 namespace {
-// esfera temporária na pilha (só raio@0xc e centro@0x10 são lidos pelos chamados)
+// temporary sphere on the stack (only radius@0xc and center@0x10 are read by the callees)
 struct EsferaTmp {
     alignas(16) u8 b[0x20];
     EsferaTmp(const void* cap, __m128 centro) {
@@ -985,10 +985,10 @@ void* dmHeightField_ComputeAABB(const void* hf, void* out, const void* xf) {
     return out;
 }
 
-// ---------------------------------------------------------------- recorte, manifold, tetra, cápsulas
+// ---------------------------------------------------------------- clipping, manifold, tetra, capsules
 
 namespace {
-// 1/x com um passo de Newton na forma (r + r) - (r*r)*x
+// 1/x with one Newton step in the form (r + r) - (r*r)*x
 __m128 inv_newton(__m128 x) {
     const __m128 r = _mm_rcp_ps(x);
     const __m128 r2 = mul(mul(r, r), x);
@@ -1057,7 +1057,7 @@ void* manifold_consulta_aresta(const void* ctx, void* out, void* query, const vo
 }
 
 namespace {
-// (normal, d) com d = dot(normal, v) na raia w
+// (normal, d) with d = dot(normal, v) in lane w
 __m128 plano(__m128 n, __m128 v) {
     const __m128 d = soma3(mul(n, v));
     const __m128 p = SH(n, 0x27);
@@ -1072,7 +1072,7 @@ void polytope_monta_tri(void* poly, const void* def) {
     n0 = normaliza(n0, soma3(mul(n0, n0)));
     gv(poly, 0x30, plano(n0, v0));
     const __m128 lim = bits(0x35a00000);
-    // normal lateral: cross(p - base, aresta); quase coplanar e acima -> repete n0
+    // lateral normal: cross(p - base, edge); nearly coplanar and above -> repeats n0
     auto lateral = [&](std::size_t flag, std::size_t op, __m128 base, __m128 aresta) {
         if (le<u8>(def, flag) != 1) return sub(kZero, n0);
         const __m128 p = sub(lv(def, op), base);
@@ -1135,7 +1135,7 @@ __m128 closest_capsula_capsula(void* pa, void* pb, const void* A, const void* B)
     return closest_esfera_esfera(pa, pb, sa.b, sb.b);
 }
 
-// ---------------------------------------------------------------- solvers de velocidade (t6, t5)
+// ---------------------------------------------------------------- velocity solvers (t6, t5)
 
 namespace {
 __m128 lin_xyz(__m128 v, const void* m, std::size_t c0) {

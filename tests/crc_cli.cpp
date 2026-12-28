@@ -1,8 +1,8 @@
-// CLI do nosso CRC-32, para o teste diferencial contra a função original.
-// Lê linhas "SEEDHEX DATAHEX" de stdin e imprime, por linha, o CRC em 8 hex.
-// DATAHEX vazio = buffer de tamanho 0. Assim o harness em Python compara a
-// NOSSA implementação (este binário, compilado do mesmo crc32.cpp) com a função
-// real do exe rodada no Unicorn.
+// CLI of our CRC-32, for the differential test against the original function.
+// Reads "SEEDHEX DATAHEX" lines from stdin and prints, per line, the CRC in 8 hex.
+// Empty DATAHEX = buffer of size 0. This way the Python harness compares
+// OUR implementation (this binary, compiled from the same crc32.cpp) with the real
+// exe function run on Unicorn.
 
 #include "d3priv/crc32.hpp"
 
@@ -35,7 +35,7 @@ std::vector<unsigned char> unhex(const std::string& s) {
 int main() {
     std::ios::sync_with_stdio(false);
     std::string line;
-    while (std::getline(std::cin, line)) {  // linha de qualquer tamanho (blocos grandes)
+    while (std::getline(std::cin, line)) {  // line of any size (large blocks)
         const auto sp = line.find(' ');
         const std::string seedhex = line.substr(0, sp);
         std::string datahex = sp == std::string::npos ? std::string{} : line.substr(sp + 1);

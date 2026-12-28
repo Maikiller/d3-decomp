@@ -1,4 +1,4 @@
-// Relatório (implementação). Contrato: include/d3priv/report.hpp.
+// Report (implementation). Contract: include/d3priv/report.hpp.
 
 #include "d3priv/report.hpp"
 
@@ -8,8 +8,8 @@
 namespace d3priv {
 
 namespace {
-// Função nossa ativa na thread corrente (ponteiro para literal estável; nunca
-// alocado nem liberado aqui). Lido pelo handler de queda na própria thread.
+// Our function active on the current thread (pointer to a stable literal; never
+// allocated or freed here). Read by the crash handler on the thread itself.
 thread_local const char* g_current = nullptr;
 }  // namespace
 
@@ -57,7 +57,7 @@ void Report::clear_current() noexcept { g_current = nullptr; }
 const char* Report::current() const noexcept { return g_current; }
 
 void Report::on_crash(const char* contexto) noexcept {
-    // Sem mutex nem alocação: a thread caiu e o estado pode estar inconsistente.
+    // No mutex and no allocation: the thread crashed and the state may be inconsistent.
     if (!f_) return;
     std::fputs("\n### QUEDA ###\n", f_);
     if (contexto) {

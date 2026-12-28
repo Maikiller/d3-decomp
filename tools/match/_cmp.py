@@ -1,11 +1,11 @@
-# asm-diff endurecido e simetrico entre .obj (nosso) e exe linkado (original).
-#  - Saltos/controle INTERNOS batem byte-exato (mesmo layout -> mesmo alvo absoluto).
-#  - Ref EXTERNA e normalizada p/ 'T' e contada:
-#     * original (linkado): alvo FORA de [va,end) = externo.
-#     * nosso (.obj, nao linkado): rel32/rel8 ainda zerado -> alvo == proxima
-#       instrucao (disp 0) = placeholder de relocacao = externo.
-#  - [rip+disp] (ref a dado/global) sempre normalizado e contado.
-# Saida: EXACT (0 ref externa = byte-identico provado) | STRUCT ext=N | NOMATCH
+# hardened and symmetric asm-diff between .obj (ours) and linked exe (original).
+#  - INTERNAL jumps/control match byte-exact (same layout -> same absolute target).
+#  - EXTERNAL ref is normalized to 'T' and counted:
+#     * original (linked): target OUTSIDE [va,end) = external.
+#     * ours (.obj, not linked): rel32/rel8 still zeroed -> target == next
+#       instruction (disp 0) = relocation placeholder = external.
+#  - [rip+disp] (ref to data/global) always normalized and counted.
+# Output: EXACT (0 external refs = byte-identical proven) | STRUCT ext=N | NOMATCH
 import sys,re,capstone
 orig=bytes.fromhex(sys.argv[1]); ours=bytes.fromhex(sys.argv[2]); va=int(sys.argv[3],16)
 orig=orig.rstrip(b'\xcc').rstrip(b'\x90').rstrip(b'\xcc')
@@ -19,7 +19,7 @@ def norm(code,ours_side):
         op=i.op_str; mn=i.mnemonic; nxt=i.address+i.size
         if '[rip' in op:
             op=re.sub(r'\[rip[^\]]*\]','[rip+X]',op); ext+=1
-        if mn in BR and '[' not in op:   # só branch DIRETO; indireto ([rax+d]/[rip+X]) compara byte-exato
+        if mn in BR and '[' not in op:   # only DIRECT branch; indirect ([rax+d]/[rip+X]) compares byte-exact
             m=re.search(r'0x([0-9a-f]+)',op)
             if m:
                 T=int(m.group(1),16)
