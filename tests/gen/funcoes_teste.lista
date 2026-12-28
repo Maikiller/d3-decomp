@@ -1,7 +1,7 @@
-# Funções INVENTADAS (endereços falsos) que exercem as bordas do gerador — não
-# existem no jogo; servem só para o teste de host do detour gerado (gen_detour_test),
-# que prova que o gerador serve para funções NOVAS, não só para as 6 atuais.
-# Mesmas colunas de src/win/funcoes.lista.
+# MADE-UP functions (fake addresses) that exercise the generator's edges — they do not
+# exist in the game; they only serve the host test of the generated detour (gen_detour_test),
+# which proves the generator works for NEW functions, not only for the current 6.
+# Same columns as src/win/funcoes.lista.
 #
 nome	va	retorno	args	pureza	flags	dominio	impl	prologo
 t_igual	0x90000001	void	outptr_f32:4:out;inptr_f32:4:a	NATIVO	-	generico	-	00112233445566778899aabbccddeeff
