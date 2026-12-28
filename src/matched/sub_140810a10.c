@@ -1,0 +1,8 @@
+void sub_14080fd50(void *);
+void sub_140175470(void *, unsigned long long);
+void *sub_140810a10(void *s, unsigned int f)
+{
+    sub_14080fd50(s);
+    if (f & 1) sub_140175470(s, 0x28);
+    return s;
+}

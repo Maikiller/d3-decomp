@@ -1,0 +1,2 @@
+extern void g(void*,int);
+void sub_140bab8a0(char *s){ g(*(void**)(s+8), *(int*)(s+16)); *(int*)(s+16)=0; }

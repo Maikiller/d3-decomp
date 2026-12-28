@@ -15267,7 +15267,7 @@ va,size,group,name,confidence
 0x140468580,791,unknown,,
 0x1404688a0,67,unknown,,
 0x1404688f0,578,unknown,,
-0x140468b40,136,unknown,,
+0x140468b40,131,unknown,,
 0x140468be0,271,unknown,,
 0x140468cf0,68,unknown,,
 0x140468d40,264,unknown,,
@@ -20073,7 +20073,7 @@ va,size,group,name,confidence
 0x1405a9a20,20,unknown,,
 0x1405a9a40,676,unknown,,
 0x1405a9cf0,250,unknown,,
-0x1405a9df0,67,unknown,,
+0x1405a9df0,56,unknown,,
 0x1405a9e30,175,unknown,,
 0x1405a9ee0,283,unknown,,
 0x1405aa000,12,unknown,,
@@ -28767,7 +28767,7 @@ va,size,group,name,confidence
 0x1407f3dc0,225,unknown,,
 0x1407f3eb0,176,unknown,,
 0x1407f3f60,123,unknown,,
-0x1407f3fe0,156,unknown,,
+0x1407f3fe0,70,unknown,,
 0x1407f4090,312,unknown,,
 0x1407f41d0,93,unknown,,
 0x1407f4230,267,unknown,,
@@ -33548,7 +33548,7 @@ va,size,group,name,confidence
 0x1408fe180,5,unknown,,
 0x1408fe190,30,generated,D3 protos (generated),hypothesis
 0x1408fe210,30,generated,D3 protos (generated),hypothesis
-0x1408fe280,169,library,bgs-sdk,hypothesis
+0x1408fe280,30,library,bgs-sdk,hypothesis
 0x1408fe340,30,unknown,,
 0x1408fe360,30,generated,D3 protos (generated),hypothesis
 0x1408fe380,42,unknown,,
@@ -43015,7 +43015,7 @@ va,size,group,name,confidence
 0x140b88790,166,unknown,,
 0x140b88840,670,unknown,,
 0x140b88ae0,208,unknown,,
-0x140b88c60,479,unknown,,
+0x140b88c60,317,unknown,,
 0x140b88da0,60,unknown,,
 0x140b88de0,158,unknown,,
 0x140b88e80,127,unknown,,
@@ -43175,7 +43175,7 @@ va,size,group,name,confidence
 0x140b8fd00,40,library,CASC,hypothesis
 0x140b8fd30,117,library,CASC,hypothesis
 0x140b8fdb0,68,library,CASC,hypothesis
-0x140b8fe00,61,library,CASC,hypothesis
+0x140b8fe00,21,library,CASC,hypothesis
 0x140b8fe50,29,library,CASC,hypothesis
 0x140b8fe70,50,library,CASC,hypothesis
 0x140b8feb0,210,library,CASC,hypothesis
@@ -43580,7 +43580,7 @@ va,size,group,name,confidence
 0x140ba3280,103,unknown,,
 0x140ba32f0,126,unknown,,
 0x140ba3370,208,unknown,,
-0x140ba3490,221,unknown,,
+0x140ba3490,144,unknown,,
 0x140ba3520,60,unknown,,
 0x140ba3560,158,unknown,,
 0x140ba3600,127,unknown,,
