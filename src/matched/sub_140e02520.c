@@ -1,0 +1,6 @@
+extern "C" void sub_14095a2d0(void *), sub_140ee4d50(void *);
+struct A { char d[0x28]; ~A() { sub_140ee4d50(this); } };
+struct B { char d[0x8]; ~B() { sub_14095a2d0(this); } };
+struct Callback { void (**dispatch)(void *, int, int); char data[0x10]; ~Callback() { (*dispatch)(data, 0, 0); } };
+struct sub_140e02520 { void *header; Callback cb; A a; B b; ~sub_140e02520(); };
+sub_140e02520::~sub_140e02520() {}
