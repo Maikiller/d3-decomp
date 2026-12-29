@@ -1,0 +1,1 @@
+struct A { int v[0x25]; }; struct B { __int64 d; }; extern "C" void sub_14051f380(void *, const void *); struct M : B { M(const M &o) { sub_14051f380(this, &o); } ~M(); }; struct sub_1402e4240 { A a; M b; sub_1402e4240(const sub_1402e4240 &o); }; sub_1402e4240::sub_1402e4240(const sub_1402e4240 &o) : a(o.a), b(o.b) {}

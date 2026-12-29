@@ -1,0 +1,2 @@
+extern "C" void sub_14012bed0(void *, void *, void *); extern "C" void sub_140175470(void *, unsigned __int64) noexcept;
+struct Tree { char *head; __forceinline ~Tree() { char *node = *(char **)(head + 0x8); while (!node[0x19]) { sub_14012bed0(this, this, *(void **)(node + 0x10)); char *n = node; node = *(char **)node; sub_140175470(n, 0x30); } sub_140175470(head, 0x30); } }; struct sub_14012e660 { Tree tree; ~sub_14012e660(); }; sub_14012e660::~sub_14012e660() {}

@@ -1,0 +1,41 @@
+extern char g_141872028;
+void sub_140ef3c50(void);
+void sub_140721e90(void *, void (*)(void));
+void sub_140af6690(void *, void *);
+extern void *g_141871f78;
+void *sub_140ef3800(void);
+extern void *g_141871f88;
+void *sub_140ef3830(void);
+extern void *g_141871f98;
+void *sub_140ef3890(void);
+extern void *g_141871fa8;
+void *sub_140ef36b0(void);
+extern void *g_141871fb8;
+void *sub_140ef3770(void);
+extern void *g_141871fc8;
+void *sub_140ef36e0(void);
+extern void *g_141871fd8;
+void *sub_140ef3860(void);
+extern void *g_141871fe8;
+void *sub_140ef3710(void);
+extern void *g_141871ff8;
+void *sub_140ef3740(void);
+extern void *g_141872008;
+void *sub_140ef37a0(void);
+extern void *g_141872018;
+void *sub_140ef37d0(void);
+
+void sub_140ef4370(void) {
+    sub_140721e90(&g_141872028, sub_140ef3c50);
+    sub_140af6690(g_141871f78, sub_140ef3800());
+    sub_140af6690(g_141871f88, sub_140ef3830());
+    sub_140af6690(g_141871f98, sub_140ef3890());
+    sub_140af6690(g_141871fa8, sub_140ef36b0());
+    sub_140af6690(g_141871fb8, sub_140ef3770());
+    sub_140af6690(g_141871fc8, sub_140ef36e0());
+    sub_140af6690(g_141871fd8, sub_140ef3860());
+    sub_140af6690(g_141871fe8, sub_140ef3710());
+    sub_140af6690(g_141871ff8, sub_140ef3740());
+    sub_140af6690(g_141872008, sub_140ef37a0());
+    sub_140af6690(g_141872018, sub_140ef37d0());
+}
