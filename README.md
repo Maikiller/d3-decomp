@@ -33,11 +33,11 @@ and preservation.
 | Metric | Value |
 |---|---:|
 | Known functions | 59,703 |
-| **Byte-identical functions (`exact`)** | **25,776 (43.2%)** |
-| Code bytes in those functions | 2,048,103 (13.3%) |
-| … with no external reference | 3,323 |
-| … with every reference proven | 13,238 |
-| … with some address read from the original (`derived`) | 9,215 |
+| **Byte-identical functions (`exact`)** | **26,006 (43.6%)** |
+| Code bytes in those functions | 2,071,344 (13.5%) |
+| … with no external reference | 3,324 |
+| … with every reference proven | 13,428 |
+| … with some address read from the original (`derived`) | 9,254 |
 | Same bytes, but with invented code around them (`scaffold`, not counted) | 1,417 |
 | Same code, wrong reference (`struct`, not counted) | 39 |
 <!-- progress:end -->
