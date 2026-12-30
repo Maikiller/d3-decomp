@@ -1,0 +1,35 @@
+struct Object { virtual void release(int) = 0; };
+extern Object *g_1418095d8;
+extern Object *g_141809638;
+extern Object *g_1418095e0;
+extern Object *g_141809648;
+extern Object *g_1418095e8;
+extern Object *g_141809658;
+extern Object *g_1418095f0;
+extern Object *g_141809668;
+extern Object *g_1418095f8;
+extern Object *g_141809678;
+extern Object *g_141809600;
+extern Object *g_141809688;
+extern Object *g_141809608;
+extern Object *g_141809698;
+extern Object *g_141809610;
+extern Object *g_1418096a8;
+void sub_1409b3060(void) {
+    if (g_1418095d8) g_1418095d8->release(1);
+    if (g_141809638) g_141809638->release(1);
+    if (g_1418095e0) g_1418095e0->release(1);
+    if (g_141809648) g_141809648->release(1);
+    if (g_1418095e8) g_1418095e8->release(1);
+    if (g_141809658) g_141809658->release(1);
+    if (g_1418095f0) g_1418095f0->release(1);
+    if (g_141809668) g_141809668->release(1);
+    if (g_1418095f8) g_1418095f8->release(1);
+    if (g_141809678) g_141809678->release(1);
+    if (g_141809600) g_141809600->release(1);
+    if (g_141809688) g_141809688->release(1);
+    if (g_141809608) g_141809608->release(1);
+    if (g_141809698) g_141809698->release(1);
+    if (g_141809610) g_141809610->release(1);
+    if (g_1418096a8) g_1418096a8->release(1);
+}
